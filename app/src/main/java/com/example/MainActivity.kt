@@ -2,6 +2,7 @@ package com.example
 
 import android.Manifest
 import android.app.Activity
+import android.app.AppOpsManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -9,6 +10,7 @@ import android.media.projection.MediaProjectionManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Process
 import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -17,9 +19,13 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
 import com.example.ui.AudioTranslatorViewModel
 import com.example.ui.MainScreen
 import com.example.ui.theme.MyApplicationTheme
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
@@ -39,6 +45,8 @@ class MainActivity : ComponentActivity() {
     }
 
     private var pendingMicCapture = false
+    private var pendingCaptureAfterOverlay: Boolean? = null
+    private var overlayCheckJob: Job? = null
 
     // Permission launcher for RECORD_AUDIO and POST_NOTIFICATIONS
     private val permissionLauncher = registerForActivityResult(
@@ -62,11 +70,11 @@ class MainActivity : ComponentActivity() {
     private val overlayPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && Settings.canDrawOverlays(this)) {
-            viewModel.startFloatingOverlay()
-            Toast.makeText(this, "Floating subtitles on", Toast.LENGTH_SHORT).show()
+        if (hasOverlayPermission()) {
+            onOverlayAllowed(quiet = false)
         } else {
             viewModel.showError("Floating window overlay permission was not granted.")
+            resumePendingCapture()
         }
     }
 
@@ -85,41 +93,76 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    /** Opens the floating subtitles together with capture, unless turned off in Settings. */
-    private fun openOverlayIfEnabled() {
-        if (viewModel.appSettings.value.isAutoOverlayEnabled) {
-            requestFloatingOverlay(quiet = true)
-        }
+    private fun hasOverlayPermission(): Boolean {
+        if (Settings.canDrawOverlays(this)) return true
+        val appOps = getSystemService(AppOpsManager::class.java) ?: return false
+        return appOps.unsafeCheckOpNoThrow(
+            AppOpsManager.OPSTR_SYSTEM_ALERT_WINDOW,
+            Process.myUid(),
+            packageName
+        ) == AppOpsManager.MODE_ALLOWED
     }
 
-    fun requestFloatingOverlay(quiet: Boolean = false) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            if (!Settings.canDrawOverlays(this)) {
-                // Requirement 2: Show explanatory snackbar and trigger explicit Intent with package URI
-                val explanation = "Allow 'Display over other apps' so subtitles can float over videos and games."
-                Toast.makeText(this, explanation, Toast.LENGTH_LONG).show()
-                viewModel.showError(explanation)
+    private fun onOverlayAllowed(quiet: Boolean) {
+        viewModel.dismissError()
+        if (pendingCaptureAfterOverlay != null) {
+            resumePendingCapture()
+            return
+        }
+        viewModel.startFloatingOverlay()
+        if (!quiet) Toast.makeText(this, "Floating subtitles on", Toast.LENGTH_SHORT).show()
+    }
 
-                try {
-                    val intent = Intent(
-                        Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                        Uri.parse("package:$packageName")
-                    )
-                    overlayPermissionLauncher.launch(intent)
-                } catch (e: Exception) {
-                    val fallbackIntent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION)
-                    overlayPermissionLauncher.launch(fallbackIntent)
-                }
-            } else {
-                viewModel.startFloatingOverlay()
-                if (!quiet) Toast.makeText(this, "Floating subtitles on", Toast.LENGTH_SHORT).show()
-            }
-        } else {
+    private fun resumePendingCapture() {
+        val isMic = pendingCaptureAfterOverlay ?: return
+        pendingCaptureAfterOverlay = null
+        checkAndRequestPermissions(isMic, overlayAlreadyAsked = true)
+    }
+
+    /** Opens the floating subtitles together with capture, unless turned off in Settings. */
+    private fun openOverlayIfEnabled() {
+        if (viewModel.appSettings.value.isAutoOverlayEnabled && hasOverlayPermission()) {
             viewModel.startFloatingOverlay()
         }
     }
 
-    private fun checkAndRequestPermissions(isMic: Boolean = false) {
+    fun requestFloatingOverlay(quiet: Boolean = false) {
+        if (hasOverlayPermission()) {
+            onOverlayAllowed(quiet)
+            return
+        }
+        if (overlayCheckJob?.isActive == true) return
+        overlayCheckJob = lifecycleScope.launch {
+            repeat(4) {
+                delay(250)
+                if (hasOverlayPermission()) {
+                    onOverlayAllowed(quiet)
+                    return@launch
+                }
+            }
+            val explanation = "Allow 'Display over other apps' so subtitles can float over videos and games."
+            Toast.makeText(this@MainActivity, explanation, Toast.LENGTH_LONG).show()
+            viewModel.showError(explanation)
+            try {
+                val intent = Intent(
+                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    Uri.parse("package:$packageName")
+                )
+                overlayPermissionLauncher.launch(intent)
+            } catch (e: Exception) {
+                val fallbackIntent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION)
+                overlayPermissionLauncher.launch(fallbackIntent)
+            }
+        }
+    }
+
+    private fun checkAndRequestPermissions(isMic: Boolean = false, overlayAlreadyAsked: Boolean = false) {
+        if (!overlayAlreadyAsked && viewModel.appSettings.value.isAutoOverlayEnabled && !hasOverlayPermission()) {
+            pendingCaptureAfterOverlay = isMic
+            requestFloatingOverlay()
+            return
+        }
+
         pendingMicCapture = isMic
         val permissionsToRequest = mutableListOf<String>()
 
