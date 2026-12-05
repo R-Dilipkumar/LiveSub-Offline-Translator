@@ -87,8 +87,6 @@ class SpeechRecognizerEngine(
     private var offlineRecognizer: OfflinePhraseRecognizer? = null
     private var voskModel: VoskNativeModel? = null
     private var voskRecognizer: VoskNativeRecognizer? = null
-    // Vosk performs best with steady ~100 ms PCM frames. AudioRecord may deliver
-    // irregularly-sized buffers, so assemble them here and reuse one byte array.
     private val voskPcmChunk = ByteArray(VOSK_CHUNK_BYTES)
     private var voskPcmChunkSize = 0
     private var lastVoskPartial = ""
@@ -165,7 +163,7 @@ class SpeechRecognizerEngine(
 
     // Consistent buffer size of 0.1s (1600 samples at 16kHz 16-bit mono) aligned to 2-byte boundaries
     companion object {
-        private const val VOSK_CHUNK_SAMPLES = 1600 // 100 ms at 16 kHz
+        private const val VOSK_CHUNK_SAMPLES = 1600
         private const val VOSK_CHUNK_BYTES = VOSK_CHUNK_SAMPLES * 2
 
         const val CHUNK_SIZE_SAMPLES = 1600
@@ -309,10 +307,8 @@ class SpeechRecognizerEngine(
                 }
                 _engineState.value = RecognizerState.Initializing
                 return@withLock try {
-                    val loaded = loadNative(wantedVoskId) { VoskNativeModel(selectedVosk.directory.absolutePath) }
+                    val loaded = voskModelStore.loadGuarded(selectedVosk.id) { VoskNativeModel(selectedVosk.directory.absolutePath) }
                     val recognizer = VoskNativeRecognizer(loaded, 16000.0f).apply {
-                        // We only need transcript text; word timings and alternatives add work
-                        // without being used by LiveSub's subtitle pipeline.
                         setWords(false)
                         setMaxAlternatives(0)
                     }
@@ -507,11 +503,6 @@ class SpeechRecognizerEngine(
         }
     }
 
-    /**
-     * Feeds 16 kHz float PCM samples to the speech recognizer in consistent 0.1s chunks (1600 samples).
-     * Uses in-place reusable buffer with ArrayDeque O(1) removal to eliminate allocation GC overhead.
-     */
-    /** Must be called with recognizerLock held. */
     private fun processVoskChunk(recognizer: VoskNativeRecognizer, length: Int) {
         val accepted = recognizer.acceptWaveForm(voskPcmChunk, length)
         if (accepted) {
@@ -528,8 +519,6 @@ class SpeechRecognizerEngine(
             currentRawDraft = ""
         } else {
             val partial = JSONObject(recognizer.partialResult).optString("partial").trim()
-            // Vosk often returns the same partial on consecutive frames. Avoid filling the
-            // event channel with duplicates and needlessly waking the translation pipeline.
             if (partial != lastVoskPartial) {
                 lastVoskPartial = partial
                 if (partial.isNotBlank() && SpeechValidator.isGenuineSpeech(partial)) {
@@ -541,14 +530,16 @@ class SpeechRecognizerEngine(
         }
     }
 
+    /**
+     * Feeds 16 kHz float PCM samples to the speech recognizer in consistent 0.1s chunks (1600 samples).
+     * Uses in-place reusable buffer with ArrayDeque O(1) removal to eliminate allocation GC overhead.
+     */
     fun feedAudioSamples(samples: FloatArray) {
         synchronized(recognizerLock) {
             val vosk = voskRecognizer
             if (vosk != null) {
                 try {
                     _engineState.value = RecognizerState.Listening
-                    // Convert float PCM to little-endian 16-bit PCM and feed consistent
-                    // 100 ms frames, matching Vosk's recommended streaming usage.
                     for (sample in samples) {
                         val pcm = (sample.coerceIn(-1f, 1f) * 32767f).toInt()
                         voskPcmChunk[voskPcmChunkSize++] = (pcm and 0xFF).toByte()
@@ -849,7 +840,6 @@ class SpeechRecognizerEngine(
         synchronized(recognizerLock) {
             voskRecognizer?.let { recognizer ->
                 try {
-                    // Don't discard the final <100 ms left in the accumulator when Stop is pressed.
                     if (voskPcmChunkSize > 0) {
                         processVoskChunk(recognizer, voskPcmChunkSize)
                         voskPcmChunkSize = 0
@@ -859,7 +849,6 @@ class SpeechRecognizerEngine(
                         emitFinalUtterance(text, currentUtteranceId)
                         currentUtteranceId = utteranceEpochCounter.incrementAndGet()
                     }
-                    // Reuse the loaded model and recognizer for the next capture session.
                     recognizer.reset()
                 } catch (t: Throwable) {
                     Log.w(TAG, "Could not flush Vosk recognizer: " + t.message)

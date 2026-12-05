@@ -19,7 +19,6 @@ import java.util.zip.ZipInputStream
 
 data class VoskLocalModel(val id: String, val name: String, val directory: File)
 
-/** Manages user-imported Vosk archives entirely inside app-private storage. */
 class VoskModelStore(private val context: Context) {
     private val prefs = context.getSharedPreferences("vosk_model_store", Context.MODE_PRIVATE)
     private val root = File(context.filesDir, "vosk_models").apply { mkdirs() }
@@ -33,7 +32,28 @@ class VoskModelStore(private val context: Context) {
     private val _error = MutableStateFlow<String?>(null)
     val error: StateFlow<String?> = _error.asStateFlow()
 
-    init { refresh() }
+    init {
+        removeModelThatCrashedOnLoad()
+        refresh()
+    }
+
+    fun <T> loadGuarded(id: String, load: () -> T): T {
+        prefs.edit().putString(KEY_LOADING_ID, id).commit()
+        try {
+            return load()
+        } finally {
+            prefs.edit().remove(KEY_LOADING_ID).commit()
+        }
+    }
+
+    private fun removeModelThatCrashedOnLoad() {
+        val crashedId = prefs.getString(KEY_LOADING_ID, null) ?: return
+        Log.e("VoskModelStore", "Loading Vosk model $crashedId crashed the app last time; removing it")
+        File(root, crashedId).deleteRecursively()
+        prefs.edit().remove(KEY_LOADING_ID).remove("name_$crashedId").commit()
+        if (_selectedId.value == crashedId) select(null)
+        _error.value = "The imported Vosk model could not be loaded, so it was removed."
+    }
 
     fun refresh() {
         _models.value = root.listFiles()?.filter { it.isDirectory && !it.name.endsWith(".tmp") }
@@ -65,8 +85,9 @@ class VoskModelStore(private val context: Context) {
             } ?: throw IOException("Could not open the selected ZIP file.")
             staging.mkdirs()
             extractZip(archive, staging)
-            val children = staging.listFiles().orEmpty()
+            val children = staging.listFiles().orEmpty().filterNot { it.name == "__MACOSX" }
             val modelRoot = if (children.size == 1 && children[0].isDirectory) children[0] else staging
+            if (!isVoskModel(modelRoot)) throw IOException("This ZIP is not a Vosk model (no final.mdl found).")
             if (modelRoot == staging) {
                 if (!staging.renameTo(destination)) throw IOException("Could not install the imported model.")
             } else {
@@ -98,6 +119,9 @@ class VoskModelStore(private val context: Context) {
         refresh()
     }
 
+    private fun isVoskModel(dir: File): Boolean =
+        File(dir, "am/final.mdl").isFile || File(dir, "final.mdl").isFile
+
     private fun extractZip(zip: File, target: File) {
         val canonicalRoot = target.canonicalPath + File.separator
         val buffer = ByteArray(64 * 1024)
@@ -121,5 +145,9 @@ class VoskModelStore(private val context: Context) {
                 entry = input.nextEntry
             }
         }
+    }
+
+    private companion object {
+        const val KEY_LOADING_ID = "loading_id"
     }
 }
