@@ -75,6 +75,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.asr.SpeechValidator
@@ -282,7 +283,7 @@ private fun TranslateTab(
 
         SpeechModelLine(
             modelName = speechModelName,
-            latency = latencyLabel(latencyMode),
+            latency = if (selectedVoskId != null) "Vosk" else latencyLabel(latencyMode),
             isInstalled = isModelInstalled,
             help = if (selectedVoskId != null) {
                 LanguageHelp("$speechModelName is a Vosk model you imported. It only understands the language it was made for.", isWarning = false)
@@ -621,18 +622,19 @@ private fun FeedItem(
             if (translation.isNotBlank()) {
                 Text(
                     text = translation,
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content),
                     fontWeight = FontWeight.SemiBold,
-                    color = if (isLive) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
+                    color = if (isLive) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.fillMaxWidth()
                 )
             }
             if (original.isNotBlank()) {
                 Text(
                     text = original,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.Content),
                     fontStyle = FontStyle.Italic,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 2.dp)
+                    modifier = Modifier.fillMaxWidth().padding(top = 2.dp)
                 )
             }
             Text(

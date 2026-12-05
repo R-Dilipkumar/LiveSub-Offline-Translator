@@ -97,6 +97,10 @@ class LocalTranslatorEngine(private val context: Context) {
         // A translation that takes longer than this is abandoned and the offline fallback is used.
         const val TRANSLATE_TIMEOUT_MS = 5_000L
         const val LANGUAGE_ID_TIMEOUT_MS = 1_000L
+        private const val PACK_DOWNLOAD_TIMEOUT_MS = 240_000L
+        private const val LANGUAGE_PREFS = "translator_languages"
+        private const val KEY_SOURCE_LANGUAGE = "source_language"
+        private const val KEY_TARGET_LANGUAGE = "target_language"
     }
 
     private val TAG = "LocalTranslatorEngine"
@@ -119,10 +123,15 @@ class LocalTranslatorEngine(private val context: Context) {
     // Minimum language-ID confidence for auto-detect to switch the source language.
     @Volatile var confidenceThreshold: Float = 0.55f
 
-    private val _sourceLanguage = MutableStateFlow(availableLanguages[0]) // Auto-Detect by default
+    private val languagePrefs = context.getSharedPreferences(LANGUAGE_PREFS, Context.MODE_PRIVATE)
+
+    private val _sourceLanguage = MutableStateFlow(savedLanguage(KEY_SOURCE_LANGUAGE, availableLanguages) ?: availableLanguages[0]) // Auto-Detect by default
     val sourceLanguage: StateFlow<SupportedLanguage> = _sourceLanguage.asStateFlow()
 
-    private val _targetLanguage = MutableStateFlow(targetAvailableLanguages.first { it.code == TranslateLanguage.ENGLISH })
+    private val _targetLanguage = MutableStateFlow(
+        savedLanguage(KEY_TARGET_LANGUAGE, targetAvailableLanguages)
+            ?: targetAvailableLanguages.first { it.code == TranslateLanguage.ENGLISH }
+    )
     val targetLanguage: StateFlow<SupportedLanguage> = _targetLanguage.asStateFlow()
 
     // Lightweight state flag indicating if any required language model is currently missing on disk
@@ -223,6 +232,7 @@ class LocalTranslatorEngine(private val context: Context) {
     fun setSourceLanguage(language: SupportedLanguage) {
         if (_sourceLanguage.value != language) {
             _sourceLanguage.value = language
+            saveLanguages()
             scope.launch { checkAndPrepareTranslator() }
         }
     }
@@ -230,6 +240,7 @@ class LocalTranslatorEngine(private val context: Context) {
     fun setTargetLanguage(language: SupportedLanguage) {
         if (_targetLanguage.value != language && !language.isAutoDetect) {
             _targetLanguage.value = language
+            saveLanguages()
             scope.launch { checkAndPrepareTranslator() }
         }
     }
@@ -240,8 +251,21 @@ class LocalTranslatorEngine(private val context: Context) {
         if (!src.isAutoDetect) {
             _sourceLanguage.value = tgt
             _targetLanguage.value = src
+            saveLanguages()
             scope.launch { checkAndPrepareTranslator() }
         }
+    }
+
+    private fun savedLanguage(key: String, choices: List<SupportedLanguage>): SupportedLanguage? {
+        val code = languagePrefs.getString(key, null) ?: return null
+        return choices.firstOrNull { it.code == code }
+    }
+
+    private fun saveLanguages() {
+        languagePrefs.edit()
+            .putString(KEY_SOURCE_LANGUAGE, _sourceLanguage.value.code)
+            .putString(KEY_TARGET_LANGUAGE, _targetLanguage.value.code)
+            .apply()
     }
 
     /**
@@ -328,11 +352,19 @@ class LocalTranslatorEngine(private val context: Context) {
         val conditions = DownloadConditions.Builder().build()
 
         var lastException: Exception? = null
-        repeat(maxRetries) { attempt ->
+        for (attempt in 0 until maxRetries) {
             try {
                 _downloadingPacks.update { it + (langCode to (20 + attempt * 15)) }
 
-                mm.download(model, conditions).await()
+                val finished = withTimeoutOrNull(PACK_DOWNLOAD_TIMEOUT_MS) {
+                    mm.download(model, conditions).await()
+                    true
+                } ?: false
+                if (!finished) {
+                    lastException = java.io.IOException("No progress after ${PACK_DOWNLOAD_TIMEOUT_MS / 60_000} minutes")
+                    Log.w(TAG, "Download of $langCode timed out")
+                    break
+                }
 
                 _downloadingPacks.update { it + (langCode to 100) }
                 delay(300)
@@ -350,12 +382,13 @@ class LocalTranslatorEngine(private val context: Context) {
             }
         }
 
-        Log.e(TAG, "All $maxRetries download attempts failed for $langCode", lastException)
+        Log.e(TAG, "Download failed for $langCode", lastException)
         _downloadingPacks.update { it - langCode }
         NotificationHelper.showErrorNotification(
             context,
-            "Language Pack Download Failed",
-            "Failed to download $langCode after $maxRetries attempts: ${lastException?.localizedMessage}"
+            "Language pack not downloaded",
+            "The ${languageDisplayName(langCode)} pack didn't download (${lastException?.localizedMessage}). " +
+                "Packs come from Google's servers, so the phone must be able to reach them. Tap Download to try again."
         )
         false
     }

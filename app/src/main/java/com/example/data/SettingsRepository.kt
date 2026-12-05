@@ -49,6 +49,7 @@ data class AppSettings(
     val rollUpHistory: Int = com.example.overlay.DEFAULT_ROLL_UP_HISTORY,
     val showOriginalSpeech: Boolean = true,
     val subtitleStyle: Int = 1, // SubtitleStyle code: 0 movie cards, 1 roll-up, 2 live
+    val subtitleAlignment: Int = 0,
     val isAutoOverlayEnabled: Boolean = true, // open the floating subtitles when capture starts
     val overlayWidthDp: Int = 0, // floating window width set by resizing; 0 = automatic
 
@@ -95,6 +96,7 @@ class SettingsRepository(context: Context) {
         val KEY_ROLL_UP_HISTORY = intPreferencesKey("pref_roll_up_history")
         val KEY_TEXT_OUTLINE_SHADOW = booleanPreferencesKey("pref_text_outline_shadow")
         val KEY_TEXT_SHADOW_RADIUS = floatPreferencesKey("pref_text_shadow_radius")
+        val KEY_SUBTITLE_ALIGNMENT = intPreferencesKey("pref_subtitle_alignment")
     }
 
     val settingsFlow: Flow<AppSettings> = appContext.dataStore.data.map { preferences ->
@@ -125,6 +127,7 @@ class SettingsRepository(context: Context) {
             subtitleStyle = preferences[PreferencesKeys.KEY_SUBTITLE_STYLE]
                 ?: preferences[PreferencesKeys.KEY_MOVIE_STYLE]?.let { movie -> if (movie) 0 else 2 }
                 ?: d.subtitleStyle,
+            subtitleAlignment = preferences[PreferencesKeys.KEY_SUBTITLE_ALIGNMENT] ?: d.subtitleAlignment,
             isAutoOverlayEnabled = preferences[PreferencesKeys.KEY_AUTO_OVERLAY] ?: d.isAutoOverlayEnabled,
             overlayWidthDp = preferences[PreferencesKeys.KEY_OVERLAY_WIDTH] ?: d.overlayWidthDp,
             isTextOutlineShadowEnabled = preferences[PreferencesKeys.KEY_TEXT_OUTLINE_SHADOW] ?: d.isTextOutlineShadowEnabled,
@@ -220,6 +223,10 @@ class SettingsRepository(context: Context) {
         appContext.dataStore.edit { it[PreferencesKeys.KEY_SUBTITLE_STYLE] = styleCode }
     }
 
+    suspend fun updateSubtitleAlignment(alignmentCode: Int) {
+        appContext.dataStore.edit { it[PreferencesKeys.KEY_SUBTITLE_ALIGNMENT] = alignmentCode }
+    }
+
     /**
      * Saves everything the floating window's own settings panel can change, in one write. One
      * write means one settingsFlow emission, so no half-saved state flows back into the window.
@@ -233,7 +240,8 @@ class SettingsRepository(context: Context) {
         textShadow: Boolean,
         textShadowRadius: Float,
         styleCode: Int,
-        rollUpHistory: Int
+        rollUpHistory: Int,
+        alignmentCode: Int
     ) {
         appContext.dataStore.edit {
             it[PreferencesKeys.KEY_FONT_SIZE] = fontSizeSp
@@ -245,6 +253,7 @@ class SettingsRepository(context: Context) {
             it[PreferencesKeys.KEY_TEXT_SHADOW_RADIUS] = textShadowRadius
             it[PreferencesKeys.KEY_SUBTITLE_STYLE] = styleCode
             it[PreferencesKeys.KEY_ROLL_UP_HISTORY] = rollUpHistory
+            it[PreferencesKeys.KEY_SUBTITLE_ALIGNMENT] = alignmentCode
         }
     }
 

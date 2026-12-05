@@ -24,6 +24,13 @@
 -keep class com.k2fsa.sherpa.onnx.** { *; }
 -dontwarn com.k2fsa.sherpa.onnx.**
 
+# --- Vosk and JNA (imported Vosk models) ---
+-keep class com.sun.jna.** { *; }
+-keepclassmembers class * extends com.sun.jna.** { public *; }
+-keep class org.vosk.** { *; }
+-dontwarn java.awt.**
+-dontwarn com.sun.jna.**
+
 # --- Google ML Kit Translate ---
 -keep class com.google.mlkit.nl.translate.** { *; }
 -dontwarn com.google.mlkit.nl.translate.**

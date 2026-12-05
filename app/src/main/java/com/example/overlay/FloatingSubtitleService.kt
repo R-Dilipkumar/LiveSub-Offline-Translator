@@ -275,7 +275,8 @@ class FloatingSubtitleService : Service() {
                                 textShadow = newSettings.isTextOutlineShadowEnabled,
                                 textShadowRadius = newSettings.textShadowRadius,
                                 styleCode = newSettings.style.code,
-                                rollUpHistory = newSettings.rollUpHistory
+                                rollUpHistory = newSettings.rollUpHistory,
+                                alignmentCode = newSettings.alignment.code
                             )
                         } catch (_: Exception) {}
                     }
@@ -343,7 +344,8 @@ class FloatingSubtitleService : Service() {
                         textShadowRadius = appSettings.textShadowRadius,
                         style = SubtitleStyle.fromCode(appSettings.subtitleStyle),
                         widthDp = appSettings.overlayWidthDp,
-                        rollUpHistory = appSettings.rollUpHistory
+                        rollUpHistory = appSettings.rollUpHistory,
+                        alignment = SubtitleAlignment.fromCode(appSettings.subtitleAlignment)
                     )
                     // Apply a saved width (e.g. on first show), unless the user is resizing right now
                     if (!isResizing && appSettings.overlayWidthDp > 0) {

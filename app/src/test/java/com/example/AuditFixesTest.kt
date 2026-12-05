@@ -98,7 +98,8 @@ class AuditFixesTest {
             textShadow = false,
             textShadowRadius = 2.5f,
             styleCode = 0,
-            rollUpHistory = 100
+            rollUpHistory = 100,
+            alignmentCode = 3
         )
         val saved = repo.settingsFlow.first()
         assertEquals(23f, saved.fontSizeSp, 0.001f)
@@ -110,5 +111,6 @@ class AuditFixesTest {
         assertEquals(2.5f, saved.textShadowRadius, 0.001f)
         assertEquals(0, saved.subtitleStyle)
         assertEquals(100, saved.rollUpHistory)
+        assertEquals(3, saved.subtitleAlignment)
     }
 }

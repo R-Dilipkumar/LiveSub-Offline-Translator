@@ -70,6 +70,14 @@ enum class SubtitleStyle(val code: Int) {
     }
 }
 
+enum class SubtitleAlignment(val code: Int, val label: String) {
+    AUTO(0, "Auto"), LEFT(1, "Left"), CENTER(2, "Center"), RIGHT(3, "Right");
+
+    companion object {
+        fun fromCode(code: Int): SubtitleAlignment = entries.firstOrNull { it.code == code } ?: AUTO
+    }
+}
+
 /** Most subtitle lines the window can show at once. */
 const val MAX_OVERLAY_LINES = 8
 
@@ -97,5 +105,6 @@ data class OverlaySettings(
     // Accuracy recognition mode: subtitles arrive per phrase and stay up longer
     val isAccuracyMode: Boolean = false,
     // Roll-up style: how many past subtitles are kept to scroll back to (upper limit)
-    val rollUpHistory: Int = DEFAULT_ROLL_UP_HISTORY
+    val rollUpHistory: Int = DEFAULT_ROLL_UP_HISTORY,
+    val alignment: SubtitleAlignment = SubtitleAlignment.AUTO
 )

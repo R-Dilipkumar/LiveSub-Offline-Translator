@@ -6,6 +6,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -154,6 +156,14 @@ private fun UserSettings(
                 selected = settings.subtitleStyle,
                 tagPrefix = "chip_subtitle_style_"
             ) { scope.launch { repo.updateSubtitleStyle(it) } }
+
+            ChoiceSetting(
+                title = "Text position",
+                subtitle = "Auto puts right-to-left languages such as Arabic on the right and the rest on the left.",
+                options = com.example.overlay.SubtitleAlignment.entries.map { it.code to it.label },
+                selected = settings.subtitleAlignment,
+                tagPrefix = "chip_subtitle_alignment_"
+            ) { scope.launch { repo.updateSubtitleAlignment(it) } }
 
             ChoiceSetting(
                 title = "Keep subtitles on screen",
@@ -459,6 +469,7 @@ private fun SliderSetting(
 }
 
 @Composable
+@OptIn(ExperimentalLayoutApi::class)
 private fun <T> ChoiceSetting(
     title: String,
     options: List<Pair<T, String>>,
@@ -470,15 +481,13 @@ private fun <T> ChoiceSetting(
     Column(modifier = Modifier.padding(vertical = 6.dp)) {
         SettingTitle(title, null, subtitle)
         Spacer(modifier = Modifier.height(6.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
             options.forEach { (value, label) ->
                 FilterChip(
                     selected = value == selected,
                     onClick = { onSelect(value) },
-                    label = { Text(label) },
-                    modifier = Modifier
-                        .weight(1f)
-                        .testTag("$tagPrefix$value")
+                    label = { Text(label, maxLines = 1) },
+                    modifier = Modifier.testTag("$tagPrefix$value")
                 )
             }
         }

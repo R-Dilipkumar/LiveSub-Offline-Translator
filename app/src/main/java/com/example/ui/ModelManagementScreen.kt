@@ -433,7 +433,11 @@ private fun SpeechModelCard(
                     )
                 }
                 isDownloadingThis && downloadState is ModelDownloadState.Extracting -> {
-                    ProgressBlock(progress = null, left = "Unpacking…", right = "")
+                    ProgressBlock(
+                        progress = downloadState.progress,
+                        left = "Unpacking… big models can take a few minutes",
+                        right = "${(downloadState.progress * 100).toInt()}%"
+                    )
                 }
                 isInstalled -> Column {
                     Row(

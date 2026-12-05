@@ -236,7 +236,8 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
                     textShadowRadius = settings.textShadowRadius,
                     style = com.example.overlay.SubtitleStyle.fromCode(settings.subtitleStyle),
                     widthDp = settings.overlayWidthDp,
-                    rollUpHistory = settings.rollUpHistory
+                    rollUpHistory = settings.rollUpHistory,
+                    alignment = com.example.overlay.SubtitleAlignment.fromCode(settings.subtitleAlignment)
                 )
                 FloatingSubtitleService.updateSettings(updatedFloating)
             }
@@ -306,6 +307,7 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
     val recognitionMode: StateFlow<com.example.asr.RecognitionMode> = modelManager.mode
 
     fun setRecognitionMode(mode: com.example.asr.RecognitionMode) {
+        voskModelStore.select(null)
         modelManager.setMode(mode)
         // Load that mode's model now if installed (no-op during capture; applies on next start)
         initializeSpeechRecognizer()

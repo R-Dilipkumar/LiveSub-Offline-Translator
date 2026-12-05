@@ -18,7 +18,6 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
 import org.apache.commons.compress.compressors.bzip2.BZip2CompressorInputStream
-import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 import java.io.File
 import java.io.FileInputStream
@@ -1006,7 +1005,9 @@ class ModelManager(private val context: Context) {
             }
 
             // Extract the downloaded model
-            report(ModelDownloadState.Extracting("Preparing model directory...", 0.05f))
+            report(ModelDownloadState.Extracting("Preparing model directory...", 0f))
+            val unpackStartMs = System.currentTimeMillis()
+            val archiveMb = tempArchiveFile.length() / (1024L * 1024L)
             if (stagingDir.exists()) {
                 stagingDir.deleteRecursively()
             }
@@ -1030,6 +1031,7 @@ class ModelManager(private val context: Context) {
             }
 
             tempArchiveFile.delete()
+            Log.i(TAG, "Unpacked ${model.id} ($archiveMb MB) in ${(System.currentTimeMillis() - unpackStartMs) / 1000} s")
 
             // Verify installation, then move the complete model into place in one step
             if (resolveFilesInModelDir(model, stagingDir) != null) {
@@ -1060,10 +1062,11 @@ class ModelManager(private val context: Context) {
             cleanupPartialFiles(tempArchiveFile, targetDir, model)
             report(ModelDownloadState.NotDownloaded)
             throw e
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
             // Requirement 2: Clean up partial corrupted files on failure
+            Log.e(TAG, "Installing ${model.id} failed", e)
             cleanupPartialFiles(tempArchiveFile, targetDir, model)
-            val error = e.localizedMessage ?: "Unknown model download error"
+            val error = e.localizedMessage ?: "Unknown model download error (${e.javaClass.simpleName})"
             report(ModelDownloadState.Error(error))
             NotificationHelper.showErrorNotification(context, "ASR Model Download Error", error)
         } finally {
@@ -1137,39 +1140,38 @@ class ModelManager(private val context: Context) {
     ) {
         val targetCanonicalDirPath = targetDirectory.canonicalPath + File.separator
         val bufferSize = 64 * 1024
-        var extractedCount = 0
+        var currentName = ""
+        val archiveInput = ProgressInputStream(FileInputStream(archiveFile), archiveFile.length(), { percent ->
+            onProgress?.invoke(currentName, percent / 100f)
+        })
 
-        FileInputStream(archiveFile).use { fis ->
-            BufferedInputStream(fis, bufferSize).use { bis ->
-                BZip2CompressorInputStream(bis).use { bzIn ->
-                    TarArchiveInputStream(bzIn).use { tarIn ->
-                        var entry = tarIn.nextEntry
-                        val buffer = ByteArray(bufferSize)
-                        while (entry != null) {
-                            val newFile = File(targetDirectory, entry.name)
-                            val canonicalPath = newFile.canonicalPath
-                            // Protect against Zip/Tar Slip vulnerability
-                            if (!canonicalPath.startsWith(targetCanonicalDirPath) && canonicalPath != targetDirectory.canonicalPath) {
-                                throw SecurityException("Tar entry is outside of target dir: ${entry.name}")
-                            }
-                            if (entry.isDirectory) {
-                                newFile.mkdirs()
-                            } else {
-                                newFile.parentFile?.mkdirs()
-                                val simpleName = entry.name.substringAfterLast('/')
-                                extractedCount++
-                                onProgress?.invoke(simpleName, (extractedCount / 10f).coerceIn(0.1f, 0.95f))
-
-                                BufferedOutputStream(FileOutputStream(newFile), bufferSize).use { bos ->
-                                    var count: Int
-                                    while (tarIn.read(buffer).also { count = it } != -1) {
-                                        bos.write(buffer, 0, count)
-                                    }
-                                    bos.flush()
-                                }
-                            }
-                            entry = tarIn.nextEntry
+        archiveInput.use { input ->
+            BZip2CompressorInputStream(input).use { bzIn ->
+                TarArchiveInputStream(bzIn).use { tarIn ->
+                    var entry = tarIn.nextEntry
+                    val buffer = ByteArray(bufferSize)
+                    while (entry != null) {
+                        val newFile = File(targetDirectory, entry.name)
+                        val canonicalPath = newFile.canonicalPath
+                        // Protect against Zip/Tar Slip vulnerability
+                        if (!canonicalPath.startsWith(targetCanonicalDirPath) && canonicalPath != targetDirectory.canonicalPath) {
+                            throw SecurityException("Tar entry is outside of target dir: ${entry.name}")
                         }
+                        if (entry.isDirectory) {
+                            newFile.mkdirs()
+                        } else {
+                            newFile.parentFile?.mkdirs()
+                            currentName = entry.name.substringAfterLast('/')
+
+                            BufferedOutputStream(FileOutputStream(newFile), bufferSize).use { bos ->
+                                var count: Int
+                                while (tarIn.read(buffer).also { count = it } != -1) {
+                                    bos.write(buffer, 0, count)
+                                }
+                                bos.flush()
+                            }
+                        }
+                        entry = tarIn.nextEntry
                     }
                 }
             }
@@ -1183,39 +1185,37 @@ class ModelManager(private val context: Context) {
     ) {
         val targetCanonicalDirPath = targetDirectory.canonicalPath + File.separator
         val bufferSize = 64 * 1024
-        var extractedCount = 0
+        var currentName = ""
         val buffer = ByteArray(bufferSize)
 
-        FileInputStream(zipFile).use { fis ->
-            BufferedInputStream(fis, bufferSize).use { bis ->
-                ZipInputStream(bis).use { zis ->
-                    var entry = zis.nextEntry
-                    while (entry != null) {
-                        val newFile = File(targetDirectory, entry.name)
-                        val canonicalPath = newFile.canonicalPath
-                        // Protect against Zip Slip vulnerability
-                        if (!canonicalPath.startsWith(targetCanonicalDirPath) && canonicalPath != targetDirectory.canonicalPath) {
-                            throw SecurityException("Zip entry is outside of target dir: ${entry.name}")
-                        }
-                        if (entry.isDirectory) {
-                            newFile.mkdirs()
-                        } else {
-                            newFile.parentFile?.mkdirs()
-                            val simpleName = entry.name.substringAfterLast('/')
-                            extractedCount++
-                            onProgress?.invoke(simpleName, (extractedCount / 8f).coerceIn(0.1f, 0.95f))
-
-                            BufferedOutputStream(FileOutputStream(newFile), bufferSize).use { bos ->
-                                var count: Int
-                                while (zis.read(buffer).also { count = it } != -1) {
-                                    bos.write(buffer, 0, count)
-                                }
-                                bos.flush()
-                            }
-                        }
-                        zis.closeEntry()
-                        entry = zis.nextEntry
+        ProgressInputStream(FileInputStream(zipFile), zipFile.length(), { percent ->
+            onProgress?.invoke(currentName, percent / 100f)
+        }).use { input ->
+            ZipInputStream(input).use { zis ->
+                var entry = zis.nextEntry
+                while (entry != null) {
+                    val newFile = File(targetDirectory, entry.name)
+                    val canonicalPath = newFile.canonicalPath
+                    // Protect against Zip Slip vulnerability
+                    if (!canonicalPath.startsWith(targetCanonicalDirPath) && canonicalPath != targetDirectory.canonicalPath) {
+                        throw SecurityException("Zip entry is outside of target dir: ${entry.name}")
                     }
+                    if (entry.isDirectory) {
+                        newFile.mkdirs()
+                    } else {
+                        newFile.parentFile?.mkdirs()
+                        currentName = entry.name.substringAfterLast('/')
+
+                        BufferedOutputStream(FileOutputStream(newFile), bufferSize).use { bos ->
+                            var count: Int
+                            while (zis.read(buffer).also { count = it } != -1) {
+                                bos.write(buffer, 0, count)
+                            }
+                            bos.flush()
+                        }
+                    }
+                    zis.closeEntry()
+                    entry = zis.nextEntry
                 }
             }
         }

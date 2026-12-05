@@ -59,11 +59,12 @@ Some apps block audio capture (DRM-protected video, for example); LiveSub then r
 - **Bring your own Vosk model:** import a Vosk ZIP from the phone for a language the built-in list lacks (see [Speech models](#speech-models)).
 - **Whole-sentence translation:** pieces split by short pauses are joined before translating, so meaning isn't cut in half.
 - **On-device translation** with Google ML Kit between 59 languages (including Tamil, Telugu, Kannada, Marathi, Bengali, Gujarati and Urdu), with automatic detection of the spoken language. For speech in Indian languages, use a Whisper model.
+- **Remembers your languages:** the spoken and subtitle languages you pick stay set the next time you open the app.
 - **Floating subtitles** over any app, in three styles:
   - **Roll-up:** lines stack and roll up; scroll back to reread, and it returns to live by itself.
   - **Movie:** whole cards that stay long enough to read.
   - **Live:** one line rewritten as words arrive.
-  Each sentence gets its own line or card. Drag the corner to resize it (sideways for width, up or down for up to 8 lines), choose how many past subtitles you can scroll back to (10–200), and change text size, background and themes. Double-tap hides the controls.
+  Each sentence gets its own line or card. Drag the corner to resize it (sideways for width, up or down for up to 8 lines), choose how many past subtitles you can scroll back to (10–200), and change text size, text position, background and themes. Arabic and other right-to-left languages sit on the right by themselves; Text position can also force Left, Center or Right. Double-tap hides the controls.
 - **Live feed and history** in the app, saved on the phone. Tap a line to copy it.
 - **Quick Settings tile** to start and stop without opening the app.
 - **Background noise removal** before speech recognition (GTCRN speech-enhancement model, 0.5 MB): Off, Normal or Strong.
@@ -112,7 +113,9 @@ About-1-second models also download the Silero speech detector (under 1 MB).
 | CC-BY-4.0 | Parakeet v3 |
 | MIT | GigaAM v3, Whisper, Silero speech detector, GTCRN noise remover |
 
-Translation packs are Google ML Kit models, about 30 MB each.
+Big models such as Parakeet v3 and Whisper Small can take a few minutes to unpack after downloading; the Models screen shows the progress.
+
+Translation packs are Google ML Kit models, about 30 MB each. They download from Google's servers, so a network that blocks Google stops them; after 4 minutes without finishing, the app stops trying and says so.
 
 ## How it works
 

@@ -79,6 +79,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
+import com.example.overlay.SubtitleAlignment
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Constraints
@@ -526,7 +528,9 @@ private fun SubtitleContent(
                         fontSize = (settings.fontSizeSp - 3.5f).coerceAtLeast(11f).sp,
                         color = theme.originalTextColor,
                         fontStyle = FontStyle.Italic,
-                        shadow = shadow
+                        shadow = shadow,
+                        textAlign = settings.alignment.textAlign(),
+                        textDirection = TextDirection.Content
                     ),
                     modifier = Modifier.padding(bottom = 2.dp)
                 )
@@ -537,7 +541,9 @@ private fun SubtitleContent(
             fontSize = settings.fontSizeSp.sp,
             fontWeight = FontWeight.Bold,
             color = theme.textColor,
-            shadow = shadow
+            shadow = shadow,
+            textAlign = settings.alignment.textAlign(),
+            textDirection = TextDirection.Content
         )
         when {
             settings.isPaused -> PlaceholderText("Paused", translationStyle, lineHeight, lineCount)
@@ -596,6 +602,13 @@ private fun SubtitleContent(
     }
 }
 
+private fun SubtitleAlignment.textAlign(): TextAlign = when (this) {
+    SubtitleAlignment.AUTO -> TextAlign.Start
+    SubtitleAlignment.LEFT -> TextAlign.Left
+    SubtitleAlignment.CENTER -> TextAlign.Center
+    SubtitleAlignment.RIGHT -> TextAlign.Right
+}
+
 /** Returns the text if it is real subtitle content, or null for placeholders and blanks. */
 private fun displayableText(raw: String): String? {
     val lines = raw.trim().split("\n").map { it.trim() }.filter {
@@ -612,7 +625,7 @@ private fun displayableText(raw: String): String? {
 private fun PlaceholderText(text: String, style: TextStyle, lineHeight: TextUnit, lineCount: Int) {
     val height = with(LocalDensity.current) { lineHeight.toDp() } * lineCount
     Box(modifier = Modifier.fillMaxWidth().height(height), contentAlignment = Alignment.CenterStart) {
-        Text(text = text, style = style, maxLines = lineCount, overflow = TextOverflow.Ellipsis)
+        Text(text = text, style = style, maxLines = lineCount, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
     }
 }
 
@@ -680,6 +693,16 @@ private fun OverlaySettingsPanel(
                 listOf(SubtitleStyle.ROLL_UP to "Roll-up", SubtitleStyle.MOVIE to "Movie", SubtitleStyle.LIVE to "Live").forEach { (option, label) ->
                     PillButton(text = label, selected = settings.style == option, tag = "style_${option.name.lowercase()}_button") {
                         onSettingsChanged(settings.copy(style = option))
+                    }
+                }
+            }
+        }
+
+        PanelRow(label = "Align") {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                SubtitleAlignment.entries.forEach { option ->
+                    PillButton(text = option.label, selected = settings.alignment == option, tag = "align_${option.name.lowercase()}_button") {
+                        onSettingsChanged(settings.copy(alignment = option))
                     }
                 }
             }
