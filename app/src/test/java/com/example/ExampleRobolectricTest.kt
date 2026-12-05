@@ -44,7 +44,7 @@ class ExampleRobolectricTest {
     fun `verify speech recognizer engine transitions to error when model not ready`() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val modelManager = com.example.asr.ModelManager(context)
-        val speechEngine = com.example.asr.SpeechRecognizerEngine(context, modelManager)
+        val speechEngine = com.example.asr.SpeechRecognizerEngine(context, modelManager, com.example.asr.VoskModelStore(context))
 
         val ready = kotlinx.coroutines.runBlocking { speechEngine.initEngine() }
         assertEquals(false, ready)
@@ -60,7 +60,7 @@ class ExampleRobolectricTest {
     fun `verify speech recognizer initial state is NotReady before initialization`() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val modelManager = com.example.asr.ModelManager(context)
-        val speechEngine = com.example.asr.SpeechRecognizerEngine(context, modelManager)
+        val speechEngine = com.example.asr.SpeechRecognizerEngine(context, modelManager, com.example.asr.VoskModelStore(context))
 
         val state = speechEngine.engineState.value
         org.junit.Assert.assertTrue(

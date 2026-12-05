@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.example.asr.ModelManager
 import com.example.asr.SpeechRecognizerEngine
+import com.example.asr.VoskModelStore
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -67,7 +68,7 @@ class ModelSelectionTest {
         )
         val manager = ModelManager(context)
         manager.install("kroko_fr")
-        val engine = SpeechRecognizerEngine(context, manager)
+        val engine = SpeechRecognizerEngine(context, manager, VoskModelStore(context))
 
         manager.selectModel(manager.model("kroko_fr"))
         val loaded = engine.resolveModelForLoad()
@@ -95,7 +96,7 @@ class ModelSelectionTest {
     fun selectedModelThatIsNotInstalledDoesNotFallBackToAnotherModel() {
         val manager = ModelManager(context)
         manager.install("kroko_en")
-        val engine = SpeechRecognizerEngine(context, manager)
+        val engine = SpeechRecognizerEngine(context, manager, VoskModelStore(context))
 
         manager.selectModel(manager.model("zipformer_ko"))
 
@@ -108,7 +109,7 @@ class ModelSelectionTest {
         val manager = ModelManager(context)
         manager.install("kroko_en")
         val englishModel = manager.model("kroko_en")
-        val engine = SpeechRecognizerEngine(context, manager)
+        val engine = SpeechRecognizerEngine(context, manager, VoskModelStore(context))
         manager.selectModel(englishModel)
         assertNotNull(engine.resolveModelForLoad())
 

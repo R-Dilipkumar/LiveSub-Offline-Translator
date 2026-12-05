@@ -56,6 +56,7 @@ Some apps block audio capture (DRM-protected video, for example); LiveSub then r
 - **Two kinds of speech recognition** from Sherpa-ONNX:
   - **Instant:** streaming models; words appear while they are spoken.
   - **About 1 second:** speech is cut into pieces at sentence breaks (judged from the speaker's own rhythm) or, in long non-stop speech, at a gap between words; how long a piece may get depends on how fast the model runs on your phone. A stronger model (SenseVoice, Moonshine, Parakeet, GigaAM or Whisper) recognizes each piece in the background, with punctuation. A translated draft shows right away; the whole sentence replaces it when complete. Music and laughter are ignored, and the model can be locked to the spoken language.
+- **Bring your own Vosk model:** import a Vosk ZIP from the phone for a language the built-in list lacks (see [Speech models](#speech-models)).
 - **Whole-sentence translation:** pieces split by short pauses are joined before translating, so meaning isn't cut in half.
 - **On-device translation** with Google ML Kit between 59 languages (including Tamil, Telugu, Kannada, Marathi, Bengali, Gujarati and Urdu), with automatic detection of the spoken language. For speech in Indian languages, use a Whisper model.
 - **Floating subtitles** over any app, in three styles:
@@ -99,6 +100,8 @@ All models come from the official [Sherpa-ONNX model release](https://github.com
 | Whisper Small | 99 languages | 610 MB | More accurate, but too slow for live speech on many phones |
 
 About-1-second models also download the Silero speech detector (under 1 MB).
+
+**Your own Vosk model.** Any [Vosk model](https://alphacephei.com/vosk/models) can be imported from a ZIP on the phone: **Models → Vosk models → Import Vosk ZIP model**. Download the ZIP in a browser first; the import itself stays on the phone. This covers languages the list above doesn't, such as Persian. Pick a small model; the big ones are built for servers and need gigabytes of memory. A Vosk model only hears its own language, and it ignores the latency setting. The Vosk engine adds about 11 MB to the app. If an imported model crashes while loading, LiveSub removes it on the next start. Vosk models carry their own licenses (most are Apache-2.0), listed on the Vosk page.
 
 | License | Models |
 |---|---|
