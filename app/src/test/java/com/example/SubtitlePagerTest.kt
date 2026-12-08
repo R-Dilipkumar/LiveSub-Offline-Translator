@@ -114,6 +114,11 @@ class SubtitlePagerTest {
     }
 
     @Test
+    fun thaiVowelAndToneMarksStayWithTheirLetter() {
+        assertEquals(listOf("ส", "วั", "ส", "ดี"), SubtitleLayout.tokenize("สวัสดี"))
+    }
+
+    @Test
     fun aDraftWhoseSentenceNeverArrivedIsNotShownAsACard() {
         val pager = SubtitlePager()
         pager.submit(1, "First.", isFinal = true, nowMs = 0)

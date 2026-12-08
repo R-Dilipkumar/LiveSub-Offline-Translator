@@ -394,6 +394,7 @@ class ModelManager(private val context: Context) {
         const val VAD_DIR = "_vad"
         const val VAD_FILENAME = "silero_vad.onnx"
         const val VAD_URL = "$RELEASE_URL/silero_vad.onnx"
+        const val VAD_SHA256 = "9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6"
 
         // Noise remover (GTCRN speech enhancement, 0.5 MB) that cleans audio before speech
         // recognition, stored in models/<DENOISER_DIR>/. The checksum is from the release's
@@ -417,6 +418,7 @@ class ModelManager(private val context: Context) {
         // App version whose noise remover crashed on load; it stays off until the app is updated
         private const val KEY_DENOISER_CRASHED_VERSION = "denoiser_crashed_version"
         private const val KEY_LOAD_STRIKES = "load_strikes"
+        private const val KEY_LOADING_DENOISER = "loading_denoiser"
 
         // A model is unpacked into models/<id><STAGING_SUFFIX>/ and moved into place only when complete
         const val STAGING_SUFFIX = ".installing"
@@ -533,6 +535,14 @@ class ModelManager(private val context: Context) {
         prefs.edit().remove(KEY_LOADING_MODEL_ID).remove(KEY_LOAD_STRIKES).commit()
     }
 
+    fun beginDenoiserLoad() {
+        prefs.edit().putBoolean(KEY_LOADING_DENOISER, true).commit()
+    }
+
+    fun endDenoiserLoad() {
+        prefs.edit().remove(KEY_LOADING_DENOISER).remove(KEY_LOAD_STRIKES).commit()
+    }
+
     private fun loadCrashedNatively(modelId: String, lastExitWasNativeCrash: Boolean?): Boolean {
         if (lastExitWasNativeCrash != null) {
             prefs.edit().remove(KEY_LOAD_STRIKES).commit()
@@ -559,8 +569,11 @@ class ModelManager(private val context: Context) {
     internal fun removeModelThatCrashedOnLoad(
         lastExitWasNativeCrash: () -> Boolean? = { ProcessExit.lastExitWasNativeCrash(context) }
     ): AsrModelConfig? {
-        val crashedId = prefs.getString(KEY_LOADING_MODEL_ID, null) ?: return null
-        prefs.edit().remove(KEY_LOADING_MODEL_ID).commit()
+        val loadingModelId = prefs.getString(KEY_LOADING_MODEL_ID, null)
+        val denoiserWasLoading = prefs.getBoolean(KEY_LOADING_DENOISER, false) || loadingModelId == DENOISER_DIR
+        if (loadingModelId == null && !denoiserWasLoading) return null
+        prefs.edit().remove(KEY_LOADING_MODEL_ID).remove(KEY_LOADING_DENOISER).commit()
+        val crashedId = if (denoiserWasLoading) DENOISER_DIR else loadingModelId!!
         if (!loadCrashedNatively(crashedId, lastExitWasNativeCrash())) {
             Log.w(TAG, "The app stopped while loading $crashedId, but not from a crash in native code; keeping it")
             return null
@@ -571,6 +584,16 @@ class ModelManager(private val context: Context) {
             Log.e(TAG, "Loading the noise remover crashed the app last time; turning it off for this version")
             denoiserModelFile().delete()
             prefs.edit().putInt(KEY_DENOISER_CRASHED_VERSION, BuildConfig.VERSION_CODE).commit()
+            NotificationHelper.showErrorNotification(
+                context,
+                "Noise removal turned off",
+                "Loading the noise remover crashed LiveSub on this phone, so noise removal stays off until the next app update."
+            )
+            return null
+        }
+        if (crashedId == VAD_DIR) {
+            Log.e(TAG, "Loading the speech detector crashed the app last time; removing it so a checked copy is downloaded")
+            vadModelFile().delete()
             return null
         }
         val model = availableModels.firstOrNull { it.id == crashedId } ?: return null
@@ -708,7 +731,7 @@ class ModelManager(private val context: Context) {
             if (tempFile != null && tempFile.exists()) {
                 tempFile.delete()
             }
-            if (targetDir != null && targetDir.exists() && !checkModelFilesOnDisk(model)) {
+            if (targetDir != null && targetDir.exists() && resolveFilesInModelDir(model, targetDir, requireVad = false) == null) {
                 targetDir.deleteRecursively()
             }
         } catch (_: Exception) {}
@@ -791,7 +814,11 @@ class ModelManager(private val context: Context) {
         return resolveFilesInModelDir(model)
     }
 
-    private fun resolveFilesInModelDir(model: AsrModelConfig, dir: File = getModelDirectory(model)): ResolvedModelFiles? {
+    private fun resolveFilesInModelDir(
+        model: AsrModelConfig,
+        dir: File = getModelDirectory(model),
+        requireVad: Boolean = true
+    ): ResolvedModelFiles? {
         if (!dir.exists() || !dir.isDirectory) return null
 
         val encoder = findFileInDir(dir, model.encoderFilename) ?: findOnnxByKeyword(dir, "encoder")
@@ -807,7 +834,7 @@ class ModelManager(private val context: Context) {
                 ?.takeIf { hasUsableModelFile(it, 10_000L) } ?: return null
 
         // Accuracy-mode models also need the speech detector
-        val vad = if (model.mode == RecognitionMode.ACCURACY) vadModelFile().takeIf { isVadInstalled() } ?: return null else null
+        val vad = if (model.mode == RecognitionMode.ACCURACY && requireVad) vadModelFile().takeIf { isVadInstalled() } ?: return null else null
         return ResolvedModelFiles(model, encoder!!, decoder, joiner, tokens!!, vad)
     }
 
@@ -820,7 +847,7 @@ class ModelManager(private val context: Context) {
     /** Downloads the small speech detector model if it is missing. Throws on failure. */
     private fun ensureVadInstalled() {
         if (isVadInstalled()) return
-        downloadSingleFile(VAD_URL, vadModelFile(), minBytes = 100_000L, sha256 = null, label = "Speech detector")
+        downloadSingleFile(VAD_URL, vadModelFile(), minBytes = 100_000L, sha256 = VAD_SHA256, label = "Speech detector")
     }
 
     // ---- Noise remover (GTCRN) used before speech recognition ----

@@ -1,6 +1,7 @@
 package com.example.asr
 
 import android.content.Context
+import android.os.SystemClock
 import android.util.Log
 import com.example.service.NotificationHelper
 import com.example.text.WritingSystem
@@ -383,9 +384,13 @@ class SpeechRecognizerEngine(
             _engineState.value = RecognizerState.Initializing
             if (isAccuracyModel) {
                 return@withLock try {
-                    val phraseRecognizer = loadNative(resolved.modelId) {
-                        OfflinePhraseRecognizer.create(resolved.model, resolved.files, wanted.languageHint)
-                    }
+                    val phraseRecognizer = OfflinePhraseRecognizer.create(
+                        resolved.model,
+                        resolved.files,
+                        wanted.languageHint,
+                        guardVadLoad = { load -> loadNative(ModelManager.VAD_DIR) { load() } },
+                        guardModelLoad = { load -> loadNative(resolved.modelId) { load() } }
+                    )
                     val swapped = synchronized(recognizerLock) {
                         if (captureStartedWithRecognizerLocked()) {
                             false
@@ -626,7 +631,7 @@ class SpeechRecognizerEngine(
                     _engineState.value = RecognizerState.Listening
 
                     if (!audioFeedingStarted) {
-                        lastOutputOrResetTime = System.currentTimeMillis()
+                        lastOutputOrResetTime = SystemClock.elapsedRealtime()
                         audioFeedingStarted = true
                     }
 
@@ -655,7 +660,7 @@ class SpeechRecognizerEngine(
                         val sanitizedDraft = if (SpeechValidator.isGenuineSpeech(currentText)) currentText else ""
                         // Live text without music/noise scraps (finished pieces are filtered in handleFinishedText)
                         val liveText = noiseTextFilter.filter(sanitizedDraft, learn = false).orEmpty()
-                        val now = System.currentTimeMillis()
+                        val now = SystemClock.elapsedRealtime()
 
                         if (recognizer.isEndpoint(stream)) {
                             val epochId = currentUtteranceId
@@ -804,7 +809,7 @@ class SpeechRecognizerEngine(
         try {
             _engineState.value = RecognizerState.Listening
             val phrases = phraseRecognizer.accept(samples)
-            val now = System.currentTimeMillis()
+            val now = SystemClock.elapsedRealtime()
             phrases.forEach {
                 _isFallingBehind.value = slowModelWatch.record(it.durationSec, it.decodeSec)
                 handlePhrase(it, now)
@@ -911,7 +916,7 @@ class SpeechRecognizerEngine(
                 return
             }
             offlineRecognizer?.let { phraseRecognizer ->
-                val now = System.currentTimeMillis()
+                val now = SystemClock.elapsedRealtime()
                 phraseRecognizer.flush().forEach { handlePhrase(it, now) }
                 phraseAssembler.flush()?.let { emitFinalUtterance(it.text, it.utteranceId, it.language) }
                 _partialTextFlow.value = ""
@@ -925,12 +930,12 @@ class SpeechRecognizerEngine(
             val current = currentRawDraft.trim()
             if (current.isNotEmpty()) {
                 val epochId = currentUtteranceId
-                handleFinishedText(current, epochId, System.currentTimeMillis())
+                handleFinishedText(current, epochId, SystemClock.elapsedRealtime())
                 _partialTextFlow.value = ""
             }
             if (recognizer != null && stream != null) {
                 try {
-                    finishUtterance(recognizer, stream, System.currentTimeMillis())
+                    finishUtterance(recognizer, stream, SystemClock.elapsedRealtime())
                 } catch (_: Exception) {}
             } else if (current.isNotEmpty()) {
                 currentUtteranceId = utteranceEpochCounter.incrementAndGet()

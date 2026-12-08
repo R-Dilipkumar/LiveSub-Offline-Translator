@@ -34,7 +34,18 @@ class VoskModelStore(private val context: Context) {
 
     init {
         switchOffModelThatCrashedOnLoad()
+        deleteUnfinishedImports()
         refresh()
+    }
+
+    private fun deleteUnfinishedImports() {
+        root.listFiles()?.filter { it.isDirectory && it.name.endsWith(".tmp") }?.forEach {
+            Log.i("VoskModelStore", "Removing an unfinished import: ${it.name}")
+            it.deleteRecursively()
+        }
+        context.cacheDir.listFiles()?.filter { it.name.startsWith("vosk_") && it.name.endsWith(".zip") }?.forEach {
+            it.delete()
+        }
     }
 
     fun <T> loadGuarded(id: String, load: () -> T): T {

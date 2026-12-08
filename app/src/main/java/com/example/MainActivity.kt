@@ -81,6 +81,12 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (savedInstanceState != null) {
+            pendingMicCapture = savedInstanceState.getBoolean(STATE_PENDING_MIC_CAPTURE)
+            if (savedInstanceState.containsKey(STATE_PENDING_CAPTURE_AFTER_OVERLAY)) {
+                pendingCaptureAfterOverlay = savedInstanceState.getBoolean(STATE_PENDING_CAPTURE_AFTER_OVERLAY)
+            }
+        }
         enableEdgeToEdge()
 
         setContent {
@@ -92,6 +98,12 @@ class MainActivity : ComponentActivity() {
                 )
             }
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(STATE_PENDING_MIC_CAPTURE, pendingMicCapture)
+        pendingCaptureAfterOverlay?.let { outState.putBoolean(STATE_PENDING_CAPTURE_AFTER_OVERLAY, it) }
     }
 
     private fun hasOverlayPermission(): Boolean {
@@ -151,8 +163,12 @@ class MainActivity : ComponentActivity() {
                 )
                 overlayPermissionLauncher.launch(intent)
             } catch (e: Exception) {
-                val fallbackIntent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION)
-                overlayPermissionLauncher.launch(fallbackIntent)
+                try {
+                    overlayPermissionLauncher.launch(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION))
+                } catch (e: Exception) {
+                    viewModel.showError("This phone has no screen for \"Display over other apps\", so subtitles can't float over other apps.")
+                    resumePendingCapture()
+                }
             }
         }
     }
@@ -205,5 +221,10 @@ class MainActivity : ComponentActivity() {
         } else {
             viewModel.showError("MediaProjection service unavailable on this device.")
         }
+    }
+
+    private companion object {
+        const val STATE_PENDING_MIC_CAPTURE = "pending_mic_capture"
+        const val STATE_PENDING_CAPTURE_AFTER_OVERLAY = "pending_capture_after_overlay"
     }
 }

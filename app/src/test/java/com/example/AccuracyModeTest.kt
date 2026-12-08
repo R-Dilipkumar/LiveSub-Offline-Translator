@@ -207,6 +207,27 @@ class AccuracyModeTest {
     }
 
     @Test
+    fun speechDetectorThatCrashedIsRemovedButTheModelIsKept() {
+        val manager = startedManager()
+        val dir = installFakeSenseVoice(manager)
+        manager.beginNativeLoad(ModelManager.VAD_DIR)
+        assertNull(manager.removeModelThatCrashedOnLoad { true })
+        assertFalse(manager.vadModelFile().exists())
+        assertTrue(dir.exists())
+    }
+
+    @Test
+    fun noiseRemoverCrashTurnsItOffAndKeepsTheSpeechModel() {
+        val manager = startedManager()
+        val dir = installFakeSenseVoice(manager)
+        manager.beginNativeLoad(ModelManager.DEFAULT_ACCURATE_MODEL_ID)
+        manager.beginDenoiserLoad()
+        assertNull(manager.removeModelThatCrashedOnLoad { true })
+        assertTrue(dir.exists())
+        assertFalse(manager.isDenoiserAllowed())
+    }
+
+    @Test
     fun modelIsKeptWhenTheAppStoppedForAnotherReasonWhileLoading() {
         val manager = startedManager()
         val dir = installFakeSenseVoice(manager)

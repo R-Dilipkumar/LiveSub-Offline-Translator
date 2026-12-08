@@ -232,6 +232,7 @@ class LocalTranslatorEngine(private val context: Context) {
     fun setSourceLanguage(language: SupportedLanguage) {
         if (_sourceLanguage.value != language) {
             _sourceLanguage.value = language
+            languageDetectionGate.reset()
             saveLanguages()
             scope.launch { checkAndPrepareTranslator() }
         }
@@ -240,6 +241,7 @@ class LocalTranslatorEngine(private val context: Context) {
     fun setTargetLanguage(language: SupportedLanguage) {
         if (_targetLanguage.value != language && !language.isAutoDetect) {
             _targetLanguage.value = language
+            languageDetectionGate.reset()
             saveLanguages()
             scope.launch { checkAndPrepareTranslator() }
         }
@@ -251,6 +253,7 @@ class LocalTranslatorEngine(private val context: Context) {
         if (!src.isAutoDetect) {
             _sourceLanguage.value = tgt
             _targetLanguage.value = src
+            languageDetectionGate.reset()
             saveLanguages()
             scope.launch { checkAndPrepareTranslator() }
         }
@@ -327,6 +330,7 @@ class LocalTranslatorEngine(private val context: Context) {
                 val englishDownloaded = if (needsPivot) isModelDownloadedOnDisk(TranslateLanguage.ENGLISH) else true
 
                 _isModelMissing.value = !(srcDownloaded && tgtDownloaded && englishDownloaded)
+                if (!_isModelMissing.value) warmUpTranslator(srcLang.code, tgtLang.code)
             }
         } catch (e: Exception) {
             val error = "Language model check error: ${e.localizedMessage}"
@@ -404,6 +408,18 @@ class LocalTranslatorEngine(private val context: Context) {
                 "Packs come from Google's servers, so the phone must be able to reach them. Tap Download to try again."
         )
         false
+    }
+
+    private fun warmUpTranslator(srcCode: String, tgtCode: String) {
+        scope.launch {
+            try {
+                val startedMs = android.os.SystemClock.elapsedRealtime()
+                getOrCreateTranslator(srcCode, tgtCode)?.translate("Hello")?.await()
+                Log.d(TAG, "Translator ${srcCode}_$tgtCode ready in ${android.os.SystemClock.elapsedRealtime() - startedMs} ms")
+            } catch (e: Exception) {
+                Log.w(TAG, "Could not prepare the ${srcCode}_$tgtCode translator: ${e.message}")
+            }
+        }
     }
 
     fun startLanguagePackDownload(langCode: String) {
@@ -563,7 +579,9 @@ class LocalTranslatorEngine(private val context: Context) {
                     ?.let { TranslateLanguage.fromLanguageTag(it) }
                 if (checked != null) {
                     if (checked != heardCode) Log.d(TAG, "Heard $heardCode, but the text is written in $checked: \"$text\"")
-                    checked.also { languageDetectionGate.remember(it) }
+                    checked.also {
+                        if (it == _targetLanguage.value.code || it in _downloadedLanguages.value) languageDetectionGate.remember(it)
+                    }
                 } else {
                     // Written in another shared script (Latin text heard as Korean): let the
                     // text language detector decide

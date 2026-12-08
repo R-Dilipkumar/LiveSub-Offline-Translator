@@ -68,6 +68,9 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.AnnotatedString
@@ -625,7 +628,9 @@ private fun OverlaySettingsPanel(
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.6f).dp)
             .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.97f))
+            .verticalScroll(rememberScrollState())
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {

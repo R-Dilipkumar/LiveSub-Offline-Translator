@@ -1,5 +1,6 @@
 package com.example.asr
 
+import android.os.SystemClock
 import android.util.Log
 import com.k2fsa.sherpa.onnx.FeatureConfig
 import com.k2fsa.sherpa.onnx.OfflineModelConfig
@@ -142,9 +143,9 @@ class OfflinePhraseRecognizer private constructor(
         // Called from the capture thread, which is interrupted when capture ends: keep waiting
         // for the last pieces anyway (an escaping InterruptedException would crash the app),
         // then restore the interrupt for the caller
-        val deadline = System.currentTimeMillis() + FLUSH_WAIT_MS
+        val deadline = SystemClock.elapsedRealtime() + FLUSH_WAIT_MS
         var interrupted = false
-        while (unfinished.get() > 0 && System.currentTimeMillis() < deadline) {
+        while (unfinished.get() > 0 && SystemClock.elapsedRealtime() < deadline) {
             try {
                 Thread.sleep(20)
             } catch (_: InterruptedException) {
@@ -303,7 +304,7 @@ class OfflinePhraseRecognizer private constructor(
             } catch (_: InterruptedException) {
                 null
             } ?: continue
-            val started = System.currentTimeMillis()
+            val started = SystemClock.elapsedRealtime()
             try {
                 decode(piece.samples, piece.cutMidSpeech)?.let { phrase ->
                     if (piece.epoch == pieceEpoch.get()) {
@@ -317,7 +318,7 @@ class OfflinePhraseRecognizer private constructor(
                 Log.e(TAG, "Recognizing a piece failed", t)
             } finally {
                 // Every piece counts toward the model's speed, also ones with no words in them
-                timing.recordDecode(piece.samples.size / SAMPLE_RATE.toFloat(), (System.currentTimeMillis() - started) / 1000f)
+                timing.recordDecode(piece.samples.size / SAMPLE_RATE.toFloat(), (SystemClock.elapsedRealtime() - started) / 1000f)
                 unfinished.decrementAndGet()
             }
         }
@@ -367,7 +368,7 @@ class OfflinePhraseRecognizer private constructor(
     /** Runs on the recognizer thread. */
     private fun decode(samples: FloatArray, cutMidSpeech: Boolean): Phrase? {
         if (samples.size < MIN_PHRASE_SAMPLES) return null
-        val started = System.currentTimeMillis()
+        val started = SystemClock.elapsedRealtime()
         val stream = recognizer.createStream()
         try {
             stream.acceptWaveform(samples, SAMPLE_RATE)
@@ -379,7 +380,7 @@ class OfflinePhraseRecognizer private constructor(
             val text = if (family == OfflineFamily.WHISPER) removeSoundLabels(decoded) else decoded
             val language = normalizeLanguageTag(result.lang)
             val isSpeech = isSpeechResult(text, result.event)
-            val elapsedMs = System.currentTimeMillis() - started
+            val elapsedMs = SystemClock.elapsedRealtime() - started
             Log.d(TAG, "Phrase (${"%.1f".format(durationSec)} s audio${if (cutMidSpeech) ", cut" else ""}, $elapsedMs ms, " +
                 "lang=$language event=${result.event}): $text")
             if (text.isEmpty()) return null
@@ -464,11 +465,17 @@ class OfflinePhraseRecognizer private constructor(
          * [languageHint] locks SenseVoice/Whisper to one spoken language (two-letter code);
          * null lets them detect it.
          */
-        fun create(model: AsrModelConfig, files: ModelManager.ResolvedModelFiles, languageHint: String?): OfflinePhraseRecognizer {
+        fun create(
+            model: AsrModelConfig,
+            files: ModelManager.ResolvedModelFiles,
+            languageHint: String?,
+            guardVadLoad: (() -> Vad) -> Vad = { it() },
+            guardModelLoad: (() -> OfflineRecognizer) -> OfflineRecognizer = { it() }
+        ): OfflinePhraseRecognizer {
             val family = model.offlineFamily ?: error("${model.id} is not an Accuracy-mode model")
             val vadFile = files.vadFile ?: error("Speech detector is not installed")
 
-            val vad = Vad(
+            val vad = guardVadLoad { Vad(
                 config = VadModelConfig(
                     sileroVadModelConfig = SileroVadModelConfig(
                         model = vadFile.absolutePath,
@@ -482,7 +489,7 @@ class OfflinePhraseRecognizer private constructor(
                     numThreads = 1,
                     provider = "cpu"
                 )
-            )
+            ) }
 
             // Moonshine and Whisper split characters into byte pieces; the safe token list keeps
             // those from crashing the library (see JniSafeTokens)
@@ -536,13 +543,15 @@ class OfflinePhraseRecognizer private constructor(
             }
 
             val recognizer = try {
-                OfflineRecognizer(
-                    config = OfflineRecognizerConfig(
-                        featConfig = FeatureConfig(sampleRate = SAMPLE_RATE, featureDim = 80),
-                        modelConfig = modelConfig,
-                        decodingMethod = "greedy_search"
+                guardModelLoad {
+                    OfflineRecognizer(
+                        config = OfflineRecognizerConfig(
+                            featConfig = FeatureConfig(sampleRate = SAMPLE_RATE, featureDim = 80),
+                            modelConfig = modelConfig,
+                            decodingMethod = "greedy_search"
+                        )
                     )
-                )
+                }
             } catch (t: Throwable) {
                 vad.release()
                 throw t

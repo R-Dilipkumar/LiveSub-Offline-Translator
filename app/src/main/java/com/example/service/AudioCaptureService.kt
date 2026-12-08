@@ -303,6 +303,10 @@ class AudioCaptureService : Service() {
             ACTION_START_INTERNAL_CAPTURE -> {
                 // Android 14 requirement: Promote to foreground service of type MEDIA_PROJECTION FIRST
                 startForegroundWithMediaProjection()
+                if (isCapturing) {
+                    Log.w(TAG, "Start ignored: a capture is already running")
+                    return START_STICKY
+                }
 
                 val resultCode = intent.getIntExtra(EXTRA_RESULT_CODE, android.app.Activity.RESULT_OK)
                 val resultData: Intent? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -366,6 +370,10 @@ class AudioCaptureService : Service() {
                 // BUG 6 FIX: Use FOREGROUND_SERVICE_TYPE_MICROPHONE for mic capture,
                 // NOT FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION (throws SecurityException on Android 14+)
                 startForegroundForMic()
+                if (isCapturing) {
+                    Log.w(TAG, "Start ignored: a capture is already running")
+                    return START_STICKY
+                }
                 startMicrophoneCapture()
             }
         }
@@ -932,11 +940,11 @@ class AudioCaptureService : Service() {
         if (!modelManager.isDenoiserInstalled()) return null
         return try {
             // A crash while loading turns noise removal off on the next start (see ModelManager)
-            modelManager.beginNativeLoad(ModelManager.DENOISER_DIR)
+            modelManager.beginDenoiserLoad()
             try {
                 NoiseReducer.loadGtcrn(modelManager.denoiserModelFile())
             } finally {
-                modelManager.endNativeLoad()
+                modelManager.endDenoiserLoad()
             }.also { Log.i(TAG, "Noise removal on (${noiseReductionLevel.label})") }
         } catch (t: Throwable) {
             Log.e(TAG, "Could not load the noise remover; starting without it", t)

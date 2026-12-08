@@ -61,6 +61,7 @@ class MediaProjectionTrampolineActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (savedInstanceState != null) return
 
         // Phone-audio capture also needs the record-audio permission. The app asks for it on
         // Start; without it the capture could not start, so send the user there instead.

@@ -195,7 +195,7 @@ object SubtitleLayout {
         val tokens = mutableListOf<String>()
         val current = StringBuilder()
         for (c in text) {
-            val startsNew = current.isNotEmpty() && !c.isWhitespace() && (
+            val startsNew = current.isNotEmpty() && !c.isWhitespace() && !isCombiningMark(c) && (
                 current.last().isWhitespace() ||
                     isCjkLetter(c) ||
                     (isCjkLetter(current.last()) && c.isLetterOrDigit())
@@ -208,6 +208,11 @@ object SubtitleLayout {
         }
         if (current.isNotEmpty()) tokens.add(current.toString())
         return tokens
+    }
+
+    private fun isCombiningMark(c: Char): Boolean = when (Character.getType(c).toByte()) {
+        Character.NON_SPACING_MARK, Character.COMBINING_SPACING_MARK, Character.ENCLOSING_MARK -> true
+        else -> false
     }
 
     /**

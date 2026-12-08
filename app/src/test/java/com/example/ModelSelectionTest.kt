@@ -158,4 +158,14 @@ class ModelSelectionTest {
         val manager = ModelManager(context)
         assertEquals(ModelManager.DEFAULT_MODEL_ID, manager.selectedModel.value.id)
     }
+
+    @Test
+    fun unfinishedVoskImportIsCleanedUpOnStart() {
+        val leftover = File(context.filesDir, "vosk_models/vosk_unfinished.tmp").apply { mkdirs() }
+        File(leftover, "final.mdl").writeBytes(ByteArray(10))
+        val copiedZip = File(context.cacheDir, "vosk_unfinished.zip").apply { writeBytes(ByteArray(10)) }
+        VoskModelStore(context)
+        assertFalse(leftover.exists())
+        assertFalse(copiedZip.exists())
+    }
 }

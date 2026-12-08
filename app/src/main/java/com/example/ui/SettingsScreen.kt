@@ -111,7 +111,9 @@ private fun UserSettings(
             ChoiceSetting(
                 title = "Background noise removal",
                 subtitle = "Cleans crowd, street and other background sound out of the audio before speech is recognized. " +
-                    "Strong removes the most, but can blur soft words. Default: Normal",
+                    "Strong removes the most, but can blur soft words. Default: Normal" +
+                    if (viewModel.modelManager.isDenoiserAllowed()) "" else
+                        "\nOff on this phone until the next app update: loading it crashed LiveSub.",
                 options = NoiseReduction.entries.map { it.code to it.label },
                 selected = NoiseReduction.fromCode(settings.noiseReduction).code,
                 tagPrefix = "chip_noise_reduction_"
