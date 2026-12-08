@@ -33,7 +33,7 @@ class VoskModelStore(private val context: Context) {
     val error: StateFlow<String?> = _error.asStateFlow()
 
     init {
-        removeModelThatCrashedOnLoad()
+        switchOffModelThatCrashedOnLoad()
         refresh()
     }
 
@@ -46,13 +46,16 @@ class VoskModelStore(private val context: Context) {
         }
     }
 
-    private fun removeModelThatCrashedOnLoad() {
+    private fun switchOffModelThatCrashedOnLoad() {
         val crashedId = prefs.getString(KEY_LOADING_ID, null) ?: return
-        Log.e("VoskModelStore", "Loading Vosk model $crashedId crashed the app last time; removing it")
-        File(root, crashedId).deleteRecursively()
-        prefs.edit().remove(KEY_LOADING_ID).remove("name_$crashedId").commit()
+        prefs.edit().remove(KEY_LOADING_ID).commit()
+        if (ProcessExit.lastExitWasNativeCrash(context) == false) {
+            Log.w("VoskModelStore", "The app stopped while loading Vosk model $crashedId, but not from a crash in native code; keeping it")
+            return
+        }
+        Log.e("VoskModelStore", "Loading Vosk model $crashedId crashed the app last time; switching it off")
         if (_selectedId.value == crashedId) select(null)
-        _error.value = "The imported Vosk model could not be loaded, so it was removed."
+        _error.value = "The imported Vosk model crashed the app while loading, so it was switched off. Delete it here if you don't need it."
     }
 
     fun refresh() {

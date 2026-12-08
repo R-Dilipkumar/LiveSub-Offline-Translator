@@ -8,6 +8,7 @@ import com.example.service.NotificationHelper
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -415,6 +416,7 @@ class ModelManager(private val context: Context) {
         private const val KEY_LOADING_MODEL_ID = "loading_model_id"
         // App version whose noise remover crashed on load; it stays off until the app is updated
         private const val KEY_DENOISER_CRASHED_VERSION = "denoiser_crashed_version"
+        private const val KEY_LOAD_STRIKES = "load_strikes"
 
         // A model is unpacked into models/<id><STAGING_SUFFIX>/ and moved into place only when complete
         const val STAGING_SUFFIX = ".installing"
@@ -497,11 +499,13 @@ class ModelManager(private val context: Context) {
     @Volatile private var legacyMigrationDone = false
     private val migrationLock = Any()
 
+    private val modelThatCrashedAtStart: AsrModelConfig? = removeModelThatCrashedOnLoad()
+
     init {
         scope.launch {
             migrateLegacyFlatInstall()
             cleanupOrphanedTempFiles()
-            val damagedModel = removeModelThatCrashedOnLoad()
+            val damagedModel = modelThatCrashedAtStart
             val ready = refreshReadyModels()
             // Free space taken by files of earlier installs that are never loaded
             availableModels.filter { it.id in ready }.forEach { pruneUnusedFiles(it) }
@@ -526,16 +530,41 @@ class ModelManager(private val context: Context) {
 
     /** Call after the native load returned, whether it worked or threw. */
     fun endNativeLoad() {
-        prefs.edit().remove(KEY_LOADING_MODEL_ID).commit()
+        prefs.edit().remove(KEY_LOADING_MODEL_ID).remove(KEY_LOAD_STRIKES).commit()
+    }
+
+    private fun loadCrashedNatively(modelId: String, lastExitWasNativeCrash: Boolean?): Boolean {
+        if (lastExitWasNativeCrash != null) {
+            prefs.edit().remove(KEY_LOAD_STRIKES).commit()
+            return lastExitWasNativeCrash
+        }
+        val previous = prefs.getString(KEY_LOAD_STRIKES, null)
+        val strikes = if (previous?.substringBeforeLast(':') == modelId) {
+            (previous.substringAfterLast(':').toIntOrNull() ?: 0) + 1
+        } else {
+            1
+        }
+        if (strikes >= 2) {
+            prefs.edit().remove(KEY_LOAD_STRIKES).commit()
+            return true
+        }
+        prefs.edit().putString(KEY_LOAD_STRIKES, "$modelId:$strikes").commit()
+        return false
     }
 
     private fun damagedModelMessage(model: AsrModelConfig) =
         "${model.name} could not be loaded (its files were damaged), so it was removed. Download it again in Models."
 
     /** Removes the model whose load crashed the app last time, if any. Returns it. */
-    internal fun removeModelThatCrashedOnLoad(): AsrModelConfig? {
+    internal fun removeModelThatCrashedOnLoad(
+        lastExitWasNativeCrash: () -> Boolean? = { ProcessExit.lastExitWasNativeCrash(context) }
+    ): AsrModelConfig? {
         val crashedId = prefs.getString(KEY_LOADING_MODEL_ID, null) ?: return null
         prefs.edit().remove(KEY_LOADING_MODEL_ID).commit()
+        if (!loadCrashedNatively(crashedId, lastExitWasNativeCrash())) {
+            Log.w(TAG, "The app stopped while loading $crashedId, but not from a crash in native code; keeping it")
+            return null
+        }
         if (crashedId == DENOISER_DIR) {
             // The file was checked against its checksum, so downloading it again would crash
             // again: noise removal stays off until the app is updated
@@ -921,6 +950,8 @@ class ModelManager(private val context: Context) {
      * Downloads and installs [model] into its own folder, models/<model id>/, with byte-level
      * progress reporting. Files in the archive that the app never loads are deleted afterwards.
      */
+    fun downloadModelInBackground(model: AsrModelConfig): Job = scope.launch { downloadModel(model) }
+
     suspend fun downloadModel(model: AsrModelConfig = _selectedModel.value) = withContext(Dispatchers.IO) {
         synchronized(this@ModelManager) {
             if (_activeDownloadId.value != null) {

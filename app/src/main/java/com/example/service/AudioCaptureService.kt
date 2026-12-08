@@ -638,6 +638,11 @@ class AudioCaptureService : Service() {
                 Log.w(TAG, "Could not read settings before engine start: ${e.message}")
             }
 
+            if (pendingDrains.get() > 0) Log.i(TAG, "Start: waiting for the previous capture to finish its last speech")
+            while (pendingDrains.get() > 0 && isActive) {
+                delay(50)
+            }
+
             // Accuracy-mode models can be locked to the chosen spoken language
             speechEngine.spokenLanguageHint = translatorEngine.sourceLanguage.value.takeUnless { it.isAutoDetect }?.code
 

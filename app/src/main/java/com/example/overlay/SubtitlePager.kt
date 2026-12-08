@@ -54,8 +54,7 @@ class SubtitlePager(
         }
         if (utteranceId == lastUtteranceId) return // already shown and dropped
 
-        // A newer utterance means the previous one is finished even if its final never came
-        queue.lastOrNull()?.isFinal = true
+        if (queue.lastOrNull()?.isFinal == false) queue.removeLast()
         queue.addLast(Utterance(utteranceId, trimmed, isFinal))
         lastUtteranceId = utteranceId
         if (queue.size == 1) {

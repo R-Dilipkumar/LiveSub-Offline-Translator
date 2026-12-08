@@ -6,6 +6,7 @@ import com.example.asr.SpeechRecognizerEngine
 import com.example.translate.LanguageDetectionGate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -104,6 +105,16 @@ class SentenceAndNoiseTest {
         assertEquals("Hello", filter.filter("Hello", learn = true))
         // A word repeated twice is still speech
         assertEquals("そうそうそうそう", filter.filter("そうそうそうそう", learn = true))
+    }
+
+    @Test
+    fun japaneseOneWordRepliesAreKept() {
+        val filter = NoiseTextFilter()
+        assertNotNull(filter.filter("ええ。", learn = true))
+        assertNotNull(filter.filter("ああ。", learn = true))
+        assertNotNull(filter.filter("おう", learn = true))
+        assertNull(filter.filter("えっ", learn = true))
+        assertNull(filter.filter("あ", learn = true))
     }
 
     @Test

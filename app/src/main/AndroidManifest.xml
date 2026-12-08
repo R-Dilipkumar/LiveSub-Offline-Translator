@@ -38,6 +38,7 @@
             android:name=".service.MediaProjectionTrampolineActivity"
             android:exported="false"
             android:theme="@style/Theme.Transparent"
+            android:taskAffinity=""
             android:excludeFromRecents="true" />
 
         <service

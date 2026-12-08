@@ -112,4 +112,14 @@ class SubtitlePagerTest {
         assertEquals("Hi my friend", frame.text)
         assertNull(frame.nextCheckAtMs)
     }
+
+    @Test
+    fun aDraftWhoseSentenceNeverArrivedIsNotShownAsACard() {
+        val pager = SubtitlePager()
+        pager.submit(1, "First.", isFinal = true, nowMs = 0)
+        pager.submit(2, "Half a sen", isFinal = false, nowMs = 100)
+        pager.submit(3, "Next sentence.", isFinal = true, nowMs = 200)
+        assertEquals("First.", pager.display(200, paginate).text)
+        assertEquals("Next sentence.", pager.display(5_000, paginate).text)
+    }
 }

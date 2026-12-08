@@ -102,7 +102,7 @@ All models come from the official [Sherpa-ONNX model release](https://github.com
 
 About-1-second models also download the Silero speech detector (under 1 MB).
 
-**Your own Vosk model.** Any [Vosk model](https://alphacephei.com/vosk/models) can be imported from a ZIP on the phone: **Models → Vosk models → Import Vosk ZIP model**. Download the ZIP in a browser first; the import itself stays on the phone. This covers languages the list above doesn't, such as Persian. Pick a small model; the big ones are built for servers and need gigabytes of memory. A Vosk model only hears its own language, and it ignores the latency setting. The Vosk engine adds about 11 MB to the app. If an imported model crashes while loading, LiveSub removes it on the next start. Vosk models carry their own licenses (most are Apache-2.0), listed on the Vosk page.
+**Your own Vosk model.** Any [Vosk model](https://alphacephei.com/vosk/models) can be imported from a ZIP on the phone: **Models → Vosk models → Import Vosk ZIP model**. Download the ZIP in a browser first; the import itself stays on the phone. This covers languages the list above doesn't, such as Persian. Pick a small model; the big ones are built for servers and need gigabytes of memory. A Vosk model only hears its own language, and it ignores the latency setting. The Vosk engine adds about 11 MB to the app. If an imported model crashes the app while loading, LiveSub switches it off on the next start and keeps its files, so you can delete it or try it again. Vosk models carry their own licenses (most are Apache-2.0), listed on the Vosk page.
 
 | License | Models |
 |---|---|

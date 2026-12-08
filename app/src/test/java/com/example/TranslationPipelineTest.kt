@@ -45,6 +45,36 @@ class TranslationPipelineTest {
     // ---- Translation queue ordering ----
 
     @Test
+    fun aCancelledTranslationTaskDoesNotStopTheQueue() = runTest {
+        val emitted = mutableListOf<TranslationResult>()
+        val queue = TranslationQueue(
+            scope = queueScope(),
+            process = { request ->
+                if (request.utteranceId == 1L) throw kotlinx.coroutines.CancellationException("Task was cancelled")
+                fakeResult(request)
+            },
+            emit = { emitted += it }
+        )
+
+        queue.submit(TranslationRequest("first", isFinal = true, utteranceId = 1))
+        queue.submit(TranslationRequest("second", isFinal = true, utteranceId = 2))
+        advanceUntilIdle()
+
+        assertEquals(listOf("F2:second"), emitted.map { it.label() })
+    }
+
+    @Test
+    fun aCancelledTranslateCallFallsBackInsteadOfStopping() = runTest {
+        val (text, status) = translateWithFallback(
+            timeoutMs = 1_000,
+            translate = { throw kotlinx.coroutines.CancellationException("Task was cancelled") },
+            fallback = { "offline" }
+        )
+        assertEquals("offline", text)
+        assertEquals(TranslationStatus.OFFLINE_FALLBACK, status)
+    }
+
+    @Test
     fun slowPartialFinishingAfterItsFinalIsDropped() = runTest {
         val emitted = mutableListOf<TranslationResult>()
         val queue = TranslationQueue(

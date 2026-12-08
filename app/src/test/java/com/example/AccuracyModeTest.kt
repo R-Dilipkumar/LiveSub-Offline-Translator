@@ -199,11 +199,33 @@ class AccuracyModeTest {
         val dir = installFakeSenseVoice(manager)
         // The app died inside the native load: the marker was never cleared
         manager.beginNativeLoad(ModelManager.DEFAULT_ACCURATE_MODEL_ID)
-        manager.removeModelThatCrashedOnLoad()
+        manager.removeModelThatCrashedOnLoad { true }
         assertFalse(dir.exists())
         assertFalse(manager.checkModelFilesOnDisk(manager.model(ModelManager.DEFAULT_ACCURATE_MODEL_ID)))
         // Only once: the marker is gone
         assertNull(manager.removeModelThatCrashedOnLoad())
+    }
+
+    @Test
+    fun modelIsKeptWhenTheAppStoppedForAnotherReasonWhileLoading() {
+        val manager = startedManager()
+        val dir = installFakeSenseVoice(manager)
+        manager.beginNativeLoad(ModelManager.DEFAULT_ACCURATE_MODEL_ID)
+        assertNull(manager.removeModelThatCrashedOnLoad { false })
+        assertTrue(dir.exists())
+        assertTrue(manager.checkModelFilesOnDisk(manager.model(ModelManager.DEFAULT_ACCURATE_MODEL_ID)))
+    }
+
+    @Test
+    fun withoutAnExitReasonAModelIsRemovedOnlyAfterTwoStoppedLoads() {
+        val manager = startedManager()
+        val dir = installFakeSenseVoice(manager)
+        manager.beginNativeLoad(ModelManager.DEFAULT_ACCURATE_MODEL_ID)
+        assertNull(manager.removeModelThatCrashedOnLoad { null })
+        assertTrue(dir.exists())
+        manager.beginNativeLoad(ModelManager.DEFAULT_ACCURATE_MODEL_ID)
+        assertEquals(ModelManager.DEFAULT_ACCURATE_MODEL_ID, manager.removeModelThatCrashedOnLoad { null }?.id)
+        assertFalse(dir.exists())
     }
 
     @Test

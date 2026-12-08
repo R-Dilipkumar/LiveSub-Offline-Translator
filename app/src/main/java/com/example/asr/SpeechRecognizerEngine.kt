@@ -204,6 +204,7 @@ class SpeechRecognizerEngine(
         // If audio keeps flowing but the recognizer produces no new text and no endpoint for
         // this long, the watchdog commits whatever is pending and resets the stream.
         const val ANTI_FREEZE_TIMEOUT_MS = 8_000L
+        private const val STOP_TAIL_PADDING_SAMPLES = 8_000
 
         fun buildEndpointConfig(
             silenceEndpointDelay: Float,
@@ -264,6 +265,10 @@ class SpeechRecognizerEngine(
 
     /** Called by the capture service right before it starts feeding audio. */
     fun beginCapture() {
+        synchronized(recognizerLock) {
+            noiseTextFilter.reset()
+            audioFeedingStarted = false
+        }
         slowModelWatch.reset()
         _isFallingBehind.value = false
         activeCaptureSessions.incrementAndGet()
@@ -321,12 +326,23 @@ class SpeechRecognizerEngine(
                             throw t
                         }
                     }
-                    synchronized(recognizerLock) {
-                        releaseRecognizersLocked()
-                        voskModel = loaded
-                        voskRecognizer = recognizer
-                        loadedConfig = wantedVosk
-                        resetUtteranceState()
+                    val swapped = synchronized(recognizerLock) {
+                        if (captureStartedWithRecognizerLocked()) {
+                            false
+                        } else {
+                            releaseRecognizersLocked()
+                            voskModel = loaded
+                            voskRecognizer = recognizer
+                            loadedConfig = wantedVosk
+                            resetUtteranceState()
+                            true
+                        }
+                    }
+                    if (!swapped) {
+                        recognizer.close()
+                        loaded.close()
+                        Log.d(TAG, "Capture started during the load: keeping the running recognizer until the next Start")
+                        return@withLock true
                     }
                     _engineState.value = RecognizerState.Ready
                     Log.i(TAG, "Vosk recognizer ready: " + selectedVosk.name)
@@ -370,11 +386,21 @@ class SpeechRecognizerEngine(
                     val phraseRecognizer = loadNative(resolved.modelId) {
                         OfflinePhraseRecognizer.create(resolved.model, resolved.files, wanted.languageHint)
                     }
-                    synchronized(recognizerLock) {
-                        releaseRecognizersLocked()
-                        offlineRecognizer = phraseRecognizer
-                        loadedConfig = wanted
-                        resetUtteranceState()
+                    val swapped = synchronized(recognizerLock) {
+                        if (captureStartedWithRecognizerLocked()) {
+                            false
+                        } else {
+                            releaseRecognizersLocked()
+                            offlineRecognizer = phraseRecognizer
+                            loadedConfig = wanted
+                            resetUtteranceState()
+                            true
+                        }
+                    }
+                    if (!swapped) {
+                        phraseRecognizer.release()
+                        Log.d(TAG, "Capture started during the load: keeping the running recognizer until the next Start")
+                        return@withLock true
                     }
                     _engineState.value = RecognizerState.Ready
                     Log.i(TAG, "Accuracy-mode recognizer ready: model=${resolved.modelId} language=${wanted.languageHint ?: "auto"}")
@@ -413,12 +439,23 @@ class SpeechRecognizerEngine(
                 val recognizer = loadNative(resolved.modelId) { OnlineRecognizer(config = recognizerConfig) }
                 val stream = recognizer.createStream()
 
-                synchronized(recognizerLock) {
-                    releaseRecognizersLocked()
-                    onlineRecognizer = recognizer
-                    onlineStream = stream
-                    loadedConfig = wanted
-                    resetUtteranceState()
+                val swapped = synchronized(recognizerLock) {
+                    if (captureStartedWithRecognizerLocked()) {
+                        false
+                    } else {
+                        releaseRecognizersLocked()
+                        onlineRecognizer = recognizer
+                        onlineStream = stream
+                        loadedConfig = wanted
+                        resetUtteranceState()
+                        true
+                    }
+                }
+                if (!swapped) {
+                    stream.release()
+                    recognizer.release()
+                    Log.d(TAG, "Capture started during the load: keeping the running recognizer until the next Start")
+                    return@withLock true
                 }
                 _engineState.value = RecognizerState.Ready
                 Log.i(TAG, "Sherpa-ONNX recognizer ready: model=${resolved.modelId} type='${resolved.modelType}' " +
@@ -882,18 +919,21 @@ class SpeechRecognizerEngine(
             }
             val recognizer = onlineRecognizer
             val stream = onlineStream
+            if (recognizer != null && stream != null) {
+                decodeRemainingAudio(recognizer, stream)?.let { currentRawDraft = it }
+            }
             val current = currentRawDraft.trim()
             if (current.isNotEmpty()) {
                 val epochId = currentUtteranceId
                 handleFinishedText(current, epochId, System.currentTimeMillis())
                 _partialTextFlow.value = ""
-                if (recognizer != null && stream != null) {
-                    try {
-                        finishUtterance(recognizer, stream, System.currentTimeMillis())
-                    } catch (_: Exception) {}
-                } else {
-                    currentUtteranceId = utteranceEpochCounter.incrementAndGet()
-                }
+            }
+            if (recognizer != null && stream != null) {
+                try {
+                    finishUtterance(recognizer, stream, System.currentTimeMillis())
+                } catch (_: Exception) {}
+            } else if (current.isNotEmpty()) {
+                currentUtteranceId = utteranceEpochCounter.incrementAndGet()
             }
             // Don't leave the last pieces waiting when capture stops
             sentenceAssembler.flush()?.let { emitFinalUtterance(it.text, it.utteranceId) }
@@ -909,6 +949,25 @@ class SpeechRecognizerEngine(
             pcmChunkAccumulator.clear()
         }
     }
+
+    private fun decodeRemainingAudio(recognizer: OnlineRecognizer, stream: OnlineStream): String? = try {
+        val leftover = synchronized(pcmChunkAccumulator) {
+            FloatArray(pcmChunkAccumulator.size) { pcmChunkAccumulator.removeFirst() }
+        }
+        if (leftover.isNotEmpty()) stream.acceptWaveform(leftover, 16000)
+        stream.acceptWaveform(FloatArray(STOP_TAIL_PADDING_SAMPLES), 16000)
+        stream.inputFinished()
+        while (recognizer.isReady(stream)) {
+            recognizer.decode(stream)
+        }
+        recognizer.getResult(stream).text.trim().takeIf { SpeechValidator.isGenuineSpeech(it) }
+    } catch (t: Throwable) {
+        Log.w(TAG, "Could not decode the audio left at Stop: ${t.message}")
+        null
+    }
+
+    private fun captureStartedWithRecognizerLocked(): Boolean =
+        isCapturing && ((onlineRecognizer != null && onlineStream != null) || offlineRecognizer != null || voskRecognizer != null)
 
     fun release() {
         synchronized(recognizerLock) {

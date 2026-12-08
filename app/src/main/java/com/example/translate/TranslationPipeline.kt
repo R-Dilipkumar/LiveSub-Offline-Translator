@@ -4,6 +4,8 @@ import com.example.text.WritingSystem
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.atomic.AtomicLong
@@ -66,7 +68,8 @@ class TranslationQueue(
                     val result = try {
                         process(request)
                     } catch (e: CancellationException) {
-                        throw e
+                        currentCoroutineContext().ensureActive()
+                        null
                     } catch (e: Exception) {
                         // process() logs its own failures; one bad request must not stop the queue.
                         null
@@ -124,7 +127,8 @@ suspend fun translateWithFallback(
     val translated = try {
         withTimeoutOrNull(timeoutMs) { translate() }
     } catch (e: CancellationException) {
-        throw e
+        currentCoroutineContext().ensureActive()
+        null
     } catch (e: Exception) {
         null
     }

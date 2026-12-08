@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class AudioTranslatorViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -286,7 +287,7 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
             return
         }
         viewModelScope.launch {
-            modelManager.downloadModel(model)
+            modelManager.downloadModelInBackground(model).join()
             // Load it now if it is the selected model
             initializeSpeechRecognizer()
         }
@@ -295,7 +296,7 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
     fun deleteAsrModel(model: AsrModelConfig) {
         viewModelScope.launch {
             modelManager.deleteModel(model)
-            speechEngine.onModelDeleted(model.id)
+            withContext(Dispatchers.IO) { speechEngine.onModelDeleted(model.id) }
             // deleteModel may have switched the selection to another installed model
             initializeSpeechRecognizer()
         }

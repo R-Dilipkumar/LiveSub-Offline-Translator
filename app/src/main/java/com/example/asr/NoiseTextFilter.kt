@@ -90,7 +90,10 @@ class NoiseTextFilter(
         fun isFillerOnly(text: String): Boolean {
             val letters = text.filter { it.isLetterOrDigit() || it == 'ー' }
             if (letters.isEmpty()) return true
-            if (letters.all { it in CHINESE_FILLERS || it in JAPANESE_FILLERS }) return true
+            if (letters.all { it in CHINESE_FILLERS }) return true
+            if (letters.all { it in CHINESE_FILLERS || it in JAPANESE_FILLERS } &&
+                (letters.length == 1 || letters.any { it == 'ー' || it == 'っ' })
+            ) return true
             val words = text.lowercase().split(Regex("[^\\p{L}\\p{N}]+")).filter { it.isNotEmpty() }
             return words.isNotEmpty() && words.all { it in LATIN_FILLERS }
         }

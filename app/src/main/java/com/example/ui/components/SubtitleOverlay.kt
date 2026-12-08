@@ -846,7 +846,7 @@ internal fun updateRollLines(
     val newest = lines.lastOrNull()
     // An older utterance that is no longer on the list: too late to show
     if (newest != null && utteranceId in 1 until newest.id) return lines
-    return (lines + RollLine(utteranceId, text, isFinal)).takeLast(limit.coerceAtLeast(1))
+    return (lines.filter { it.isFinal } + RollLine(utteranceId, text, isFinal)).takeLast(limit.coerceAtLeast(1))
 }
 
 /**

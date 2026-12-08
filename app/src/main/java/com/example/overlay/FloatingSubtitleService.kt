@@ -1,5 +1,6 @@
 package com.example.overlay
 
+import android.app.AppOpsManager
 import android.app.Service
 import android.content.Context
 import android.content.Intent
@@ -7,6 +8,7 @@ import android.content.res.Configuration
 import android.graphics.PixelFormat
 import android.os.Build
 import android.os.IBinder
+import android.os.Process
 import android.provider.Settings
 import android.view.Gravity
 import android.view.View
@@ -133,24 +135,31 @@ class FloatingSubtitleService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val action = intent?.action ?: ACTION_START_OVERLAY
-
-        when (action) {
-            ACTION_STOP_OVERLAY -> {
-                removeOverlay()
-                stopSelf()
-                return START_NOT_STICKY
-            }
+        when (intent?.action) {
             ACTION_START_OVERLAY -> {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(this)) {
+                if (!hasOverlayPermission()) {
                     stopSelf()
                     return START_NOT_STICKY
                 }
                 showOverlay()
             }
+            else -> {
+                removeOverlay()
+                stopSelf()
+            }
         }
 
-        return START_STICKY
+        return START_NOT_STICKY
+    }
+
+    private fun hasOverlayPermission(): Boolean {
+        if (Settings.canDrawOverlays(this)) return true
+        val appOps = getSystemService(AppOpsManager::class.java) ?: return false
+        return appOps.unsafeCheckOpNoThrow(
+            AppOpsManager.OPSTR_SYSTEM_ALERT_WINDOW,
+            Process.myUid(),
+            packageName
+        ) == AppOpsManager.MODE_ALLOWED
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {

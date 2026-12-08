@@ -54,6 +54,14 @@ class RollUpLinesTest {
     }
 
     @Test
+    fun aDraftWhoseSentenceNeverArrivedIsDroppedByTheNextLine() {
+        var lines = updateRollLines(emptyList(), 5, "Excuse me.", isFinal = true)
+        lines = updateRollLines(lines, 6, "Half a sen", isFinal = false)
+        lines = updateRollLines(lines, 7, "Where is the station?", isFinal = true)
+        assertEquals(listOf("Excuse me.", "Where is the station?"), lines.map { it.text })
+    }
+
+    @Test
     fun savedStyleCodesMapToStyles() {
         assertEquals(SubtitleStyle.MOVIE, SubtitleStyle.fromCode(0))
         assertEquals(SubtitleStyle.ROLL_UP, SubtitleStyle.fromCode(1))
