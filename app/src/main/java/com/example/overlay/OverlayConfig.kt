@@ -79,6 +79,13 @@ enum class SubtitleAlignment(val code: Int, val label: String) {
 }
 
 /** Most subtitle lines the window can show at once. */
+data class OverlaySubtitle(
+    val originalText: String,
+    val translatedText: String,
+    val isFinal: Boolean,
+    val utteranceId: Long
+)
+
 const val MAX_OVERLAY_LINES = 8
 
 /** Choices for how many past subtitles Roll-up keeps for scrolling back. */

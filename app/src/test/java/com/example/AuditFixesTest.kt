@@ -99,7 +99,8 @@ class AuditFixesTest {
             textShadowRadius = 2.5f,
             styleCode = 0,
             rollUpHistory = 100,
-            alignmentCode = 3
+            alignmentCode = 3,
+            themeName = "OLED_BLACK"
         )
         val saved = repo.settingsFlow.first()
         assertEquals(23f, saved.fontSizeSp, 0.001f)
@@ -112,5 +113,6 @@ class AuditFixesTest {
         assertEquals(0, saved.subtitleStyle)
         assertEquals(100, saved.rollUpHistory)
         assertEquals(3, saved.subtitleAlignment)
+        assertEquals("OLED_BLACK", saved.overlayTheme)
     }
 }

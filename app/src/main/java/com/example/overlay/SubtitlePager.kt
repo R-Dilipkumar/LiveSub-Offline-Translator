@@ -273,6 +273,6 @@ object SubtitleLayout {
         }
     }
 
-    private val SENTENCE_ENDS = setOf('.', '!', '?', '。', '！', '？', '…')
+    private val SENTENCE_ENDS = setOf('.', '!', '?', '。', '！', '？', '…', '।', '॥', '۔', '؟', ';', '։', '။')
     private val CLAUSE_ENDS = setOf(',', ';', ':', '、', '，', '；', '：')
 }

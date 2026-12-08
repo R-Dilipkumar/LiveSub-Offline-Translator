@@ -14,6 +14,7 @@ import android.media.projection.MediaProjectionManager
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
+import android.os.SystemClock
 import android.util.Log
 import com.example.audio.AudioUtils
 import com.example.audio.NoiseReducer
@@ -34,6 +35,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -58,6 +60,8 @@ class AudioCaptureService : Service() {
     private var audioRecord: AudioRecord? = null
     @Volatile private var isCapturing = false
     private var wakeLock: PowerManager.WakeLock? = null
+    private val pendingDrains = java.util.concurrent.atomic.AtomicInteger(0)
+    @Volatile private var stopWhenDrained = false
 
     // Audio Pre-processing: Voice isolation (IIR Biquad 150Hz - 3500Hz) & Noise Gate
     private val voiceIsolationProcessor = VoiceIsolationProcessor()
@@ -153,6 +157,8 @@ class AudioCaptureService : Service() {
         // Stop; collectors tied to one capture were already cancelled by then, so it was lost.
         private val pipelineScope = CoroutineScope(Dispatchers.Default + SupervisorJob())
         private val pipelineStarted = java.util.concurrent.atomic.AtomicBoolean(false)
+        private val audioFeedScope = CoroutineScope(Dispatchers.Default + SupervisorJob())
+        private val speechForwardingDispatcher = Dispatchers.Default.limitedParallelism(1)
 
         /**
          * Starts, once per process, forwarding recognized speech to the translator and saving
@@ -167,21 +173,40 @@ class AudioCaptureService : Service() {
 
             // Partial drafts are throttled (~480 ms) and finals sent at once. The translator
             // queue keeps only the newest partial, so a slow translation never builds a backlog.
-            pipelineScope.launch {
-                var lastPartialDispatchTime = 0L
+            pipelineScope.launch(speechForwardingDispatcher) {
+                var lastPartialSentAtMs = 0L
+                var delayedPartial: Job? = null
+                var delayedPartialId = Long.MIN_VALUE
+                fun sendPartial(partial: com.example.asr.AsrUtteranceEvent.Partial) {
+                    lastPartialSentAtMs = SystemClock.elapsedRealtime()
+                    Log.d(PIPELINE_TAG, "Forwarding throttled partial draft (epoch=${partial.utteranceId}) to translator: \"${partial.text}\"")
+                    translatorEngine.translateText(partial.text, isFinal = false, utteranceId = partial.utteranceId, languageHint = partial.language)
+                }
                 speechEngine.utteranceFlow.collect { event ->
                     // One bad event must not stop this collector: it runs once per process
                     try {
                         when (event) {
                             is com.example.asr.AsrUtteranceEvent.Partial -> {
-                                val now = System.currentTimeMillis()
-                                if (now - lastPartialDispatchTime >= PARTIAL_DEBOUNCE_MS && SpeechValidator.isGenuineSpeech(event.text)) {
-                                    lastPartialDispatchTime = now
-                                    Log.d(PIPELINE_TAG, "Forwarding throttled partial draft (epoch=${event.utteranceId}) to translator: \"${event.text}\"")
-                                    translatorEngine.translateText(event.text, isFinal = false, utteranceId = event.utteranceId, languageHint = event.language)
+                                if (SpeechValidator.isGenuineSpeech(event.text)) {
+                                    delayedPartial?.cancel()
+                                    val waitMs = PARTIAL_DEBOUNCE_MS - (SystemClock.elapsedRealtime() - lastPartialSentAtMs)
+                                    if (waitMs <= 0) {
+                                        sendPartial(event)
+                                    } else {
+                                        delayedPartialId = event.utteranceId
+                                        delayedPartial = launch {
+                                            delay(waitMs)
+                                            try {
+                                                sendPartial(event)
+                                            } catch (e: Exception) {
+                                                Log.e(PIPELINE_TAG, "Could not forward a draft to the translator", e)
+                                            }
+                                        }
+                                    }
                                 }
                             }
                             is com.example.asr.AsrUtteranceEvent.Final -> {
+                                if (delayedPartialId <= event.utteranceId) delayedPartial?.cancel()
                                 if (SpeechValidator.isGenuineSpeech(event.text) && speechEngine.isConfirmedAsrEvent(event.text)) {
                                     Log.d(PIPELINE_TAG, "Forwarding confirmed Final utterance (epoch=${event.utteranceId}) to translator: \"${event.text}\"")
                                     translatorEngine.translateText(event.text, isFinal = true, utteranceId = event.utteranceId, languageHint = event.language)
@@ -272,7 +297,6 @@ class AudioCaptureService : Service() {
             ACTION_STOP_CAPTURE -> {
                 Log.d(TAG, "Stop capture requested via intent")
                 stopCapture()
-                stopSelf()
                 return START_NOT_STICKY
             }
 
@@ -298,7 +322,6 @@ class AudioCaptureService : Service() {
                         "Missing MediaProjection token to capture internal audio."
                     )
                     stopCapture()
-                    stopSelf()
                     return START_NOT_STICKY
                 }
 
@@ -309,7 +332,6 @@ class AudioCaptureService : Service() {
                         "Internal audio playback capture requires Android 10 (API 29) or higher."
                     )
                     stopCapture()
-                    stopSelf()
                     return START_NOT_STICKY
                 }
 
@@ -318,7 +340,6 @@ class AudioCaptureService : Service() {
                     Log.e(TAG, "MediaProjectionManager not available")
                     NotificationHelper.showErrorNotification(this, "Capture Error", "MediaProjection service not available.")
                     stopCapture()
-                    stopSelf()
                     return START_NOT_STICKY
                 }
 
@@ -333,7 +354,6 @@ class AudioCaptureService : Service() {
                     Log.e(TAG, "MediaProjection token denied or null")
                     NotificationHelper.showErrorNotification(this, "Capture Denied", "System denied access to screen/audio capture.")
                     stopCapture()
-                    stopSelf()
                     return START_NOT_STICKY
                 }
 
@@ -439,7 +459,6 @@ class AudioCaptureService : Service() {
                     super.onStop()
                     Log.w(TAG, "MediaProjection session terminated by user or system")
                     stopCapture()
-                    stopSelf()
                 }
             }
             projectionCallback = callback
@@ -591,6 +610,7 @@ class AudioCaptureService : Service() {
         ensurePipeline(this)
 
         isCapturing = true
+        stopWhenDrained = false
         val generation = ++captureGeneration
         captureJob?.cancel()
 
@@ -641,8 +661,7 @@ class AudioCaptureService : Service() {
                 } catch (_: Exception) {}
                 audioRecord = null
                 isCapturing = false
-                stopCapture()
-                stopSelf()
+                mainHandler.post { if (captureGeneration == generation) stopCapture() }
                 return@launch
             }
             _serviceErrorMessage.value = null
@@ -665,7 +684,7 @@ class AudioCaptureService : Service() {
             // Consumer coroutine: pulls audio buffers and feeds to SpeechRecognizerEngine. After
             // Stop it still feeds what was captured before it (the channel is closed then, so it
             // ends there), unless a new capture has started meanwhile.
-            val decodingConsumerJob = serviceScope.launch(Dispatchers.Default) {
+            val decodingConsumerJob = audioFeedScope.launch {
                 for (chunk in audioBufferChannel) {
                     if (!isActive || captureGeneration != generation) break
                     speechEngine.feedAudioSamples(chunk)
@@ -811,6 +830,7 @@ class AudioCaptureService : Service() {
                 }
             }
 
+            pendingDrains.incrementAndGet()
             audioCaptureThread.start()
 
             try {
@@ -834,29 +854,52 @@ class AudioCaptureService : Service() {
                 // (Flushing from the audio thread while the consumer was still feeding let a
                 // chunk in after the flush, into the next capture.) The flush can wait for the
                 // model, so it runs on an IO thread.
-                withContext(NonCancellable + Dispatchers.IO) {
-                    try {
-                        audioCaptureThread.join(AUDIO_THREAD_END_WAIT_MS)
-                    } catch (_: InterruptedException) {
+                try {
+                    withContext(NonCancellable + Dispatchers.IO) {
+                        try {
+                            audioCaptureThread.join(AUDIO_THREAD_END_WAIT_MS)
+                        } catch (_: InterruptedException) {
+                        }
+                        // Normally already closed by the audio thread; closing again does nothing
+                        audioBufferChannel.close()
+                        if (withTimeoutOrNull(DRAIN_WAIT_MS) { decodingConsumerJob.join() } == null) {
+                            Log.w(TAG, "Recognizer still busy with audio from before Stop; skipping the rest")
+                            decodingConsumerJob.cancelAndJoin()
+                        }
+                        // Must not throw out of this cleanup
+                        try {
+                            speechEngine.flushCurrentSegment()
+                        } catch (t: Throwable) {
+                            Log.e(TAG, "Could not flush the last speech", t)
+                        }
+                        speechEngine.endCapture()
+                        if (droppedAudioChunks > 0) {
+                            Log.w(TAG, "Capture ended with $droppedAudioChunks dropped audio chunk(s)")
+                        }
                     }
-                    // Normally already closed by the audio thread; closing again does nothing
-                    audioBufferChannel.close()
-                    if (withTimeoutOrNull(DRAIN_WAIT_MS) { decodingConsumerJob.join() } == null) {
-                        Log.w(TAG, "Recognizer still busy with audio from before Stop; skipping the rest")
-                        decodingConsumerJob.cancelAndJoin()
-                    }
-                    // Must not throw out of this cleanup
-                    try {
-                        speechEngine.flushCurrentSegment()
-                    } catch (t: Throwable) {
-                        Log.e(TAG, "Could not flush the last speech", t)
-                    }
-                    speechEngine.endCapture()
-                    if (droppedAudioChunks > 0) {
-                        Log.w(TAG, "Capture ended with $droppedAudioChunks dropped audio chunk(s)")
-                    }
+                } finally {
+                    pendingDrains.decrementAndGet()
+                    mainHandler.post { onDrainFinished() }
                 }
             }
+        }
+    }
+
+    private fun stopServiceWhenDrained() {
+        if (pendingDrains.get() > 0) {
+            stopWhenDrained = true
+            Log.i(TAG, "Stop: finishing the speech captured before Stop, then stopping the service")
+            return
+        }
+        releaseWakeLock()
+        stopSelf()
+    }
+
+    private fun onDrainFinished() {
+        if (stopWhenDrained && pendingDrains.get() == 0 && !isCapturing) {
+            stopWhenDrained = false
+            releaseWakeLock()
+            stopSelf()
         }
     }
 
@@ -917,9 +960,6 @@ class AudioCaptureService : Service() {
         _liveAudioDb.value = 0f
         _isServiceRunning.value = false
 
-        // Release WakeLock
-        releaseWakeLock()
-
         // The floating window that Start opened closes with every kind of stop: the app's Stop,
         // the notification, the tile, a failed start, or the audio ending by itself. Asked
         // while still a foreground service, so the start is never refused as a background start.
@@ -942,8 +982,10 @@ class AudioCaptureService : Service() {
 
         // BUG 12 FIX: Stop the service so it doesn't linger as an invisible background service.
         // Guard against double-call when invoked from onDestroy() (Android already handles teardown).
-        if (!calledFromDestroy) {
-            stopSelf()
+        if (calledFromDestroy) {
+            releaseWakeLock()
+        } else {
+            stopServiceWhenDrained()
         }
     }
 

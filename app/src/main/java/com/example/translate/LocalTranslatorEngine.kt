@@ -352,38 +352,51 @@ class LocalTranslatorEngine(private val context: Context) {
         val conditions = DownloadConditions.Builder().build()
 
         var lastException: Exception? = null
-        for (attempt in 0 until maxRetries) {
-            try {
-                _downloadingPacks.update { it + (langCode to (20 + attempt * 15)) }
+        try {
+            for (attempt in 0 until maxRetries) {
+                try {
+                    _downloadingPacks.update { it + (langCode to (20 + attempt * 15)) }
 
-                val finished = withTimeoutOrNull(PACK_DOWNLOAD_TIMEOUT_MS) {
-                    mm.download(model, conditions).await()
-                    true
-                } ?: false
-                if (!finished) {
-                    lastException = java.io.IOException("No progress after ${PACK_DOWNLOAD_TIMEOUT_MS / 60_000} minutes")
-                    Log.w(TAG, "Download of $langCode timed out")
-                    break
-                }
+                    val download = mm.download(model, conditions)
+                    val finished = withTimeoutOrNull(PACK_DOWNLOAD_TIMEOUT_MS) {
+                        download.await()
+                        true
+                    } ?: false
+                    if (!finished) {
+                        lastException = java.io.IOException("No progress after ${PACK_DOWNLOAD_TIMEOUT_MS / 60_000} minutes")
+                        Log.w(TAG, "Download of $langCode timed out")
+                        download.addOnSuccessListener {
+                            Log.i(TAG, "The $langCode pack finished downloading after the time limit")
+                            scope.launch {
+                                refreshDownloadedLanguages()
+                                checkAndPrepareTranslator()
+                            }
+                        }
+                        break
+                    }
 
-                _downloadingPacks.update { it + (langCode to 100) }
-                delay(300)
-                _downloadingPacks.update { it - langCode }
+                    _downloadingPacks.update { it + (langCode to 100) }
+                    delay(300)
+                    _downloadingPacks.update { it - langCode }
 
-                refreshDownloadedLanguages()
-                checkAndPrepareTranslator()
-                return@withContext true
-            } catch (e: Exception) {
-                lastException = e
-                Log.w(TAG, "Download attempt ${attempt + 1}/$maxRetries for $langCode failed: ${e.message}")
-                if (attempt < maxRetries - 1) {
-                    delay(1500L * (attempt + 1)) // exponential backoff: 1.5s, 3s, ...
+                    refreshDownloadedLanguages()
+                    checkAndPrepareTranslator()
+                    return@withContext true
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    lastException = e
+                    Log.w(TAG, "Download attempt ${attempt + 1}/$maxRetries for $langCode failed: ${e.message}")
+                    if (attempt < maxRetries - 1) {
+                        delay(1500L * (attempt + 1)) // exponential backoff: 1.5s, 3s, ...
+                    }
                 }
             }
+        } finally {
+            _downloadingPacks.update { it - langCode }
         }
 
         Log.e(TAG, "Download failed for $langCode", lastException)
-        _downloadingPacks.update { it - langCode }
         NotificationHelper.showErrorNotification(
             context,
             "Language pack not downloaded",
@@ -391,6 +404,10 @@ class LocalTranslatorEngine(private val context: Context) {
                 "Packs come from Google's servers, so the phone must be able to reach them. Tap Download to try again."
         )
         false
+    }
+
+    fun startLanguagePackDownload(langCode: String) {
+        scope.launch { downloadSingleLanguagePack(langCode) }
     }
 
     /**

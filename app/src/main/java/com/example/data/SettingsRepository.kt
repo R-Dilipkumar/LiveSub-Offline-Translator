@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -50,6 +51,7 @@ data class AppSettings(
     val showOriginalSpeech: Boolean = true,
     val subtitleStyle: Int = 1, // SubtitleStyle code: 0 movie cards, 1 roll-up, 2 live
     val subtitleAlignment: Int = 0,
+    val overlayTheme: String = "",
     val isAutoOverlayEnabled: Boolean = true, // open the floating subtitles when capture starts
     val overlayWidthDp: Int = 0, // floating window width set by resizing; 0 = automatic
 
@@ -97,6 +99,7 @@ class SettingsRepository(context: Context) {
         val KEY_TEXT_OUTLINE_SHADOW = booleanPreferencesKey("pref_text_outline_shadow")
         val KEY_TEXT_SHADOW_RADIUS = floatPreferencesKey("pref_text_shadow_radius")
         val KEY_SUBTITLE_ALIGNMENT = intPreferencesKey("pref_subtitle_alignment")
+        val KEY_OVERLAY_THEME = stringPreferencesKey("pref_overlay_theme")
     }
 
     val settingsFlow: Flow<AppSettings> = appContext.dataStore.data.map { preferences ->
@@ -128,6 +131,7 @@ class SettingsRepository(context: Context) {
                 ?: preferences[PreferencesKeys.KEY_MOVIE_STYLE]?.let { movie -> if (movie) 0 else 2 }
                 ?: d.subtitleStyle,
             subtitleAlignment = preferences[PreferencesKeys.KEY_SUBTITLE_ALIGNMENT] ?: d.subtitleAlignment,
+            overlayTheme = preferences[PreferencesKeys.KEY_OVERLAY_THEME] ?: d.overlayTheme,
             isAutoOverlayEnabled = preferences[PreferencesKeys.KEY_AUTO_OVERLAY] ?: d.isAutoOverlayEnabled,
             overlayWidthDp = preferences[PreferencesKeys.KEY_OVERLAY_WIDTH] ?: d.overlayWidthDp,
             isTextOutlineShadowEnabled = preferences[PreferencesKeys.KEY_TEXT_OUTLINE_SHADOW] ?: d.isTextOutlineShadowEnabled,
@@ -241,9 +245,11 @@ class SettingsRepository(context: Context) {
         textShadowRadius: Float,
         styleCode: Int,
         rollUpHistory: Int,
-        alignmentCode: Int
+        alignmentCode: Int,
+        themeName: String
     ) {
         appContext.dataStore.edit {
+            it[PreferencesKeys.KEY_OVERLAY_THEME] = themeName
             it[PreferencesKeys.KEY_FONT_SIZE] = fontSizeSp
             it[PreferencesKeys.KEY_OPACITY] = opacity
             it[PreferencesKeys.KEY_MAX_LINES] = maxLines
@@ -294,7 +300,9 @@ class SettingsRepository(context: Context) {
                 PreferencesKeys.KEY_SUBTITLE_STYLE,
                 PreferencesKeys.KEY_AUTO_OVERLAY,
                 PreferencesKeys.KEY_OVERLAY_WIDTH,
-                PreferencesKeys.KEY_ROLL_UP_HISTORY
+                PreferencesKeys.KEY_ROLL_UP_HISTORY,
+                PreferencesKeys.KEY_SUBTITLE_ALIGNMENT,
+                PreferencesKeys.KEY_OVERLAY_THEME
             ).forEach { preferences.remove(it) }
         }
     }

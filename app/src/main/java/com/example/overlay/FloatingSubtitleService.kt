@@ -36,8 +36,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -90,18 +93,7 @@ class FloatingSubtitleService : Service() {
     // replaces the final of the same utterance (late partial translations are ignored).
     private val subtitleOrderGate = SubtitleOrderGate()
 
-    // State flows actively collected by Compose view for instant recomposition
-    private val _floatingOriginalText = MutableStateFlow("Waiting for live speech...")
-    val floatingOriginalText: StateFlow<String> = _floatingOriginalText.asStateFlow()
-
-    private val _floatingTranslatedText = MutableStateFlow("Subtitles will stream here...")
-    val floatingTranslatedText: StateFlow<String> = _floatingTranslatedText.asStateFlow()
-
-    private val _floatingTranslatedIsFinal = MutableStateFlow(true)
-    val floatingTranslatedIsFinal: StateFlow<Boolean> = _floatingTranslatedIsFinal.asStateFlow()
-
-    private val _floatingUtteranceId = MutableStateFlow(0L)
-    val floatingUtteranceId: StateFlow<Long> = _floatingUtteranceId.asStateFlow()
+    private val subtitleEvents = Channel<OverlaySubtitle>(capacity = 64, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
     private val _floatingPartialText = MutableStateFlow("")
     val floatingPartialText: StateFlow<String> = _floatingPartialText.asStateFlow()
@@ -197,6 +189,7 @@ class FloatingSubtitleService : Service() {
 
     private fun showOverlay() {
         if (overlayRootView != null) return
+        if (_currentSettings.value.isPaused) _currentSettings.value = _currentSettings.value.copy(isPaused = false)
 
         val wm = windowManager ?: return
 
@@ -240,20 +233,14 @@ class FloatingSubtitleService : Service() {
         composeView.setViewTreeViewModelStoreOwner(lifecycleOwner)
         composeView.setViewTreeSavedStateRegistryOwner(lifecycleOwner)
 
+        val subtitleFlow = subtitleEvents.receiveAsFlow()
         composeView.setContent {
-            val originalText by floatingOriginalText.collectAsStateWithLifecycle()
-            val translatedText by floatingTranslatedText.collectAsStateWithLifecycle()
-            val isTranslatedFinal by floatingTranslatedIsFinal.collectAsStateWithLifecycle()
-            val utteranceId by floatingUtteranceId.collectAsStateWithLifecycle()
             val partialText by floatingPartialText.collectAsStateWithLifecycle()
             val settings by currentSettings.collectAsStateWithLifecycle()
             val isListening by AudioCaptureService.isServiceRunning.collectAsStateWithLifecycle()
 
             SubtitleOverlay(
-                originalText = originalText,
-                translatedText = translatedText,
-                isTranslatedFinal = isTranslatedFinal,
-                utteranceId = utteranceId,
+                subtitles = subtitleFlow,
                 partialText = partialText,
                 isListening = isListening,
                 settings = settings,
@@ -276,7 +263,8 @@ class FloatingSubtitleService : Service() {
                                 textShadowRadius = newSettings.textShadowRadius,
                                 styleCode = newSettings.style.code,
                                 rollUpHistory = newSettings.rollUpHistory,
-                                alignmentCode = newSettings.alignment.code
+                                alignmentCode = newSettings.alignment.code,
+                                themeName = newSettings.theme.name
                             )
                         } catch (_: Exception) {}
                     }
@@ -345,7 +333,8 @@ class FloatingSubtitleService : Service() {
                         style = SubtitleStyle.fromCode(appSettings.subtitleStyle),
                         widthDp = appSettings.overlayWidthDp,
                         rollUpHistory = appSettings.rollUpHistory,
-                        alignment = SubtitleAlignment.fromCode(appSettings.subtitleAlignment)
+                        alignment = SubtitleAlignment.fromCode(appSettings.subtitleAlignment),
+                        theme = OverlayTheme.entries.firstOrNull { it.name == appSettings.overlayTheme } ?: OverlayTheme.CINEMA_DARK
                     )
                     // Apply a saved width (e.g. on first show), unless the user is resizing right now
                     if (!isResizing && appSettings.overlayWidthDp > 0) {
@@ -364,13 +353,18 @@ class FloatingSubtitleService : Service() {
 
         // Immediately hydrate initial values from translator engine if available
         // Status results (pack missing, detecting language, failed) are not subtitles
-        translator.latestTranslation.value?.takeIf { it.status.isTranslation && subtitleOrderGate.accept(it) }?.let { initial ->
-            if (SpeechValidator.isGenuineSpeech(initial.originalText) && speech.isConfirmedAsrEvent(initial.originalText)) {
-                _floatingOriginalText.value = initial.originalText
+        translator.latestTranslation.value?.takeIf {
+            AudioCaptureService.isServiceRunning.value &&
+                it.status.isTranslation &&
+                SpeechValidator.isGenuineSpeech(it.translatedText) &&
+                subtitleOrderGate.accept(it)
+        }?.let { initial ->
+            val original = if (SpeechValidator.isGenuineSpeech(initial.originalText) && speech.isConfirmedAsrEvent(initial.originalText)) {
+                initial.originalText
+            } else {
+                ""
             }
-            if (SpeechValidator.isGenuineSpeech(initial.translatedText)) {
-                _floatingTranslatedText.value = initial.translatedText
-            }
+            subtitleEvents.trySend(OverlaySubtitle(original, initial.translatedText, initial.isFinal, initial.utteranceId))
         }
 
         // Direct State Emission: Synchronize _floatingTranslatedText and _floatingOriginalText immediately
@@ -386,10 +380,7 @@ class FloatingSubtitleService : Service() {
                     SpeechValidator.isGenuineSpeech(result.translatedText) &&
                     subtitleOrderGate.accept(result)
                 ) {
-                    _floatingOriginalText.value = result.originalText
-                    _floatingTranslatedText.value = result.translatedText
-                    _floatingTranslatedIsFinal.value = result.isFinal
-                    _floatingUtteranceId.value = result.utteranceId
+                    subtitleEvents.trySend(OverlaySubtitle(result.originalText, result.translatedText, result.isFinal, result.utteranceId))
                 }
             }
         }

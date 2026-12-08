@@ -65,7 +65,7 @@ Some apps block audio capture (DRM-protected video, for example); LiveSub then r
   - **Movie:** whole cards that stay long enough to read.
   - **Live:** one line rewritten as words arrive.
   Each sentence gets its own line or card. Drag the corner to resize it (sideways for width, up or down for up to 8 lines), choose how many past subtitles you can scroll back to (10–200), and change text size, text position, background and themes. Arabic and other right-to-left languages sit on the right by themselves; Text position can also force Left, Center or Right. Double-tap hides the controls.
-- **Live feed and history** in the app, saved on the phone. Tap a line to copy it.
+- **Live feed and history** in the app, saved on the phone. Tap a line to copy it. A deleted line can be brought back with Undo, and clearing all history asks first.
 - **Quick Settings tile** to start and stop without opening the app.
 - **Background noise removal** before speech recognition (GTCRN speech-enhancement model, 0.5 MB): Off, Normal or Strong.
 - **Audio clean-up tuned for speech**: rumble filter, a boost for quiet or husky voices, and an optional noise gate.
@@ -172,7 +172,7 @@ Release builds read `KEYSTORE_PATH`, `STORE_PASSWORD` and `KEY_PASSWORD` from en
 - Audio, transcripts and translations are processed on the phone and are not uploaded.
 - The internet is used to download models (HTTPS only) and language packs. The app has no cloud or analytics SDKs of its own.
 - Google ML Kit may send anonymous usage statistics to Google, as described in its terms.
-- History is stored on the phone until you clear it. It is left out of Android cloud backups (a phone-to-phone transfer brings it to your new phone). Downloaded models and recorded debug audio are left out of backups and transfers.
+- History is stored on the phone until you clear it. It is left out of Android cloud backups (a phone-to-phone transfer brings it to your new phone). Downloaded and imported models and recorded debug audio are left out of backups and transfers.
 
 ## Contributing
 

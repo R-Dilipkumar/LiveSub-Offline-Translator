@@ -2,6 +2,7 @@ package com.example
 
 import com.example.asr.NoiseTextFilter
 import com.example.asr.SentenceAssembler
+import com.example.asr.SpeechRecognizerEngine
 import com.example.translate.LanguageDetectionGate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -175,5 +176,23 @@ class SentenceAndNoiseTest {
         // Chinese characters do not match English's script: reported for this line only
         assertEquals("zh", gate.resolveAmong(listOf("zh" to 0.95f), 0.5f, "嗯好的", usable))
         assertEquals("en", gate.lastConfidentLanguage)
+    }
+
+    @Test
+    fun piecesJoinedAfterPunctuationKeepTheSpace() {
+        assertEquals("So, I think we should go", SpeechRecognizerEngine.joinFragments("So,", "I think we should go"))
+        assertEquals("그래서, 우리는", SpeechRecognizerEngine.joinFragments("그래서,", "우리는"))
+        assertEquals("日本、東京", SpeechRecognizerEngine.joinFragments("日本、", "東京"))
+        assertEquals("He said (quietly", SpeechRecognizerEngine.joinFragments("He said (", "quietly"))
+    }
+
+    @Test
+    fun hindiUrduAndArabicSentenceMarksEndSentences() {
+        assertTrue(SentenceAssembler.looksComplete("मैं ठीक हूँ।"))
+        assertTrue(SentenceAssembler.looksComplete("کیا حال ہے۔"))
+        assertTrue(SentenceAssembler.looksComplete("كيف حالك؟"))
+        assertEquals(listOf("मैं ठीक हूँ।", "आप कैसे हैं?"), SentenceAssembler.splitSentences("मैं ठीक हूँ। आप कैसे हैं?"))
+        assertEquals(listOf("كيف حالك؟", "أنا بخير."), SentenceAssembler.splitSentences("كيف حالك؟ أنا بخير."))
+        assertEquals("मैं ठीक हूँ", SpeechRecognizerEngine.trimCutPieceEnding("मैं ठीक हूँ।"))
     }
 }

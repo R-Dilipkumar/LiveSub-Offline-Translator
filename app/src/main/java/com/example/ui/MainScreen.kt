@@ -171,7 +171,8 @@ fun MainScreen(
             transcripts = history,
             onDismiss = { showHistorySheet = false },
             onClearAll = { viewModel.clearHistory() },
-            onDeleteItem = { id -> viewModel.deleteHistoryItem(id) }
+            onDeleteItem = { item -> viewModel.deleteHistoryItem(item.id) },
+            onRestoreItem = { item -> viewModel.restoreHistoryItem(item) }
         )
     }
 }

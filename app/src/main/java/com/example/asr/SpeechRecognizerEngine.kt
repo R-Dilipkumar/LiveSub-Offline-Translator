@@ -133,6 +133,7 @@ class SpeechRecognizerEngine(
     // A one-character line waiting to be joined to the next sentence, and when it was heard
     private var pendingFragment: String? = null
     private var pendingFragmentTime = 0L
+    private var pendingFragmentJoined = false
 
     // Holds finished pieces until the sentence looks complete, so whole sentences are translated
     private val sentenceAssembler = SentenceAssembler()
@@ -180,7 +181,8 @@ class SpeechRecognizerEngine(
         // (e.g. "N" + "どこで乗りますか" became "N Where do you ride").
         const val PENDING_FRAGMENT_MAX_AGE_MS = 1_200L
 
-        private val CUT_PIECE_ENDINGS = charArrayOf('.', '!', '?', '。', '．', '！', '？', '…')
+        private val CUT_PIECE_ENDINGS = charArrayOf('.', '!', '?', '。', '．', '！', '？', '…', '।', '॥', '۔', '؟', ';', '։', '။')
+        private val SPACE_AFTER_MARKS = setOf(',', ';', ':', '.', '!', '?', ')', ']', '}', '”', '’', '»', '…', '%', '،', '؛', '۔', '؟', '।', '॥')
 
         /** Text of a piece cut mid-speech, without the sentence-ending mark the model added. */
         fun trimCutPieceEnding(text: String): String = text.trimEnd().trimEnd(*CUT_PIECE_ENDINGS).trimEnd()
@@ -195,7 +197,7 @@ class SpeechRecognizerEngine(
             if (second.isEmpty()) return first
             val a = first.last()
             val b = second.first()
-            val needsSpace = a.isLetterOrDigit() && b.isLetterOrDigit() &&
+            val needsSpace = (a.isLetterOrDigit() || a in SPACE_AFTER_MARKS) && b.isLetterOrDigit() &&
                 !WritingSystem.isUnspaced(a) && !WritingSystem.isUnspaced(b)
             return if (needsSpace) "$first $second" else first + second
         }
@@ -307,10 +309,17 @@ class SpeechRecognizerEngine(
                 }
                 _engineState.value = RecognizerState.Initializing
                 return@withLock try {
-                    val loaded = voskModelStore.loadGuarded(selectedVosk.id) { VoskNativeModel(selectedVosk.directory.absolutePath) }
-                    val recognizer = VoskNativeRecognizer(loaded, 16000.0f).apply {
-                        setWords(false)
-                        setMaxAlternatives(0)
+                    val (loaded, recognizer) = voskModelStore.loadGuarded(selectedVosk.id) {
+                        val model = VoskNativeModel(selectedVosk.directory.absolutePath)
+                        try {
+                            model to VoskNativeRecognizer(model, 16000.0f).apply {
+                                setWords(false)
+                                setMaxAlternatives(0)
+                            }
+                        } catch (t: Throwable) {
+                            model.close()
+                            throw t
+                        }
                     }
                     synchronized(recognizerLock) {
                         releaseRecognizersLocked()
@@ -700,6 +709,7 @@ class SpeechRecognizerEngine(
             pendingFragment?.let { Log.d(TAG, "Dropped one-character result (another followed it): $it") }
             pendingFragment = text
             pendingFragmentTime = now
+            pendingFragmentJoined = false
             Log.d(TAG, "Holding one-character result to join with the next sentence: $text")
             return
         }
@@ -732,12 +742,17 @@ class SpeechRecognizerEngine(
     /** Puts a recent held fragment in front of [text]. With [consume], the fragment is used up. */
     private fun withPendingFragment(text: String, now: Long, consume: Boolean): String {
         val fragment = pendingFragment ?: return text
-        if (now - pendingFragmentTime > PENDING_FRAGMENT_MAX_AGE_MS) {
+        if (!pendingFragmentJoined && now - pendingFragmentTime > PENDING_FRAGMENT_MAX_AGE_MS) {
             Log.d(TAG, "Dropped one-character result (no speech right after it): $fragment")
             pendingFragment = null
             return text
         }
-        if (consume) pendingFragment = null
+        if (consume) {
+            pendingFragment = null
+            pendingFragmentJoined = false
+        } else {
+            pendingFragmentJoined = true
+        }
         return joinFragments(fragment, text)
     }
 
@@ -760,7 +775,7 @@ class SpeechRecognizerEngine(
             // Pieces were skipped because the model is slower than the speech
             if (phraseRecognizer.takeSkippedCount() > 0) _isFallingBehind.value = true
             // A phrase cut at a comma waits briefly for the rest of its sentence
-            phraseAssembler.onTick(now, isSpeaking = phraseRecognizer.isSpeaking)?.let { sentence ->
+            phraseAssembler.onTick(now, isSpeaking = phraseRecognizer.isSpeaking || phraseRecognizer.hasPiecesInProgress)?.let { sentence ->
                 emitFinalUtterance(sentence.text, sentence.utteranceId, sentence.language)
                 _partialTextFlow.value = ""
             }
@@ -886,6 +901,7 @@ class SpeechRecognizerEngine(
             // (same rule as withPendingFragment's time limit); don't carry it into the next capture
             pendingFragment?.let { Log.d(TAG, "Dropped one-character result (capture stopped): $it") }
             pendingFragment = null
+            pendingFragmentJoined = false
             _partialTextFlow.value = ""
             currentRawDraft = ""
         }

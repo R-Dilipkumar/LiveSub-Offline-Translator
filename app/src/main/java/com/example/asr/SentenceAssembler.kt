@@ -120,7 +120,7 @@ class SentenceAssembler(
         parts.fold("") { acc, part -> SpeechRecognizerEngine.joinFragments(acc, part.text.trim()) }
 
     companion object {
-        private val SENTENCE_PUNCTUATION = setOf('.', '!', '?', '。', '！', '？', '…')
+        private val SENTENCE_PUNCTUATION = setOf('.', '!', '?', '。', '！', '？', '…', '।', '॥', '۔', '؟', ';', '։', '။')
         private val CLOSING_MARKS = charArrayOf('"', '\'', '」', '』', ')', '）')
 
         // Common ways a spoken Japanese sentence ends (polite and casual forms with their final
@@ -146,7 +146,7 @@ class SentenceAssembler(
             "to", "of", "for", "with", "from", "my", "your"
         )
 
-        private val SPLIT_MARKS = setOf('.', '!', '?', '。', '！', '？', '．')
+        private val SPLIT_MARKS = setOf('.', '!', '?', '。', '！', '？', '．', '।', '॥', '۔', '؟', ';', '։', '။')
         private val CJK_SPLIT_MARKS = setOf('。', '！', '？', '．')
         // Words that end in a full stop without ending the sentence
         private val ABBREVIATIONS = setOf(

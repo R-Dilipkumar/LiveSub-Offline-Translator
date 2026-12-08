@@ -44,6 +44,11 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import android.provider.OpenableColumns
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -60,6 +65,8 @@ import com.example.asr.AsrModelConfig
 import com.example.asr.ModelDownloadState
 import com.example.asr.RecognitionMode
 import com.example.translate.SupportedLanguage
+
+private class DeleteRequest(val title: String, val message: String, val onConfirm: () -> Unit)
 
 @Composable
 fun ModelManagementScreen(
@@ -91,6 +98,22 @@ fun ModelManagementScreen(
     val packLanguages = viewModel.targetAvailableLanguages
     val downloadedLanguages by viewModel.downloadedLanguages.collectAsStateWithLifecycle()
     val downloadingPacks by viewModel.downloadingPacks.collectAsStateWithLifecycle()
+    var pendingDelete by remember { mutableStateOf<DeleteRequest?>(null) }
+
+    pendingDelete?.let { request ->
+        AlertDialog(
+            onDismissRequest = { pendingDelete = null },
+            title = { Text(request.title) },
+            text = { Text(request.message) },
+            confirmButton = {
+                TextButton(onClick = {
+                    pendingDelete = null
+                    request.onConfirm()
+                }) { Text("Delete", color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = { TextButton(onClick = { pendingDelete = null }) { Text("Cancel") } }
+        )
+    }
 
     LazyColumn(
         modifier = modifier
@@ -162,7 +185,12 @@ fun ModelManagementScreen(
                     ).show()
                 },
                 onDownload = { viewModel.downloadAsrModel(model) },
-                onDelete = { viewModel.deleteAsrModel(model) }
+                onDelete = {
+                    pendingDelete = DeleteRequest(
+                        title = "Delete ${model.name}?",
+                        message = "It is removed from this phone. To use it again you have to download it again."
+                    ) { viewModel.deleteAsrModel(model) }
+                }
             )
         }
         }
@@ -171,7 +199,13 @@ fun ModelManagementScreen(
             VoskModelsCard(voskModels, selectedVoskId, voskImporting, voskImportError,
                 onImport = { voskZipPicker.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream")) },
                 onSelect = { viewModel.selectVoskModel(it) },
-                onDelete = { viewModel.deleteVoskModel(it) })
+                onDelete = { id ->
+                    val name = voskModels.firstOrNull { it.id == id }?.name ?: "this Vosk model"
+                    pendingDelete = DeleteRequest(
+                        title = "Delete $name?",
+                        message = "LiveSub can't download it again. To use it later, import its ZIP file again."
+                    ) { viewModel.deleteVoskModel(id) }
+                })
         }
         item {
             SectionHeader(
@@ -187,7 +221,12 @@ fun ModelManagementScreen(
                 isDownloaded = lang.code in downloadedLanguages,
                 downloadProgress = downloadingPacks[lang.code],
                 onDownload = { viewModel.downloadSingleLanguagePack(lang.code) },
-                onDelete = { viewModel.deleteLanguageModel(lang.code) }
+                onDelete = {
+                    pendingDelete = DeleteRequest(
+                        title = "Delete the ${lang.displayName} pack?",
+                        message = "Lines in this language can't be translated until you download it again (about 30 MB)."
+                    ) { viewModel.deleteLanguageModel(lang.code) }
+                }
             )
         }
 

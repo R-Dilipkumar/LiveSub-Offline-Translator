@@ -110,9 +110,7 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
             showError(error)
             return
         }
-        viewModelScope.launch {
-            translatorEngine.downloadSingleLanguagePack(langCode)
-        }
+        translatorEngine.startLanguagePackDownload(langCode)
     }
 
     fun deleteLanguageModel(langCode: String) {
@@ -213,7 +211,7 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
 
         // Keep local engines and floating overlay settings synchronized with persisted AppSettings
         viewModelScope.launch {
-            appSettings.collect { settings ->
+            settingsRepository.settingsFlow.collect { settings ->
                 speechEngine.silenceEndpointDelay = settings.silenceEndpointDelay
                 speechEngine.maxUtteranceWindow = settings.maxUtteranceWindow
                 speechEngine.noSpeechRestartDelay = settings.noSpeechRestartDelay
@@ -369,6 +367,12 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
     fun deleteHistoryItem(id: Long) {
         viewModelScope.launch(Dispatchers.IO) {
             transcriptDao.deleteById(id)
+        }
+    }
+
+    fun restoreHistoryItem(item: com.example.data.TranscriptEntity) {
+        viewModelScope.launch(Dispatchers.IO) {
+            transcriptDao.insert(item)
         }
     }
 

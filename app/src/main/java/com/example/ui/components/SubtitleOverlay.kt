@@ -88,6 +88,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.overlay.OverlaySettings
+import com.example.overlay.OverlaySubtitle
 import com.example.overlay.SubtitleStyle
 import com.example.overlay.OverlayTheme
 import com.example.overlay.SubtitleFrame
@@ -96,6 +97,7 @@ import com.example.overlay.SubtitlePager
 import com.example.overlay.MAX_OVERLAY_LINES
 import com.example.overlay.ROLL_UP_HISTORY_CHOICES
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 
 /**
@@ -112,10 +114,7 @@ import kotlinx.coroutines.launch
  */
 @Composable
 fun SubtitleOverlay(
-    originalText: String,
-    translatedText: String,
-    isTranslatedFinal: Boolean,
-    utteranceId: Long,
+    subtitles: Flow<OverlaySubtitle>,
     partialText: String,
     isListening: Boolean,
     settings: OverlaySettings,
@@ -229,10 +228,7 @@ fun SubtitleOverlay(
             }
 
             SubtitleContent(
-                originalText = originalText,
-                translatedText = translatedText,
-                isTranslatedFinal = isTranslatedFinal,
-                utteranceId = utteranceId,
+                subtitles = subtitles,
                 partialText = partialText,
                 isListening = isListening,
                 settings = settings,
@@ -412,10 +408,7 @@ private fun HeaderButton(
  */
 @Composable
 private fun SubtitleContent(
-    originalText: String,
-    translatedText: String,
-    isTranslatedFinal: Boolean,
-    utteranceId: Long,
+    subtitles: Flow<OverlaySubtitle>,
     partialText: String,
     isListening: Boolean,
     settings: OverlaySettings,
@@ -459,29 +452,30 @@ private fun SubtitleContent(
         coroutineScope.launch { subtitleAlpha.snapTo(1f) }
     }
 
-    LaunchedEffect(translatedText, isTranslatedFinal, utteranceId, subtitlePager) {
-        // A late draft from an older sentence must not overwrite newer text
-        if (utteranceId > 0 && utteranceId < currentActiveEpoch && !isTranslatedFinal) return@LaunchedEffect
-        val text = displayableText(translatedText) ?: return@LaunchedEffect
+    val currentPager by rememberUpdatedState(subtitlePager)
+    val currentRollUpHistory by rememberUpdatedState(settings.rollUpHistory)
+    LaunchedEffect(subtitles) {
+        subtitles.collect { subtitle ->
+            // A late draft from an older sentence must not overwrite newer text
+            if (subtitle.utteranceId > 0 && subtitle.utteranceId < currentActiveEpoch && !subtitle.isFinal) return@collect
+            displayableText(subtitle.originalText)?.let {
+                latestOriginal = it
+                markSpeech()
+            }
+            val text = displayableText(subtitle.translatedText) ?: return@collect
 
-        subtitlePager.submit(utteranceId, text, isTranslatedFinal, System.currentTimeMillis())
-        pagerVersion++
+            currentPager.submit(subtitle.utteranceId, text, subtitle.isFinal, System.currentTimeMillis())
+            pagerVersion++
 
-        rollLines = updateRollLines(rollLines, utteranceId, text, isTranslatedFinal, settings.rollUpHistory)
+            rollLines = updateRollLines(rollLines, subtitle.utteranceId, text, subtitle.isFinal, currentRollUpHistory)
 
-        if (utteranceId >= currentActiveEpoch) currentActiveEpoch = utteranceId
-        if (isTranslatedFinal) {
-            committedFinalLines = (committedFinalLines + text).takeLast(MAX_OVERLAY_LINES)
-            activeDraftLine = null
-        } else {
-            activeDraftLine = text
-        }
-        markSpeech()
-    }
-
-    LaunchedEffect(originalText) {
-        displayableText(originalText)?.let {
-            latestOriginal = it
+            if (subtitle.utteranceId >= currentActiveEpoch) currentActiveEpoch = subtitle.utteranceId
+            if (subtitle.isFinal) {
+                committedFinalLines = (committedFinalLines + text).takeLast(MAX_OVERLAY_LINES)
+                activeDraftLine = null
+            } else {
+                activeDraftLine = text
+            }
             markSpeech()
         }
     }
@@ -611,13 +605,7 @@ private fun SubtitleAlignment.textAlign(): TextAlign = when (this) {
 
 /** Returns the text if it is real subtitle content, or null for placeholders and blanks. */
 private fun displayableText(raw: String): String? {
-    val lines = raw.trim().split("\n").map { it.trim() }.filter {
-        it.isNotBlank() &&
-            !it.startsWith("[Translation Paused]") &&
-            !it.startsWith("Subtitles will stream") &&
-            !it.startsWith("Translation will appear") &&
-            !it.startsWith("Waiting")
-    }
+    val lines = raw.trim().split("\n").map { it.trim() }.filter { it.isNotBlank() }
     return lines.joinToString(" ").ifBlank { null }
 }
 

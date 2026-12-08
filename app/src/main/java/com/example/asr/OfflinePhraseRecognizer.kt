@@ -57,7 +57,7 @@ class OfflinePhraseRecognizer private constructor(
         val cutMidSpeech: Boolean = false
     )
 
-    private class Piece(val samples: FloatArray, val cutMidSpeech: Boolean)
+    private class Piece(val samples: FloatArray, val cutMidSpeech: Boolean, val epoch: Int)
 
     private val window = FloatArray(VAD_WINDOW)
     private var windowFill = 0
@@ -88,6 +88,7 @@ class OfflinePhraseRecognizer private constructor(
     private val results = ConcurrentLinkedQueue<Phrase>()
     private val unfinished = AtomicInteger(0)
     private val skipped = AtomicInteger(0)
+    private val pieceEpoch = AtomicInteger(0)
     @Volatile private var closed = false
     private val worker = Thread({ recognizeLoop() }, "PhraseRecognizer").apply {
         isDaemon = true
@@ -96,6 +97,8 @@ class OfflinePhraseRecognizer private constructor(
 
     /** True while the speech detector hears someone talking. */
     val isSpeaking: Boolean get() = vad.isSpeechDetected()
+
+    val hasPiecesInProgress: Boolean get() = unfinished.get() > 0 || results.isNotEmpty()
 
     /** Feeds 16 kHz mono samples. Returns the pieces recognized since the last call. */
     fun accept(samples: FloatArray): List<Phrase> {
@@ -148,6 +151,16 @@ class OfflinePhraseRecognizer private constructor(
                 interrupted = true
             }
         }
+        if (unfinished.get() > 0) {
+            pieceEpoch.incrementAndGet()
+            var droppedWaiting = 0
+            while (waiting.pollFirst() != null) {
+                unfinished.decrementAndGet()
+                droppedWaiting++
+            }
+            Log.w(TAG, "Recognizer still busy ${FLUSH_WAIT_MS} ms after Stop: dropped $droppedWaiting waiting piece(s) and the one in progress")
+        }
+        skipped.set(0)
         if (interrupted) Thread.currentThread().interrupt()
         return takeResults()
     }
@@ -280,7 +293,7 @@ class OfflinePhraseRecognizer private constructor(
             }
         }
         unfinished.incrementAndGet()
-        waiting.addLast(Piece(samples, cutMidSpeech))
+        waiting.addLast(Piece(samples, cutMidSpeech, pieceEpoch.get()))
     }
 
     private fun recognizeLoop() {
@@ -292,7 +305,13 @@ class OfflinePhraseRecognizer private constructor(
             } ?: continue
             val started = System.currentTimeMillis()
             try {
-                decode(piece.samples, piece.cutMidSpeech)?.let { results.add(it) }
+                decode(piece.samples, piece.cutMidSpeech)?.let { phrase ->
+                    if (piece.epoch == pieceEpoch.get()) {
+                        results.add(phrase)
+                    } else {
+                        Log.w(TAG, "Dropped a piece recognized after Stop stopped waiting for it")
+                    }
+                }
             } catch (t: Throwable) {
                 // Nothing may escape this thread: an uncaught exception would crash the app
                 Log.e(TAG, "Recognizing a piece failed", t)
