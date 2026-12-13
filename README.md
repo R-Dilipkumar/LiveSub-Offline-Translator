@@ -1,6 +1,6 @@
 # LiveSub — Offline Translator
 
-**Private, offline live subtitles and translation for any app on Android.**
+**Privacy-first live subtitles and translation for any app on Android. Zero data egress: speech and text never leave your phone.**
 
 Live subtitles for anything playing on your Android phone. LiveSub listens to a video, stream, game or call, turns the speech into text, translates it, and shows the translation in a floating subtitle box on top of the app you are using.
 
