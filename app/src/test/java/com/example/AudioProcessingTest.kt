@@ -83,6 +83,22 @@ class AudioProcessingTest {
     }
 
     @Test
+    fun tinyAndEmptyReadsMatchOneWholeRead() {
+        for (rate in listOf(44100, 48000)) {
+            val input = sine(700.0, rate, rate)
+            val whole = StreamingResampler(rate, 16000).process(input)
+            val resampler = StreamingResampler(rate, 16000)
+            val tiny = ArrayList<Float>()
+            for (sample in input) {
+                assertEquals(0, resampler.process(FloatArray(0)).size)
+                resampler.process(floatArrayOf(sample)).forEach { tiny.add(it) }
+            }
+            assertEquals("output length at $rate Hz", whole.size, tiny.size)
+            for (i in whole.indices) assertEquals("sample $i at $rate Hz", whole[i], tiny[i], 1e-4f)
+        }
+    }
+
+    @Test
     fun sameRatePassesThrough() {
         val input = sine(300.0, 16000, 1600)
         val out = StreamingResampler(16000, 16000).process(input)
