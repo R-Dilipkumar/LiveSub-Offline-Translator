@@ -3,11 +3,8 @@ package com.example.asr
 import android.content.Context
 import android.net.Uri
 import android.util.Log
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import com.example.R
+import com.example.i18n.uiText
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 import java.io.File
@@ -16,6 +13,11 @@ import java.io.FileOutputStream
 import java.io.IOException
 import java.util.UUID
 import java.util.zip.ZipInputStream
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.withContext
 
 data class VoskLocalModel(val id: String, val name: String, val directory: File)
 
@@ -66,7 +68,7 @@ class VoskModelStore(private val context: Context) {
         }
         Log.e("VoskModelStore", "Loading Vosk model $crashedId crashed the app last time; switching it off")
         if (_selectedId.value == crashedId) select(null)
-        _error.value = "The imported Vosk model crashed the app while loading, so it was switched off. Delete it here if you don't need it."
+        _error.value = uiText(R.string.ui_the_imported_vosk_model_crashed_the_app)
     }
 
     fun refresh() {
@@ -96,16 +98,16 @@ class VoskModelStore(private val context: Context) {
         try {
             context.contentResolver.openInputStream(uri)?.use { input ->
                 FileOutputStream(archive).use { output -> input.copyTo(output) }
-            } ?: throw IOException("Could not open the selected ZIP file.")
+            } ?: throw IOException(uiText(R.string.ui_could_not_open_the_selected_zip_file))
             staging.mkdirs()
             extractZip(archive, staging)
             val children = staging.listFiles().orEmpty().filterNot { it.name == "__MACOSX" }
             val modelRoot = if (children.size == 1 && children[0].isDirectory) children[0] else staging
-            if (!isVoskModel(modelRoot)) throw IOException("This ZIP is not a Vosk model (no final.mdl found).")
+            if (!isVoskModel(modelRoot)) throw IOException(uiText(R.string.ui_this_zip_is_not_a_vosk_model))
             if (modelRoot == staging) {
-                if (!staging.renameTo(destination)) throw IOException("Could not install the imported model.")
+                if (!staging.renameTo(destination)) throw IOException(uiText(R.string.ui_could_not_install_the_imported_model))
             } else {
-                if (!modelRoot.renameTo(destination)) throw IOException("Could not install the imported model.")
+                if (!modelRoot.renameTo(destination)) throw IOException(uiText(R.string.ui_could_not_install_the_imported_model))
                 staging.deleteRecursively()
             }
             val displayName = fileName.orEmpty().substringBeforeLast('.').ifBlank { "Vosk model" }
@@ -116,7 +118,7 @@ class VoskModelStore(private val context: Context) {
         } catch (t: Exception) {
             staging.deleteRecursively()
             destination.deleteRecursively()
-            _error.value = t.localizedMessage ?: "Could not import Vosk model."
+            _error.value = t.localizedMessage ?: uiText(R.string.ui_could_not_import_vosk_model)
             Log.e("VoskModelStore", "Vosk ZIP import failed", t)
             false
         } finally {
@@ -144,7 +146,7 @@ class VoskModelStore(private val context: Context) {
             while (entry != null) {
                 val outputFile = File(target, entry.name)
                 val canonical = outputFile.canonicalPath
-                if (!canonical.startsWith(canonicalRoot)) throw SecurityException("Invalid ZIP entry path.")
+                if (!canonical.startsWith(canonicalRoot)) throw SecurityException(uiText(R.string.ui_invalid_zip_entry_path))
                 if (entry.isDirectory) outputFile.mkdirs() else {
                     outputFile.parentFile?.mkdirs()
                     BufferedOutputStream(FileOutputStream(outputFile)).use { output ->

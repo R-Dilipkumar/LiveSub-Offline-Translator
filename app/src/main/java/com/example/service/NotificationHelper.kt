@@ -11,6 +11,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.example.MainActivity
 import com.example.R
+import com.example.i18n.uiText
 
 object NotificationHelper {
     const val CHANNEL_CAPTURE_ID = "capture_channel"
@@ -25,10 +26,10 @@ object NotificationHelper {
             // 1. capture_channel (Low importance for silent ongoing recording)
             val captureChannel = NotificationChannel(
                 CHANNEL_CAPTURE_ID,
-                context.getString(R.string.channel_capture_name),
+                uiText(R.string.channel_capture_name),
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = context.getString(R.string.channel_capture_desc)
+                description = uiText(R.string.channel_capture_desc)
                 setShowBadge(false)
                 lockscreenVisibility = Notification.VISIBILITY_PUBLIC
             }
@@ -36,10 +37,10 @@ object NotificationHelper {
             // 2. error_channel (High importance for instant fallback notifications when a pipeline step fails)
             val errorChannel = NotificationChannel(
                 CHANNEL_ERROR_ID,
-                context.getString(R.string.channel_error_name),
+                uiText(R.string.channel_error_name),
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
-                description = context.getString(R.string.channel_error_desc)
+                description = uiText(R.string.channel_error_desc)
                 enableVibration(true)
                 setShowBadge(true)
                 lockscreenVisibility = Notification.VISIBILITY_PUBLIC
@@ -52,7 +53,7 @@ object NotificationHelper {
 
     fun buildCaptureNotification(
         context: Context,
-        contentText: String = context.getString(R.string.capture_service_desc)
+        contentText: String = uiText(R.string.capture_service_desc)
     ): Notification {
         val launchIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -76,7 +77,7 @@ object NotificationHelper {
 
         return NotificationCompat.Builder(context, CHANNEL_CAPTURE_ID)
             .setSmallIcon(android.R.drawable.ic_btn_speak_now)
-            .setContentTitle(context.getString(R.string.capture_service_running))
+            .setContentTitle(uiText(R.string.capture_service_running))
             .setContentText(contentText)
             .setContentIntent(contentPendingIntent)
             .setOngoing(true)
@@ -84,7 +85,7 @@ object NotificationHelper {
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
             .addAction(
                 android.R.drawable.ic_media_pause,
-                context.getString(R.string.action_stop),
+                uiText(R.string.action_stop),
                 stopPendingIntent
             )
             .build()

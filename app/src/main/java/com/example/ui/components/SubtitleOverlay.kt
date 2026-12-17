@@ -11,6 +11,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -25,16 +26,17 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.DragIndicator
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.OpenInFull
@@ -68,8 +70,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -83,22 +83,25 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
-import com.example.overlay.SubtitleAlignment
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
+import com.example.i18n.uiLabel
+import com.example.i18n.uiText
+import com.example.overlay.MAX_OVERLAY_LINES
 import com.example.overlay.OverlaySettings
 import com.example.overlay.OverlaySubtitle
-import com.example.overlay.SubtitleStyle
 import com.example.overlay.OverlayTheme
+import com.example.overlay.ROLL_UP_HISTORY_CHOICES
+import com.example.overlay.SubtitleAlignment
 import com.example.overlay.SubtitleFrame
 import com.example.overlay.SubtitleLayout
 import com.example.overlay.SubtitlePager
-import com.example.overlay.MAX_OVERLAY_LINES
-import com.example.overlay.ROLL_UP_HISTORY_CHOICES
+import com.example.overlay.SubtitleStyle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
@@ -251,7 +254,7 @@ fun SubtitleOverlay(
 
         if (hintAlpha > 0f && !showSettings) {
             Text(
-                text = if (controlsVisible) "Double-tap to hide controls" else "Double-tap to show controls",
+                text = if (controlsVisible) uiText(R.string.ui_double_tap_to_hide_controls) else uiText(R.string.ui_double_tap_to_show_controls),
                 fontSize = 9.sp,
                 lineHeight = 10.sp,
                 color = theme.textColor.copy(alpha = 0.3f * hintAlpha),
@@ -299,7 +302,7 @@ fun SubtitleOverlay(
             ) {
                 Icon(
                     imageVector = Icons.Default.OpenInFull,
-                    contentDescription = "Resize: drag sideways for width, up or down for lines",
+                    contentDescription = uiText(R.string.ui_resize_drag_sideways_for_width_up_or),
                     tint = theme.textColor.copy(alpha = 0.7f),
                     modifier = Modifier
                         .size(18.dp)
@@ -324,9 +327,9 @@ private fun OverlayHeader(
     modifier: Modifier = Modifier
 ) {
     val status = when {
-        !isListening -> "Not listening"
-        isPaused -> "Paused"
-        else -> "Live"
+        !isListening -> uiText(R.string.ui_not_listening)
+        isPaused -> uiText(R.string.ui_paused)
+        else -> uiText(R.string.ui_live)
     }
     val statusColor = when {
         !isListening -> theme.textColor.copy(alpha = 0.35f)
@@ -363,28 +366,28 @@ private fun OverlayHeader(
         )
         HeaderButton(
             icon = if (isLocked) Icons.Default.Lock else Icons.Default.LockOpen,
-            description = if (isLocked) "Unlock position" else "Lock position",
+            description = if (isLocked) uiText(R.string.ui_unlock_position) else uiText(R.string.ui_lock_position),
             tint = if (isLocked) MaterialTheme.colorScheme.primary else theme.textColor.copy(alpha = 0.7f),
             tag = "lock_subtitle_button",
             onClick = onToggleLock
         )
         HeaderButton(
             icon = if (isPaused) Icons.Default.PlayArrow else Icons.Default.Pause,
-            description = if (isPaused) "Resume" else "Pause",
+            description = if (isPaused) uiText(R.string.ui_resume) else uiText(R.string.ui_pause),
             tint = theme.textColor.copy(alpha = 0.7f),
             tag = "pause_subtitle_button",
             onClick = onTogglePause
         )
         HeaderButton(
             icon = Icons.Default.Tune,
-            description = "Subtitle settings",
+            description = uiText(R.string.ui_subtitle_settings),
             tint = if (isSettingsOpen) MaterialTheme.colorScheme.primary else theme.textColor.copy(alpha = 0.7f),
             tag = "adjust_subtitle_style_button",
             onClick = onToggleSettings
         )
         HeaderButton(
             icon = Icons.Default.Close,
-            description = "Stop and close",
+            description = uiText(R.string.ui_stop_and_close),
             tint = theme.textColor.copy(alpha = 0.7f),
             tag = "close_subtitle_button",
             onClick = onClose
@@ -543,11 +546,11 @@ private fun SubtitleContent(
             textDirection = TextDirection.Content
         )
         when {
-            settings.isPaused -> PlaceholderText("Paused", translationStyle, lineHeight, lineCount)
+            settings.isPaused -> PlaceholderText(uiText(R.string.ui_paused), translationStyle, lineHeight, lineCount)
             !hasSubtitles -> PlaceholderText(
                 text = when {
-                    !isListening -> "Press Start in LiveSub"
-                    else -> "Listening…"
+                    !isListening -> uiText(R.string.ui_press_start_in_livesub)
+                    else -> uiText(R.string.ui_listening)
                 },
                 style = translationStyle.copy(color = theme.textColor.copy(alpha = 0.55f), fontWeight = FontWeight.Medium),
                 lineHeight = lineHeight,
@@ -635,7 +638,7 @@ private fun OverlaySettingsPanel(
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         // Text size: A- / value / A+
-        PanelRow(label = "Text size") {
+        PanelRow(label = uiText(R.string.ui_text_size)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 PillButton(text = "A−", selected = false, tag = "size_smaller_button") {
                     onSettingsChanged(settings.copy(fontSizeSp = (settings.fontSizeSp - 1f).coerceAtLeast(12f)))
@@ -654,7 +657,7 @@ private fun OverlaySettingsPanel(
         }
 
         val lines = settings.maxSubtitleLines.coerceIn(1, MAX_OVERLAY_LINES)
-        PanelRow(label = "Lines") {
+        PanelRow(label = uiText(R.string.ui_lines)) {
             Stepper(
                 value = "$lines",
                 tag = "lines",
@@ -669,9 +672,9 @@ private fun OverlaySettingsPanel(
         if (settings.style == SubtitleStyle.ROLL_UP) {
             val choices = ROLL_UP_HISTORY_CHOICES
             val index = choices.indexOfFirst { it >= settings.rollUpHistory }.takeIf { it >= 0 } ?: choices.lastIndex
-            PanelRow(label = "Scroll back") {
+            PanelRow(label = uiText(R.string.ui_scroll_back)) {
                 Stepper(
-                    value = "${choices[index]} lines",
+                    value = uiText(R.string.ui_lines_166a13, choices[index]),
                     tag = "history",
                     canDecrease = index > 0,
                     canIncrease = index < choices.lastIndex,
@@ -681,9 +684,9 @@ private fun OverlaySettingsPanel(
             }
         }
 
-        PanelRow(label = "Style") {
+        PanelRow(label = uiText(R.string.ui_style)) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf(SubtitleStyle.ROLL_UP to "Roll-up", SubtitleStyle.MOVIE to "Movie", SubtitleStyle.LIVE to "Live").forEach { (option, label) ->
+                listOf(SubtitleStyle.ROLL_UP to uiText(R.string.ui_roll_up), SubtitleStyle.MOVIE to uiText(R.string.ui_movie), SubtitleStyle.LIVE to uiText(R.string.ui_live)).forEach { (option, label) ->
                     PillButton(text = label, selected = settings.style == option, tag = "style_${option.name.lowercase()}_button") {
                         onSettingsChanged(settings.copy(style = option))
                     }
@@ -691,28 +694,33 @@ private fun OverlaySettingsPanel(
             }
         }
 
-        PanelRow(label = "Align") {
+        PanelRow(label = uiText(R.string.ui_align)) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 SubtitleAlignment.entries.forEach { option ->
-                    PillButton(text = option.label, selected = settings.alignment == option, tag = "align_${option.name.lowercase()}_button") {
+                    PillButton(text = option.uiLabel(), selected = settings.alignment == option, tag = "align_${option.name.lowercase()}_button") {
                         onSettingsChanged(settings.copy(alignment = option))
                     }
                 }
             }
         }
 
-        PanelRow(label = "Keep on screen") {
+        PanelRow(label = uiText(R.string.ui_keep_on_screen)) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf(2f to "2s", 4f to "4s", 7f to "7s", 0f to "Always").forEach { (seconds, label) ->
                     val selected = kotlin.math.abs(settings.lingerTimeSeconds - seconds) < 0.5f
-                    PillButton(text = label, selected = selected, tag = "linger_${label}_button") {
+                    PillButton(text = when (seconds) {
+                        2f -> uiText(R.string.ui_2_s)
+                        4f -> uiText(R.string.ui_4_s)
+                        7f -> uiText(R.string.ui_7_s)
+                        else -> uiText(R.string.ui_always)
+                    }, selected = selected, tag = "linger_${label}_button") {
                         onSettingsChanged(settings.copy(lingerTimeSeconds = seconds))
                     }
                 }
             }
         }
 
-        PanelRow(label = "Original speech") {
+        PanelRow(label = uiText(R.string.ui_original_speech)) {
             Switch(
                 checked = settings.showOriginal,
                 onCheckedChange = { onSettingsChanged(settings.copy(showOriginal = it)) },
@@ -721,7 +729,7 @@ private fun OverlaySettingsPanel(
         }
 
         Column {
-            Text("Background", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+            Text(uiText(R.string.ui_background), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
             Slider(
                 value = settings.opacity.coerceIn(0.2f, 1f),
                 onValueChange = { onSettingsChanged(settings.copy(opacity = it)) },
@@ -730,7 +738,7 @@ private fun OverlaySettingsPanel(
             )
         }
 
-        PanelRow(label = "Theme") {
+        PanelRow(label = uiText(R.string.ui_theme)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(OverlayTheme.CINEMA_DARK, OverlayTheme.OLED_BLACK, OverlayTheme.FROST_CLEAN, OverlayTheme.NEON_CYBER)
                     .forEach { option ->
@@ -755,7 +763,7 @@ private fun OverlaySettingsPanel(
         }
 
         Text(
-            text = "Tip: double-tap the subtitles to hide the controls. Drag the corner to resize.",
+            text = uiText(R.string.ui_tip_double_tap_the_subtitles_to_hide),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -969,10 +977,10 @@ private fun RollUpSubtitles(
                     .testTag("roll_up_live_button"),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Live", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary)
+                Text(uiText(R.string.ui_live), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary)
                 Icon(
                     imageVector = Icons.Default.KeyboardArrowDown,
-                    contentDescription = "Back to live subtitles",
+                    contentDescription = uiText(R.string.ui_back_to_live_subtitles),
                     tint = MaterialTheme.colorScheme.onPrimary,
                     modifier = Modifier.size(14.dp)
                 )

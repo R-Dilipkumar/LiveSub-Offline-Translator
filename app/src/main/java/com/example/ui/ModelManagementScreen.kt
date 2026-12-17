@@ -1,5 +1,8 @@
 package com.example.ui
 
+import android.provider.OpenableColumns
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -27,6 +30,7 @@ import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material.icons.filled.Translate
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -39,16 +43,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import android.provider.OpenableColumns
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.TextButton
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -61,9 +61,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.R
 import com.example.asr.AsrModelConfig
 import com.example.asr.ModelDownloadState
 import com.example.asr.RecognitionMode
+import com.example.i18n.UiLocale
+import com.example.i18n.uiDescription
+import com.example.i18n.uiLanguages
+import com.example.i18n.uiName
+import com.example.i18n.uiText
 import com.example.translate.SupportedLanguage
 
 private class DeleteRequest(val title: String, val message: String, val onConfirm: () -> Unit)
@@ -109,9 +115,9 @@ fun ModelManagementScreen(
                 TextButton(onClick = {
                     pendingDelete = null
                     request.onConfirm()
-                }) { Text("Delete", color = MaterialTheme.colorScheme.error) }
+                }) { Text(uiText(R.string.ui_delete), color = MaterialTheme.colorScheme.error) }
             },
-            dismissButton = { TextButton(onClick = { pendingDelete = null }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { pendingDelete = null }) { Text(uiText(R.string.ui_cancel)) } }
         )
     }
 
@@ -130,28 +136,28 @@ fun ModelManagementScreen(
         item {
             SectionHeader(
                 icon = Icons.Default.Mic,
-                title = "Speech recognition",
-                subtitle = "The app transcribes with one model at a time: the one marked In use. " +
-                    "Each latency keeps its own model. Downloading a model doesn't switch to it."
+                title = uiText(R.string.ui_speech_recognition),
+                subtitle = uiText(R.string.ui_the_app_transcribes_with_one_model_at) +
+                    uiText(R.string.ui_each_latency_keeps_its_own_model_downloading)
             )
         }
 
         // Both kinds are listed; using a model of the other kind also switches the latency
         listOf(
-            RecognitionMode.SPEED to "Instant (live words)",
-            RecognitionMode.ACCURACY to "About 1 second (whole phrases, most accurate)"
+            RecognitionMode.SPEED to uiText(R.string.ui_instant_live_words),
+            RecognitionMode.ACCURACY to uiText(R.string.ui_about_1_second_whole_phrases_most_accurate)
         ).forEach { (groupMode, groupTitle) ->
         item(key = "group_${groupMode.name}") {
             Column(modifier = Modifier.padding(top = 6.dp, start = 4.dp)) {
                 Text(
-                    text = groupTitle + if (groupMode == mode) "  ·  your latency" else "",
+                    text = groupTitle + if (groupMode == mode) uiText(R.string.ui_your_latency) else "",
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
                     color = if (groupMode == mode) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 if (groupMode != mode) {
                     Text(
-                        text = "Using one of these also switches Preferred latency to ${latencyLabel(groupMode)}.",
+                        text = uiText(R.string.ui_using_one_of_these_also_switches_preferred, latencyLabel(groupMode)),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -179,16 +185,16 @@ fun ModelManagementScreen(
                     viewModel.selectAsrModel(model)
                     android.widget.Toast.makeText(
                         context,
-                        if (isCapturing) "${model.name} · ${latencyLabel(model.mode)} will be used the next time you press Start"
-                        else "Now transcribing with ${model.name} · ${latencyLabel(model.mode)}",
+                        if (isCapturing) uiText(R.string.ui_will_be_used_the_next_time_you, model.uiName(), latencyLabel(model.mode))
+                        else uiText(R.string.ui_now_transcribing_with, model.uiName(), latencyLabel(model.mode)),
                         android.widget.Toast.LENGTH_SHORT
                     ).show()
                 },
                 onDownload = { viewModel.downloadAsrModel(model) },
                 onDelete = {
                     pendingDelete = DeleteRequest(
-                        title = "Delete ${model.name}?",
-                        message = "It is removed from this phone. To use it again you have to download it again."
+                        title = uiText(R.string.ui_delete_137cdc, model.uiName()),
+                        message = uiText(R.string.ui_it_is_removed_from_this_phone_to)
                     ) { viewModel.deleteAsrModel(model) }
                 }
             )
@@ -200,18 +206,18 @@ fun ModelManagementScreen(
                 onImport = { voskZipPicker.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream")) },
                 onSelect = { viewModel.selectVoskModel(it) },
                 onDelete = { id ->
-                    val name = voskModels.firstOrNull { it.id == id }?.name ?: "this Vosk model"
+                    val name = voskModels.firstOrNull { it.id == id }?.name ?: uiText(R.string.ui_this_vosk_model)
                     pendingDelete = DeleteRequest(
-                        title = "Delete $name?",
-                        message = "LiveSub can't download it again. To use it later, import its ZIP file again."
+                        title = uiText(R.string.ui_delete_137cdc, name),
+                        message = uiText(R.string.ui_livesub_can_t_download_it_again_to)
                     ) { viewModel.deleteVoskModel(id) }
                 })
         }
         item {
             SectionHeader(
                 icon = Icons.Default.Translate,
-                title = "Translation packs",
-                subtitle = "Google ML Kit, about 30 MB each. Download the language you listen to and the one you read."
+                title = uiText(R.string.ui_translation_packs),
+                subtitle = uiText(R.string.ui_google_ml_kit_about_30_mb_each)
             )
         }
 
@@ -223,8 +229,8 @@ fun ModelManagementScreen(
                 onDownload = { viewModel.downloadSingleLanguagePack(lang.code) },
                 onDelete = {
                     pendingDelete = DeleteRequest(
-                        title = "Delete the ${lang.displayName} pack?",
-                        message = "Lines in this language can't be translated until you download it again (about 30 MB)."
+                        title = uiText(R.string.ui_delete_the_pack, lang.uiName()),
+                        message = uiText(R.string.ui_lines_in_this_language_can_t_be)
                     ) { viewModel.deleteLanguageModel(lang.code) }
                 }
             )
@@ -249,12 +255,12 @@ fun LatencyPreference(
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
-        Text("Preferred latency", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+        Text(uiText(R.string.ui_preferred_latency), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
         Spacer(modifier = Modifier.height(6.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
             listOf(
-                RecognitionMode.SPEED to "Instant",
-                RecognitionMode.ACCURACY to "About 1 second"
+                RecognitionMode.SPEED to uiText(R.string.ui_instant),
+                RecognitionMode.ACCURACY to uiText(R.string.ui_about_1_second)
             ).forEach { (option, label) ->
                 androidx.compose.material3.FilterChip(
                     selected = mode == option,
@@ -268,9 +274,9 @@ fun LatencyPreference(
         }
         Text(
             text = if (mode == RecognitionMode.SPEED) {
-                "Words appear while they are spoken. Quickest, but mishears more."
+                uiText(R.string.ui_words_appear_while_they_are_spoken_quickest)
             } else {
-                "Text appears sentence by sentence, usually within a few seconds, with punctuation and far fewer mistakes."
+                uiText(R.string.ui_text_appears_sentence_by_sentence_usually_within)
             },
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -285,12 +291,12 @@ fun LatencyPreference(
             )
             Spacer(modifier = Modifier.width(6.dp))
             Text(
-                text = if (isModelInstalled) "Model: $modelName" else "Model: $modelName (not downloaded)",
+                text = if (isModelInstalled) uiText(R.string.ui_model, modelName) else uiText(R.string.ui_model_not_downloaded, modelName),
                 style = MaterialTheme.typography.labelLarge,
                 modifier = Modifier.weight(1f)
             )
             if (!isModelInstalled && onOpenModels != null) {
-                androidx.compose.material3.TextButton(onClick = onOpenModels) { Text("Get it") }
+                androidx.compose.material3.TextButton(onClick = onOpenModels) { Text(uiText(R.string.ui_get_it)) }
             }
         }
     }
@@ -300,23 +306,23 @@ fun LatencyPreference(
 private fun VoskModelsCard(models: List<com.example.asr.VoskLocalModel>, selectedId: String?, isImporting: Boolean, errorMessage: String?, onImport: () -> Unit, onSelect: (String?) -> Unit, onDelete: (String) -> Unit) {
     Card(modifier = Modifier.fillMaxWidth().testTag("vosk_models_card"), shape = RoundedCornerShape(16.dp), border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
         Column(modifier = Modifier.padding(14.dp)) {
-            Text("Vosk models", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            Text("Import a downloaded ZIP model from your device. Runs fully offline.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(uiText(R.string.ui_vosk_models), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(uiText(R.string.ui_import_a_downloaded_zip_model_from_your), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(modifier = Modifier.height(10.dp))
-            if (models.isEmpty()) Text("No local Vosk models imported yet.", style = MaterialTheme.typography.bodyMedium)
+            if (models.isEmpty()) Text(uiText(R.string.ui_no_local_vosk_models_imported_yet), style = MaterialTheme.typography.bodyMedium)
             models.forEach { model ->
                 Row(modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(model.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
-                        Text(if (selectedId == model.id) "In use" else "Imported locally", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                        Text(if (selectedId == model.id) uiText(R.string.ui_in_use) else uiText(R.string.ui_imported_locally), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                     }
-                    if (selectedId != model.id) OutlinedButton(onClick = { onSelect(model.id) }) { Text("Use") }
-                    IconButton(onClick = { onDelete(model.id) }) { Icon(Icons.Default.DeleteOutline, contentDescription = "Delete Vosk model", tint = MaterialTheme.colorScheme.error) }
+                    if (selectedId != model.id) OutlinedButton(onClick = { onSelect(model.id) }) { Text(uiText(R.string.ui_use)) }
+                    IconButton(onClick = { onDelete(model.id) }) { Icon(Icons.Default.DeleteOutline, contentDescription = uiText(R.string.ui_delete_vosk_model), tint = MaterialTheme.colorScheme.error) }
                 }
             }
-            if (selectedId != null) OutlinedButton(onClick = { onSelect(null) }, modifier = Modifier.fillMaxWidth()) { Text("Switch back to Sherpa-ONNX models") }
+            if (selectedId != null) OutlinedButton(onClick = { onSelect(null) }, modifier = Modifier.fillMaxWidth()) { Text(uiText(R.string.ui_switch_back_to_sherpa_onnx_models)) }
             Button(onClick = onImport, enabled = !isImporting, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) {
-                if (isImporting) { CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp); Spacer(modifier = Modifier.width(8.dp)); Text("Importing ZIP…") } else Text("Import Vosk ZIP model")
+                if (isImporting) { CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp); Spacer(modifier = Modifier.width(8.dp)); Text(uiText(R.string.ui_importing_zip)) } else Text(uiText(R.string.ui_import_vosk_zip_model))
             }
             if (errorMessage != null) Text(errorMessage, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp))
         }
@@ -344,7 +350,7 @@ private fun StorageSummary(freeMb: Long) {
             )
             Spacer(modifier = Modifier.width(10.dp))
             Text(
-                text = if (freeMb > 0) "${formatMb(freeMb)} free on this device" else "Checking free space…",
+                text = if (freeMb > 0) uiText(R.string.ui_free_on_this_device, formatMb(freeMb)) else uiText(R.string.ui_checking_free_space),
                 style = MaterialTheme.typography.bodyMedium,
                 color = if (low) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
             )
@@ -415,29 +421,29 @@ private fun SpeechModelCard(
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                LanguageBadge(text = if (model.isMultilingual) "ALL" else model.languageCode.uppercase())
+                LanguageBadge(text = if (model.isMultilingual) uiText(R.string.ui_all_languages_badge) else model.languageCode.uppercase())
                 Spacer(modifier = Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            text = model.name,
+                            text = model.uiName(),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )
                         if (isActive) {
                             Spacer(modifier = Modifier.width(8.dp))
-                            Pill(text = "In use", container = MaterialTheme.colorScheme.primary, content = MaterialTheme.colorScheme.onPrimary)
+                            Pill(text = uiText(R.string.ui_in_use), container = MaterialTheme.colorScheme.primary, content = MaterialTheme.colorScheme.onPrimary)
                         } else if (pickedForOtherLatency != null) {
                             Spacer(modifier = Modifier.width(8.dp))
                             Pill(
-                                text = "Kept for $pickedForOtherLatency",
+                                text = uiText(R.string.ui_kept_for, pickedForOtherLatency),
                                 container = MaterialTheme.colorScheme.secondaryContainer,
                                 content = MaterialTheme.colorScheme.onSecondaryContainer
                             )
                         }
                     }
                     Text(
-                        text = model.languages.joinToString(" · "),
+                        text = model.uiLanguages().joinToString(" · "),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -445,7 +451,7 @@ private fun SpeechModelCard(
             }
 
             Text(
-                text = model.description,
+                text = model.uiDescription(),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 8.dp)
@@ -456,9 +462,9 @@ private fun SpeechModelCard(
                 verticalArrangement = Arrangement.spacedBy(6.dp),
                 modifier = Modifier.padding(top = 8.dp)
             ) {
-                InfoChip("Download ${formatMb(model.totalSizeBytes / (1024L * 1024L))}")
-                InfoChip("~${model.memoryMb} MB memory")
-                if (model.hasPunctuation) InfoChip("Punctuation")
+                InfoChip(uiText(R.string.ui_download, formatMb(model.totalSizeBytes / (1024L * 1024L))))
+                InfoChip(uiText(R.string.ui_mb_memory, model.memoryMb))
+                if (model.hasPunctuation) InfoChip(uiText(R.string.ui_punctuation))
                 if (model.license != "Apache-2.0") InfoChip(model.license)
             }
 
@@ -467,14 +473,14 @@ private fun SpeechModelCard(
                 isDownloadingThis && downloadState is ModelDownloadState.Downloading -> {
                     ProgressBlock(
                         progress = downloadState.progress,
-                        left = "${downloadState.bytesDownloaded / (1024 * 1024)} of ${downloadState.totalBytes / (1024 * 1024)} MB",
+                        left = uiText(R.string.ui_of_mb, downloadState.bytesDownloaded / (1024 * 1024), downloadState.totalBytes / (1024 * 1024)),
                         right = "${(downloadState.progress * 100).toInt()}%"
                     )
                 }
                 isDownloadingThis && downloadState is ModelDownloadState.Extracting -> {
                     ProgressBlock(
                         progress = downloadState.progress,
-                        left = "Unpacking… big models can take a few minutes",
+                        left = uiText(R.string.ui_unpacking_big_models_can_take_a_few),
                         right = "${(downloadState.progress * 100).toInt()}%"
                     )
                 }
@@ -493,7 +499,7 @@ private fun SpeechModelCard(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = if (isActive) "Installed · transcribing with this model" else "Installed",
+                            text = if (isActive) uiText(R.string.ui_installed_transcribing_with_this_model) else uiText(R.string.ui_installed),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.weight(1f)
@@ -504,7 +510,7 @@ private fun SpeechModelCard(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.DeleteOutline,
-                                contentDescription = "Delete ${model.name} model",
+                                contentDescription = uiText(R.string.ui_delete_model, model.uiName()),
                                 tint = MaterialTheme.colorScheme.error
                             )
                         }
@@ -518,8 +524,8 @@ private fun SpeechModelCard(
                                 .testTag("select_asr_${model.id}")
                         ) {
                             Text(
-                                if (switchesLatencyTo != null) "Use this model (switches to $switchesLatencyTo)"
-                                else "Use this model"
+                                if (switchesLatencyTo != null) uiText(R.string.ui_use_this_model_switches_to, switchesLatencyTo)
+                                else uiText(R.string.ui_use_this_model)
                             )
                         }
                     }
@@ -541,7 +547,7 @@ private fun SpeechModelCard(
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text(if (anotherDownloadRunning) "Another download is running" else "Download")
+                        Text(if (anotherDownloadRunning) uiText(R.string.ui_another_download_is_running) else uiText(R.string.ui_download_a479c9))
                     }
                 }
             }
@@ -595,7 +601,7 @@ private fun LanguagePackRow(
                 Text(text = language.flagEmoji, fontSize = 22.sp)
                 Spacer(modifier = Modifier.width(12.dp))
                 Text(
-                    text = language.displayName,
+                    text = language.uiName(),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.weight(1f)
@@ -607,7 +613,7 @@ private fun LanguagePackRow(
                     )
                     isDownloaded -> {
                         Text(
-                            text = "Installed",
+                            text = uiText(R.string.ui_installed),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.primary
                         )
@@ -617,7 +623,7 @@ private fun LanguagePackRow(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.DeleteOutline,
-                                contentDescription = "Delete ${language.displayName} pack",
+                                contentDescription = uiText(R.string.ui_delete_pack, language.uiName()),
                                 tint = MaterialTheme.colorScheme.error
                             )
                         }
@@ -626,7 +632,7 @@ private fun LanguagePackRow(
                         onClick = onDownload,
                         shape = RoundedCornerShape(10.dp),
                         modifier = Modifier.testTag("download_lang_${language.code}")
-                    ) { Text("Download") }
+                    ) { Text(uiText(R.string.ui_download_a479c9)) }
                 }
             }
             if (downloadProgress != null) {
@@ -722,4 +728,4 @@ private fun ProgressBlock(progress: Float?, left: String, right: String) {
 }
 
 private fun formatMb(mb: Long): String =
-    if (mb >= 1024) String.format(java.util.Locale.US, "%.1f GB", mb / 1024f) else "$mb MB"
+    if (mb >= 1024) String.format(java.util.Locale.US, uiText(R.string.ui_1f_gb), mb / 1024f) else uiText(R.string.ui_mb, mb)

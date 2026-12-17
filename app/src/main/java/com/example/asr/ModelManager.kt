@@ -4,7 +4,16 @@ import android.content.Context
 import android.os.StatFs
 import android.util.Log
 import com.example.BuildConfig
+import com.example.R
+import com.example.i18n.uiText
 import com.example.service.NotificationHelper
+import java.io.BufferedOutputStream
+import java.io.File
+import java.io.FileInputStream
+import java.io.FileOutputStream
+import java.io.IOException
+import java.util.concurrent.TimeUnit
+import java.util.zip.ZipInputStream
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -19,13 +28,6 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
 import org.apache.commons.compress.compressors.bzip2.BZip2CompressorInputStream
-import java.io.BufferedOutputStream
-import java.io.File
-import java.io.FileInputStream
-import java.io.FileOutputStream
-import java.io.IOException
-import java.util.concurrent.TimeUnit
-import java.util.zip.ZipInputStream
 
 /**
  * Speed: streaming models that show words while they are spoken.
@@ -563,7 +565,7 @@ class ModelManager(private val context: Context) {
     }
 
     private fun damagedModelMessage(model: AsrModelConfig) =
-        "${model.name} could not be loaded (its files were damaged), so it was removed. Download it again in Models."
+        uiText(R.string.ui_could_not_be_loaded_its_files_were, model.name)
 
     /** Removes the model whose load crashed the app last time, if any. Returns it. */
     internal fun removeModelThatCrashedOnLoad(
@@ -586,8 +588,8 @@ class ModelManager(private val context: Context) {
             prefs.edit().putInt(KEY_DENOISER_CRASHED_VERSION, BuildConfig.VERSION_CODE).commit()
             NotificationHelper.showErrorNotification(
                 context,
-                "Noise removal turned off",
-                "Loading the noise remover crashed LiveSub on this phone, so noise removal stays off until the next app update."
+                uiText(R.string.ui_noise_removal_turned_off),
+                uiText(R.string.ui_loading_the_noise_remover_crashed_livesub_on)
             )
             return null
         }
@@ -599,7 +601,7 @@ class ModelManager(private val context: Context) {
         val model = availableModels.firstOrNull { it.id == crashedId } ?: return null
         Log.e(TAG, "Loading ${model.id} crashed the app last time; removing its files")
         getModelDirectory(model).deleteRecursively()
-        NotificationHelper.showErrorNotification(context, "Model removed", damagedModelMessage(model))
+        NotificationHelper.showErrorNotification(context, uiText(R.string.ui_model_removed), damagedModelMessage(model))
         return model
     }
 
@@ -847,7 +849,7 @@ class ModelManager(private val context: Context) {
     /** Downloads the small speech detector model if it is missing. Throws on failure. */
     private fun ensureVadInstalled() {
         if (isVadInstalled()) return
-        downloadSingleFile(VAD_URL, vadModelFile(), minBytes = 100_000L, sha256 = VAD_SHA256, label = "Speech detector")
+        downloadSingleFile(VAD_URL, vadModelFile(), minBytes = 100_000L, sha256 = VAD_SHA256, label = uiText(R.string.ui_speech_detector))
     }
 
     // ---- Noise remover (GTCRN) used before speech recognition ----
@@ -868,7 +870,7 @@ class ModelManager(private val context: Context) {
         if (isDenoiserInstalled() || !isDenoiserAllowed()) return
         downloadSingleFile(
             DENOISER_URL, denoiserModelFile(), minBytes = DENOISER_MIN_BYTES, sha256 = DENOISER_SHA256,
-            label = "Noise remover", client = httpClient.newBuilder().callTimeout(20, TimeUnit.SECONDS).build()
+            label = uiText(R.string.ui_noise_remover), client = httpClient.newBuilder().callTimeout(20, TimeUnit.SECONDS).build()
         )
     }
 
@@ -891,16 +893,16 @@ class ModelManager(private val context: Context) {
         val request = Request.Builder().url(url).build()
         try {
             client.newCall(request).execute().use { response ->
-                if (!response.isSuccessful) throw IOException("$label download failed (HTTP ${response.code})")
-                val body = response.body ?: throw IOException("Empty response body")
+                if (!response.isSuccessful) throw IOException(uiText(R.string.ui_download_failed_http, label, response.code))
+                val body = response.body ?: throw IOException(uiText(R.string.ui_empty_response_body))
                 body.byteStream().use { input -> FileOutputStream(temp).use { output -> input.copyTo(output) } }
             }
-            if (temp.length() < minBytes) throw IOException("$label download is incomplete")
+            if (temp.length() < minBytes) throw IOException(uiText(R.string.ui_download_is_incomplete, label))
             if (sha256 != null && !sha256.equals(sha256Of(temp), ignoreCase = true)) {
-                throw IOException("$label download is damaged (checksum mismatch)")
+                throw IOException(uiText(R.string.ui_download_is_damaged_checksum_mismatch, label))
             }
             // rename() replaces an old target file in one step on Android
-            if (!temp.renameTo(target)) throw IOException("$label could not be installed")
+            if (!temp.renameTo(target)) throw IOException(uiText(R.string.ui_could_not_be_installed, label))
         } finally {
             // A download cut off part-way leaves no partial file behind
             if (temp.exists()) temp.delete()
@@ -1004,9 +1006,9 @@ class ModelManager(private val context: Context) {
             val availableMb = refreshAvailableStorage()
             val minRequiredMb = maxOf(150L, (model.totalSizeBytes * 3) / (1024L * 1024L))
             if (availableMb < minRequiredMb) {
-                val error = "Insufficient storage space: About ${minRequiredMb}MB of free space is needed to install this model (Available: ${availableMb}MB)."
+                val error = uiText(R.string.ui_insufficient_storage_space_about_mb_of_free, minRequiredMb, availableMb)
                 report(ModelDownloadState.Error(error))
-                NotificationHelper.showErrorNotification(context, "Storage Check Failed", error)
+                NotificationHelper.showErrorNotification(context, uiText(R.string.ui_storage_check_failed), error)
                 return@withContext
             }
 
@@ -1028,20 +1030,20 @@ class ModelManager(private val context: Context) {
 
             httpClient.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) {
-                    val error = "Download failed with HTTP ${response.code}: ${response.message}"
+                    val error = uiText(R.string.ui_download_failed_with_http, response.code, response.message)
                     cleanupPartialFiles(tempArchiveFile, targetDir, model)
                     report(ModelDownloadState.Error(error))
-                    NotificationHelper.showErrorNotification(context, "Model Download Failed", error)
+                    NotificationHelper.showErrorNotification(context, uiText(R.string.ui_model_download_failed), error)
                     return@withContext
                 }
 
                 val contentType = response.header("Content-Type")?.lowercase().orEmpty()
                 if (contentType.contains("text/html")) {
                     cleanupPartialFiles(tempArchiveFile, targetDir, model)
-                    throw IOException("File not found on server")
+                    throw IOException(uiText(R.string.ui_file_not_found_on_server))
                 }
 
-                val body = response.body ?: throw IOException("Empty response body")
+                val body = response.body ?: throw IOException(uiText(R.string.ui_empty_response_body))
                 val contentLength = if (body.contentLength() > 0) body.contentLength() else model.totalSizeBytes
 
                 // Download file stream with progress tracking
@@ -1063,7 +1065,7 @@ class ModelManager(private val context: Context) {
             }
 
             // Extract the downloaded model
-            report(ModelDownloadState.Extracting("Preparing model directory...", 0f))
+            report(ModelDownloadState.Extracting(uiText(R.string.ui_preparing_model_directory), 0f))
             val unpackStartMs = System.currentTimeMillis()
             val archiveMb = tempArchiveFile.length() / (1024L * 1024L)
             if (stagingDir.exists()) {
@@ -1098,7 +1100,7 @@ class ModelManager(private val context: Context) {
                     targetDir.deleteRecursively()
                 }
                 if (!stagingDir.renameTo(targetDir)) {
-                    throw IOException("Could not move the unpacked model into place")
+                    throw IOException(uiText(R.string.ui_could_not_move_the_unpacked_model_into))
                 }
                 report(ModelDownloadState.Ready(targetDir))
                 adoptIfLatencyHasNoInstalledModel(model, refreshReadyModels())
@@ -1110,9 +1112,9 @@ class ModelManager(private val context: Context) {
                 // Writing placeholder bytes causes a silent crash in the Sherpa-ONNX JNI native loader.
                 Log.e(TAG, "Model extraction succeeded but required files are missing. Cleaning up.")
                 stagingDir.deleteRecursively()
-                val error = "Model archive did not contain expected ONNX files. Please retry the download."
+                val error = uiText(R.string.ui_model_archive_did_not_contain_expected_onnx)
                 report(ModelDownloadState.Error(error))
-                NotificationHelper.showErrorNotification(context, "Model Extraction Failed", error)
+                NotificationHelper.showErrorNotification(context, uiText(R.string.ui_model_extraction_failed), error)
             }
 
         } catch (e: CancellationException) {
@@ -1124,9 +1126,9 @@ class ModelManager(private val context: Context) {
             // Requirement 2: Clean up partial corrupted files on failure
             Log.e(TAG, "Installing ${model.id} failed", e)
             cleanupPartialFiles(tempArchiveFile, targetDir, model)
-            val error = e.localizedMessage ?: "Unknown model download error (${e.javaClass.simpleName})"
+            val error = e.localizedMessage ?: uiText(R.string.ui_unknown_model_download_error, e.javaClass.simpleName)
             report(ModelDownloadState.Error(error))
-            NotificationHelper.showErrorNotification(context, "ASR Model Download Error", error)
+            NotificationHelper.showErrorNotification(context, uiText(R.string.ui_asr_model_download_error), error)
         } finally {
             if (tempArchiveFile.exists()) {
                 tempArchiveFile.delete()

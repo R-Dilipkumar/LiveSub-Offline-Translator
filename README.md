@@ -71,6 +71,8 @@ Some apps block audio capture (DRM-protected video, for example); LiveSub then r
 - **Audio clean-up tuned for speech**: rumble filter, a boost for quiet or husky voices, and an optional noise gate.
 - **Simple settings** for subtitles, plus **Developer settings** for recognition tuning (pause length, restart timing, shortest sentence, handling of one-character results) and a recorder that saves exactly what the speech engine hears.
 
+**Interface language:** Settings → Interface → Interface language. Choose the system default, English, or Russian. This does not change the spoken language or the subtitle language.
+
 ## Speech models
 
 All models come from the official [Sherpa-ONNX model release](https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models) and are downloaded inside the app. Sizes are download sizes.
