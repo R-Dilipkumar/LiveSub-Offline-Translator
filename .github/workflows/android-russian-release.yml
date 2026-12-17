@@ -1,4 +1,4 @@
-name: Russian UI release build
+name: Russian UI signed draft release
 
 'on':
   push:
@@ -10,7 +10,10 @@ permissions:
 
 jobs:
   release-apk:
-    name: Build unsigned release APK
+    name: Build, sign and attach APK to draft
+    if: github.repository == 'zibul444/LiveSub-Offline-Translator'
+    permissions:
+      contents: write
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -24,7 +27,6 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-          cache: gradle
 
       - name: Check Android SDK
         shell: bash
@@ -46,23 +48,48 @@ jobs:
       - name: Assemble unsigned release APK
         run: bash ./gradlew --no-daemon --console=plain -PlivesubUnsignedRelease=true :app:assembleRelease
 
-      - name: Verify the APK
+      - name: Sign the APK
+        shell: bash
+        env:
+          SIGNING_STORE_B64: ${{ secrets.LIVESUB_FORK_KEYSTORE_B64 }}
+          SIGNING_PASSWORD: ${{ secrets.LIVESUB_FORK_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          : "${SIGNING_STORE_B64:?Missing signing keystore secret}"
+          : "${SIGNING_PASSWORD:?Missing signing password secret}"
+          tmp="$(mktemp -d)"
+          trap 'rm -rf -- "$tmp"' EXIT
+          printf '%s' "$SIGNING_STORE_B64" | base64 --decode > "$tmp/signing.p12"
+          unset SIGNING_STORE_B64
+          apk=app/build/outputs/apk/release/app-release-unsigned.apk
+          tools="${ANDROID_HOME:?}/build-tools/36.0.0"
+          mkdir -p dist
+          "$tools/zipalign" -P 16 -f 4 "$apk" "$tmp/aligned.apk"
+          "$tools/apksigner" sign --ks "$tmp/signing.p12" --ks-type PKCS12 \
+            --ks-key-alias upload --ks-pass env:SIGNING_PASSWORD --key-pass env:SIGNING_PASSWORD \
+            --out "dist/LiveSub-${GITHUB_REF_NAME}.apk" "$tmp/aligned.apk"
+
+      - name: Verify signature, signer and application ID
         shell: bash
         run: |
-          apk=app/build/outputs/apk/release/app-release-unsigned.apk
-          test -s "$apk"
-          unzip -tq "$apk"
+          set -euo pipefail
+          apk="dist/LiveSub-${GITHUB_REF_NAME}.apk"
           tools="${ANDROID_HOME:?}/build-tools/36.0.0"
+          unzip -tq "$apk"
           "$tools/aapt2" dump packagename "$apk" | grep -Fx 'io.github.rdilipkumar.livesub.fork'
-          mkdir -p dist
-          cp "$apk" "dist/LiveSub-${GITHUB_REF_NAME}-unsigned.apk"
+          "$tools/apksigner" verify --print-certs "$apk" | grep -Fx 'Signer #1 certificate SHA-256 digest: ef84a011f74407951ae94e711e55009f92276e0894753e139677e3fed7777200'
           (cd dist && sha256sum ./*.apk > SHA256SUMS)
-          echo 'Unsigned release APK verified. Sign it with the fork release key before installing.' >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Upload unsigned APK and checksum
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-        with:
-          name: livesub-russian-ui-release-unsigned
-          path: dist/
-          if-no-files-found: error
-          retention-days: 14
+      - name: Attach verified files to an unpublished draft
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release create "$GITHUB_REF_NAME" "dist/LiveSub-${GITHUB_REF_NAME}.apk" dist/SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --draft --prerelease \
+            --title "LiveSub Russian UI $GITHUB_REF_NAME" \
+            --notes 'Signed Android APK for the Russian UI fork. Installs alongside upstream LiveSub.'
+          gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json isDraft,assets \
+            --jq '.isDraft and (.assets | length == 2)' | grep -Fx true
