@@ -5,6 +5,7 @@ name: Android Build
     branches:
       - ci/android-unit-tests
       - main
+      - feature/russian-ui
   pull_request:
     branches:
       - main

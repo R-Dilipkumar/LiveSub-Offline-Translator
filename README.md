@@ -6,14 +6,14 @@ Live subtitles for anything playing on your Android phone. LiveSub listens to a 
 
 Speech recognition and translation run on the phone. Audio and text are not sent to a server.
 
-[![Download APK](https://img.shields.io/github/v/release/R-Dilipkumar/LiveSub-Offline-Translator?label=Download%20APK&color=success)](https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/releases/latest)
+[![Russian UI release](https://img.shields.io/github/v/release/zibul444/LiveSub-Offline-Translator?include_prereleases=true&filter=v%2A-ru.%2A&label=Russian%20UI%20release)](https://github.com/zibul444/LiveSub-Offline-Translator/releases?q=ru.&expanded=true)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/R-Dilipkumar/LiveSub-Offline-Translator?style=social)](https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/stargazers)
 [![Android 10+](https://img.shields.io/badge/Android-10%2B-brightgreen.svg)](https://developer.android.com)
 [![Speech: Sherpa-ONNX](https://img.shields.io/badge/Speech-Sherpa--ONNX-orange.svg)](https://github.com/k2-fsa/sherpa-onnx)
 [![Translation: ML Kit](https://img.shields.io/badge/Translation-Google%20ML%20Kit-blue.svg)](https://developers.google.com/ml-kit/language/translation)
-[![Android JVM tests](https://github.com/zibul444/LiveSub-Offline-Translator/actions/workflows/android-jvm-tests.yml/badge.svg?branch=main&event=push)](https://github.com/zibul444/LiveSub-Offline-Translator/actions/workflows/android-jvm-tests.yml?query=branch%3Amain)
-[![Android Build](https://github.com/zibul444/LiveSub-Offline-Translator/actions/workflows/android-build.yml/badge.svg?branch=main&event=push)](https://github.com/zibul444/LiveSub-Offline-Translator/actions/workflows/android-build.yml?query=branch%3Amain)
+[![Android JVM tests](https://github.com/zibul444/LiveSub-Offline-Translator/actions/workflows/android-jvm-tests.yml/badge.svg?branch=feature%2Frussian-ui&event=push)](https://github.com/zibul444/LiveSub-Offline-Translator/actions/workflows/android-jvm-tests.yml?query=branch%3Afeature%2Frussian-ui)
+[![Android Build](https://github.com/zibul444/LiveSub-Offline-Translator/actions/workflows/android-build.yml/badge.svg?branch=feature%2Frussian-ui&event=push)](https://github.com/zibul444/LiveSub-Offline-Translator/actions/workflows/android-build.yml?query=branch%3Afeature%2Frussian-ui)
 
 <!-- Screenshots: add 2–3 phone screenshots or a short GIF of the overlay here -->
 
@@ -32,7 +32,7 @@ If LiveSub is useful to you, please give it a ⭐ — it helps others find it.
 
 ## Download
 
-Get the latest APK from [Releases](https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/releases). Open it on your phone and allow installing from that source.
+When published, the Russian UI APK will be available in the fork's [Russian UI releases](https://github.com/zibul444/LiveSub-Offline-Translator/releases?q=ru.&expanded=true). The badge tracks published releases tagged `v*-ru.*` (for example, `v1.3.3-ru.1`), not upstream releases. After downloading an APK, open it on your phone and allow installation from that source.
 
 Test builds are signed with a debug key, so Android may warn that the developer is unknown.
 
