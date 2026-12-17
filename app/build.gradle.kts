@@ -9,7 +9,7 @@ android {
   compileSdk { version = release(36) { minorApiLevel = 1 } }
 
   defaultConfig {
-    applicationId = "io.github.rdilipkumar.livesub"
+    applicationId = "io.github.rdilipkumar.livesub.fork"
     minSdk = 29
     targetSdk = 35
     versionCode = 8

@@ -36,7 +36,7 @@ When published, the Russian UI APK will be available in the fork's [Russian UI r
 
 Test builds are signed with a debug key, so Android may warn that the developer is unknown.
 
-**Upgrading from v1.2.0 or older:** from v1.2.1 the app has a new package name (`io.github.rdilipkumar.livesub`), so it installs as a separate app. Uninstall the old LiveSub first; downloaded models and history don't carry over.
+**Installing alongside upstream LiveSub:** this fork uses the application ID `io.github.rdilipkumar.livesub.fork`. You can keep the original installed. Downloaded models, settings, and history are separate for each app.
 
 ## How to use
 
