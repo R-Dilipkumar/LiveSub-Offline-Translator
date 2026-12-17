@@ -4,6 +4,7 @@ name: Android Build
   push:
     branches:
       - ci/android-unit-tests
+      - main
   pull_request:
     branches:
       - main

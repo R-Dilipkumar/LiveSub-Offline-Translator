@@ -4,6 +4,7 @@ name: Android JVM tests
   push:
     branches:
       - ci/android-unit-tests
+      - main
   pull_request:
     branches:
       - main
