@@ -50,7 +50,9 @@ android {
       isMinifyEnabled = true
       isShrinkResources = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-      signingConfig = signingConfigs.getByName("release")
+      if (!providers.gradleProperty("livesubUnsignedRelease").map { it == "true" }.getOrElse(false)) {
+        signingConfig = signingConfigs.getByName("release")
+      }
     }
     debug {
       // debug.keystore is gitignored; fall back to the default Android debug key on fresh clones

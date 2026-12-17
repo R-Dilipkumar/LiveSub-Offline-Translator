@@ -1,0 +1,68 @@
+name: Russian UI release build
+
+'on':
+  push:
+    tags:
+      - 'v*-ru.*'
+
+permissions:
+  contents: read
+
+jobs:
+  release-apk:
+    name: Build unsigned release APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Java 21
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Check Android SDK
+        shell: bash
+        run: |
+          sdk="${ANDROID_HOME:?Android SDK is missing}"
+          if [[ ! -f "$sdk/platforms/android-36.1/android.jar" || ! -x "$sdk/build-tools/36.0.0/aapt2" ]]; then
+            sdkmanager --sdk_root="$sdk" 'platforms;android-36.1' 'build-tools;36.0.0'
+          fi
+
+
+      - name: Confirm localization release tag
+        shell: bash
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-ru\.[0-9]+$ ]]
+
+      - name: Run JVM tests
+        run: bash ./gradlew --no-daemon --console=plain :app:testDebugUnitTest
+
+      - name: Assemble unsigned release APK
+        run: bash ./gradlew --no-daemon --console=plain -PlivesubUnsignedRelease=true :app:assembleRelease
+
+      - name: Verify the APK
+        shell: bash
+        run: |
+          apk=app/build/outputs/apk/release/app-release-unsigned.apk
+          test -s "$apk"
+          unzip -tq "$apk"
+          tools="${ANDROID_HOME:?}/build-tools/36.0.0"
+          "$tools/aapt2" dump packagename "$apk" | grep -Fx 'io.github.rdilipkumar.livesub.fork'
+          mkdir -p dist
+          cp "$apk" "dist/LiveSub-${GITHUB_REF_NAME}-unsigned.apk"
+          (cd dist && sha256sum ./*.apk > SHA256SUMS)
+          echo 'Unsigned release APK verified. Sign it with the fork release key before installing.' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload unsigned APK and checksum
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: livesub-russian-ui-release-unsigned
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
