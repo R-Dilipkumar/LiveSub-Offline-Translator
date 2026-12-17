@@ -13,6 +13,7 @@ Speech recognition and translation run on the phone. Audio and text are not sent
 [![Speech: Sherpa-ONNX](https://img.shields.io/badge/Speech-Sherpa--ONNX-orange.svg)](https://github.com/k2-fsa/sherpa-onnx)
 [![Translation: ML Kit](https://img.shields.io/badge/Translation-Google%20ML%20Kit-blue.svg)](https://developers.google.com/ml-kit/language/translation)
 [![Android JVM tests](https://github.com/zibul444/LiveSub-Offline-Translator/actions/workflows/android-jvm-tests.yml/badge.svg?branch=ci%2Fandroid-unit-tests&event=push)](https://github.com/zibul444/LiveSub-Offline-Translator/actions/workflows/android-jvm-tests.yml?query=branch%3Aci%2Fandroid-unit-tests)
+[![Android Build](https://github.com/zibul444/LiveSub-Offline-Translator/actions/workflows/android-build.yml/badge.svg?branch=ci%2Fandroid-unit-tests&event=push)](https://github.com/zibul444/LiveSub-Offline-Translator/actions/workflows/android-build.yml?query=branch%3Aci%2Fandroid-unit-tests)
 
 <!-- Screenshots: add 2–3 phone screenshots or a short GIF of the overlay here -->
 
