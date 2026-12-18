@@ -20,6 +20,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
+import com.example.i18n.uiText
 import com.example.ui.AudioTranslatorViewModel
 import com.example.ui.MainScreen
 import com.example.ui.theme.MyApplicationTheme
@@ -40,7 +41,7 @@ class MainActivity : ComponentActivity() {
             openOverlayIfEnabled()
             viewModel.startInternalCapture(result.resultCode, result.data!!)
         } else {
-            viewModel.showError("Audio capture permission was denied or cancelled.")
+            viewModel.showError(uiText(R.string.ui_audio_capture_permission_was_denied_or_cancelled))
         }
     }
 
@@ -62,8 +63,8 @@ class MainActivity : ComponentActivity() {
                 launchScreenCaptureIntent()
             }
         } else {
-            viewModel.showError("Audio recording permission is required to capture sound.")
-            Toast.makeText(this, "Permission denied: Audio Recording", Toast.LENGTH_SHORT).show()
+            viewModel.showError(uiText(R.string.ui_audio_recording_permission_is_required_to_capture))
+            Toast.makeText(this, uiText(R.string.ui_permission_denied_audio_recording), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -74,7 +75,7 @@ class MainActivity : ComponentActivity() {
         if (hasOverlayPermission()) {
             onOverlayAllowed(quiet = false)
         } else {
-            viewModel.showError("Floating window overlay permission was not granted.")
+            viewModel.showError(uiText(R.string.ui_floating_window_overlay_permission_was_not_granted))
             resumePendingCapture()
         }
     }
@@ -123,7 +124,7 @@ class MainActivity : ComponentActivity() {
             return
         }
         viewModel.startFloatingOverlay()
-        if (!quiet) Toast.makeText(this, "Floating subtitles on", Toast.LENGTH_SHORT).show()
+        if (!quiet) Toast.makeText(this, uiText(R.string.ui_floating_subtitles_on), Toast.LENGTH_SHORT).show()
     }
 
     private fun resumePendingCapture() {
@@ -153,7 +154,7 @@ class MainActivity : ComponentActivity() {
                     return@launch
                 }
             }
-            val explanation = "Allow 'Display over other apps' so subtitles can float over videos and games."
+            val explanation = uiText(R.string.ui_allow_display_over_other_apps_so_subtitles)
             Toast.makeText(this@MainActivity, explanation, Toast.LENGTH_LONG).show()
             viewModel.showError(explanation)
             try {
@@ -166,7 +167,7 @@ class MainActivity : ComponentActivity() {
                 try {
                     overlayPermissionLauncher.launch(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION))
                 } catch (e: Exception) {
-                    viewModel.showError("This phone has no screen for \"Display over other apps\", so subtitles can't float over other apps.")
+                    viewModel.showError(uiText(R.string.ui_this_phone_has_no_screen_for_display))
                     resumePendingCapture()
                 }
             }
@@ -216,10 +217,10 @@ class MainActivity : ComponentActivity() {
                 val captureIntent = mediaProjectionManager.createScreenCaptureIntent()
                 mediaProjectionLauncher.launch(captureIntent)
             } catch (e: Exception) {
-                viewModel.showError("Failed to initiate screen/audio capture: ${e.localizedMessage}")
+                viewModel.showError(uiText(R.string.ui_failed_to_initiate_screen_audio_capture, e.localizedMessage))
             }
         } else {
-            viewModel.showError("MediaProjection service unavailable on this device.")
+            viewModel.showError(uiText(R.string.ui_mediaprojection_service_unavailable_on_this_device))
         }
     }
 

@@ -64,6 +64,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -78,8 +79,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.R
 import com.example.asr.SpeechValidator
 import com.example.data.TranscriptEntity
+import com.example.i18n.uiName
+import com.example.i18n.uiText
 import com.example.ui.components.AudioVisualizer
 import com.example.ui.components.HistoryBottomSheet
 import com.example.ui.components.LanguageSelectorRow
@@ -100,7 +104,7 @@ fun MainScreen(
     val errorMessage by viewModel.errorMessage.collectAsStateWithLifecycle()
     val history by viewModel.transcriptHistory.collectAsStateWithLifecycle()
 
-    var selectedTab by remember { mutableIntStateOf(TAB_TRANSLATE) }
+    var selectedTab by rememberSaveable { mutableIntStateOf(TAB_TRANSLATE) }
     var showHistorySheet by remember { mutableStateOf(false) }
 
     // On cold launch, load the selected speech model if it is installed. Nothing is downloaded
@@ -118,9 +122,9 @@ fun MainScreen(
                         Text("LiveSub", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                         Text(
                             text = when (selectedTab) {
-                                TAB_TRANSLATE -> "Live subtitles for any app"
-                                TAB_MODELS -> "Speech models and language packs"
-                                else -> "How subtitles look and behave"
+                                TAB_TRANSLATE -> uiText(R.string.ui_live_subtitles_for_any_app)
+                                TAB_MODELS -> uiText(R.string.ui_speech_models_and_language_packs)
+                                else -> uiText(R.string.ui_how_subtitles_look_and_behave)
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -130,7 +134,7 @@ fun MainScreen(
                 actions = {
                     if (selectedTab == TAB_TRANSLATE) {
                         IconButton(onClick = { showHistorySheet = true }, modifier = Modifier.testTag("history_button")) {
-                            Icon(Icons.Default.History, contentDescription = "History")
+                            Icon(Icons.Default.History, contentDescription = uiText(R.string.ui_history))
                         }
                     }
                 },
@@ -139,9 +143,9 @@ fun MainScreen(
         },
         bottomBar = {
             NavigationBar(modifier = Modifier.testTag("main_navigation_bar")) {
-                NavTab(selectedTab == TAB_TRANSLATE, Icons.Default.Translate, "Translate", "tab_translate") { selectedTab = TAB_TRANSLATE }
-                NavTab(selectedTab == TAB_MODELS, Icons.Default.Download, "Models", "tab_manage_models") { selectedTab = TAB_MODELS }
-                NavTab(selectedTab == TAB_SETTINGS, Icons.Outlined.Settings, "Settings", "tab_settings") { selectedTab = TAB_SETTINGS }
+                NavTab(selectedTab == TAB_TRANSLATE, Icons.Default.Translate, uiText(R.string.ui_translate), "tab_translate") { selectedTab = TAB_TRANSLATE }
+                NavTab(selectedTab == TAB_MODELS, Icons.Default.Download, uiText(R.string.ui_models), "tab_manage_models") { selectedTab = TAB_MODELS }
+                NavTab(selectedTab == TAB_SETTINGS, Icons.Outlined.Settings, uiText(R.string.ui_settings), "tab_settings") { selectedTab = TAB_SETTINGS }
             }
         }
     ) { innerPadding ->
@@ -215,7 +219,7 @@ private fun ErrorBanner(message: String?, onDismiss: () -> Unit) {
                     modifier = Modifier.weight(1f)
                 )
                 IconButton(onClick = onDismiss) {
-                    Icon(Icons.Default.Close, contentDescription = "Dismiss", tint = MaterialTheme.colorScheme.onErrorContainer)
+                    Icon(Icons.Default.Close, contentDescription = uiText(R.string.ui_dismiss), tint = MaterialTheme.colorScheme.onErrorContainer)
                 }
             }
         }
@@ -241,8 +245,9 @@ private fun TranslateTab(
     val isModelInstalled by viewModel.isSelectedAsrModelInstalled.collectAsStateWithLifecycle()
     val settings by viewModel.appSettings.collectAsStateWithLifecycle()
     val speechModel by viewModel.selectedAsrModel.collectAsStateWithLifecycle()
-    val speechModelName by viewModel.selectedSpeechModelName.collectAsStateWithLifecycle()
+    val selectedSpeechModelName by viewModel.selectedSpeechModelName.collectAsStateWithLifecycle()
     val selectedVoskId by viewModel.voskModelStore.selectedId.collectAsStateWithLifecycle()
+    val speechModelName = if (selectedVoskId != null) selectedSpeechModelName else speechModel.uiName()
     val latencyMode by viewModel.recognitionMode.collectAsStateWithLifecycle()
     val packWarning by viewModel.translationPackWarning.collectAsStateWithLifecycle()
     val modelTooSlow by viewModel.isSpeechModelTooSlow.collectAsStateWithLifecycle()
@@ -287,7 +292,7 @@ private fun TranslateTab(
             latency = if (selectedVoskId != null) "Vosk" else latencyLabel(latencyMode),
             isInstalled = isModelInstalled,
             help = if (selectedVoskId != null) {
-                LanguageHelp("$speechModelName is a Vosk model you imported. It only understands the language it was made for.", isWarning = false)
+                LanguageHelp(uiText(R.string.ui_is_a_vosk_model_you_imported_it, speechModelName), isWarning = false)
             } else {
                 languageHelp(sourceLang, speechModel)
             },
@@ -363,12 +368,12 @@ private fun SpeechModelLine(
                 Spacer(modifier = Modifier.width(10.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Speech model · $latency",
+                        text = uiText(R.string.ui_speech_model, latency),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        text = modelName + if (isInstalled) "" else " (not downloaded)",
+                        text = modelName + if (isInstalled) "" else uiText(R.string.ui_not_downloaded),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
@@ -377,7 +382,7 @@ private fun SpeechModelLine(
                     )
                 }
                 Text(
-                    text = "Change",
+                    text = uiText(R.string.ui_change),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -408,19 +413,19 @@ private fun SlowModelCard(modelName: String, onOpenModels: () -> Unit) {
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "$modelName is too slow for this phone",
+                    text = uiText(R.string.ui_is_too_slow_for_this_phone, modelName),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onErrorContainer
                 )
                 Text(
-                    text = "Subtitles fall behind and some speech is skipped. Try a faster model " +
-                        "(Whisper Base, SenseVoice or Moonshine) or the Instant latency.",
+                    text = uiText(R.string.ui_subtitles_fall_behind_and_some_speech_is) +
+                        uiText(R.string.ui_whisper_base_sensevoice_or_moonshine_or_the),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onErrorContainer
                 )
             }
-            TextButton(onClick = onOpenModels) { Text("Models") }
+            TextButton(onClick = onOpenModels) { Text(uiText(R.string.ui_models)) }
         }
     }
 }
@@ -446,12 +451,12 @@ private fun PackMissingCard(message: String, onOpenModels: () -> Unit) {
                     color = MaterialTheme.colorScheme.onErrorContainer
                 )
                 Text(
-                    text = "Speech is heard but can't be translated. Download the pack in Models.",
+                    text = uiText(R.string.ui_speech_is_heard_but_can_t_be),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onErrorContainer
                 )
             }
-            TextButton(onClick = onOpenModels) { Text("Models") }
+            TextButton(onClick = onOpenModels) { Text(uiText(R.string.ui_models)) }
         }
     }
 }
@@ -477,15 +482,15 @@ private fun SetupCard(onOpenModels: () -> Unit) {
             }
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text("Get set up", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
+                Text(uiText(R.string.ui_get_set_up), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onPrimaryContainer)
                 Text(
-                    "Download a speech model for the language you'll listen to. It runs on your phone.",
+                    uiText(R.string.ui_download_a_speech_model_for_the_language),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onPrimaryContainer
                 )
             }
-            TextButton(onClick = onOpenModels) { Text("Models") }
+            TextButton(onClick = onOpenModels) { Text(uiText(R.string.ui_models)) }
         }
     }
 }
@@ -501,7 +506,7 @@ private fun AudioSourceSelector(isMicMode: Boolean, enabled: Boolean, onSelect: 
                 enabled = enabled,
                 shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
                 icon = { Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = null, modifier = Modifier.size(18.dp)) },
-                label = { Text("Phone audio") },
+                label = { Text(uiText(R.string.ui_phone_audio)) },
                 modifier = Modifier.testTag("chip_internal_audio")
             )
             SegmentedButton(
@@ -510,12 +515,12 @@ private fun AudioSourceSelector(isMicMode: Boolean, enabled: Boolean, onSelect: 
                 enabled = enabled,
                 shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
                 icon = { Icon(Icons.Default.Mic, contentDescription = null, modifier = Modifier.size(18.dp)) },
-                label = { Text("Microphone") },
+                label = { Text(uiText(R.string.ui_microphone)) },
                 modifier = Modifier.testTag("chip_microphone")
             )
         }
         Text(
-            text = if (isMicMode) "Listens to people talking around you" else "Listens to videos, games and other apps on this phone",
+            text = if (isMicMode) uiText(R.string.ui_listens_to_people_talking_around_you) else uiText(R.string.ui_listens_to_videos_games_and_other_apps),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(start = 4.dp, top = 4.dp)
@@ -552,7 +557,7 @@ private fun LiveFeedCard(
     ) {
         Column(modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 4.dp, bottom = 6.dp)) {
-                Text("Subtitles", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                Text(uiText(R.string.ui_subtitles), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 if (isCapturing) ListeningPill()
             }
 
@@ -577,9 +582,9 @@ private fun LiveFeedCard(
                             onClick = {
                                 val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager
                                 clipboard?.setPrimaryClip(
-                                    android.content.ClipData.newPlainText("Translation", "${item.originalText}\n${item.translatedText}")
+                                    android.content.ClipData.newPlainText(uiText(R.string.ui_translation), "${item.originalText}\n${item.translatedText}")
                                 )
-                                android.widget.Toast.makeText(context, "Copied", android.widget.Toast.LENGTH_SHORT).show()
+                                android.widget.Toast.makeText(context, uiText(R.string.ui_copied), android.widget.Toast.LENGTH_SHORT).show()
                             },
                             modifier = Modifier.testTag("transcript_history_item_${item.id}")
                         )
@@ -590,7 +595,7 @@ private fun LiveFeedCard(
                                 // showLiveCard already requires partialSpeech to be real speech
                                 original = partialSpeech,
                                 translation = translatedSpeech.takeIf { SpeechValidator.isGenuineSpeech(it) }.orEmpty(),
-                                meta = "Now",
+                                meta = uiText(R.string.ui_now),
                                 isLive = true,
                                 onClick = null,
                                 modifier = Modifier.testTag("live_streaming_transcript_card")
@@ -674,15 +679,15 @@ private fun EmptyFeed(isCapturing: Boolean) {
             }
             Spacer(modifier = Modifier.height(14.dp))
             Text(
-                text = if (isCapturing) "Listening…" else "No subtitles yet",
+                text = if (isCapturing) uiText(R.string.ui_listening) else uiText(R.string.ui_no_subtitles_yet),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = if (isCapturing) "Play a video or start talking. Subtitles appear here and over your other apps."
-                else "Press Start, then open any video or game. Tap a line later to copy it.",
+                text = if (isCapturing) uiText(R.string.ui_play_a_video_or_start_talking_subtitles)
+                else uiText(R.string.ui_press_start_then_open_any_video_or),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
@@ -710,7 +715,7 @@ private fun ListeningPill() {
                     .background(MaterialTheme.colorScheme.primary)
             )
             Spacer(modifier = Modifier.width(5.dp))
-            Text("Listening", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold,
+            Text(uiText(R.string.ui_listening_dc3534), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onPrimaryContainer)
         }
     }
@@ -731,7 +736,7 @@ private fun CaptureControls(
         if (isCapturing) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 8.dp)) {
                 Text(
-                    text = if (isMicMode) "Microphone" else "Phone audio",
+                    text = if (isMicMode) uiText(R.string.ui_microphone) else uiText(R.string.ui_phone_audio),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.width(92.dp)
@@ -753,7 +758,7 @@ private fun CaptureControls(
                 ) {
                     Icon(Icons.Default.Stop, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Stop", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(uiText(R.string.ui_stop), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 }
             } else {
                 Button(
@@ -766,7 +771,7 @@ private fun CaptureControls(
                 ) {
                     Icon(Icons.Default.PlayArrow, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Start subtitles", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(uiText(R.string.ui_start_subtitles), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 }
             }
             Spacer(modifier = Modifier.width(10.dp))
@@ -780,15 +785,15 @@ private fun CaptureControls(
             ) {
                 Icon(
                     Icons.Default.Subtitles,
-                    contentDescription = if (isOverlayActive) "Hide floating subtitles" else "Show floating subtitles"
+                    contentDescription = if (isOverlayActive) uiText(R.string.ui_hide_floating_subtitles) else uiText(R.string.ui_show_floating_subtitles)
                 )
             }
         }
 
         if (!isCapturing) {
             Text(
-                text = if (opensOverlayOnStart) "Subtitles float over your other apps once you start"
-                else "Use the subtitles button to float them over other apps",
+                text = if (opensOverlayOnStart) uiText(R.string.ui_subtitles_float_over_your_other_apps_once)
+                else uiText(R.string.ui_use_the_subtitles_button_to_float_them),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,

@@ -6,7 +6,7 @@ Live subtitles for anything playing on your Android phone. LiveSub listens to a 
 
 Speech recognition and translation run on the phone. Audio and text are not sent to a server.
 
-[![Download APK](https://img.shields.io/github/v/release/R-Dilipkumar/LiveSub-Offline-Translator?label=Download%20APK&color=success)](https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/releases/latest)
+[![Russian UI release](https://img.shields.io/github/v/release/zibul444/LiveSub-Offline-Translator?include_prereleases=true&filter=v%2A-ru.%2A&label=Russian%20UI%20release)](https://github.com/zibul444/LiveSub-Offline-Translator/releases?q=ru.&expanded=true)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/R-Dilipkumar/LiveSub-Offline-Translator?style=social)](https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/stargazers)
 [![Android 10+](https://img.shields.io/badge/Android-10%2B-brightgreen.svg)](https://developer.android.com)
@@ -32,11 +32,11 @@ If LiveSub is useful to you, please give it a ⭐ — it helps others find it.
 
 ## Download
 
-Get the latest APK from [Releases](https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/releases). Open it on your phone and allow installing from that source.
+When published, the Russian UI APK will be available in the fork's [Russian UI releases](https://github.com/zibul444/LiveSub-Offline-Translator/releases?q=ru.&expanded=true). The badge tracks published releases tagged `v*-ru.*` (for example, `v1.3.3-ru.1`), not upstream releases. After downloading an APK, open it on your phone and allow installation from that source.
 
 Test builds are signed with a debug key, so Android may warn that the developer is unknown.
 
-**Upgrading from v1.2.0 or older:** from v1.2.1 the app has a new package name (`io.github.rdilipkumar.livesub`), so it installs as a separate app. Uninstall the old LiveSub first; downloaded models and history don't carry over.
+**Installing alongside upstream LiveSub:** this fork uses the application ID `io.github.rdilipkumar.livesub.fork`. You can keep the original installed. Downloaded models, settings, and history are separate for each app.
 
 ## How to use
 
@@ -72,6 +72,8 @@ Some apps block audio capture (DRM-protected video, for example); LiveSub then r
 - **Background noise removal** before speech recognition (GTCRN speech-enhancement model, 0.5 MB): Off, Normal or Strong.
 - **Audio clean-up tuned for speech**: rumble filter, a boost for quiet or husky voices, and an optional noise gate.
 - **Simple settings** for subtitles, plus **Developer settings** for recognition tuning (pause length, restart timing, shortest sentence, handling of one-character results) and a recorder that saves exactly what the speech engine hears.
+
+**Interface language:** Settings → Interface → Interface language. Choose the system default, English, or Russian. This does not change the spoken language or the subtitle language.
 
 ## Speech models
 

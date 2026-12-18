@@ -13,7 +13,9 @@ import android.provider.Settings
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.lifecycle.Lifecycle
@@ -30,6 +32,7 @@ import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.example.asr.SpeechValidator
 import com.example.data.SettingsRepository
+import com.example.i18n.UiLocale
 import com.example.service.AudioCaptureService
 import com.example.translate.SubtitleOrderGate
 import com.example.ui.components.SubtitleOverlay
@@ -42,9 +45,9 @@ import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 
 /**
@@ -74,6 +77,8 @@ class OverlayLifecycleOwner : LifecycleOwner, ViewModelStoreOwner, SavedStateReg
         store.clear()
     }
 }
+
+private val LocalOverlayLocaleRevision = staticCompositionLocalOf { 0 }
 
 class FloatingSubtitleService : Service() {
 
@@ -248,53 +253,56 @@ class FloatingSubtitleService : Service() {
             val settings by currentSettings.collectAsStateWithLifecycle()
             val isListening by AudioCaptureService.isServiceRunning.collectAsStateWithLifecycle()
 
-            SubtitleOverlay(
-                subtitles = subtitleFlow,
-                partialText = partialText,
-                isListening = isListening,
-                settings = settings,
-                onSettingsChanged = { newSettings ->
-                    updateSettings(newSettings)
-                    // A slider calls this on every drag frame: save once, shortly after the last
-                    // change, in a single write. Saving every frame queued many writes whose older
-                    // values flowed back into the window and made the slider jump back.
-                    settingsSaveJob?.cancel()
-                    settingsSaveJob = settingsSaveScope.launch {
-                        delay(SETTINGS_SAVE_DELAY_MS)
-                        try {
-                            SettingsRepository(applicationContext).updateOverlaySettings(
-                                fontSizeSp = newSettings.fontSizeSp,
-                                opacity = newSettings.opacity,
-                                maxLines = newSettings.maxSubtitleLines,
-                                showOriginal = newSettings.showOriginal,
-                                lingerSeconds = newSettings.lingerTimeSeconds,
-                                textShadow = newSettings.isTextOutlineShadowEnabled,
-                                textShadowRadius = newSettings.textShadowRadius,
-                                styleCode = newSettings.style.code,
-                                rollUpHistory = newSettings.rollUpHistory,
-                                alignmentCode = newSettings.alignment.code,
-                                themeName = newSettings.theme.name
-                            )
-                        } catch (_: Exception) {}
+            val localeRevision by UiLocale.revision.collectAsStateWithLifecycle()
+            CompositionLocalProvider(LocalOverlayLocaleRevision provides localeRevision) {
+                SubtitleOverlay(
+                    subtitles = subtitleFlow,
+                    partialText = partialText,
+                    isListening = isListening,
+                    settings = settings,
+                    onSettingsChanged = { newSettings ->
+                        updateSettings(newSettings)
+                        // A slider calls this on every drag frame: save once, shortly after the last
+                        // change, in a single write. Saving every frame queued many writes whose older
+                        // values flowed back into the window and made the slider jump back.
+                        settingsSaveJob?.cancel()
+                        settingsSaveJob = settingsSaveScope.launch {
+                            delay(SETTINGS_SAVE_DELAY_MS)
+                            try {
+                                SettingsRepository(applicationContext).updateOverlaySettings(
+                                    fontSizeSp = newSettings.fontSizeSp,
+                                    opacity = newSettings.opacity,
+                                    maxLines = newSettings.maxSubtitleLines,
+                                    showOriginal = newSettings.showOriginal,
+                                    lingerSeconds = newSettings.lingerTimeSeconds,
+                                    textShadow = newSettings.isTextOutlineShadowEnabled,
+                                    textShadowRadius = newSettings.textShadowRadius,
+                                    styleCode = newSettings.style.code,
+                                    rollUpHistory = newSettings.rollUpHistory,
+                                    alignmentCode = newSettings.alignment.code,
+                                    themeName = newSettings.theme.name
+                                )
+                            } catch (_: Exception) {}
+                        }
+                    },
+                    onClose = {
+                        val stopCaptureIntent = Intent(this@FloatingSubtitleService, AudioCaptureService::class.java).apply {
+                            action = AudioCaptureService.ACTION_STOP_CAPTURE
+                        }
+                        startService(stopCaptureIntent)
+                        removeOverlay()
+                        stopSelf()
+                    },
+                    onMove = { dx, dy -> moveWindowBy(dx.toInt(), dy.toInt()) },
+                    onMoveEnd = { snapWindowToEdges() },
+                    onResizeWidth = { dx -> resizeWindowBy(dx.toInt()) },
+                    onResizeEnd = { saveWindowWidth() },
+                    onControlsVisibilityChanged = { visible, controlsHeightPx ->
+                        // Keep the subtitles at the same place on screen when the top bar hides or returns
+                        moveWindowBy(0, if (visible) -controlsHeightPx else controlsHeightPx)
                     }
-                },
-                onClose = {
-                    val stopCaptureIntent = Intent(this@FloatingSubtitleService, AudioCaptureService::class.java).apply {
-                        action = AudioCaptureService.ACTION_STOP_CAPTURE
-                    }
-                    startService(stopCaptureIntent)
-                    removeOverlay()
-                    stopSelf()
-                },
-                onMove = { dx, dy -> moveWindowBy(dx.toInt(), dy.toInt()) },
-                onMoveEnd = { snapWindowToEdges() },
-                onResizeWidth = { dx -> resizeWindowBy(dx.toInt()) },
-                onResizeEnd = { saveWindowWidth() },
-                onControlsVisibilityChanged = { visible, controlsHeightPx ->
-                    // Keep the subtitles at the same place on screen when the top bar hides or returns
-                    moveWindowBy(0, if (visible) -controlsHeightPx else controlsHeightPx)
-                }
-            )
+                )
+            }
         }
 
         overlayRootView = composeView

@@ -16,30 +16,32 @@ import android.os.IBinder
 import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
-import com.example.audio.AudioUtils
-import com.example.audio.NoiseReducer
-import com.example.audio.NoiseReduction
+import com.example.R
 import com.example.asr.ModelManager
 import com.example.asr.SpeechRecognizerEngine
 import com.example.asr.SpeechValidator
+import com.example.audio.AudioUtils
+import com.example.audio.NoiseReducer
+import com.example.audio.NoiseReduction
 import com.example.audio.StreamingResampler
 import com.example.audio.VoiceIsolationProcessor
 import com.example.data.AppDatabase
 import com.example.data.SettingsRepository
 import com.example.data.TranscriptEntity
+import com.example.i18n.uiText
 import com.example.translate.LocalTranslatorEngine
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -322,8 +324,8 @@ class AudioCaptureService : Service() {
                     Log.e(TAG, "Invalid MediaProjection extras in intent")
                     NotificationHelper.showErrorNotification(
                         this,
-                        "Capture Permission Error",
-                        "Missing MediaProjection token to capture internal audio."
+                        uiText(R.string.ui_capture_permission_error),
+                        uiText(R.string.ui_missing_mediaprojection_token_to_capture_internal_audio)
                     )
                     stopCapture()
                     return START_NOT_STICKY
@@ -332,8 +334,8 @@ class AudioCaptureService : Service() {
                 if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
                     NotificationHelper.showErrorNotification(
                         this,
-                        "Unsupported Android Version",
-                        "Internal audio playback capture requires Android 10 (API 29) or higher."
+                        uiText(R.string.ui_unsupported_android_version),
+                        uiText(R.string.ui_internal_audio_playback_capture_requires_android_10)
                     )
                     stopCapture()
                     return START_NOT_STICKY
@@ -342,7 +344,7 @@ class AudioCaptureService : Service() {
                 val projectionManager = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as? MediaProjectionManager
                 if (projectionManager == null) {
                     Log.e(TAG, "MediaProjectionManager not available")
-                    NotificationHelper.showErrorNotification(this, "Capture Error", "MediaProjection service not available.")
+                    NotificationHelper.showErrorNotification(this, uiText(R.string.ui_capture_error), uiText(R.string.ui_mediaprojection_service_not_available))
                     stopCapture()
                     return START_NOT_STICKY
                 }
@@ -356,7 +358,7 @@ class AudioCaptureService : Service() {
 
                 if (projection == null) {
                     Log.e(TAG, "MediaProjection token denied or null")
-                    NotificationHelper.showErrorNotification(this, "Capture Denied", "System denied access to screen/audio capture.")
+                    NotificationHelper.showErrorNotification(this, uiText(R.string.ui_capture_denied), uiText(R.string.ui_system_denied_access_to_screen_audio_capture))
                     stopCapture()
                     return START_NOT_STICKY
                 }
@@ -454,8 +456,8 @@ class AudioCaptureService : Service() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
             NotificationHelper.showErrorNotification(
                 this,
-                "Unsupported Android Version",
-                "Internal audio playback capture requires Android 10 (API 29) or higher."
+                uiText(R.string.ui_unsupported_android_version),
+                uiText(R.string.ui_internal_audio_playback_capture_requires_android_10)
             )
             stopSelf()
             return
@@ -521,8 +523,8 @@ class AudioCaptureService : Service() {
                 Log.e(TAG, "Failed to initialize AudioRecord with playback capture config")
                 NotificationHelper.showErrorNotification(
                     this,
-                    "Audio Capture Blocked",
-                    "Could not initialize internal audio capture. Target app may have FLAG_SECURE or disallow playback capture."
+                    uiText(R.string.ui_audio_capture_blocked),
+                    uiText(R.string.ui_could_not_initialize_internal_audio_capture_target)
                 )
                 stopSelf()
                 return
@@ -535,16 +537,16 @@ class AudioCaptureService : Service() {
             Log.e(TAG, "SecurityException starting MediaProjection", e)
             NotificationHelper.showErrorNotification(
                 this,
-                "Security Restriction",
-                "MediaProjection was rejected by the system: ${e.localizedMessage}"
+                uiText(R.string.ui_security_restriction),
+                uiText(R.string.ui_mediaprojection_was_rejected_by_the_system, e.localizedMessage)
             )
             stopSelf()
         } catch (e: Exception) {
             Log.e(TAG, "Exception initializing internal capture", e)
             NotificationHelper.showErrorNotification(
                 this,
-                "Internal Capture Error",
-                "Failed to capture internal audio: ${e.localizedMessage}"
+                uiText(R.string.ui_internal_capture_error),
+                uiText(R.string.ui_failed_to_capture_internal_audio, e.localizedMessage)
             )
             stopSelf()
         }
@@ -559,8 +561,8 @@ class AudioCaptureService : Service() {
             Log.e(TAG, "RECORD_AUDIO permission missing for microphone capture")
             NotificationHelper.showErrorNotification(
                 this,
-                "Microphone Permission Required",
-                "Audio recording permission is required to capture microphone audio."
+                uiText(R.string.ui_microphone_permission_required),
+                uiText(R.string.ui_audio_recording_permission_is_required_to_capture_e5d25f)
             )
             stopSelf()
             return
@@ -585,8 +587,8 @@ class AudioCaptureService : Service() {
             if (record.state != AudioRecord.STATE_INITIALIZED) {
                 NotificationHelper.showErrorNotification(
                     this,
-                    "Microphone Error",
-                    "Could not initialize microphone audio record."
+                    uiText(R.string.ui_microphone_error),
+                    uiText(R.string.ui_could_not_initialize_microphone_audio_record)
                 )
                 stopSelf()
                 return
@@ -599,8 +601,8 @@ class AudioCaptureService : Service() {
             Log.e(TAG, "Microphone capture init failed", e)
             NotificationHelper.showErrorNotification(
                 this,
-                "Microphone Capture Error",
-                "Failed to start microphone: ${e.localizedMessage}"
+                uiText(R.string.ui_microphone_capture_error),
+                uiText(R.string.ui_failed_to_start_microphone, e.localizedMessage)
             )
             stopSelf()
         }
@@ -660,12 +662,12 @@ class AudioCaptureService : Service() {
             val isEngineReady = speechEngine.initEngine()
             if (!isEngineReady) {
                 val errorMsg = (speechEngine.engineState.value as? com.example.asr.RecognizerState.Error)?.message
-                    ?: "ASR Model not initialized. Please install model in Manage Models."
+                    ?: uiText(R.string.ui_asr_model_not_initialized_please_install_model)
                 Log.e(TAG, errorMsg)
                 _serviceErrorMessage.value = errorMsg
                 NotificationHelper.showErrorNotification(
                     this@AudioCaptureService,
-                    "ASR Model Missing",
+                    uiText(R.string.ui_asr_model_missing),
                     errorMsg
                 )
                 try {
@@ -752,8 +754,8 @@ class AudioCaptureService : Service() {
                                 Log.e(TAG, "AudioRecord.read failed with error $readShorts; ending capture")
                                 NotificationHelper.showErrorNotification(
                                     this@AudioCaptureService,
-                                    "Audio Stream Interrupted",
-                                    "Audio capture stopped (error $readShorts). Press Start to try again."
+                                    uiText(R.string.ui_audio_stream_interrupted),
+                                    uiText(R.string.ui_audio_capture_stopped_error_press_start_to, readShorts)
                                 )
                             }
                             break
@@ -827,8 +829,8 @@ class AudioCaptureService : Service() {
                     Log.e(TAG, "Error in audio reading loop", e)
                     NotificationHelper.showErrorNotification(
                         this@AudioCaptureService,
-                        "Audio Stream Interrupted",
-                        "The audio capture stream encountered an error: ${e.localizedMessage}"
+                        uiText(R.string.ui_audio_stream_interrupted),
+                        uiText(R.string.ui_the_audio_capture_stream_encountered_an_error, e.localizedMessage)
                     )
                 } finally {
                     try {

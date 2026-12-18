@@ -36,7 +36,12 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
+import com.example.i18n.UiLocale
+import com.example.i18n.uiName
+import com.example.i18n.uiText
 import com.example.translate.SupportedLanguage
+import com.example.translate.languageDisplayName
 
 @Composable
 fun LanguageSelectorRow(
@@ -86,7 +91,7 @@ fun LanguageSelectorRow(
                         .testTag("source_language_button")
                 ) {
                     Text(
-                        text = if (sourceLang.isAutoDetect && detectedLanguageHint != null) "Detected: $detectedLanguageHint" else "Spoken language",
+                        text = if (sourceLang.isAutoDetect && detectedLanguageHint != null) uiText(R.string.ui_detected, UiLocale.languageName(detectedLanguageHint, languageDisplayName(detectedLanguageHint))) else uiText(R.string.ui_spoken_language),
                         style = MaterialTheme.typography.labelSmall,
                         color = if (sourceLang.isAutoDetect && detectedLanguageHint != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                         fontWeight = if (sourceLang.isAutoDetect) FontWeight.Bold else FontWeight.Normal
@@ -96,13 +101,13 @@ fun LanguageSelectorRow(
                         Text(text = sourceLang.flagEmoji, fontSize = 20.sp)
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = sourceLang.displayName,
+                            text = sourceLang.uiName(),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold
                         )
                         Icon(
                             imageVector = Icons.Default.ArrowDropDown,
-                            contentDescription = "Select Source",
+                            contentDescription = uiText(R.string.ui_select_source),
                             modifier = Modifier.size(18.dp)
                         )
                     }
@@ -119,7 +124,7 @@ fun LanguageSelectorRow(
                                     Text(text = lang.flagEmoji, fontSize = 18.sp)
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Text(
-                                        text = lang.displayName,
+                                        text = lang.uiName(),
                                         fontWeight = if (lang.isAutoDetect) FontWeight.Bold else FontWeight.Normal
                                     )
                                 }
@@ -148,7 +153,7 @@ fun LanguageSelectorRow(
             ) {
                 Icon(
                     imageVector = Icons.Default.SwapHoriz,
-                    contentDescription = "Swap Languages",
+                    contentDescription = uiText(R.string.ui_swap_languages),
                     modifier = Modifier
                         .size(24.dp)
                         .rotate(rotationAngle),
@@ -167,14 +172,14 @@ fun LanguageSelectorRow(
                     horizontalAlignment = Alignment.End
                 ) {
                     Text(
-                        text = "Subtitles in",
+                        text = uiText(R.string.ui_subtitles_in),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            text = targetLang.displayName,
+                            text = targetLang.uiName(),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold
                         )
@@ -182,7 +187,7 @@ fun LanguageSelectorRow(
                         Text(text = targetLang.flagEmoji, fontSize = 20.sp)
                         Icon(
                             imageVector = Icons.Default.ArrowDropDown,
-                            contentDescription = "Select Target",
+                            contentDescription = uiText(R.string.ui_select_target),
                             modifier = Modifier.size(18.dp)
                         )
                     }
@@ -198,7 +203,7 @@ fun LanguageSelectorRow(
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(text = lang.flagEmoji, fontSize = 18.sp)
                                     Spacer(modifier = Modifier.width(8.dp))
-                                    Text(text = lang.displayName)
+                                    Text(text = lang.uiName())
                                 }
                             },
                             onClick = {
