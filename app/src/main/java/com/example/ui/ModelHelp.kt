@@ -1,15 +1,19 @@
 package com.example.ui
 
+import com.example.R
 import com.example.asr.AsrModelConfig
 import com.example.asr.ModelManager
 import com.example.asr.RecognitionMode
+import com.example.i18n.uiLanguages
+import com.example.i18n.uiName
+import com.example.i18n.uiText
 import com.example.translate.SupportedLanguage
 import com.example.translate.languageDisplayName
 
 /** Short name of a latency, as shown in Settings → Preferred latency. */
 fun latencyLabel(mode: RecognitionMode): String = when (mode) {
-    RecognitionMode.SPEED -> "Instant"
-    RecognitionMode.ACCURACY -> "About 1 second"
+    RecognitionMode.SPEED -> uiText(R.string.ui_instant)
+    RecognitionMode.ACCURACY -> uiText(R.string.ui_about_1_second)
 }
 
 /**
@@ -35,28 +39,28 @@ data class LanguageHelp(val text: String, val isWarning: Boolean)
 
 /** One line explaining what the spoken-language choice does with [model]. */
 fun languageHelp(source: SupportedLanguage, model: AsrModelConfig): LanguageHelp {
-    val name = model.name
+    val name = model.uiName()
     if (source.isAutoDetect) {
         return if (!model.isMultilingual) {
-            LanguageHelp("$name only understands ${model.languages.joinToString(" and ")}.", isWarning = false)
+            LanguageHelp(uiText(R.string.ui_only_understands, name, model.uiLanguages().joinToString(uiText(R.string.ui_catalog_and))), isWarning = false)
         } else {
             LanguageHelp(
-                "$name works out the language by itself. If it mixes languages up, pick the spoken language.",
+                uiText(R.string.ui_works_out_the_language_by_itself_if, name),
                 isWarning = false
             )
         }
     }
-    val language = source.displayName
+    val language = source.uiName()
     return when {
         model.understands(source.code) == false ->
-            LanguageHelp("$name can't understand $language. Pick a $language model in Models.", isWarning = true)
+            LanguageHelp(uiText(R.string.ui_can_t_understand_pick_a_model_in, name, language, language), isWarning = true)
         model.canLockTo(source.code) ->
-            LanguageHelp("$name listens for $language only, so it won't mistake it for another language.", isWarning = false)
+            LanguageHelp(uiText(R.string.ui_listens_for_only_so_it_won_t, name, language), isWarning = false)
         model.isMultilingual ->
             LanguageHelp(
-                "$language is used for translation. $name can't be locked to one language, so mix-ups can still happen.",
+                uiText(R.string.ui_is_used_for_translation_can_t_be, language, name),
                 isWarning = false
             )
-        else -> LanguageHelp("$name is made for $language.", isWarning = false)
+        else -> LanguageHelp(uiText(R.string.ui_is_made_for, name, language), isWarning = false)
     }
 }

@@ -4,10 +4,11 @@ import android.app.Application
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.util.Log
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import android.util.Log
+import com.example.R
 import com.example.asr.AsrModelConfig
 import com.example.asr.ModelDownloadState
 import com.example.asr.ModelManager
@@ -15,6 +16,7 @@ import com.example.asr.SpeechRecognizerEngine
 import com.example.asr.SpeechValidator
 import com.example.data.AppDatabase
 import com.example.data.TranscriptEntity
+import com.example.i18n.uiText
 import com.example.overlay.FloatingSubtitleService
 import com.example.service.AudioCaptureService
 import com.example.translate.LocalTranslatorEngine
@@ -107,7 +109,7 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
     fun downloadSingleLanguagePack(langCode: String) {
         val availableMb = getAvailableStorageMb()
         if (availableMb < 50L) {
-            val error = "Insufficient storage: At least 50MB of free space is required to download this language pack (Available: ${availableMb}MB)."
+            val error = uiText(R.string.ui_insufficient_storage_at_least_50mb_of_free, availableMb)
             showError(error)
             return
         }
@@ -282,7 +284,7 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
     fun downloadAsrModel(model: AsrModelConfig) {
         val availableMb = modelManager.getAvailableStorageMb()
         if (availableMb < 150L) {
-            val error = "Insufficient storage: At least 150MB of free space is required to download offline models (Available: ${availableMb}MB)."
+            val error = uiText(R.string.ui_insufficient_storage_at_least_150mb_of_free, availableMb)
             showError(error)
             return
         }

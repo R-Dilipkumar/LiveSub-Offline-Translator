@@ -9,7 +9,7 @@ android {
   compileSdk { version = release(36) { minorApiLevel = 1 } }
 
   defaultConfig {
-    applicationId = "io.github.rdilipkumar.livesub"
+    applicationId = "io.github.rdilipkumar.livesub.fork"
     minSdk = 29
     targetSdk = 35
     versionCode = 8
@@ -50,7 +50,9 @@ android {
       isMinifyEnabled = true
       isShrinkResources = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-      signingConfig = signingConfigs.getByName("release")
+      if (!providers.gradleProperty("livesubUnsignedRelease").map { it == "true" }.getOrElse(false)) {
+        signingConfig = signingConfigs.getByName("release")
+      }
     }
     debug {
       // debug.keystore is gitignored; fall back to the default Android debug key on fresh clones

@@ -6,6 +6,8 @@ import android.graphics.drawable.Icon
 import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
+import com.example.R
+import com.example.i18n.uiText
 import com.example.overlay.FloatingSubtitleService
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -27,7 +29,7 @@ class LiveSubTileService : TileService() {
             AudioCaptureService.isServiceRunning.collect { isRunning ->
                 val tile = qsTile ?: return@collect
                 tile.state = if (isRunning) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-                tile.label = if (isRunning) "Subtitles: Active" else "Live Subtitles"
+                tile.label = if (isRunning) uiText(R.string.ui_subtitles_active) else uiText(R.string.ui_live_subtitles)
                 tile.updateTile()
             }
         }
@@ -65,7 +67,7 @@ class LiveSubTileService : TileService() {
             val tile = qsTile
             if (tile != null) {
                 tile.state = Tile.STATE_INACTIVE
-                tile.label = "Live Subtitles"
+                tile.label = uiText(R.string.ui_live_subtitles)
                 tile.updateTile()
             }
         } else {
@@ -94,7 +96,7 @@ class LiveSubTileService : TileService() {
         val tile = qsTile ?: return
         val isRunning = AudioCaptureService.isServiceRunning.value
         tile.state = if (isRunning) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-        tile.label = if (isRunning) "Subtitles: Active" else "Live Subtitles"
+        tile.label = if (isRunning) uiText(R.string.ui_subtitles_active) else uiText(R.string.ui_live_subtitles)
         tile.updateTile()
     }
 }
