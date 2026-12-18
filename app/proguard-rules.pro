@@ -35,6 +35,12 @@
 -keep class com.google.mlkit.nl.translate.** { *; }
 -dontwarn com.google.mlkit.nl.translate.**
 
+# ML Kit loads these registrars by class name from the merged manifest.
+# Retain the no-arg constructors called reflectively during provider startup.
+-keep class com.google.mlkit.** implements com.google.firebase.components.ComponentRegistrar {
+    public <init>();
+}
+
 # --- Room Database ---
 -keep class * extends androidx.room.RoomDatabase
 -dontwarn androidx.room.paging.**
