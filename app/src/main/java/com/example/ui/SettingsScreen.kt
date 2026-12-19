@@ -55,6 +55,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.BuildConfig
 import com.example.R
 import com.example.audio.NoiseReduction
 import com.example.data.AppSettings
@@ -260,6 +261,13 @@ private fun UserSettings(
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
             }
         }
+
+        Text(
+            text = uiText(R.string.ui_app_version, BuildConfig.VERSION_NAME),
+            modifier = Modifier.padding(horizontal = 4.dp).testTag("app_version"),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
 
         Spacer(modifier = Modifier.height(24.dp))
     }
