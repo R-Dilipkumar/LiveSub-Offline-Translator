@@ -12,6 +12,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Process
 import android.provider.Settings
+import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -19,6 +20,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import com.example.i18n.uiText
 import com.example.ui.AudioTranslatorViewModel
@@ -46,6 +48,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private var pendingMicCapture = false
+    private var pendingMicStart = false
     private var pendingCaptureAfterOverlay: Boolean? = null
     private var overlayCheckJob: Job? = null
 
@@ -57,8 +60,7 @@ class MainActivity : ComponentActivity() {
             ?: (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
         if (recordAudioGranted) {
             if (pendingMicCapture) {
-                openOverlayIfEnabled()
-                viewModel.startMicCapture()
+                queueMicStart()
             } else {
                 launchScreenCaptureIntent()
             }
@@ -84,6 +86,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         if (savedInstanceState != null) {
             pendingMicCapture = savedInstanceState.getBoolean(STATE_PENDING_MIC_CAPTURE)
+            pendingMicStart = savedInstanceState.getBoolean(STATE_PENDING_MIC_START)
             if (savedInstanceState.containsKey(STATE_PENDING_CAPTURE_AFTER_OVERLAY)) {
                 pendingCaptureAfterOverlay = savedInstanceState.getBoolean(STATE_PENDING_CAPTURE_AFTER_OVERLAY)
             }
@@ -104,7 +107,50 @@ class MainActivity : ComponentActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putBoolean(STATE_PENDING_MIC_CAPTURE, pendingMicCapture)
+        outState.putBoolean(STATE_PENDING_MIC_START, pendingMicStart)
         pendingCaptureAfterOverlay?.let { outState.putBoolean(STATE_PENDING_CAPTURE_AFTER_OVERLAY, it) }
+    }
+
+    override fun onPostResume() {
+        super.onPostResume()
+        startPendingMicIfReady()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) startPendingMicIfReady()
+    }
+
+    private fun queueMicStart() {
+        pendingMicStart = true
+        startPendingMicIfReady()
+    }
+
+    private fun startPendingMicIfReady() {
+        val decision = micStartDecision(
+            pending = pendingMicStart,
+            resumed = lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED),
+            focused = hasWindowFocus(),
+            hasPermission = ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) ==
+                PackageManager.PERMISSION_GRANTED,
+        )
+        if (decision == MicStartDecision.WAIT) return
+        pendingMicStart = false
+        if (decision == MicStartDecision.REQUEST_PERMISSION) {
+            // The grant can change while the activity is waiting to regain focus.
+            checkAndRequestPermissions(isMic = true, overlayAlreadyAsked = true)
+            return
+        }
+        try {
+            viewModel.startMicCapture()
+            openOverlayIfEnabled()
+        } catch (e: SecurityException) {
+            Log.w("LiveSubMicStart", "Android refused microphone start", e)
+            viewModel.showError(uiText(R.string.ui_microphone_capture_error))
+        } catch (e: IllegalStateException) {
+            Log.w("LiveSubMicStart", "Android refused to start the microphone service", e)
+            viewModel.showError(uiText(R.string.ui_microphone_capture_error))
+        }
     }
 
     private fun hasOverlayPermission(): Boolean {
@@ -202,8 +248,7 @@ class MainActivity : ComponentActivity() {
             permissionLauncher.launch(permissionsToRequest.toTypedArray())
         } else {
             if (isMic) {
-                openOverlayIfEnabled()
-                viewModel.startMicCapture()
+                queueMicStart()
             } else {
                 launchScreenCaptureIntent()
             }
@@ -226,6 +271,20 @@ class MainActivity : ComponentActivity() {
 
     private companion object {
         const val STATE_PENDING_MIC_CAPTURE = "pending_mic_capture"
+        const val STATE_PENDING_MIC_START = "pending_mic_start"
         const val STATE_PENDING_CAPTURE_AFTER_OVERLAY = "pending_capture_after_overlay"
     }
+}
+
+internal enum class MicStartDecision { WAIT, REQUEST_PERMISSION, START }
+
+internal fun micStartDecision(
+    pending: Boolean,
+    resumed: Boolean,
+    focused: Boolean,
+    hasPermission: Boolean,
+): MicStartDecision = when {
+    !pending || !resumed || !focused -> MicStartDecision.WAIT
+    !hasPermission -> MicStartDecision.REQUEST_PERMISSION
+    else -> MicStartDecision.START
 }
