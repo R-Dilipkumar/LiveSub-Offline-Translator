@@ -113,7 +113,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onPostResume() {
         super.onPostResume()
-        startPendingMicIfReady()
+        // Observe RESUMED after Android finishes dispatching the resume callbacks.
+        window.decorView.post { startPendingMicIfReady() }
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
