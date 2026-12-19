@@ -371,7 +371,18 @@ class AudioCaptureService : Service() {
             ACTION_START_MIC_CAPTURE -> {
                 // BUG 6 FIX: Use FOREGROUND_SERVICE_TYPE_MICROPHONE for mic capture,
                 // NOT FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION (throws SecurityException on Android 14+)
-                startForegroundForMic()
+                try {
+                    startForegroundForMic()
+                } catch (e: SecurityException) {
+                    Log.w(TAG, "Android rejected microphone foreground access", e)
+                    NotificationHelper.showErrorNotification(
+                        this,
+                        uiText(R.string.ui_microphone_capture_error),
+                        uiText(R.string.ui_audio_recording_permission_is_required_to_capture_e5d25f),
+                    )
+                    if (!isCapturing) stopSelf(startId)
+                    return START_NOT_STICKY
+                }
                 if (isCapturing) {
                     Log.w(TAG, "Start ignored: a capture is already running")
                     return START_STICKY
