@@ -4,6 +4,12 @@ name: Russian UI signed draft release
   push:
     tags:
       - 'v*-ru.*'
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'New release tag (vX.Y.Z-ru.N)'
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -11,11 +17,16 @@ permissions:
 jobs:
   release-apk:
     name: Build, sign and attach APK to draft
-    if: github.repository == 'zibul444/LiveSub-Offline-Translator'
+    if: github.repository == 'zibul444/LiveSub-Offline-Translator' && (github.event_name == 'push' || github.ref == 'refs/heads/main')
+    env:
+      RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || github.ref_name }}
     permissions:
       contents: write
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    concurrency:
+      group: livesub-release-${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || github.ref_name }}
+      cancel-in-progress: false
     steps:
       - name: Check out source
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -40,13 +51,13 @@ jobs:
       - name: Confirm localization release tag
         shell: bash
         run: |
-          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-ru\.[0-9]+$ ]]
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-ru\.[0-9]+$ ]]
 
       - name: Run JVM tests
-        run: bash ./gradlew --no-daemon --console=plain :app:testDebugUnitTest
+        run: bash ./gradlew --no-daemon --console=plain "-PlivesubVersionName=${RELEASE_TAG#v}" :app:testDebugUnitTest
 
       - name: Assemble unsigned release APK
-        run: bash ./gradlew --no-daemon --console=plain -PlivesubUnsignedRelease=true :app:assembleRelease
+        run: bash ./gradlew --no-daemon --console=plain -PlivesubUnsignedRelease=true "-PlivesubVersionName=${RELEASE_TAG#v}" :app:assembleRelease
 
       - name: Sign the APK
         shell: bash
@@ -68,17 +79,19 @@ jobs:
           "$tools/zipalign" -P 16 -f 4 "$apk" "$tmp/aligned.apk"
           "$tools/apksigner" sign --ks "$tmp/signing.p12" --ks-type PKCS12 \
             --ks-key-alias upload --ks-pass env:SIGNING_PASSWORD --key-pass env:SIGNING_PASSWORD \
-            --out "dist/LiveSub-${GITHUB_REF_NAME}.apk" "$tmp/aligned.apk"
+            --out "dist/LiveSub-${RELEASE_TAG}.apk" "$tmp/aligned.apk"
 
-      - name: Verify signature, signer and application ID
+      - name: Verify signature, signer, application ID and version
         shell: bash
         run: |
           set -euo pipefail
-          apk="dist/LiveSub-${GITHUB_REF_NAME}.apk"
+          apk="dist/LiveSub-${RELEASE_TAG}.apk"
           tools="${ANDROID_HOME:?}/build-tools/36.0.0"
           unzip -tq "$apk"
           "$tools/aapt2" dump packagename "$apk" | grep -Fx 'io.github.rdilipkumar.livesub.fork'
           "$tools/apksigner" verify --print-certs "$apk" | grep -Fx 'Signer #1 certificate SHA-256 digest: ef84a011f74407951ae94e711e55009f92276e0894753e139677e3fed7777200'
+          "$tools/aapt2" dump badging "$apk" > dist/apk-badging.txt
+          grep -F "versionName='${RELEASE_TAG#v}'" dist/apk-badging.txt
           (cd dist && sha256sum ./*.apk > SHA256SUMS)
 
       - name: Attach verified files to an unpublished draft
@@ -87,9 +100,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh release create "$GITHUB_REF_NAME" "dist/LiveSub-${GITHUB_REF_NAME}.apk" dist/SHA256SUMS \
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            commit="$(git rev-parse HEAD)"
+            tag_path="repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG"
+            if ! gh api "$tag_path" --jq .object.sha > "$RUNNER_TEMP/existing-tag" 2>/dev/null; then
+              gh api "repos/$GITHUB_REPOSITORY/git/refs" \
+                -f ref="refs/tags/$RELEASE_TAG" -f sha="$commit" --silent
+            fi
+            gh api "$tag_path" --jq .object.sha | grep -Fx "$commit"
+          fi
+          gh release create "$RELEASE_TAG" "dist/LiveSub-${RELEASE_TAG}.apk" dist/SHA256SUMS \
             --repo "$GITHUB_REPOSITORY" --verify-tag --draft --prerelease \
-            --title "LiveSub Russian UI $GITHUB_REF_NAME" \
+            --title "LiveSub Russian UI $RELEASE_TAG" \
             --notes 'Signed Android APK for the Russian UI fork. Installs alongside upstream LiveSub.'
-          gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json isDraft,assets \
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,assets \
             --jq '.isDraft and (.assets | length == 2)' | grep -Fx true

@@ -1,5 +1,6 @@
 package com.example
 
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -38,9 +39,14 @@ class InterfaceLanguageSettingsTest {
             runCatching { compose.onNodeWithText("Язык интерфейса").fetchSemanticsNode() }.isSuccess
         }
 
+        compose.onNodeWithTag("app_version").performScrollTo()
+            .assertTextEquals("Версия: ${BuildConfig.VERSION_NAME}")
+
         compose.onNodeWithTag("chip_interface_language_1").performScrollTo().performClick()
         compose.waitUntil(5_000) {
             runCatching { compose.onNodeWithText("Interface language").fetchSemanticsNode() }.isSuccess
         }
+        compose.onNodeWithTag("app_version").performScrollTo()
+            .assertTextEquals("Version: ${BuildConfig.VERSION_NAME}")
     }
 }

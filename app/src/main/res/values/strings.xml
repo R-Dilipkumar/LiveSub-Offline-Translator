@@ -344,4 +344,5 @@
     <string name="ui_catalog_and">" and "</string>
     <string name="ui_catalog_whisper_languages">"99 languages, incl. Hindi, Tamil, Thai, Indonesian, Turkish"</string>
     <string name="ui_all_languages_badge">ALL</string>
+    <string name="ui_app_version">Version: %1$s</string>
 </resources>

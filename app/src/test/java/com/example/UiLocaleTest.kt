@@ -46,6 +46,15 @@ class UiLocaleTest {
     }
 
     @Test
+    fun appVersionKeepsItsBuildValueInBothLanguages() {
+        val version = BuildConfig.VERSION_NAME
+        UiLocale.set(context, UiLanguage.RUSSIAN)
+        assertEquals("Версия: $version", uiText(R.string.ui_app_version, version))
+        UiLocale.set(context, UiLanguage.ENGLISH)
+        assertEquals("Version: $version", uiText(R.string.ui_app_version, version))
+    }
+
+    @Test
     fun interfaceLanguageDoesNotChangeSpeechAndSubtitleSelections() {
         val translator = LocalTranslatorEngine(context)
         try {
