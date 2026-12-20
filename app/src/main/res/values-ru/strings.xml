@@ -345,4 +345,19 @@
     <string name="ui_catalog_whisper_languages">"99 языков, включая хинди, тамильский, тайский, индонезийский и турецкий"</string>
     <string name="ui_all_languages_badge">МУЛЬТИ</string>
     <string name="ui_app_version">Версия: %1$s</string>
+    <string name="ui_appearance_group">Внешний вид</string>
+    <string name="ui_palette_title">Палитра</string>
+    <string name="ui_appearance_scope">Только для основного интерфейса. Цвета плавающих субтитров не меняются.</string>
+    <string name="ui_palette_sand">Тёплый песок</string>
+    <string name="ui_palette_sage">Шалфей</string>
+    <string name="ui_palette_slate">Сланцевый синий</string>
+    <string name="ui_palette_lavender">Лаванда</string>
+    <string name="ui_density_title">Плотность интерфейса</string>
+    <string name="ui_density_comfortable">Свободная</string>
+    <string name="ui_density_compact">Компактная</string>
+    <string name="ui_appearance_show_tuning">Настроить цвета</string>
+    <string name="ui_appearance_hide_tuning">Скрыть настройку цветов</string>
+    <string name="ui_appearance_warmth">Теплота фона</string>
+    <string name="ui_appearance_hue">Оттенок акцента</string>
+    <string name="ui_appearance_reset">Сбросить внешний вид</string>
 </resources>

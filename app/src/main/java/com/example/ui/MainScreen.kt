@@ -87,6 +87,7 @@ import com.example.i18n.uiText
 import com.example.ui.components.AudioVisualizer
 import com.example.ui.components.HistoryBottomSheet
 import com.example.ui.components.LanguageSelectorRow
+import com.example.ui.theme.LocalInterfaceAppearance
 import kotlinx.coroutines.flow.StateFlow
 
 private const val TAB_TRANSLATE = 0
@@ -252,26 +253,28 @@ private fun TranslateTab(
     val packWarning by viewModel.translationPackWarning.collectAsStateWithLifecycle()
     val modelTooSlow by viewModel.isSpeechModelTooSlow.collectAsStateWithLifecycle()
 
+    val compact = LocalInterfaceAppearance.current.compact
+    val sectionGap = if (compact) 10.dp else 14.dp
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = if (compact) 16.dp else 20.dp)
     ) {
         if (!isModelInstalled) {
             SetupCard(onOpenModels = onOpenModels)
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(sectionGap))
         }
 
         // The phrase model falls behind live speech on this phone: suggest a faster one
         if (isCapturing && modelTooSlow) {
             SlowModelCard(modelName = speechModelName, onOpenModels = onOpenModels)
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(sectionGap))
         }
 
         // Speech is recognized but can't be translated: say why, instead of silently showing nothing
         packWarning?.let { warning ->
             PackMissingCard(message = warning, onOpenModels = onOpenModels)
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(sectionGap))
         }
 
         LanguageSelectorRow(
@@ -285,7 +288,7 @@ private fun TranslateTab(
             onSwap = { viewModel.swapLanguages() }
         )
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(if (compact) 8.dp else 10.dp))
 
         SpeechModelLine(
             modelName = speechModelName,
@@ -299,7 +302,7 @@ private fun TranslateTab(
             onChange = onOpenModels
         )
 
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(sectionGap))
 
         AudioSourceSelector(
             isMicMode = isMicMode,
@@ -307,7 +310,7 @@ private fun TranslateTab(
             onSelect = { viewModel.toggleMicMode(it) }
         )
 
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(sectionGap))
 
         LiveFeedCard(
             history = history,
@@ -317,7 +320,7 @@ private fun TranslateTab(
             modifier = Modifier.weight(1f)
         )
 
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(sectionGap))
 
         CaptureControls(
             isCapturing = isCapturing,

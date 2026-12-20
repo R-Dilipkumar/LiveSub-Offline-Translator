@@ -345,4 +345,19 @@
     <string name="ui_catalog_whisper_languages">"99 languages, incl. Hindi, Tamil, Thai, Indonesian, Turkish"</string>
     <string name="ui_all_languages_badge">ALL</string>
     <string name="ui_app_version">Version: %1$s</string>
+    <string name="ui_appearance_group">Appearance</string>
+    <string name="ui_palette_title">Color preset</string>
+    <string name="ui_appearance_scope">Applies only inside LiveSub. Floating subtitles keep their own colors.</string>
+    <string name="ui_palette_sand">Warm sand</string>
+    <string name="ui_palette_sage">Sage</string>
+    <string name="ui_palette_slate">Slate blue</string>
+    <string name="ui_palette_lavender">Lavender</string>
+    <string name="ui_density_title">Layout density</string>
+    <string name="ui_density_comfortable">Comfortable</string>
+    <string name="ui_density_compact">Compact</string>
+    <string name="ui_appearance_show_tuning">Fine-tune colors</string>
+    <string name="ui_appearance_hide_tuning">Hide color controls</string>
+    <string name="ui_appearance_warmth">Background warmth</string>
+    <string name="ui_appearance_hue">Accent hue</string>
+    <string name="ui_appearance_reset">Reset appearance</string>
 </resources>
