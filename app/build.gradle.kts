@@ -12,7 +12,7 @@ android {
     applicationId = "io.github.rdilipkumar.livesub.fork"
     minSdk = 29
     targetSdk = 35
-    versionCode = 8
+    versionCode = 9
     versionName = providers.gradleProperty("livesubVersionName").getOrElse("1.3.3")
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
