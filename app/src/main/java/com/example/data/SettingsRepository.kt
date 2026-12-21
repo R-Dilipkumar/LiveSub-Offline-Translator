@@ -43,7 +43,7 @@ data class AppSettings(
 
     // ---- User: subtitles ----
     val subtitleLingerTimeSeconds: Float = 4.0f, // 1 to 10 s, or 0 for "until the next sentence"
-    val overlayOpacity: Float = 0.9f, // 0.20 to 1.00
+    val overlayOpacity: Float = 0.9f, // Subtitle background alpha
     val fontSizeSp: Float = 18.0f, // 12 to 26
     val maxDisplayLines: Int = 2, // 1 to MAX_OVERLAY_LINES
     // Roll-up style: past subtitles kept to scroll back to

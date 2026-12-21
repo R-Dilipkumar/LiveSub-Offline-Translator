@@ -93,6 +93,7 @@ import com.example.R
 import com.example.i18n.uiLabel
 import com.example.i18n.uiText
 import com.example.overlay.MAX_OVERLAY_LINES
+import com.example.overlay.OVERLAY_BACKGROUND_OPACITY_RANGE
 import com.example.overlay.OverlaySettings
 import com.example.overlay.OverlaySubtitle
 import com.example.overlay.OverlayTheme
@@ -179,7 +180,7 @@ fun SubtitleOverlay(
             .fillMaxWidth()
             .padding(4.dp)
             .clip(shape)
-            .background(theme.backgroundColor.copy(alpha = settings.opacity.coerceIn(0.2f, 1f)))
+            .background(theme.backgroundColor.copy(alpha = settings.opacity.coerceIn(OVERLAY_BACKGROUND_OPACITY_RANGE)))
             .then(
                 if (controlsVisible) Modifier.border(1.dp, theme.borderColor.copy(alpha = 0.5f), shape)
                 else Modifier
@@ -731,9 +732,9 @@ private fun OverlaySettingsPanel(
         Column {
             Text(uiText(R.string.ui_background), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
             Slider(
-                value = settings.opacity.coerceIn(0.2f, 1f),
+                value = settings.opacity.coerceIn(OVERLAY_BACKGROUND_OPACITY_RANGE),
                 onValueChange = { onSettingsChanged(settings.copy(opacity = it)) },
-                valueRange = 0.2f..1f,
+                valueRange = OVERLAY_BACKGROUND_OPACITY_RANGE,
                 modifier = Modifier.fillMaxWidth().height(32.dp)
             )
         }

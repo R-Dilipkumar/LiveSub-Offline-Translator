@@ -70,6 +70,7 @@ import com.example.i18n.UiLocale
 import com.example.i18n.uiLabel
 import com.example.i18n.uiName
 import com.example.i18n.uiText
+import com.example.overlay.OVERLAY_BACKGROUND_OPACITY_RANGE
 import com.example.service.NotificationHelper
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -221,8 +222,8 @@ private fun UserSettings(
             SliderSetting(
                 title = uiText(R.string.ui_background),
                 value = settings.overlayOpacity,
-                valueText = "${(settings.overlayOpacity * 100).toInt()}%",
-                range = 0.2f..1f,
+                valueText = "${(settings.overlayOpacity * 100).roundToInt()}%",
+                range = OVERLAY_BACKGROUND_OPACITY_RANGE,
                 tag = "slider_overlay_opacity"
             ) { scope.launch { repo.updateOverlayOpacity(it) } }
 
