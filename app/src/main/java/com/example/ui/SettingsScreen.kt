@@ -1,5 +1,7 @@
 package com.example.ui
 
+import android.app.Activity
+import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
@@ -20,6 +22,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Build
@@ -28,6 +31,7 @@ import androidx.compose.material.icons.filled.RecordVoiceOver
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Subtitles
 import androidx.compose.material.icons.filled.TextFields
+import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -38,8 +42,10 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -47,14 +53,27 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.BuildConfig
+import com.example.R
 import com.example.audio.NoiseReduction
 import com.example.data.AppSettings
-import kotlinx.coroutines.launch
+import com.example.data.AppearanceRepository
+import com.example.data.InterfacePalette
+import com.example.ui.theme.LocalInterfaceAppearance
+import com.example.i18n.UiLanguage
+import com.example.i18n.UiLocale
+import com.example.i18n.uiLabel
+import com.example.i18n.uiName
+import com.example.i18n.uiText
+import com.example.service.NotificationHelper
 import java.util.Locale
+import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
 
 /**
  * Settings tab. The main page only has what a user needs to read subtitles comfortably.
@@ -87,6 +106,8 @@ private fun UserSettings(
     val settings by viewModel.appSettings.collectAsStateWithLifecycle()
     val repo = viewModel.settingsRepository
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val compact = LocalInterfaceAppearance.current.compact
 
     Column(
         modifier = modifier
@@ -94,35 +115,58 @@ private fun UserSettings(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp, vertical = 12.dp)
             .testTag("settings_screen_container"),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(if (compact) 12.dp else 18.dp)
     ) {
-        SettingsGroup(icon = Icons.Default.Subtitles, title = "Recognition") {
+        SettingsGroup(icon = Icons.Default.Translate, title = uiText(R.string.ui_language_group)) {
+            ChoiceSetting(
+                title = uiText(R.string.ui_language_setting),
+                subtitle = uiText(R.string.ui_language_help),
+                options = listOf(
+                    UiLanguage.SYSTEM.ordinal to uiText(R.string.ui_language_system),
+                    UiLanguage.ENGLISH.ordinal to uiText(R.string.ui_language_english),
+                    UiLanguage.RUSSIAN.ordinal to uiText(R.string.ui_language_russian)
+                ),
+                selected = UiLocale.get(context).ordinal,
+                tagPrefix = "chip_interface_language_"
+            ) { choice ->
+                val language = UiLanguage.entries[choice]
+                if (UiLocale.get(context) != language) {
+                    UiLocale.set(context, language)
+                    NotificationHelper.createNotificationChannels(context)
+                    if (Build.VERSION.SDK_INT < 33) (context as? Activity)?.recreate()
+                }
+            }
+        }
+
+        AppearanceSettings()
+
+        SettingsGroup(icon = Icons.Default.Subtitles, title = uiText(R.string.ui_recognition)) {
             val mode by viewModel.recognitionMode.collectAsStateWithLifecycle()
             val model by viewModel.selectedAsrModel.collectAsStateWithLifecycle()
             val ready by viewModel.readyModelIds.collectAsStateWithLifecycle()
             LatencyPreference(
                 mode = mode,
-                modelName = model.name,
+                modelName = model.uiName(),
                 isModelInstalled = model.id in ready,
                 onSelect = { viewModel.setRecognitionMode(it) },
                 onOpenModels = onOpenModels
             )
 
             ChoiceSetting(
-                title = "Background noise removal",
-                subtitle = "Cleans crowd, street and other background sound out of the audio before speech is recognized. " +
-                    "Strong removes the most, but can blur soft words. Default: Normal" +
+                title = uiText(R.string.ui_background_noise_removal),
+                subtitle = uiText(R.string.ui_cleans_crowd_street_and_other_background_sound) +
+                    uiText(R.string.ui_strong_removes_the_most_but_can_blur) +
                     if (viewModel.modelManager.isDenoiserAllowed()) "" else
-                        "\nOff on this phone until the next app update: loading it crashed LiveSub.",
-                options = NoiseReduction.entries.map { it.code to it.label },
+                        uiText(R.string.ui_noff_on_this_phone_until_the_next),
+                options = NoiseReduction.entries.map { it.code to it.uiLabel() },
                 selected = NoiseReduction.fromCode(settings.noiseReduction).code,
                 tagPrefix = "chip_noise_reduction_"
             ) { scope.launch { repo.updateNoiseReduction(it) } }
         }
 
-        SettingsGroup(icon = Icons.Default.Subtitles, title = "Subtitles") {
+        SettingsGroup(icon = Icons.Default.Subtitles, title = uiText(R.string.ui_subtitles)) {
             SliderSetting(
-                title = "Text size",
+                title = uiText(R.string.ui_text_size),
                 value = settings.fontSizeSp,
                 valueText = "${settings.fontSizeSp.toInt()}",
                 range = 12f..26f,
@@ -131,51 +175,51 @@ private fun UserSettings(
             ) { scope.launch { repo.updateFontSize(it) } }
 
             SliderSetting(
-                title = "Lines shown",
+                title = uiText(R.string.ui_lines_shown),
                 value = settings.maxDisplayLines.toFloat(),
                 valueText = "${settings.maxDisplayLines}",
                 range = 1f..com.example.overlay.MAX_OVERLAY_LINES.toFloat(),
                 steps = com.example.overlay.MAX_OVERLAY_LINES - 2,
                 tag = "slider_max_lines",
-                subtitle = "You can also drag the corner of the floating subtitles: sideways for width, up or down for lines."
+                subtitle = uiText(R.string.ui_you_can_also_drag_the_corner_of)
             ) { value ->
                 val lines = kotlin.math.round(value).toInt()
                 if (lines != settings.maxDisplayLines) scope.launch { repo.updateMaxDisplayLines(lines) }
             }
 
             ChoiceSetting(
-                title = "Scroll-back limit",
-                subtitle = "Roll-up style: how many past subtitles you can scroll back to.",
+                title = uiText(R.string.ui_scroll_back_limit),
+                subtitle = uiText(R.string.ui_roll_up_style_how_many_past_subtitles),
                 options = com.example.overlay.ROLL_UP_HISTORY_CHOICES.map { it to "$it" },
                 selected = settings.rollUpHistory,
                 tagPrefix = "chip_roll_up_history_"
             ) { scope.launch { repo.updateRollUpHistory(it) } }
 
             ChoiceSetting(
-                title = "Subtitle style",
-                subtitle = "Roll-up: lines stack and roll up, scroll back to reread. Movie: whole cards that hold. Live: one line rewritten as words arrive.",
-                options = listOf(1 to "Roll-up", 0 to "Movie", 2 to "Live"),
+                title = uiText(R.string.ui_subtitle_style),
+                subtitle = uiText(R.string.ui_roll_up_lines_stack_and_roll_up),
+                options = listOf(1 to uiText(R.string.ui_roll_up), 0 to uiText(R.string.ui_movie), 2 to uiText(R.string.ui_live)),
                 selected = settings.subtitleStyle,
                 tagPrefix = "chip_subtitle_style_"
             ) { scope.launch { repo.updateSubtitleStyle(it) } }
 
             ChoiceSetting(
-                title = "Text position",
-                subtitle = "Auto puts right-to-left languages such as Arabic on the right and the rest on the left.",
-                options = com.example.overlay.SubtitleAlignment.entries.map { it.code to it.label },
+                title = uiText(R.string.ui_text_position),
+                subtitle = uiText(R.string.ui_auto_puts_right_to_left_languages_such),
+                options = com.example.overlay.SubtitleAlignment.entries.map { it.code to it.uiLabel() },
                 selected = settings.subtitleAlignment,
                 tagPrefix = "chip_subtitle_alignment_"
             ) { scope.launch { repo.updateSubtitleAlignment(it) } }
 
             ChoiceSetting(
-                title = "Keep subtitles on screen",
-                options = listOf(2f to "2 s", 4f to "4 s", 7f to "7 s", 0f to "Until next"),
+                title = uiText(R.string.ui_keep_subtitles_on_screen),
+                options = listOf(2f to uiText(R.string.ui_2_s), 4f to uiText(R.string.ui_4_s), 7f to uiText(R.string.ui_7_s), 0f to uiText(R.string.ui_until_next)),
                 selected = LINGER_CHOICES.minByOrNull { kotlin.math.abs(it - settings.subtitleLingerTimeSeconds) } ?: 4f,
                 tagPrefix = "chip_linger_"
             ) { scope.launch { repo.updateSubtitleLingerTime(it) } }
 
             SliderSetting(
-                title = "Background",
+                title = uiText(R.string.ui_background),
                 value = settings.overlayOpacity,
                 valueText = "${(settings.overlayOpacity * 100).toInt()}%",
                 range = 0.2f..1f,
@@ -183,21 +227,21 @@ private fun UserSettings(
             ) { scope.launch { repo.updateOverlayOpacity(it) } }
 
             SwitchSetting(
-                title = "Open subtitles when starting",
-                subtitle = "Show the floating subtitles over other apps as soon as you press Start",
+                title = uiText(R.string.ui_open_subtitles_when_starting),
+                subtitle = uiText(R.string.ui_show_the_floating_subtitles_over_other_apps),
                 checked = settings.isAutoOverlayEnabled,
                 tag = "toggle_auto_overlay"
             ) { scope.launch { repo.updateAutoOverlay(it) } }
 
             SwitchSetting(
-                title = "Show original speech",
-                subtitle = "Show what was said above the translation",
+                title = uiText(R.string.ui_show_original_speech),
+                subtitle = uiText(R.string.ui_show_what_was_said_above_the_translation),
                 checked = settings.showOriginalSpeech,
                 tag = "toggle_show_original"
             ) { scope.launch { repo.updateShowOriginalSpeech(it) } }
         }
 
-        ResetButton(text = "Reset to defaults", tag = "reset_settings_button") {
+        ResetButton(text = uiText(R.string.ui_reset_to_defaults), tag = "reset_settings_button") {
             scope.launch { repo.resetUserDefaults() }
         }
 
@@ -217,9 +261,9 @@ private fun UserSettings(
                 Icon(Icons.Default.Build, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(modifier = Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("Developer settings", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                    Text(uiText(R.string.ui_developer_settings), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                     Text(
-                        "Audio and recognition tuning. The defaults work for most audio.",
+                        uiText(R.string.ui_audio_and_recognition_tuning_the_defaults_work),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -228,7 +272,85 @@ private fun UserSettings(
             }
         }
 
+        Text(
+            text = uiText(R.string.ui_app_version, BuildConfig.VERSION_NAME),
+            modifier = Modifier.padding(horizontal = 4.dp).testTag("app_version"),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
         Spacer(modifier = Modifier.height(24.dp))
+    }
+}
+
+@Composable
+private fun AppearanceSettings() {
+    val context = LocalContext.current.applicationContext
+    val repo = remember(context) { AppearanceRepository(context) }
+    val appearance = LocalInterfaceAppearance.current
+    val scope = rememberCoroutineScope()
+    var showFineTuning by rememberSaveable { mutableStateOf(false) }
+    SettingsGroup(icon = Icons.Default.Palette, title = uiText(R.string.ui_appearance_group)) {
+        ChoiceSetting(
+            title = uiText(R.string.ui_palette_title),
+            subtitle = uiText(R.string.ui_appearance_scope),
+            options = InterfacePalette.entries.map { palette ->
+                palette to uiText(when (palette) {
+                    InterfacePalette.SAND -> R.string.ui_palette_sand
+                    InterfacePalette.SAGE -> R.string.ui_palette_sage
+                    InterfacePalette.SLATE -> R.string.ui_palette_slate
+                    InterfacePalette.LAVENDER -> R.string.ui_palette_lavender
+                    InterfacePalette.ORIGINAL -> R.string.ui_palette_original
+                })
+            },
+            selected = appearance.palette,
+            tagPrefix = "appearance_palette_"
+        ) { palette -> scope.launch { repo.selectPalette(palette) } }
+
+        ChoiceSetting(
+            title = uiText(R.string.ui_density_title),
+            options = listOf(
+                false to uiText(R.string.ui_density_comfortable),
+                true to uiText(R.string.ui_density_compact)
+            ),
+            selected = appearance.compact,
+            tagPrefix = "appearance_compact_"
+        ) { compact -> scope.launch { repo.setCompact(compact) } }
+
+        if (appearance.palette.allowsTuning) {
+            TextButton(
+                onClick = { showFineTuning = !showFineTuning },
+                modifier = Modifier.testTag("appearance_fine_tuning")
+            ) {
+                Text(uiText(if (showFineTuning) R.string.ui_appearance_hide_tuning else R.string.ui_appearance_show_tuning))
+            }
+            if (showFineTuning) {
+                SliderSetting(
+                    title = uiText(R.string.ui_appearance_warmth),
+                    value = appearance.warmth.toFloat(),
+                    valueText = appearance.warmth.toString(),
+                    range = -10f..10f, steps = 19, tag = "appearance_warmth"
+                ) { scope.launch { repo.setWarmth(it.roundToInt()) } }
+                SliderSetting(
+                    title = uiText(R.string.ui_appearance_hue),
+                    value = appearance.hue.toFloat(),
+                    valueText = appearance.hue.toString(),
+                    range = -10f..10f, steps = 19, tag = "appearance_hue"
+                ) { scope.launch { repo.setHue(it.roundToInt()) } }
+            }
+        } else {
+            Text(
+                uiText(R.string.ui_palette_original_fixed),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        if (showFineTuning || !appearance.palette.allowsTuning) {
+            TextButton(
+                onClick = { scope.launch { repo.reset() } },
+                modifier = Modifier.testTag("appearance_reset")
+            ) { Text(uiText(R.string.ui_appearance_reset)) }
+        }
     }
 }
 
@@ -253,109 +375,109 @@ private fun DeveloperSettings(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack, modifier = Modifier.testTag("developer_settings_back")) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = uiText(R.string.ui_back))
             }
             Column {
-                Text("Developer settings", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Text(uiText(R.string.ui_developer_settings), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 Text(
-                    "Changes apply the next time subtitles start.",
+                    uiText(R.string.ui_changes_apply_the_next_time_subtitles_start),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
 
-        SettingsGroup(icon = Icons.Default.GraphicEq, title = "Audio") {
+        SettingsGroup(icon = Icons.Default.GraphicEq, title = uiText(R.string.ui_audio)) {
             SwitchSetting(
-                title = "Boost quiet voices",
-                subtitle = "Raises soft, breathy or husky speech to a normal level (up to +18 dB). Default: on",
+                title = uiText(R.string.ui_boost_quiet_voices),
+                subtitle = uiText(R.string.ui_raises_soft_breathy_or_husky_speech_to),
                 checked = settings.isQuietVoiceBoostEnabled,
                 tag = "toggle_quiet_boost"
             ) { scope.launch { repo.updateQuietVoiceBoost(it) } }
 
             SwitchSetting(
-                title = "Remove low rumble",
-                subtitle = "Filters hum and deep bass below 80 Hz. Speech is not affected. Default: on",
+                title = uiText(R.string.ui_remove_low_rumble),
+                subtitle = uiText(R.string.ui_filters_hum_and_deep_bass_below_80),
                 checked = settings.isVoiceIsolationEnabled,
                 tag = "toggle_voice_isolation"
             ) { scope.launch { repo.updateVoiceIsolation(it) } }
 
             SliderSetting(
-                title = "Background noise gate",
-                subtitle = "Turns down quiet sound between sentences. Can cut soft speakers. Default: off",
+                title = uiText(R.string.ui_background_noise_gate),
+                subtitle = uiText(R.string.ui_turns_down_quiet_sound_between_sentences_can),
                 value = settings.noiseGateThreshold,
-                valueText = if (settings.noiseGateThreshold <= 0.0005f) "Off" else "${(settings.noiseGateThreshold * 1000).toInt()}",
+                valueText = if (settings.noiseGateThreshold <= 0.0005f) uiText(R.string.ui_off) else "${(settings.noiseGateThreshold * 1000).toInt()}",
                 range = 0f..0.05f,
                 tag = "slider_noise_gate"
             ) { scope.launch { repo.updateNoiseGateThreshold(if (it < 0.001f) 0f else it) } }
         }
 
-        SettingsGroup(icon = Icons.Default.RecordVoiceOver, title = "Recognition and translation") {
+        SettingsGroup(icon = Icons.Default.RecordVoiceOver, title = uiText(R.string.ui_recognition_and_translation)) {
             SliderSetting(
-                title = "Pause that ends a sentence",
-                subtitle = "Longer keeps sentences together; shorter shows translations sooner. Default: ${format1(defaults.silenceEndpointDelay)} s",
+                title = uiText(R.string.ui_pause_that_ends_a_sentence),
+                subtitle = uiText(R.string.ui_longer_keeps_sentences_together_shorter_shows_translations, format1(defaults.silenceEndpointDelay)),
                 value = settings.silenceEndpointDelay,
-                valueText = "${format1(settings.silenceEndpointDelay)} s",
+                valueText = uiText(R.string.ui_s, format1(settings.silenceEndpointDelay)),
                 range = 0.5f..2.5f,
                 steps = 19,
                 tag = "slider_endpoint_delay"
             ) { scope.launch { repo.updateSilenceEndpointDelay(it) } }
 
             SliderSetting(
-                title = "Restart after no words",
-                subtitle = "How long with no recognized words before listening starts fresh. Shorter recovers faster after music or noise; longer avoids cutting slow speakers. Default: ${format1(defaults.noSpeechRestartDelay)} s",
+                title = uiText(R.string.ui_restart_after_no_words),
+                subtitle = uiText(R.string.ui_how_long_with_no_recognized_words_before, format1(defaults.noSpeechRestartDelay)),
                 value = settings.noSpeechRestartDelay,
-                valueText = "${format1(settings.noSpeechRestartDelay)} s",
+                valueText = uiText(R.string.ui_s, format1(settings.noSpeechRestartDelay)),
                 range = 0.5f..3f,
                 steps = 24,
                 tag = "slider_no_speech_restart"
             ) { scope.launch { repo.updateNoSpeechRestartDelay(it) } }
 
             SliderSetting(
-                title = "Shortest sentence",
-                subtitle = "A pause only ends a sentence once it is at least this long, so short fragments are not translated on their own. Default: off",
+                title = uiText(R.string.ui_shortest_sentence),
+                subtitle = uiText(R.string.ui_a_pause_only_ends_a_sentence_once),
                 value = settings.minSentenceLength,
-                valueText = if (settings.minSentenceLength < 0.05f) "Off" else "${format1(settings.minSentenceLength)} s",
+                valueText = if (settings.minSentenceLength < 0.05f) uiText(R.string.ui_off) else uiText(R.string.ui_s, format1(settings.minSentenceLength)),
                 range = 0f..3f,
                 steps = 29,
                 tag = "slider_min_sentence"
             ) { scope.launch { repo.updateMinSentenceLength(it) } }
 
             ChoiceSetting(
-                title = "One-character lines",
-                subtitle = "When a sentence ends after one character: join it to the start of the next sentence so the meaning stays whole, drop it as noise, or keep it as its own line. Default: join",
-                options = listOf(0 to "Join next", 1 to "Drop", 2 to "Keep"),
+                title = uiText(R.string.ui_one_character_lines),
+                subtitle = uiText(R.string.ui_when_a_sentence_ends_after_one_character),
+                options = listOf(0 to uiText(R.string.ui_join_next), 1 to uiText(R.string.ui_drop), 2 to uiText(R.string.ui_keep)),
                 selected = settings.singleCharacterMode,
                 tagPrefix = "chip_single_char_"
             ) { scope.launch { repo.updateSingleCharacterMode(it) } }
 
             SwitchSetting(
-                title = "Translate whole sentences",
-                subtitle = "Hold the pieces of a sentence that is split by a short pause and translate it once it is finished. Better translations, slightly later. Default: on",
+                title = uiText(R.string.ui_translate_whole_sentences),
+                subtitle = uiText(R.string.ui_hold_the_pieces_of_a_sentence_that),
                 checked = settings.isSentenceJoiningEnabled,
                 tag = "toggle_sentence_joining"
             ) { scope.launch { repo.updateSentenceJoining(it) } }
 
             SwitchSetting(
-                title = "Filter music and noise",
-                subtitle = "Drop recognized text that looks like music or noise: filler sounds, repeated syllables, and stray characters in another script (for example Chinese characters during English speech). Default: on",
+                title = uiText(R.string.ui_filter_music_and_noise),
+                subtitle = uiText(R.string.ui_drop_recognized_text_that_looks_like_music),
                 checked = settings.isNoiseTextFilterEnabled,
                 tag = "toggle_noise_text_filter"
             ) { scope.launch { repo.updateNoiseTextFilter(it) } }
 
             SliderSetting(
-                title = "Longest sentence",
-                subtitle = "Non-stop speech is split after this long. Default: ${defaults.maxUtteranceWindow.toInt()} s",
+                title = uiText(R.string.ui_longest_sentence),
+                subtitle = uiText(R.string.ui_non_stop_speech_is_split_after_this, defaults.maxUtteranceWindow.toInt()),
                 value = settings.maxUtteranceWindow,
-                valueText = "${settings.maxUtteranceWindow.toInt()} s",
+                valueText = uiText(R.string.ui_s, settings.maxUtteranceWindow.toInt()),
                 range = 5f..25f,
                 steps = 19,
                 tag = "slider_max_utterance"
             ) { scope.launch { repo.updateMaxUtteranceWindow(it) } }
 
             SliderSetting(
-                title = "Auto-detect certainty",
-                subtitle = "How sure language detection must be before switching language. Default: ${(defaults.languageIdConfidence * 100).toInt()}%",
+                title = uiText(R.string.ui_auto_detect_certainty),
+                subtitle = uiText(R.string.ui_how_sure_language_detection_must_be_before, (defaults.languageIdConfidence * 100).toInt()),
                 value = settings.languageIdConfidence,
                 valueText = "${(settings.languageIdConfidence * 100).toInt()}%",
                 range = 0.3f..0.9f,
@@ -364,30 +486,30 @@ private fun DeveloperSettings(
             ) { scope.launch { repo.updateLanguageIdConfidence(it) } }
 
             SwitchSetting(
-                title = "Recover from stalls",
-                subtitle = "Restart recognition if audio flows but no new words appear for 8 s. Default: on",
+                title = uiText(R.string.ui_recover_from_stalls),
+                subtitle = uiText(R.string.ui_restart_recognition_if_audio_flows_but_no),
                 checked = settings.isAntiFreezeWatchdogEnabled,
                 tag = "toggle_anti_freeze"
             ) { scope.launch { repo.updateAntiFreezeWatchdog(it) } }
 
             SwitchSetting(
-                title = "Save recognizer audio",
-                subtitle = "Records up to 2 minutes of the audio the speech engine receives, for troubleshooting. Default: off",
+                title = uiText(R.string.ui_save_recognizer_audio),
+                subtitle = uiText(R.string.ui_records_up_to_2_minutes_of_the),
                 checked = settings.isDebugAudioRecordingEnabled,
                 tag = "toggle_debug_record"
             ) { scope.launch { repo.updateDebugAudioRecording(it) } }
         }
 
-        SettingsGroup(icon = Icons.Default.TextFields, title = "Subtitle rendering") {
+        SettingsGroup(icon = Icons.Default.TextFields, title = uiText(R.string.ui_subtitle_rendering)) {
             SwitchSetting(
-                title = "Text shadow",
-                subtitle = "Keeps text readable over bright video. Default: on",
+                title = uiText(R.string.ui_text_shadow),
+                subtitle = uiText(R.string.ui_keeps_text_readable_over_bright_video_default),
                 checked = settings.isTextOutlineShadowEnabled,
                 tag = "toggle_text_shadow"
             ) { scope.launch { repo.updateTextOutlineShadow(it) } }
 
             SliderSetting(
-                title = "Shadow softness",
+                title = uiText(R.string.ui_shadow_softness),
                 value = settings.textShadowRadius,
                 valueText = format1(settings.textShadowRadius),
                 range = 0f..10f,
@@ -396,7 +518,7 @@ private fun DeveloperSettings(
             ) { scope.launch { repo.updateTextShadowRadius(it) } }
         }
 
-        ResetButton(text = "Reset developer settings", tag = "reset_developer_settings_button") {
+        ResetButton(text = uiText(R.string.ui_reset_developer_settings), tag = "reset_developer_settings_button") {
             scope.launch { repo.resetDeveloperDefaults() }
         }
 
@@ -420,7 +542,7 @@ private fun SettingsGroup(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth()
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(if (LocalInterfaceAppearance.current.compact) 16.dp else 19.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                 Spacer(modifier = Modifier.width(8.dp))

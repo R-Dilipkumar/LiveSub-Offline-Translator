@@ -3,6 +3,8 @@ package com.example.asr
 import android.content.Context
 import android.os.SystemClock
 import android.util.Log
+import com.example.R
+import com.example.i18n.uiText
 import com.example.service.NotificationHelper
 import com.example.text.WritingSystem
 import com.k2fsa.sherpa.onnx.EndpointConfig
@@ -12,10 +14,9 @@ import com.k2fsa.sherpa.onnx.OnlineModelConfig
 import com.k2fsa.sherpa.onnx.OnlineRecognizer
 import com.k2fsa.sherpa.onnx.OnlineRecognizerConfig
 import com.k2fsa.sherpa.onnx.OnlineStream
-import org.vosk.Model as VoskNativeModel
-import org.vosk.Recognizer as VoskNativeRecognizer
-import org.json.JSONObject
 import com.k2fsa.sherpa.onnx.OnlineTransducerModelConfig
+import java.io.File
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -23,7 +24,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -33,8 +33,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import java.io.File
-import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import org.vosk.Model as VoskNativeModel
+import org.vosk.Recognizer as VoskNativeRecognizer
 
 sealed class AsrUtteranceEvent {
     // language: the language a whole-phrase model heard (null for streaming models), so drafts
@@ -349,10 +351,10 @@ class SpeechRecognizerEngine(
                     Log.i(TAG, "Vosk recognizer ready: " + selectedVosk.name)
                     true
                 } catch (t: Throwable) {
-                    val error = "Failed to load Vosk model: " + t.localizedMessage
+                    val error = uiText(R.string.ui_failed_to_load_vosk_model) + t.localizedMessage
                     Log.e(TAG, error, t)
                     _engineState.value = RecognizerState.Error(error)
-                    NotificationHelper.showErrorNotification(context, "Vosk Model Error", error)
+                    NotificationHelper.showErrorNotification(context, uiText(R.string.ui_vosk_model_error), error)
                     false
                 }
             }
@@ -361,7 +363,7 @@ class SpeechRecognizerEngine(
             if (resolved == null) {
                 if (hasRecognizer) release()
                 val modelName = modelManager.selectedModel.value.name
-                val error = "ASR model not installed: $modelName. Please install it in Manage Models."
+                val error = uiText(R.string.ui_asr_model_not_installed_please_install_it, modelName)
                 Log.w(TAG, error)
                 _engineState.value = RecognizerState.Error(error)
                 return@withLock false
@@ -411,10 +413,10 @@ class SpeechRecognizerEngine(
                     Log.i(TAG, "Accuracy-mode recognizer ready: model=${resolved.modelId} language=${wanted.languageHint ?: "auto"}")
                     true
                 } catch (t: Throwable) {
-                    val error = "Failed to load ${resolved.model.name}: ${t.localizedMessage}"
+                    val error = uiText(R.string.ui_failed_to_load, resolved.model.name, t.localizedMessage)
                     Log.e(TAG, error, t)
                     _engineState.value = RecognizerState.Error(error)
-                    NotificationHelper.showErrorNotification(context, "ASR Engine Crash", error)
+                    NotificationHelper.showErrorNotification(context, uiText(R.string.ui_asr_engine_crash), error)
                     false
                 }
             }
@@ -468,10 +470,10 @@ class SpeechRecognizerEngine(
                         "restartAfterNoWords=${wanted.noSpeechRestartDelay}s minSentence=${wanted.minSentenceLength}s")
                 true
             } catch (t: Throwable) {
-                val error = "Failed to initialize ASR engine: ${t.localizedMessage}"
+                val error = uiText(R.string.ui_failed_to_initialize_asr_engine, t.localizedMessage)
                 Log.e(TAG, error, t)
                 _engineState.value = RecognizerState.Error(error)
-                NotificationHelper.showErrorNotification(context, "ASR Engine Crash", error)
+                NotificationHelper.showErrorNotification(context, uiText(R.string.ui_asr_engine_crash), error)
                 false
             }
         }
@@ -602,7 +604,7 @@ class SpeechRecognizerEngine(
                     }
                 } catch (t: Throwable) {
                     Log.e(TAG, "Vosk recognition error", t)
-                    _engineState.value = RecognizerState.Error("Vosk recognition error: " + t.localizedMessage)
+                    _engineState.value = RecognizerState.Error(uiText(R.string.ui_vosk_recognition_error) + t.localizedMessage)
                 }
                 return
             }
@@ -694,15 +696,15 @@ class SpeechRecognizerEngine(
                     }
                 } catch (t: Throwable) {
                     Log.e(TAG, "Runtime error in speech recognizer loop", t)
-                    val error = "Speech recognizer runtime error: ${t.localizedMessage}"
+                    val error = uiText(R.string.ui_speech_recognizer_runtime_error, t.localizedMessage)
                     _engineState.value = RecognizerState.Error(error)
-                    NotificationHelper.showErrorNotification(context, "ASR Runtime Error", error)
+                    NotificationHelper.showErrorNotification(context, uiText(R.string.ui_asr_runtime_error), error)
                 }
             } else {
                 // If recognizer is not initialized, only set Error if NOT currently Initializing
                 val state = _engineState.value
                 if (state !is RecognizerState.Initializing && state !is RecognizerState.Error) {
-                    val errorMsg = "ASR Model not initialized. Please install model in Manage Models."
+                    val errorMsg = uiText(R.string.ui_asr_model_not_initialized_please_install_model)
                     _engineState.value = RecognizerState.Error(errorMsg)
                 }
             }
@@ -823,7 +825,7 @@ class SpeechRecognizerEngine(
             }
         } catch (t: Throwable) {
             Log.e(TAG, "Runtime error in phrase recognizer", t)
-            _engineState.value = RecognizerState.Error("Speech recognizer runtime error: ${t.localizedMessage}")
+            _engineState.value = RecognizerState.Error(uiText(R.string.ui_speech_recognizer_runtime_error, t.localizedMessage))
         }
     }
 

@@ -2,6 +2,9 @@ package com.example.translate
 
 import android.content.Context
 import android.util.Log
+import com.example.R
+import com.example.i18n.UiLocale
+import com.example.i18n.uiText
 import com.example.service.NotificationHelper
 import com.example.text.WritingSystem
 import com.google.mlkit.common.model.DownloadConditions
@@ -14,6 +17,7 @@ import com.google.mlkit.nl.translate.TranslateRemoteModel
 import com.google.mlkit.nl.translate.Translation
 import com.google.mlkit.nl.translate.Translator
 import com.google.mlkit.nl.translate.TranslatorOptions
+import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -31,8 +35,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import java.util.Locale
-
 
 data class SupportedLanguage(
     val code: String,
@@ -335,7 +337,7 @@ class LocalTranslatorEngine(private val context: Context) {
         } catch (e: Exception) {
             val error = "Language model check error: ${e.localizedMessage}"
             Log.e(TAG, error, e)
-            NotificationHelper.showErrorNotification(context, "Translation Engine Error", error)
+            NotificationHelper.showErrorNotification(context, uiText(R.string.ui_translation_engine_error), error)
         }
     }
 
@@ -367,7 +369,7 @@ class LocalTranslatorEngine(private val context: Context) {
                         true
                     } ?: false
                     if (!finished) {
-                        lastException = java.io.IOException("No progress after ${PACK_DOWNLOAD_TIMEOUT_MS / 60_000} minutes")
+                        lastException = java.io.IOException(uiText(R.string.ui_no_progress_after_minutes, PACK_DOWNLOAD_TIMEOUT_MS / 60_000))
                         Log.w(TAG, "Download of $langCode timed out")
                         download.addOnSuccessListener {
                             Log.i(TAG, "The $langCode pack finished downloading after the time limit")
@@ -403,9 +405,9 @@ class LocalTranslatorEngine(private val context: Context) {
         Log.e(TAG, "Download failed for $langCode", lastException)
         NotificationHelper.showErrorNotification(
             context,
-            "Language pack not downloaded",
-            "The ${languageDisplayName(langCode)} pack didn't download (${lastException?.localizedMessage}). " +
-                "Packs come from Google's servers, so the phone must be able to reach them. Tap Download to try again."
+            uiText(R.string.ui_language_pack_not_downloaded),
+            uiText(R.string.ui_the_pack_didn_t_download, uiLanguageName(langCode), lastException?.localizedMessage) +
+                uiText(R.string.ui_packs_come_from_google_s_servers_so)
         )
         false
     }
@@ -540,6 +542,8 @@ class LocalTranslatorEngine(private val context: Context) {
     private fun languageName(code: String): String =
         availableLanguages.find { it.code == code }?.displayName ?: code
 
+    private fun uiLanguageName(code: String): String = UiLocale.languageName(code, languageName(code))
+
     /**
      * Checks the pack status from the cached set of downloaded languages. The cache is refreshed
      * on language change, after downloads and after deletes, not once per translation.
@@ -591,7 +595,7 @@ class LocalTranslatorEngine(private val context: Context) {
             else -> detectSourceLanguage(text)
         }
         if (detectedCode == null) {
-            return result("Detecting language…", TranslationStatus.LANGUAGE_UNKNOWN, "auto", null)
+            return result(uiText(R.string.ui_detecting_language), TranslationStatus.LANGUAGE_UNKNOWN, "auto", null)
         }
         _lastDetectedLanguage.value = detectedCode
 
@@ -604,7 +608,7 @@ class LocalTranslatorEngine(private val context: Context) {
 
         if (!hasRequiredPacks(detectedCode, tgtCode)) {
             _isModelMissing.value = true
-            val message = "Language pack not downloaded ($detectedName → ${languageName(tgtCode)})"
+            val message = uiText(R.string.ui_language_pack_not_downloaded_a1615f, uiLanguageName(detectedCode), uiLanguageName(tgtCode))
             return result(message, TranslationStatus.PACK_MISSING, srcCodeForEmission, detectedName)
         }
 
@@ -624,7 +628,7 @@ class LocalTranslatorEngine(private val context: Context) {
         if (status != TranslationStatus.TRANSLATED) {
             Log.w(TAG, "ML Kit translation failed or timed out (limit ${TRANSLATE_TIMEOUT_MS}ms, $key); status=$status")
         }
-        return result(translated ?: "Translation unavailable", status, srcCodeForEmission, detectedName)
+        return result(translated ?: uiText(R.string.ui_translation_unavailable), status, srcCodeForEmission, detectedName)
     }
 
     /**

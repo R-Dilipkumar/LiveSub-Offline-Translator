@@ -13,7 +13,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import com.example.MainActivity
+import com.example.R
 import com.example.data.SettingsRepository
+import com.example.i18n.uiText
 import com.example.overlay.FloatingSubtitleService
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -50,11 +52,11 @@ class MediaProjectionTrampolineActivity : ComponentActivity() {
                     startService(overlayIntent)
                 }
                 ContextCompat.startForegroundService(this@MediaProjectionTrampolineActivity, captureIntent)
-                Toast.makeText(this@MediaProjectionTrampolineActivity, "Live Subtitles started from Quick Settings", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@MediaProjectionTrampolineActivity, uiText(R.string.ui_live_subtitles_started_from_quick_settings), Toast.LENGTH_SHORT).show()
                 finish()
             }
         } else {
-            Toast.makeText(this, "Live Subtitles permission cancelled", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, uiText(R.string.ui_live_subtitles_permission_cancelled), Toast.LENGTH_SHORT).show()
             finish()
         }
     }
@@ -66,7 +68,7 @@ class MediaProjectionTrampolineActivity : ComponentActivity() {
         // Phone-audio capture also needs the record-audio permission. The app asks for it on
         // Start; without it the capture could not start, so send the user there instead.
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-            Toast.makeText(this, "Allow audio recording first: press Start in LiveSub once", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, uiText(R.string.ui_allow_audio_recording_first_press_start_in), Toast.LENGTH_LONG).show()
             startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             finish()
             return
@@ -77,11 +79,11 @@ class MediaProjectionTrampolineActivity : ComponentActivity() {
             try {
                 mediaProjectionLauncher.launch(mediaProjectionManager.createScreenCaptureIntent())
             } catch (e: Exception) {
-                Toast.makeText(this, "Failed to launch screen capture: ${e.localizedMessage}", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, uiText(R.string.ui_failed_to_launch_screen_capture, e.localizedMessage), Toast.LENGTH_SHORT).show()
                 finish()
             }
         } else {
-            Toast.makeText(this, "Media projection not available", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, uiText(R.string.ui_media_projection_not_available), Toast.LENGTH_SHORT).show()
             finish()
         }
     }
