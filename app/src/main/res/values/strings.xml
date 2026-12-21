@@ -360,6 +360,6 @@
     <string name="ui_appearance_warmth">Background warmth</string>
     <string name="ui_appearance_hue">Accent hue</string>
     <string name="ui_appearance_reset">Reset appearance</string>
-    <string name="ui_palette_original">Original LiveSub</string>
+    <string name="ui_palette_original">LiveSub</string>
     <string name="ui_palette_original_fixed">Uses the original colors as-is. Fine-tuning is available with the other presets.</string>
 </resources>

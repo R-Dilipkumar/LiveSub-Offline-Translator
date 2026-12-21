@@ -360,6 +360,6 @@
     <string name="ui_appearance_warmth">Теплота фона</string>
     <string name="ui_appearance_hue">Оттенок акцента</string>
     <string name="ui_appearance_reset">Сбросить внешний вид</string>
-    <string name="ui_palette_original">Оригинальный LiveSub</string>
+    <string name="ui_palette_original">LiveSub</string>
     <string name="ui_palette_original_fixed">Цвета оригинала без изменений. Ручная настройка доступна у других палитр.</string>
 </resources>
