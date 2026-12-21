@@ -22,6 +22,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Build
@@ -41,8 +42,10 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -59,6 +62,9 @@ import com.example.BuildConfig
 import com.example.R
 import com.example.audio.NoiseReduction
 import com.example.data.AppSettings
+import com.example.data.AppearanceRepository
+import com.example.data.InterfacePalette
+import com.example.ui.theme.LocalInterfaceAppearance
 import com.example.i18n.UiLanguage
 import com.example.i18n.UiLocale
 import com.example.i18n.uiLabel
@@ -66,6 +72,7 @@ import com.example.i18n.uiName
 import com.example.i18n.uiText
 import com.example.service.NotificationHelper
 import java.util.Locale
+import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
 /**
@@ -100,6 +107,7 @@ private fun UserSettings(
     val repo = viewModel.settingsRepository
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    val compact = LocalInterfaceAppearance.current.compact
 
     Column(
         modifier = modifier
@@ -107,7 +115,7 @@ private fun UserSettings(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp, vertical = 12.dp)
             .testTag("settings_screen_container"),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(if (compact) 12.dp else 18.dp)
     ) {
         SettingsGroup(icon = Icons.Default.Translate, title = uiText(R.string.ui_language_group)) {
             ChoiceSetting(
@@ -129,6 +137,8 @@ private fun UserSettings(
                 }
             }
         }
+
+        AppearanceSettings()
 
         SettingsGroup(icon = Icons.Default.Subtitles, title = uiText(R.string.ui_recognition)) {
             val mode by viewModel.recognitionMode.collectAsStateWithLifecycle()
@@ -270,6 +280,77 @@ private fun UserSettings(
         )
 
         Spacer(modifier = Modifier.height(24.dp))
+    }
+}
+
+@Composable
+private fun AppearanceSettings() {
+    val context = LocalContext.current.applicationContext
+    val repo = remember(context) { AppearanceRepository(context) }
+    val appearance = LocalInterfaceAppearance.current
+    val scope = rememberCoroutineScope()
+    var showFineTuning by rememberSaveable { mutableStateOf(false) }
+    SettingsGroup(icon = Icons.Default.Palette, title = uiText(R.string.ui_appearance_group)) {
+        ChoiceSetting(
+            title = uiText(R.string.ui_palette_title),
+            subtitle = uiText(R.string.ui_appearance_scope),
+            options = InterfacePalette.entries.map { palette ->
+                palette to uiText(when (palette) {
+                    InterfacePalette.SAND -> R.string.ui_palette_sand
+                    InterfacePalette.SAGE -> R.string.ui_palette_sage
+                    InterfacePalette.SLATE -> R.string.ui_palette_slate
+                    InterfacePalette.LAVENDER -> R.string.ui_palette_lavender
+                    InterfacePalette.ORIGINAL -> R.string.ui_palette_original
+                })
+            },
+            selected = appearance.palette,
+            tagPrefix = "appearance_palette_"
+        ) { palette -> scope.launch { repo.selectPalette(palette) } }
+
+        ChoiceSetting(
+            title = uiText(R.string.ui_density_title),
+            options = listOf(
+                false to uiText(R.string.ui_density_comfortable),
+                true to uiText(R.string.ui_density_compact)
+            ),
+            selected = appearance.compact,
+            tagPrefix = "appearance_compact_"
+        ) { compact -> scope.launch { repo.setCompact(compact) } }
+
+        if (appearance.palette.allowsTuning) {
+            TextButton(
+                onClick = { showFineTuning = !showFineTuning },
+                modifier = Modifier.testTag("appearance_fine_tuning")
+            ) {
+                Text(uiText(if (showFineTuning) R.string.ui_appearance_hide_tuning else R.string.ui_appearance_show_tuning))
+            }
+            if (showFineTuning) {
+                SliderSetting(
+                    title = uiText(R.string.ui_appearance_warmth),
+                    value = appearance.warmth.toFloat(),
+                    valueText = appearance.warmth.toString(),
+                    range = -10f..10f, steps = 19, tag = "appearance_warmth"
+                ) { scope.launch { repo.setWarmth(it.roundToInt()) } }
+                SliderSetting(
+                    title = uiText(R.string.ui_appearance_hue),
+                    value = appearance.hue.toFloat(),
+                    valueText = appearance.hue.toString(),
+                    range = -10f..10f, steps = 19, tag = "appearance_hue"
+                ) { scope.launch { repo.setHue(it.roundToInt()) } }
+            }
+        } else {
+            Text(
+                uiText(R.string.ui_palette_original_fixed),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        if (showFineTuning || !appearance.palette.allowsTuning) {
+            TextButton(
+                onClick = { scope.launch { repo.reset() } },
+                modifier = Modifier.testTag("appearance_reset")
+            ) { Text(uiText(R.string.ui_appearance_reset)) }
+        }
     }
 }
 
@@ -461,7 +542,7 @@ private fun SettingsGroup(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth()
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(if (LocalInterfaceAppearance.current.compact) 16.dp else 19.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                 Spacer(modifier = Modifier.width(8.dp))

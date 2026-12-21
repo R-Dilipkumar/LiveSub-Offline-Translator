@@ -16,6 +16,10 @@ import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.data.AppearanceRepository
+import com.example.data.InterfaceAppearance
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
@@ -93,8 +97,10 @@ class MainActivity : ComponentActivity() {
         }
         enableEdgeToEdge()
 
+        val appearanceRepository = AppearanceRepository(this)
         setContent {
-            MyApplicationTheme {
+            val appearance by appearanceRepository.appearance.collectAsStateWithLifecycle(InterfaceAppearance())
+            MyApplicationTheme(appearance = appearance) {
                 MainScreen(
                     viewModel = viewModel,
                     onRequestCapturePermission = { isMic -> checkAndRequestPermissions(isMic) },
