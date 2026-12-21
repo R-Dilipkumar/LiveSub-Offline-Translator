@@ -12,7 +12,10 @@ enum class InterfacePalette(val key: String, val accentHue: Float, val neutralHu
     SAND("sand", 27f, 35f),
     SAGE("sage", 155f, 147f),
     SLATE("slate", 213f, 216f),
-    LAVENDER("lavender", 270f, 266f);
+    LAVENDER("lavender", 270f, 266f),
+    ORIGINAL("original", 0f, 0f);
+
+    val allowsTuning: Boolean get() = this != ORIGINAL
 
     companion object {
         fun fromKey(key: String?) = entries.firstOrNull { it.key == key } ?: SAND

@@ -5,11 +5,13 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 import com.example.data.InterfaceAppearance
+import com.example.data.InterfacePalette
 import kotlin.math.abs
 
 private fun wrapHue(hue: Float): Float = (hue % 360f + 360f) % 360f
 
 internal fun interfaceColorScheme(appearance: InterfaceAppearance, dark: Boolean): ColorScheme {
+    if (appearance.palette == InterfacePalette.ORIGINAL) return originalColorScheme(dark)
     val warmth = appearance.warmth.coerceIn(-10, 10) / 10f
     val accentHue = wrapHue(appearance.palette.accentHue + appearance.hue.coerceIn(-10, 10) * 4f)
     val baseHue = appearance.palette.neutralHue

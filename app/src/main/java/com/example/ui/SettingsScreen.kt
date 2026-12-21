@@ -300,6 +300,7 @@ private fun AppearanceSettings() {
                     InterfacePalette.SAGE -> R.string.ui_palette_sage
                     InterfacePalette.SLATE -> R.string.ui_palette_slate
                     InterfacePalette.LAVENDER -> R.string.ui_palette_lavender
+                    InterfacePalette.ORIGINAL -> R.string.ui_palette_original
                 })
             },
             selected = appearance.palette,
@@ -316,25 +317,35 @@ private fun AppearanceSettings() {
             tagPrefix = "appearance_compact_"
         ) { compact -> scope.launch { repo.setCompact(compact) } }
 
-        TextButton(
-            onClick = { showFineTuning = !showFineTuning },
-            modifier = Modifier.testTag("appearance_fine_tuning")
-        ) {
-            Text(uiText(if (showFineTuning) R.string.ui_appearance_hide_tuning else R.string.ui_appearance_show_tuning))
+        if (appearance.palette.allowsTuning) {
+            TextButton(
+                onClick = { showFineTuning = !showFineTuning },
+                modifier = Modifier.testTag("appearance_fine_tuning")
+            ) {
+                Text(uiText(if (showFineTuning) R.string.ui_appearance_hide_tuning else R.string.ui_appearance_show_tuning))
+            }
+            if (showFineTuning) {
+                SliderSetting(
+                    title = uiText(R.string.ui_appearance_warmth),
+                    value = appearance.warmth.toFloat(),
+                    valueText = appearance.warmth.toString(),
+                    range = -10f..10f, steps = 19, tag = "appearance_warmth"
+                ) { scope.launch { repo.setWarmth(it.roundToInt()) } }
+                SliderSetting(
+                    title = uiText(R.string.ui_appearance_hue),
+                    value = appearance.hue.toFloat(),
+                    valueText = appearance.hue.toString(),
+                    range = -10f..10f, steps = 19, tag = "appearance_hue"
+                ) { scope.launch { repo.setHue(it.roundToInt()) } }
+            }
+        } else {
+            Text(
+                uiText(R.string.ui_palette_original_fixed),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
-        if (showFineTuning) {
-            SliderSetting(
-                title = uiText(R.string.ui_appearance_warmth),
-                value = appearance.warmth.toFloat(),
-                valueText = appearance.warmth.toString(),
-                range = -10f..10f, steps = 19, tag = "appearance_warmth"
-            ) { scope.launch { repo.setWarmth(it.roundToInt()) } }
-            SliderSetting(
-                title = uiText(R.string.ui_appearance_hue),
-                value = appearance.hue.toFloat(),
-                valueText = appearance.hue.toString(),
-                range = -10f..10f, steps = 19, tag = "appearance_hue"
-            ) { scope.launch { repo.setHue(it.roundToInt()) } }
+        if (showFineTuning || !appearance.palette.allowsTuning) {
             TextButton(
                 onClick = { scope.launch { repo.reset() } },
                 modifier = Modifier.testTag("appearance_reset")

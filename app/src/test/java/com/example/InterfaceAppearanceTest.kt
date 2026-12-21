@@ -42,6 +42,8 @@ class InterfaceAppearanceTest {
         )
         repo.selectPalette(InterfacePalette.SLATE)
         assertEquals(InterfaceAppearance(InterfacePalette.SLATE, compact = true), repo.appearance.first())
+        repo.selectPalette(InterfacePalette.ORIGINAL)
+        assertEquals(InterfaceAppearance(InterfacePalette.ORIGINAL, compact = true), repo.appearance.first())
         repo.reset()
         assertEquals(InterfaceAppearance(), repo.appearance.first())
         assertEquals(before, subtitleSettings.settingsFlow.first())
@@ -62,7 +64,8 @@ class InterfaceAppearanceTest {
 
     @Test
     fun primaryAndNeutralTextPassFourPointFiveToOneContrast() {
-        for (palette in InterfacePalette.entries) {
+        // The exact upstream colors are intentionally not adjusted by the fork's contrast policy.
+        for (palette in InterfacePalette.entries.filter { it.allowsTuning }) {
             for (dark in listOf(false, true)) {
                 for (warmth in -10..10) {
                     for (hue in -10..10) {
@@ -80,6 +83,23 @@ class InterfaceAppearanceTest {
                 }
             }
         }
+    }
+
+    @Test
+    fun originalPreservesUpstreamSwatchesInBothModes() {
+        val appearance = InterfaceAppearance(InterfacePalette.ORIGINAL, warmth = 10, hue = -10)
+        val light = interfaceColorScheme(appearance, dark = false)
+        val dark = interfaceColorScheme(appearance, dark = true)
+        assertEquals(Color(0xFF2563EB), light.primary)
+        assertEquals(Color(0xFF4F46E5), light.secondary)
+        assertEquals(Color(0xFF0284C7), light.tertiary)
+        assertEquals(Color(0xFFF8FAFC), light.background)
+        assertEquals(Color(0xFFE2E8F0), light.surfaceVariant)
+        assertEquals(Color(0xFF60A5FA), dark.primary)
+        assertEquals(Color(0xFF818CF8), dark.secondary)
+        assertEquals(Color(0xFF38BDF8), dark.tertiary)
+        assertEquals(Color(0xFF0F172A), dark.background)
+        assertEquals(Color(0xFF334155), dark.surfaceVariant)
     }
 
     private fun contrast(a: Color, b: Color): Float {
