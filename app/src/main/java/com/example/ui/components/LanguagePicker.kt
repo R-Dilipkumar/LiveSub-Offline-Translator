@@ -28,6 +28,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -37,8 +38,12 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.R
+import com.example.i18n.UiLocale
+import com.example.i18n.uiLanguageName
+import com.example.i18n.uiName
+import com.example.i18n.uiText
 import com.example.translate.SupportedLanguage
-import com.example.translate.languageDisplayName
 
 /** "Japanese → English", with a swap button. Tapping a side opens a searchable list. */
 @Composable
@@ -62,24 +67,24 @@ fun LanguagePair(
 
     Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         LanguageButton(
-            label = "Spoken",
-            value = if (source.isAutoDetect && detectedCode != null) "Auto: ${languageDisplayName(detectedCode)}" else source.displayName,
+            label = uiText(R.string.picker_spoken),
+            value = if (source.isAutoDetect && detectedCode != null) uiText(R.string.picker_auto, uiLanguageName(detectedCode)) else source.uiName,
             tag = "source_language_button",
             modifier = Modifier.weight(1f)
         ) { isPickingSource = true }
         IconButton(onClick = onSwap, enabled = canSwap, modifier = Modifier.size(48.dp).testTag("swap_languages_button")) {
-            Icon(Icons.Default.SwapHoriz, contentDescription = "Swap languages")
+            Icon(Icons.Default.SwapHoriz, contentDescription = uiText(R.string.picker_swap))
         }
-        LanguageButton(label = "Subtitles", value = target.displayName, tag = "target_language_button", modifier = Modifier.weight(1f)) {
+        LanguageButton(label = uiText(R.string.subtitles), value = target.uiName, tag = "target_language_button", modifier = Modifier.weight(1f)) {
             isPickingTarget = true
         }
     }
 
     if (isPickingSource) {
-        LanguageSheet("Which language is spoken?", spokenLanguages, source, spokenNote, { isPickingSource = false }, onSourceSelected)
+        LanguageSheet(uiText(R.string.picker_spoken_title), spokenLanguages, source, spokenNote, { isPickingSource = false }, onSourceSelected)
     }
     if (isPickingTarget) {
-        LanguageSheet("Subtitle language", subtitleLanguages, target, { null }, { isPickingTarget = false }, onTargetSelected)
+        LanguageSheet(uiText(R.string.picker_subtitle_title), subtitleLanguages, target, { null }, { isPickingTarget = false }, onTargetSelected)
     }
 }
 
@@ -112,14 +117,16 @@ private fun LanguageSheet(
     onSelected: (SupportedLanguage) -> Unit
 ) {
     var query by rememberSaveable { mutableStateOf("") }
-    val shown = languages.filter { it.displayName.contains(query.trim(), ignoreCase = true) }
+    // In the order of the app's own language; Auto-Detect stays on top
+    val sorted = remember(languages) { languages.sortedWith(compareBy<SupportedLanguage> { !it.isAutoDetect }.thenBy(UiLocale.collator()) { it.uiName }) }
+    val shown = sorted.filter { it.uiName.contains(query.trim(), ignoreCase = true) }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(modifier = Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
-                placeholder = { Text("Search") },
+                placeholder = { Text(uiText(R.string.picker_search)) },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                 singleLine = true,
                 shape = RoundedCornerShape(12.dp),
@@ -127,7 +134,7 @@ private fun LanguageSheet(
             )
             if (shown.isEmpty()) {
                 Text(
-                    "No language called \"${query.trim()}\" here.",
+                    uiText(R.string.picker_none, query.trim()),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(vertical = 24.dp)
@@ -149,7 +156,7 @@ private fun LanguageSheet(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                language.displayName,
+                                language.uiName,
                                 style = MaterialTheme.typography.bodyLarge,
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
                             )

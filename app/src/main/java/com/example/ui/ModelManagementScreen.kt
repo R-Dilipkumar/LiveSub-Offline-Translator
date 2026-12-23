@@ -50,9 +50,13 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.R
 import com.example.asr.AsrModelConfig
 import com.example.asr.ModelDownloadState
 import com.example.asr.RecognitionMode
+import com.example.i18n.UiLocale
+import com.example.i18n.uiName
+import com.example.i18n.uiText
 import com.example.translate.SupportedLanguage
 import com.google.mlkit.nl.translate.TranslateLanguage
 import androidx.compose.material3.FilledTonalButton
@@ -108,7 +112,7 @@ fun ModelManagementScreen(
     // so rows don't jump
     val packLanguages = remember {
         val chosen = setOf(viewModel.sourceLanguage.value.code, viewModel.targetLanguage.value.code)
-        viewModel.subtitleLanguages.sortedWith(compareBy({ it.code !in chosen }, { it.code !in viewModel.downloadedLanguages.value }))
+        viewModel.subtitleLanguages.sortedWith(compareBy<SupportedLanguage>({ it.code !in chosen }, { it.code !in viewModel.downloadedLanguages.value }).thenBy(UiLocale.collator()) { it.uiName })
     }
     var pendingDelete by remember { mutableStateOf<DeleteRequest?>(null) }
 
@@ -121,9 +125,9 @@ fun ModelManagementScreen(
                 TextButton(onClick = {
                     pendingDelete = null
                     request.onConfirm()
-                }) { Text("Delete", color = MaterialTheme.colorScheme.error) }
+                }) { Text(uiText(R.string.delete), color = MaterialTheme.colorScheme.error) }
             },
-            dismissButton = { TextButton(onClick = { pendingDelete = null }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { pendingDelete = null }) { Text(uiText(R.string.cancel)) } }
         )
     }
 
@@ -136,16 +140,16 @@ fun ModelManagementScreen(
     ) {
         item {
             SectionHeader(
-                title = "Speech models",
-                subtitle = "They turn speech into text on your phone. One is used at a time, and each latency remembers its own."
+                title = uiText(R.string.speech_models),
+                subtitle = uiText(R.string.speech_models_text)
             )
             StorageSummary(freeMb = availableStorageMb)
         }
 
         // Both kinds are listed; using a model of the other kind also switches the latency
         listOf(
-            RecognitionMode.ACCURACY to "Whole sentences with the fewest mistakes.",
-            RecognitionMode.SPEED to "Words appear while they are spoken, with more mistakes."
+            RecognitionMode.ACCURACY to uiText(R.string.group_accuracy),
+            RecognitionMode.SPEED to uiText(R.string.group_speed)
         ).sortedBy { it.first != mode }.forEach { (groupMode, about) ->
         val offered = viewModel.modelManager.modelsFor(groupMode).filter { !it.isRetired || it.id in readyModelIds }
         // What is on the phone, in use or downloading always shows; the rest only if it hears the language
@@ -162,13 +166,13 @@ fun ModelManagementScreen(
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = about + if (groupMode == mode) " Your current latency." else "",
+                    text = if (groupMode == mode) uiText(R.string.group_current, about) else about,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 if (!spoken.isAutoDetect && offered.none { it.understands(spoken.code) }) {
                     Text(
-                        text = "None of these hears ${spoken.displayName}.",
+                        text = uiText(R.string.group_none_hears, spoken.uiName),
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -196,8 +200,11 @@ fun ModelManagementScreen(
                     viewModel.selectAsrModel(model)
                     android.widget.Toast.makeText(
                         context,
-                        if (isCapturing) "${model.name} is used from the next Start"
-                        else "Using ${model.name}" + if (model.mode != mode) ", latency: ${latencyLabel(model.mode)}" else "",
+                        when {
+                            isCapturing -> uiText(R.string.model_from_next_start, model.name)
+                            model.mode != mode -> uiText(R.string.model_now_used_latency, model.name, latencyLabel(model.mode))
+                            else -> uiText(R.string.model_now_used, model.name)
+                        },
                         android.widget.Toast.LENGTH_SHORT
                     ).show()
                 },
@@ -206,8 +213,8 @@ fun ModelManagementScreen(
                 onDiscard = { viewModel.discardPartialDownload(model) },
                 onDelete = {
                     pendingDelete = DeleteRequest(
-                        title = "Delete ${model.name}?",
-                        message = "To use it again, you'd download ${formatMb(model.totalSizeBytes / BYTES_PER_MB)} again."
+                        title = uiText(R.string.delete_question, model.name),
+                        message = uiText(R.string.delete_model_text, formatMb(model.totalSizeBytes / BYTES_PER_MB))
                     ) { viewModel.deleteAsrModel(model) }
                 }
             )
@@ -220,9 +227,9 @@ fun ModelManagementScreen(
                 ) {
                     Text(
                         when {
-                            showsOthers -> "Hide models for other languages"
-                            others.size == 1 -> "Show 1 model for other languages"
-                            else -> "Show ${others.size} models for other languages"
+                            showsOthers -> uiText(R.string.other_models_hide)
+                            others.size == 1 -> uiText(R.string.other_models_show_one)
+                            else -> uiText(R.string.other_models_show, others.size)
                         }
                     )
                 }
@@ -235,17 +242,17 @@ fun ModelManagementScreen(
                 onImport = { voskZipPicker.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream")) },
                 onSelect = { viewModel.selectVoskModel(it) },
                 onDelete = { id ->
-                    val name = voskModels.firstOrNull { it.id == id }?.name ?: "this Vosk model"
+                    val name = voskModels.firstOrNull { it.id == id }?.name ?: uiText(R.string.this_vosk_model)
                     pendingDelete = DeleteRequest(
-                        title = "Delete $name?",
-                        message = "LiveSub can't download it again. To use it later, import its ZIP file again."
+                        title = uiText(R.string.delete_question, name),
+                        message = uiText(R.string.delete_vosk_text)
                     ) { viewModel.deleteVoskModel(id) }
                 })
         }
         item {
             SectionHeader(
-                title = "Translation packs",
-                subtitle = "From Google, about 30 MB each. You need the language you listen to and the one you read. English is built in."
+                title = uiText(R.string.translation_packs),
+                subtitle = uiText(R.string.translation_packs_text)
             )
         }
 
@@ -258,8 +265,8 @@ fun ModelManagementScreen(
                 onDownload = { viewModel.downloadPacks(listOf(lang.code)) },
                 onDelete = {
                     pendingDelete = DeleteRequest(
-                        title = "Delete the ${lang.displayName} pack?",
-                        message = "Lines in this language can't be translated until you download it again (about 30 MB)."
+                        title = uiText(R.string.delete_pack_question, lang.uiName),
+                        message = uiText(R.string.delete_pack_text)
                     ) { viewModel.deleteLanguagePack(lang.code) }
                 }
             )
@@ -270,7 +277,7 @@ fun ModelManagementScreen(
 }
 
 /**
- * "Preferred latency": how soon subtitles appear. Instant uses a streaming model (words appear
+ * uiText(R.string.preferred_latency): how soon subtitles appear. Instant uses a streaming model (words appear
  * while spoken); about 1 second uses a whole-phrase model (text appears when the speaker pauses,
  * with punctuation and far fewer mistakes). Shows the model used for the chosen latency.
  */
@@ -286,21 +293,21 @@ fun LatencyPreference(
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
-        Text("Preferred latency", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+        Text(uiText(R.string.preferred_latency), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
         Spacer(modifier = Modifier.height(6.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
             listOf(
-                RecognitionMode.SPEED to "Instant",
-                RecognitionMode.ACCURACY to "About 1 second"
+                RecognitionMode.SPEED to uiText(R.string.latency_instant),
+                RecognitionMode.ACCURACY to uiText(R.string.latency_second)
             ).forEach { (option, label) ->
                 ChoiceChip(label, isSelected = mode == option, modifier = Modifier.testTag("latency_${option.name.lowercase()}")) { onSelect(option) }
             }
         }
         Text(
             text = when (mode) {
-                RecognitionMode.SPEED -> "Words appear while they are spoken. Quickest, but mishears more."
-                RecognitionMode.ACCURACY -> "Text appears sentence by sentence, usually within a few seconds, with fewer mistakes."
-                null -> "Your imported Vosk model is in use. Choosing one of these switches back to a built-in model."
+                RecognitionMode.SPEED -> uiText(R.string.latency_instant_text)
+                RecognitionMode.ACCURACY -> uiText(R.string.latency_second_text)
+                null -> uiText(R.string.latency_vosk_text)
             },
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -315,12 +322,12 @@ fun LatencyPreference(
             )
             Spacer(modifier = Modifier.width(6.dp))
             Text(
-                text = if (isModelInstalled) "Model: $modelName" else "Model: $modelName (not downloaded)",
+                text = if (isModelInstalled) uiText(R.string.model_name, modelName) else uiText(R.string.model_name_missing, modelName),
                 style = MaterialTheme.typography.labelLarge,
                 modifier = Modifier.weight(1f)
             )
             if (!isModelInstalled && onOpenModels != null) {
-                androidx.compose.material3.TextButton(onClick = onOpenModels) { Text("Get it") }
+                androidx.compose.material3.TextButton(onClick = onOpenModels) { Text(uiText(R.string.get_it)) }
             }
         }
     }
@@ -330,22 +337,22 @@ fun LatencyPreference(
 private fun VoskModelsCard(models: List<com.example.asr.VoskLocalModel>, selectedId: String?, isImporting: Boolean, errorMessage: String?, onImport: () -> Unit, onSelect: (String?) -> Unit, onDelete: (String) -> Unit) {
     Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag("vosk_models_card")) {
         Column(modifier = Modifier.padding(14.dp)) {
-            Text("Your own Vosk model", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-            Text("For a language missing above: download a small model as a ZIP from alphacephei.com/vosk/models, then import it here.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(uiText(R.string.vosk_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            Text(uiText(R.string.vosk_text), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(modifier = Modifier.height(10.dp))
             models.forEach { model ->
                 Row(modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(model.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
-                        if (selectedId == model.id) Text("In use", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                        if (selectedId == model.id) Text(uiText(R.string.in_use), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                     }
-                    if (selectedId != model.id) OutlinedButton(onClick = { onSelect(model.id) }) { Text("Use") }
-                    IconButton(onClick = { onDelete(model.id) }) { Icon(Icons.Default.DeleteOutline, contentDescription = "Delete ${model.name}", tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+                    if (selectedId != model.id) OutlinedButton(onClick = { onSelect(model.id) }) { Text(uiText(R.string.use)) }
+                    IconButton(onClick = { onDelete(model.id) }) { Icon(Icons.Default.DeleteOutline, contentDescription = uiText(R.string.delete_name, model.name), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
                 }
             }
-            if (selectedId != null) OutlinedButton(onClick = { onSelect(null) }, modifier = Modifier.fillMaxWidth()) { Text("Use the built-in models instead") }
+            if (selectedId != null) OutlinedButton(onClick = { onSelect(null) }, modifier = Modifier.fillMaxWidth()) { Text(uiText(R.string.use_built_in)) }
             OutlinedButton(onClick = onImport, enabled = !isImporting, modifier = Modifier.testTag("import_vosk")) {
-                if (isImporting) { CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp); Spacer(modifier = Modifier.width(8.dp)); Text("Importing…") } else Text("Import a ZIP")
+                if (isImporting) { CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp); Spacer(modifier = Modifier.width(8.dp)); Text(uiText(R.string.importing)) } else Text(uiText(R.string.import_zip))
             }
             if (errorMessage != null) Text(errorMessage, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp))
         }
@@ -356,7 +363,7 @@ private fun StorageSummary(freeMb: Long) {
     if (freeMb <= 0) return
     val isLow = freeMb < 500
     Text(
-        text = "${formatMb(freeMb)} free on this phone" + if (isLow) ", too little for most models" else "",
+        text = if (isLow) uiText(R.string.storage_low, formatMb(freeMb)) else uiText(R.string.storage_free, formatMb(freeMb)),
         style = MaterialTheme.typography.bodySmall,
         fontWeight = FontWeight.SemiBold,
         color = if (isLow) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
@@ -426,7 +433,7 @@ private fun SpeechModelCard(
                 when {
                     isDownloadingThis -> Unit
                     isInUse -> Text(
-                        "In use",
+                        uiText(R.string.in_use),
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary,
@@ -434,16 +441,16 @@ private fun SpeechModelCard(
                     )
                     isInstalled -> OutlinedButton(
                         onClick = onSelect,
-                        modifier = Modifier.semantics { contentDescription = "Use ${model.name}" }.testTag("select_asr_${model.id}")
-                    ) { Text("Use") }
+                        modifier = Modifier.semantics { contentDescription = uiText(R.string.use_model, model.name) }.testTag("select_asr_${model.id}")
+                    ) { Text(uiText(R.string.use)) }
                     else -> FilledTonalButton(
                         onClick = onDownload,
                         enabled = !anotherDownloadRunning,
                         contentPadding = PaddingValues(start = 12.dp, end = 16.dp),
                         modifier = Modifier
                             .semantics {
-                                contentDescription = "Download ${model.name}, $size" +
-                                    if (anotherDownloadRunning) ". Another download is running" else ""
+                                contentDescription = if (anotherDownloadRunning) uiText(R.string.download_name_busy, model.name, size)
+                                    else uiText(R.string.download_name, model.name, size)
                             }
                             .testTag("download_asr_${model.id}")
                     ) {
@@ -451,8 +458,8 @@ private fun SpeechModelCard(
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             when {
-                                needsDetector -> "1 MB"
-                                partialBytes > 0 -> "Continue"
+                                needsDetector -> uiText(R.string.one_mb)
+                                partialBytes > 0 -> uiText(R.string.continue_short)
                                 else -> size
                             }
                         )
@@ -462,7 +469,7 @@ private fun SpeechModelCard(
                     IconButton(onClick = onDelete, modifier = Modifier.testTag("delete_asr_${model.id}")) {
                         Icon(
                             imageVector = Icons.Default.DeleteOutline,
-                            contentDescription = "Delete ${model.name}",
+                            contentDescription = uiText(R.string.delete_name, model.name),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -471,10 +478,10 @@ private fun SpeechModelCard(
 
             val note = when {
                 isDownloadingThis -> null
-                needsDetector -> "Almost there: a small shared part is missing."
-                partialBytes > 0 -> "${formatMb(partialBytes / BYTES_PER_MB)} of $size downloaded."
-                pickedForOtherLatency != null -> "Your model for $pickedForOtherLatency."
-                switchesLatencyTo != null && isInstalled -> "Using it switches Preferred latency to $switchesLatencyTo."
+                needsDetector -> uiText(R.string.note_detector)
+                partialBytes > 0 -> uiText(R.string.note_partial, formatMb(partialBytes / BYTES_PER_MB), size)
+                pickedForOtherLatency != null -> uiText(R.string.note_other_latency, pickedForOtherLatency)
+                switchesLatencyTo != null && isInstalled -> uiText(R.string.note_switches, switchesLatencyTo)
                 else -> null
             }
             if (note != null) Text(note, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 2.dp))
@@ -482,14 +489,14 @@ private fun SpeechModelCard(
             if (isDownloadingThis && downloadState is ModelDownloadState.Downloading) {
                 ProgressBlock(
                     progress = downloadState.progress,
-                    label = "${downloadState.bytesDownloaded / BYTES_PER_MB} of ${downloadState.totalBytes / BYTES_PER_MB} MB" +
-                        if (downloadState.isWaiting) ". Waiting for the internet…" else "",
+                    label = if (downloadState.isWaiting) uiText(R.string.progress_waiting, downloadState.bytesDownloaded / BYTES_PER_MB, downloadState.totalBytes / BYTES_PER_MB)
+                        else uiText(R.string.progress_mb, downloadState.bytesDownloaded / BYTES_PER_MB, downloadState.totalBytes / BYTES_PER_MB),
                     onCancel = onCancel
                 )
             } else if (isDownloadingThis && downloadState is ModelDownloadState.Extracting) {
                 ProgressBlock(
                     progress = downloadState.progress,
-                    label = "Unpacking, ${(downloadState.progress * 100).toInt()}%. Big models take a few minutes.",
+                    label = uiText(R.string.progress_unpacking, (downloadState.progress * 100).toInt()),
                     onCancel = onCancel
                 )
             }
@@ -517,11 +524,11 @@ private fun SpeechModelCard(
                     .fillMaxWidth()
                     .heightIn(min = 40.dp)
                     .clip(RoundedCornerShape(8.dp))
-                    .clickable(onClickLabel = if (showsDetails) "Hide details" else "Show details") { showsDetails = !showsDetails }
+                    .clickable(onClickLabel = if (showsDetails) uiText(R.string.hide_details) else uiText(R.string.show_details)) { showsDetails = !showsDetails }
                     .testTag("details_asr_${model.id}"),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Details", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(uiText(R.string.details), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Icon(
                     if (showsDetails) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
                     contentDescription = null,
@@ -531,17 +538,16 @@ private fun SpeechModelCard(
             }
             if (showsDetails) {
                 Column(modifier = Modifier.padding(end = 6.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(model.description, style = MaterialTheme.typography.bodySmall)
+                    Text(uiText(model.about), style = MaterialTheme.typography.bodySmall)
                     Text(
-                        "$size to download, about ${model.memoryMb} MB of memory while listening. " +
-                            (if (model.hasPunctuation) "Writes punctuation. " else "Writes no punctuation. ") +
-                            "License: ${model.license}.",
+                        if (model.hasPunctuation) uiText(R.string.details_punctuation, size, model.memoryMb, model.license)
+                        else uiText(R.string.details_no_punctuation, size, model.memoryMb, model.license),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     if (partialBytes > 0 && !isDownloadingThis) {
                         TextButton(onClick = onDiscard, modifier = Modifier.testTag("discard_asr_${model.id}")) {
-                            Text("Delete the unfinished download")
+                            Text(uiText(R.string.discard_download))
                         }
                     }
                 }
@@ -563,26 +569,26 @@ private fun LanguagePackRow(
         Column {
             Row(modifier = Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = language.displayName,
+                    text = language.uiName,
                     style = MaterialTheme.typography.titleSmall,
                     modifier = Modifier.weight(1f)
                 )
                 when {
                     isDownloading -> {
-                        Text("Downloading", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(uiText(R.string.downloading), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(modifier = Modifier.width(10.dp))
                         CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
                         Spacer(modifier = Modifier.width(10.dp).height(48.dp))
                     }
                     isDownloaded && language.code == TranslateLanguage.ENGLISH -> Text(
-                        text = "Built in",
+                        text = uiText(R.string.built_in),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(end = 12.dp, top = 14.dp, bottom = 14.dp)
                     )
                     isDownloaded -> {
                         Text(
-                            text = "Installed",
+                            text = uiText(R.string.installed),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -592,7 +598,7 @@ private fun LanguagePackRow(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.DeleteOutline,
-                                contentDescription = "Delete the ${language.displayName} pack",
+                                contentDescription = uiText(R.string.delete_pack, language.uiName),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
@@ -600,9 +606,9 @@ private fun LanguagePackRow(
                     else -> TextButton(
                         onClick = onDownload,
                         modifier = Modifier
-                            .semantics { contentDescription = "Download the ${language.displayName} pack" }
+                            .semantics { contentDescription = uiText(R.string.download_the_pack, language.uiName) }
                             .testTag("download_lang_${language.code}")
-                    ) { Text("Download") }
+                    ) { Text(uiText(R.string.download)) }
                 }
             }
             if (errorMessage != null) {
@@ -624,7 +630,7 @@ private fun ProgressBlock(progress: Float, label: String, onCancel: () -> Unit) 
         LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(label, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
-            TextButton(onClick = onCancel, modifier = Modifier.testTag("cancel_download")) { Text("Cancel") }
+            TextButton(onClick = onCancel, modifier = Modifier.testTag("cancel_download")) { Text(uiText(R.string.cancel)) }
         }
     }
 }
@@ -637,11 +643,11 @@ private const val LANGUAGES_SHOWN = 6
 private fun ModelLanguages(model: AsrModelConfig) {
     var isOpen by rememberSaveable(model.id) { mutableStateOf(false) }
     val isLong = model.languages.size > LANGUAGES_SHOWN + 2
-    val shown = if (isLong && !isOpen) model.languages.take(LANGUAGES_SHOWN) else model.languages
+    val names = (if (isLong && !isOpen) model.languages.take(LANGUAGES_SHOWN) else model.languages).joinToString(", ")
     Text(
-        text = shown.joinToString(", ") + if (isLong && !isOpen) " and ${model.languages.size - LANGUAGES_SHOWN} more" else "",
+        text = if (isLong && !isOpen) uiText(R.string.languages_and_more, names, model.languages.size - LANGUAGES_SHOWN) else names,
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = if (isLong) Modifier.clickable(onClickLabel = if (isOpen) "Show fewer languages" else "Show all languages") { isOpen = !isOpen } else Modifier
+        modifier = if (isLong) Modifier.clickable(onClickLabel = if (isOpen) uiText(R.string.languages_fewer) else uiText(R.string.languages_all)) { isOpen = !isOpen } else Modifier
     )
 }

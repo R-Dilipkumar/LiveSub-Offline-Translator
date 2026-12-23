@@ -5,6 +5,8 @@ import android.os.SystemClock
 import android.util.Log
 import com.example.AppErrors
 import com.example.ErrorKind
+import com.example.R
+import com.example.i18n.uiText
 import com.example.logSpeech
 import com.example.text.WritingSystem
 import com.k2fsa.sherpa.onnx.EndpointConfig
@@ -385,7 +387,7 @@ class SpeechRecognizerEngine(
                     true
                 } catch (t: Throwable) {
                     if (t is kotlinx.coroutines.CancellationException) throw t
-                    reportEngineError("Couldn't load ${selectedVosk.name}", "${selectedVosk.name} couldn't be loaded (${t.localizedMessage}). Delete it in Models and import it again.", t)
+                    reportEngineError(uiText(R.string.error_load_title, selectedVosk.name), uiText(R.string.error_load_vosk, selectedVosk.name, t.localizedMessage), t)
                     false
                 }
             }
@@ -394,7 +396,7 @@ class SpeechRecognizerEngine(
             if (resolved == null) {
                 if (hasRecognizer) release()
                 val modelName = modelManager.selectedModel.value.name
-                reportEngineError("Speech model needed", "$modelName isn't downloaded yet. Get it in Models.")
+                reportEngineError(uiText(R.string.error_model_needed), uiText(R.string.error_model_missing, modelName))
                 return@withLock false
             }
 
@@ -524,8 +526,8 @@ class SpeechRecognizerEngine(
     }
 
     private fun reportLoadFailure(model: AsrModelConfig, cause: Throwable) = reportEngineError(
-        "Couldn't load ${model.name}",
-        "${model.name} couldn't be loaded (${cause.localizedMessage}). Delete it in Models and download it again, or use another model.",
+        uiText(R.string.error_load_title, model.name),
+        uiText(R.string.error_load, model.name, cause.localizedMessage),
         cause
     )
 
@@ -534,8 +536,8 @@ class SpeechRecognizerEngine(
         if (runtimeErrorReported) return
         runtimeErrorReported = true
         reportEngineError(
-            "Speech recognition stopped working",
-            "Speech recognition ran into a problem (${cause.localizedMessage}). Press Stop, then Start again.",
+            uiText(R.string.error_recognition_title),
+            uiText(R.string.error_recognition, cause.localizedMessage),
             cause
         )
     }

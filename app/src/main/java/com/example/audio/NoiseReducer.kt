@@ -1,6 +1,8 @@
 package com.example.audio
 
 import android.util.Log
+import androidx.annotation.StringRes
+import com.example.R
 import com.k2fsa.sherpa.onnx.OfflineSpeechDenoiserGtcrnModelConfig
 import com.k2fsa.sherpa.onnx.OfflineSpeechDenoiserModelConfig
 import com.k2fsa.sherpa.onnx.OnlineSpeechDenoiser
@@ -8,10 +10,10 @@ import com.k2fsa.sherpa.onnx.OnlineSpeechDenoiserConfig
 import java.io.File
 
 /** How much background noise to remove before speech recognition (saved as its [code]). */
-enum class NoiseReduction(val code: Int, val label: String) {
-    OFF(0, "Off"),
-    NORMAL(1, "Normal"),
-    STRONG(2, "Strong");
+enum class NoiseReduction(val code: Int, @param:StringRes val labelRes: Int) {
+    OFF(0, R.string.off),
+    NORMAL(1, R.string.normal),
+    STRONG(2, R.string.strong);
 
     /** Share of the original (noisy) audio mixed back into the cleaned audio. */
     val originalShare: Float

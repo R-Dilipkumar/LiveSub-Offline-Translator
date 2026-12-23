@@ -1,11 +1,13 @@
 package com.example
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.assertIsDisplayed
@@ -24,6 +26,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import com.example.overlay.OverlaySettings
 import com.example.overlay.OverlaySubtitle
+import com.example.i18n.uiText
 import com.example.overlay.OverlayTheme
 import com.example.overlay.SubtitleStyle
 import com.example.ui.components.SubtitleOverlay
@@ -42,10 +45,11 @@ class SubtitleWindowTest {
     private var settings by mutableStateOf(OverlaySettings(lingerTimeSeconds = 1f))
     private var isListening by mutableStateOf(true)
     private var closes = 0
+    private var backdrop = Color.Transparent
 
     private fun show(widthDp: Int = 340) = compose.setContent {
         MyApplicationTheme {
-            Box(Modifier.width(widthDp.dp)) {
+            Box(Modifier.width(widthDp.dp).background(backdrop)) {
                 SubtitleOverlay(
                     subtitles = subtitles, partialText = "", isListening = isListening, settings = settings,
                     onSettingsChanged = { settings = it }, onClose = { closes++ }, onMove = { _, _ -> }, onMoveEnd = {},
@@ -98,6 +102,22 @@ class SubtitleWindowTest {
         assertIsVisible("Paused")
     }
 
+    @Test
+    fun withoutABackgroundOnlyTheLettersShow() {
+        backdrop = Color.Green
+        show()
+        settings = settings.copy(opacity = 0f, lingerTimeSeconds = 0f)
+        say(1, "bonjour", "hello")
+        compose.onNodeWithTag("floating_subtitle_window").performTouchInput { doubleClick(center) } // controls away
+        Thread.sleep(4_000) // so is the double-tap hint
+        val image = compose.onNodeWithTag("floating_subtitle_window").captureToImage().toPixelMap()
+        val pixels = (0 until image.width).flatMap { x -> (0 until image.height).map { y -> image[x, y] } }
+        val green = pixels.count { it == Color.Green }
+        assertTrue("Only $green of ${pixels.size} pixels show the video", green > pixels.size * 0.7f)
+        assertTrue("The letters are gone", pixels.any { it.luminance() > 0.9f })
+        assertTrue("The outline is gone", pixels.any { it.luminance() < 0.05f })
+    }
+
     /** Looks at the pixels: a faded-out text still counts as displayed for the test library. */
     private fun assertIsVisible(text: String) {
         val image = compose.onNodeWithText(text).captureToImage().toPixelMap()
@@ -131,7 +151,7 @@ class SubtitleWindowTest {
         val size = settings.fontSizeSp
         compose.onNodeWithContentDescription("Larger text").performScrollTo().assertIsDisplayed().performClick()
         assertEquals(size + 1, settings.fontSizeSp)
-        compose.onNodeWithContentDescription("More: lines").performScrollTo().assertIsDisplayed().performClick()
+        compose.onNodeWithContentDescription("More: Lines").performScrollTo().assertIsDisplayed().performClick()
         assertEquals(3, settings.maxSubtitleLines)
         for (style in listOf(SubtitleStyle.MOVIE, SubtitleStyle.LIVE, SubtitleStyle.ROLL_UP)) {
             compose.onNodeWithTag("style_${style.name.lowercase()}_button").performScrollTo().assertIsDisplayed().performClick()
@@ -139,7 +159,7 @@ class SubtitleWindowTest {
             assertEquals(style, settings.style)
         }
         for (theme in listOf(OverlayTheme.OLED_BLACK, OverlayTheme.FROST_CLEAN, OverlayTheme.NEON_CYBER, OverlayTheme.CINEMA_DARK)) {
-            compose.onNodeWithContentDescription(theme.title).performScrollTo().assertIsDisplayed().performClick()
+            compose.onNodeWithContentDescription(uiText(theme.titleRes)).performScrollTo().assertIsDisplayed().performClick()
             assertEquals(theme, settings.theme)
         }
     }

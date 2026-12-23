@@ -10,6 +10,7 @@ Speech recognition and translation run on the phone. Audio and text are not sent
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/R-Dilipkumar/LiveSub-Offline-Translator?style=social)](https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/stargazers)
 [![Android 10+](https://img.shields.io/badge/Android-10%2B-brightgreen.svg)](https://developer.android.com)
+[![Tests](https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/actions/workflows/android-jvm-tests.yml/badge.svg?branch=main&event=push)](https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/actions/workflows/android-jvm-tests.yml?query=branch%3Amain)
 [![Speech: Sherpa-ONNX](https://img.shields.io/badge/Speech-Sherpa--ONNX-orange.svg)](https://github.com/k2-fsa/sherpa-onnx)
 [![Translation: ML Kit](https://img.shields.io/badge/Translation-Google%20ML%20Kit-blue.svg)](https://developers.google.com/ml-kit/language/translation)
 
@@ -64,9 +65,10 @@ Some apps don't let other apps hear them (Netflix and other protected video, for
   - **Roll-up:** lines stack and roll up; scroll back to reread, and it returns to live by itself.
   - **Movie:** whole cards that stay long enough to read.
   - **Live:** one line rewritten as words arrive.
-  Each sentence gets its own line or card. Drag the corner to resize it (sideways for width, up or down for up to 8 lines), choose how many past subtitles you can scroll back to (10–200), and change text size, text position, background and themes. Arabic and other right-to-left languages sit on the right by themselves; Text position can also force Left, Center or Right. Double-tap hides the controls.
+  Each sentence gets its own line or card. Drag the corner to resize it (sideways for width, up or down for up to 8 lines), choose how many past subtitles you can scroll back to (10–200), and change text size, text position, background (down to none, so only the outlined letters show) and themes. Arabic and other right-to-left languages sit on the right by themselves; Text position can also force Left, Center or Right. Double-tap hides the controls.
 - **Live feed and history** in the app, saved on the phone. Tap a line to copy it. A deleted line can be brought back with Undo, and clearing all history asks first.
 - **Downloads that survive interruptions:** a dropped connection continues where it stopped, also after closing the app.
+- **App in English or Russian**, by the phone's language or your choice in Settings. This is separate from the spoken and subtitle languages.
 - **Quick Settings tile** to start and stop without opening the app.
 - **Background noise removal** before speech recognition (GTCRN speech-enhancement model, 0.5 MB): Off, Normal or Strong.
 - **Audio clean-up tuned for speech**: rumble filter, a boost for quiet or husky voices, and an optional noise gate.
@@ -189,7 +191,11 @@ What was said is not written to the system log, and the app logs only warnings a
 
 ## Contributing
 
-Bug reports and pull requests are welcome. Please run `./gradlew :app:testDebugUnitTest` before opening a pull request.
+Bug reports and pull requests are welcome. Please run `./gradlew :app:testDebugUnitTest` before opening a pull request; GitHub runs it again, and builds the app, on every pull request.
+
+Texts live in `app/src/main/res/values/strings.xml` (English) and `values-ru/` (Russian). A new text needs both, or a test fails.
+
+Thanks to [zibul444](https://github.com/zibul444) for the Russian translation, the app language setting, the clearer subtitle background and the automatic checks, and to [Soebb](https://github.com/Soebb) for importing Vosk models.
 
 ## License
 

@@ -5,6 +5,9 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.util.Log
 import com.example.AppErrors
+import com.example.R
+import com.example.i18n.uiLanguageName
+import com.example.i18n.uiText
 import com.example.logSpeech
 import com.example.silenceNativeSpeechLogs
 import com.example.text.WritingSystem
@@ -327,10 +330,10 @@ class LocalTranslatorEngine(private val context: Context) {
     private suspend fun downloadPack(langCode: String) {
         _packErrors.update { it - langCode }
         val error = when {
-            modelManager == null -> "Translation isn't available on this phone."
+            modelManager == null -> uiText(R.string.pack_error_unavailable)
             // Asked first: without internet ML Kit just waits, for minutes
-            !hasInternet() -> "No internet connection. Connect and try again."
-            context.filesDir.usableSpace < PACK_MIN_FREE_BYTES -> "Not enough storage. A pack needs about 80 MB free while it installs."
+            !hasInternet() -> uiText(R.string.pack_error_offline)
+            context.filesDir.usableSpace < PACK_MIN_FREE_BYTES -> uiText(R.string.pack_error_storage)
             else -> fetchPack(modelManager, langCode)
         }
         if (error == null) return
@@ -338,7 +341,7 @@ class LocalTranslatorEngine(private val context: Context) {
         _packErrors.update { it + (langCode to error) }
         if (!AppErrors.isAppVisible) {
             com.example.service.NotificationHelper.showErrorNotification(
-                context, "${languageDisplayName(langCode)} pack not downloaded", error
+                context, uiText(R.string.pack_error_title, uiLanguageName(langCode)), error
             )
         }
     }
@@ -353,12 +356,12 @@ class LocalTranslatorEngine(private val context: Context) {
                     _packErrors.update { it - langCode }
                     scope.launch { checkAndPrepareTranslator() }
                 }
-                return "It didn't finish in ${PACK_DOWNLOAD_TIMEOUT_MS / 60_000} minutes. Packs come from Google's servers, so the phone must be able to reach them. Try again."
+                return uiText(R.string.pack_error_timeout, PACK_DOWNLOAD_TIMEOUT_MS / 60_000)
             }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            return if (hasInternet()) "Google's server didn't send it (${e.localizedMessage}). Try again." else "The internet connection was lost. Connect and try again."
+            return if (hasInternet()) uiText(R.string.pack_error_server, e.localizedMessage) else uiText(R.string.pack_error_lost)
         }
         checkAndPrepareTranslator()
         return null
@@ -552,7 +555,7 @@ class LocalTranslatorEngine(private val context: Context) {
             return result("Detecting language…", TranslationStatus.LANGUAGE_UNKNOWN, "auto", null)
         }
         if (detectedCode.startsWith(UNSUPPORTED_PREFIX)) {
-            val name = languageDisplayName(detectedCode.removePrefix(UNSUPPORTED_PREFIX))
+            val name = uiLanguageName(detectedCode.removePrefix(UNSUPPORTED_PREFIX))
             return result("$name can't be translated", TranslationStatus.UNSUPPORTED_LANGUAGE, "auto", name)
         }
         _lastDetectedLanguage.value = detectedCode

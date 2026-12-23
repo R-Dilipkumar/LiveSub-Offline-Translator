@@ -3,6 +3,8 @@ package com.example.asr
 import android.content.Context
 import android.net.Uri
 import android.util.Log
+import com.example.R
+import com.example.i18n.uiText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -71,7 +73,7 @@ class VoskModelStore(private val context: Context) {
         prefs.edit().remove(KEY_STRUCK_ID).commit()
         Log.e("VoskModelStore", "Loading Vosk model $crashedId crashed the app last time; switching it off")
         if (_selectedId.value == crashedId) select(null)
-        _error.value = "Loading the imported model made LiveSub close, so it was switched off. It may be too big for this phone."
+        _error.value = uiText(R.string.vosk_switched_off)
     }
 
     fun refresh() {
@@ -101,14 +103,14 @@ class VoskModelStore(private val context: Context) {
             staging.mkdirs()
             // Unpacked straight from the chosen file: copying it first needed the space twice
             context.contentResolver.openInputStream(uri)?.use { extractZip(it, staging) }
-                ?: throw IOException("The ZIP file could not be opened.")
+                ?: throw IOException(uiText(R.string.vosk_zip_unreadable))
             val children = staging.listFiles().orEmpty().filterNot { it.name == "__MACOSX" }
             val modelRoot = if (children.size == 1 && children[0].isDirectory) children[0] else staging
-            if (!isVoskModel(modelRoot)) throw IOException("This ZIP is not a Vosk model (no final.mdl found).")
+            if (!isVoskModel(modelRoot)) throw IOException(uiText(R.string.vosk_not_a_model))
             if (modelRoot == staging) {
-                if (!staging.renameTo(destination)) throw IOException("Could not install the imported model.")
+                if (!staging.renameTo(destination)) throw IOException(uiText(R.string.vosk_not_installed))
             } else {
-                if (!modelRoot.renameTo(destination)) throw IOException("Could not install the imported model.")
+                if (!modelRoot.renameTo(destination)) throw IOException(uiText(R.string.vosk_not_installed))
                 staging.deleteRecursively()
             }
             val displayName = fileName.orEmpty().substringBeforeLast('.').ifBlank { "Vosk model" }
@@ -120,9 +122,9 @@ class VoskModelStore(private val context: Context) {
             staging.deleteRecursively()
             destination.deleteRecursively()
             _error.value = when {
-                t.isStorageFull() -> "Not enough storage to unpack this model. Free some space and import it again."
-                t is IOException -> t.localizedMessage ?: "The model could not be imported."
-                else -> "The model could not be imported (${t.localizedMessage ?: t.javaClass.simpleName})."
+                t.isStorageFull() -> uiText(R.string.vosk_no_storage)
+                t is IOException -> t.localizedMessage ?: uiText(R.string.vosk_failed)
+                else -> uiText(R.string.vosk_failed_reason, t.localizedMessage ?: t.javaClass.simpleName)
             }
             Log.e("VoskModelStore", "Vosk ZIP import failed", t)
             false

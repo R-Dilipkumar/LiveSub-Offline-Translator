@@ -1,10 +1,12 @@
 package com.example.overlay
 
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
+import com.example.R
 
 enum class OverlayTheme(
-    val title: String,
+    @param:StringRes val titleRes: Int,
     val backgroundColor: Color,
     val textColor: Color,
     val originalTextColor: Color,
@@ -12,7 +14,7 @@ enum class OverlayTheme(
     val borderColor: Color
 ) {
     CINEMA_DARK(
-        title = "Dark",
+        titleRes = R.string.theme_dark,
         backgroundColor = Color(0xDD0F172A), // Translucent obsidian / deep charcoal
         textColor = Color(0xFFF8FAFC),       // Crisp high-contrast pure white
         originalTextColor = Color(0xFFCBD5E1),
@@ -20,7 +22,7 @@ enum class OverlayTheme(
         borderColor = Color(0x3338BDF8)
     ),
     OLED_BLACK(
-        title = "Black",
+        titleRes = R.string.theme_black,
         backgroundColor = Color(0xF2000000),
         textColor = Color(0xFFFFFFFF),
         originalTextColor = Color(0xFFD1D5DB),
@@ -28,7 +30,7 @@ enum class OverlayTheme(
         borderColor = Color(0x33FFFFFF)
     ),
     FROST_CLEAN(
-        title = "Light",
+        titleRes = R.string.theme_light,
         backgroundColor = Color(0xDCE2E8F0), // Translucent white with dark text
         textColor = Color(0xFF0F172A),
         originalTextColor = Color(0xFF475569),
@@ -36,7 +38,7 @@ enum class OverlayTheme(
         borderColor = Color(0x4094A3B8)
     ),
     NEON_CYBER(
-        title = "Neon",
+        titleRes = R.string.theme_neon,
         backgroundColor = Color(0xDE090D16),
         textColor = Color(0xFF00F5FF),
         originalTextColor = Color(0xFFFF8FA3),
@@ -45,7 +47,7 @@ enum class OverlayTheme(
     ),
     @Deprecated("Deprecated in favor of CINEMA_DARK", ReplaceWith("CINEMA_DARK"))
     AMBER_GOLD(
-        title = "Anime Amber",
+        titleRes = R.string.theme_dark,
         backgroundColor = Color(0xDD0F172A),
         textColor = Color(0xFFF8FAFC),
         originalTextColor = Color(0xFF94A3B8),
@@ -74,8 +76,8 @@ enum class SubtitleStyle(val code: Int) {
     }
 }
 
-enum class SubtitleAlignment(val code: Int, val label: String) {
-    AUTO(0, "Auto"), LEFT(1, "Left"), CENTER(2, "Center"), RIGHT(3, "Right");
+enum class SubtitleAlignment(val code: Int, @param:StringRes val labelRes: Int) {
+    AUTO(0, R.string.align_auto), LEFT(1, R.string.align_left), CENTER(2, R.string.align_center), RIGHT(3, R.string.align_right);
 
     companion object {
         fun fromCode(code: Int): SubtitleAlignment = entries.firstOrNull { it.code == code } ?: AUTO

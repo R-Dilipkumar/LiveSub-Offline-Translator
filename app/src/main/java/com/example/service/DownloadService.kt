@@ -13,6 +13,7 @@ import com.example.MainActivity
 import com.example.R
 import com.example.asr.ModelDownloadState
 import com.example.asr.ModelManager
+import com.example.i18n.uiText
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -63,9 +64,9 @@ class DownloadService : Service() {
         val modelName = modelManager.availableModels.firstOrNull { it.id == modelManager.activeDownloadId.value }?.name.orEmpty()
         val state = modelManager.downloadState.value
         val (title, percent) = when (state) {
-            is ModelDownloadState.Extracting -> getString(R.string.download_unpacking, modelName) to (state.progress * 100).toInt()
-            is ModelDownloadState.Downloading -> getString(R.string.download_running, modelName) to (state.progress * 100).toInt()
-            else -> getString(R.string.download_running, modelName) to 0
+            is ModelDownloadState.Extracting -> uiText(R.string.download_unpacking, modelName) to (state.progress * 100).toInt()
+            is ModelDownloadState.Downloading -> uiText(R.string.download_running, modelName) to (state.progress * 100).toInt()
+            else -> uiText(R.string.download_running, modelName) to 0
         }
         val openApp = PendingIntent.getActivity(
             this, 0,
@@ -84,7 +85,7 @@ class DownloadService : Service() {
             .setContentIntent(openApp)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
-            .addAction(0, getString(R.string.action_cancel), cancel)
+            .addAction(0, uiText(R.string.action_cancel), cancel)
             .build()
     }
 

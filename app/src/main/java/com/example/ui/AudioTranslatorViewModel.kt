@@ -10,6 +10,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.AppError
 import com.example.AppErrors
 import com.example.ErrorKind
+import com.example.R
 import com.example.asr.AsrModelConfig
 import com.example.asr.ModelDownloadState
 import com.example.asr.ModelManager
@@ -21,6 +22,7 @@ import com.example.data.AppDatabase
 import com.example.data.AppSettings
 import com.example.data.SettingsRepository
 import com.example.data.TranscriptEntity
+import com.example.i18n.uiText
 import com.example.overlay.FloatingSubtitleService
 import com.example.service.AudioCaptureService
 import com.example.service.CaptureSource
@@ -177,10 +179,10 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
                 when (result.status) {
                     TranslationStatus.TRANSLATED, TranslationStatus.SAME_LANGUAGE -> AppErrors.clear(ErrorKind.TRANSLATION)
                     TranslationStatus.UNSUPPORTED_LANGUAGE -> if (result.isFinal) {
-                        AppErrors.show(ErrorKind.TRANSLATION, "This sounds like ${result.detectedSourceLanguage}, which can't be translated. If that's wrong, pick the spoken language.")
+                        AppErrors.show(ErrorKind.TRANSLATION, uiText(R.string.error_unsupported, result.detectedSourceLanguage))
                     }
                     TranslationStatus.FAILED -> if (result.isFinal) {
-                        AppErrors.show(ErrorKind.TRANSLATION, "A line couldn't be translated in time and was left out.")
+                        AppErrors.show(ErrorKind.TRANSLATION, uiText(R.string.error_line_late))
                     }
                     else -> Unit
                 }
@@ -264,7 +266,7 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
     fun deleteAsrModel(model: AsrModelConfig) {
         viewModelScope.launch {
             if (!modelManager.deleteModel(model)) {
-                AppErrors.show(ErrorKind.STORAGE, "${model.name} couldn't be deleted completely. Restart LiveSub and try again.")
+                AppErrors.show(ErrorKind.STORAGE, uiText(R.string.error_model_delete, model.name))
             }
             withContext(Dispatchers.IO) { speechEngine.onModelDeleted(model.id) }
             // deleteModel may have switched the selection to another installed model
@@ -322,7 +324,7 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
     fun deleteLanguagePack(langCode: String) {
         viewModelScope.launch {
             if (!translatorEngine.deleteLanguageModel(langCode)) {
-                AppErrors.show(ErrorKind.STORAGE, "The language pack couldn't be deleted. Try again.")
+                AppErrors.show(ErrorKind.STORAGE, uiText(R.string.error_pack_delete))
             }
             modelManager.refreshAvailableStorage()
         }
@@ -356,7 +358,7 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
                 change()
             } catch (e: android.database.SQLException) {
                 Log.e("AudioTranslatorViewModel", "Could not change the history", e)
-                AppErrors.show(ErrorKind.STORAGE, "History couldn't be changed. The phone's storage may be full.")
+                AppErrors.show(ErrorKind.STORAGE, uiText(R.string.error_history))
             }
         }
     }

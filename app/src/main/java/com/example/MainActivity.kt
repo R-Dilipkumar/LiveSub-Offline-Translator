@@ -20,6 +20,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
+import com.example.i18n.uiText
 import com.example.service.wholePhoneCaptureIntent
 import com.example.ui.AudioTranslatorViewModel
 import com.example.ui.MainScreen
@@ -41,7 +42,7 @@ class MainActivity : ComponentActivity() {
             openOverlayIfEnabled()
             viewModel.startInternalCapture(result.resultCode, result.data!!)
         } else {
-            viewModel.showError("Subtitles didn't start, because Android's capture prompt was closed. Press Start again and allow it.")
+            viewModel.showError(uiText(R.string.error_prompt_closed))
         }
     }
 
@@ -67,7 +68,7 @@ class MainActivity : ComponentActivity() {
             }
         } else {
             // After "Don't allow" twice Android no longer asks; the banner then opens the settings
-            viewModel.showError("LiveSub can't hear anything without the audio recording permission.", ErrorKind.PERMISSION)
+            viewModel.showError(uiText(R.string.error_no_audio_permission), ErrorKind.PERMISSION)
         }
     }
 
@@ -80,11 +81,11 @@ class MainActivity : ComponentActivity() {
         } else {
             if (pendingCaptureAfterOverlay != null) {
                 refusedOverlay = true
-                Toast.makeText(this, "Without that permission subtitles show only inside LiveSub", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, uiText(R.string.overlay_refused), Toast.LENGTH_LONG).show()
                 viewModel.dismissError()
                 resumePendingCapture()
             } else {
-                viewModel.showError("Subtitles can't float over other apps without \"Display over other apps\".")
+                viewModel.showError(uiText(R.string.error_overlay_refused))
             }
         }
     }
@@ -180,7 +181,7 @@ class MainActivity : ComponentActivity() {
                     return@launch
                 }
             }
-            Toast.makeText(this@MainActivity, "Tap LiveSub and allow it, so subtitles can float over other apps", Toast.LENGTH_LONG).show()
+            Toast.makeText(this@MainActivity, uiText(R.string.overlay_allow_hint), Toast.LENGTH_LONG).show()
             try {
                 val intent = Intent(
                     Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
@@ -191,7 +192,7 @@ class MainActivity : ComponentActivity() {
                 try {
                     overlayPermissionLauncher.launch(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION))
                 } catch (e: Exception) {
-                    Toast.makeText(this@MainActivity, "This phone has no \"Display over other apps\" setting, so subtitles show only inside LiveSub", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this@MainActivity, uiText(R.string.overlay_no_setting), Toast.LENGTH_LONG).show()
                     resumePendingCapture()
                 }
             }
@@ -241,10 +242,10 @@ class MainActivity : ComponentActivity() {
                 val captureIntent = mediaProjectionManager.wholePhoneCaptureIntent()
                 mediaProjectionLauncher.launch(captureIntent)
             } catch (e: Exception) {
-                viewModel.showError("Android couldn't show its capture prompt (${e.localizedMessage}).")
+                viewModel.showError(uiText(R.string.error_prompt_failed, e.localizedMessage))
             }
         } else {
-            viewModel.showError("This phone can't capture its own audio. The microphone still works.")
+            viewModel.showError(uiText(R.string.error_no_capture))
         }
     }
 

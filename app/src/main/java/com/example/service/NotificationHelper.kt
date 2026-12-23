@@ -11,6 +11,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.example.MainActivity
 import com.example.R
+import com.example.i18n.uiText
 
 object NotificationHelper {
     const val CHANNEL_CAPTURE_ID = "capture_channel"
@@ -28,10 +29,10 @@ object NotificationHelper {
             // 1. capture_channel (Low importance for silent ongoing recording)
             val captureChannel = NotificationChannel(
                 CHANNEL_CAPTURE_ID,
-                context.getString(R.string.channel_capture_name),
+                uiText(R.string.channel_capture_name),
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = context.getString(R.string.channel_capture_desc)
+                description = uiText(R.string.channel_capture_desc)
                 setShowBadge(false)
                 lockscreenVisibility = Notification.VISIBILITY_PUBLIC
             }
@@ -39,10 +40,10 @@ object NotificationHelper {
             // 2. error_channel (High importance for instant fallback notifications when a pipeline step fails)
             val errorChannel = NotificationChannel(
                 CHANNEL_ERROR_ID,
-                context.getString(R.string.channel_error_name),
+                uiText(R.string.channel_error_name),
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
-                description = context.getString(R.string.channel_error_desc)
+                description = uiText(R.string.channel_error_desc)
                 enableVibration(true)
                 setShowBadge(true)
                 lockscreenVisibility = Notification.VISIBILITY_PUBLIC
@@ -53,9 +54,9 @@ object NotificationHelper {
             notificationManager.createNotificationChannel(
                 NotificationChannel(
                     CHANNEL_DOWNLOAD_ID,
-                    context.getString(R.string.channel_download_name),
+                    uiText(R.string.channel_download_name),
                     NotificationManager.IMPORTANCE_LOW
-                ).apply { description = context.getString(R.string.channel_download_desc) }
+                ).apply { description = uiText(R.string.channel_download_desc) }
             )
         }
     }
@@ -87,9 +88,9 @@ object NotificationHelper {
 
         return NotificationCompat.Builder(context, CHANNEL_CAPTURE_ID)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(context.getString(R.string.capture_running))
+            .setContentTitle(uiText(R.string.capture_running))
             .setContentText(
-                context.getString(if (source == CaptureSource.MICROPHONE) R.string.capture_microphone else R.string.capture_phone_audio)
+                uiText(if (source == CaptureSource.MICROPHONE) R.string.capture_microphone else R.string.capture_phone_audio)
             )
             .setContentIntent(contentPendingIntent)
             .setOngoing(true)
@@ -97,7 +98,7 @@ object NotificationHelper {
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
             .addAction(
                 0,
-                context.getString(R.string.action_stop),
+                uiText(R.string.action_stop),
                 stopPendingIntent
             )
             .build()

@@ -15,6 +15,8 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.AppErrors
 import com.example.ErrorKind
+import com.example.R
+import com.example.i18n.uiText
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
@@ -131,7 +133,7 @@ class SettingsRepository(context: Context) {
             appContext.dataStore.edit { change(it) }
         } catch (e: IOException) {
             Log.e(TAG, "Could not save the settings", e)
-            AppErrors.show(ErrorKind.STORAGE, "This setting couldn't be saved. The phone's storage may be full.")
+            AppErrors.show(ErrorKind.STORAGE, uiText(R.string.error_setting))
         }
     }
 

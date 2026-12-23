@@ -31,8 +31,11 @@ import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.example.AppErrors
 import com.example.ErrorKind
+import com.example.R
 import com.example.asr.SpeechValidator
 import com.example.data.SettingsRepository
+import com.example.i18n.InAppLanguage
+import com.example.i18n.uiText
 import com.example.service.AudioCaptureService
 import com.example.translate.SubtitleOrderGate
 import com.example.ui.components.SubtitleOverlay
@@ -147,7 +150,7 @@ class FloatingSubtitleService : Service() {
         when (intent?.action) {
             ACTION_START_OVERLAY -> {
                 if (!hasOverlayPermission()) {
-                    AppErrors.show(ErrorKind.PERMISSION, "Allow \"Display over other apps\" so subtitles can float over videos and games.")
+                    AppErrors.show(ErrorKind.PERMISSION, uiText(R.string.error_overlay_permission))
                     stopSelf(startId)
                     return START_NOT_STICKY
                 }
@@ -260,7 +263,7 @@ class FloatingSubtitleService : Service() {
         composeView.setViewTreeSavedStateRegistryOwner(lifecycleOwner)
 
         val subtitleFlow = subtitleEvents.receiveAsFlow()
-        composeView.setContent { MyApplicationTheme {
+        composeView.setContent { MyApplicationTheme { InAppLanguage {
             val partialText by floatingPartialText.collectAsStateWithLifecycle()
             val settings by currentSettings.collectAsStateWithLifecycle()
             val isListening by AudioCaptureService.isServiceRunning.collectAsStateWithLifecycle()
@@ -314,7 +317,7 @@ class FloatingSubtitleService : Service() {
                     moveWindowBy(0, if (visible) -controlsHeightPx else controlsHeightPx)
                 }
             )
-        } }
+        } } }
 
         overlayRootView = composeView
         // More lines make the window taller, which could push it past the bottom of the screen:
@@ -330,7 +333,7 @@ class FloatingSubtitleService : Service() {
         } catch (e: Exception) {
             // Some phones refuse the window although the permission is on
             Log.e(TAG, "Could not open the subtitle window", e)
-            AppErrors.report(this, ErrorKind.PERMISSION, "Floating subtitles couldn't open", "This phone refused the floating window. Turn \"Display over other apps\" off and on again for LiveSub.")
+            AppErrors.report(this, ErrorKind.PERMISSION, uiText(R.string.error_overlay_title), uiText(R.string.error_overlay_blocked))
             overlayRootView = null
             stopSelf()
         }

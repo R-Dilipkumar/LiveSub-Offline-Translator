@@ -15,7 +15,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import com.example.MainActivity
+import com.example.R
 import com.example.data.SettingsRepository
+import com.example.i18n.uiText
 import com.example.overlay.FloatingSubtitleService
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -65,12 +67,12 @@ class MediaProjectionTrampolineActivity : ComponentActivity() {
                 }
                 ContextCompat.startForegroundService(this@MediaProjectionTrampolineActivity, captureIntent)
                 Toast.makeText(this@MediaProjectionTrampolineActivity,
-                    if (mayFloat) "Subtitles are on" else "Subtitles are on, but only inside LiveSub: allow \"Display over other apps\" to float them",
+                    if (mayFloat) uiText(R.string.toast_on) else uiText(R.string.toast_on_inside),
                     if (mayFloat) Toast.LENGTH_SHORT else Toast.LENGTH_LONG).show()
                 finish()
             }
         } else {
-            Toast.makeText(this, "Subtitles not started", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, uiText(R.string.toast_not_started), Toast.LENGTH_SHORT).show()
             finish()
         }
     }
@@ -82,13 +84,13 @@ class MediaProjectionTrampolineActivity : ComponentActivity() {
         // Phone-audio capture also needs the record-audio permission. The app asks for it on
         // Start; without it the capture could not start, so send the user there instead.
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-            openAppInstead("Allow audio recording first: press Start in LiveSub once")
+            openAppInstead(uiText(R.string.toast_need_permission))
             return
         }
         // Same check as Start in the app: without a model it would only fail after the prompt
         val modelManager = AudioCaptureService.getModelManager(this)
         if (AudioCaptureService.getVoskModelStore(this).selected() == null && !modelManager.isSelectedModelReady()) {
-            openAppInstead("Download a speech model in LiveSub first")
+            openAppInstead(uiText(R.string.toast_need_model))
             return
         }
 
@@ -97,11 +99,11 @@ class MediaProjectionTrampolineActivity : ComponentActivity() {
             try {
                 mediaProjectionLauncher.launch(mediaProjectionManager.wholePhoneCaptureIntent())
             } catch (e: Exception) {
-                Toast.makeText(this, "Android couldn't show its capture prompt (${e.localizedMessage})", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, uiText(R.string.toast_prompt_failed, e.localizedMessage), Toast.LENGTH_LONG).show()
                 finish()
             }
         } else {
-            Toast.makeText(this, "This phone can't capture its own audio", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, uiText(R.string.toast_no_capture), Toast.LENGTH_LONG).show()
             finish()
         }
     }

@@ -18,6 +18,8 @@ import android.os.SystemClock
 import android.util.Log
 import com.example.AppErrors
 import com.example.ErrorKind
+import com.example.R
+import com.example.i18n.uiText
 import com.example.logSpeech
 import com.example.audio.AudioUtils
 import com.example.audio.NoiseReducer
@@ -279,7 +281,7 @@ class AudioCaptureService : Service() {
                             )
                         } catch (e: Exception) {
                             Log.w(PIPELINE_TAG, "Failed inserting transcript in background: ${e.message}")
-                            AppErrors.show(ErrorKind.STORAGE, "Subtitles can't be saved to history. The phone's storage may be full.")
+                            AppErrors.show(ErrorKind.STORAGE, uiText(R.string.error_history_save))
                         }
                     }
                 }
@@ -354,7 +356,7 @@ class AudioCaptureService : Service() {
                 }
 
                 if (projection == null) {
-                    failCapture("Couldn't listen to phone audio", "Android didn't allow capturing the phone's audio. Press Start and choose to share the entire screen.")
+                    failCapture(uiText(R.string.error_phone_audio_title), uiText(R.string.error_phone_audio_denied))
                     return START_NOT_STICKY
                 }
 
@@ -459,7 +461,7 @@ class AudioCaptureService : Service() {
                 override fun onStop() {
                     super.onStop()
                     // Newer Android versions do this when the screen locks
-                    failCapture("Subtitles stopped", "Android ended the audio capture. This happens when the screen locks, another app captures the screen, or you stop the sharing. Press Start to go on.")
+                    failCapture(uiText(R.string.error_stopped_title), uiText(R.string.error_capture_ended))
                 }
             }
             projectionCallback = callback
@@ -511,7 +513,7 @@ class AudioCaptureService : Service() {
             }
 
             if (selectedRecord == null || selectedRecord.state != AudioRecord.STATE_INITIALIZED) {
-                failCapture("Couldn't listen to phone audio", "This phone refused to record its own audio. Close other apps that record, then press Start again.")
+                failCapture(uiText(R.string.error_phone_audio_title), uiText(R.string.error_phone_audio_refused))
                 return
             }
 
@@ -519,7 +521,7 @@ class AudioCaptureService : Service() {
             startAudioReadingLoop(selectedRecord, selectedRate, isStereo = true)
 
         } catch (e: Exception) {
-            failCapture("Couldn't listen to phone audio", "Capturing the phone's audio failed (${e.localizedMessage}). Press Start to try again.", e)
+            failCapture(uiText(R.string.error_phone_audio_title), uiText(R.string.error_phone_audio_failed, e.localizedMessage), e)
         }
     }
 
@@ -529,7 +531,7 @@ class AudioCaptureService : Service() {
                 android.Manifest.permission.RECORD_AUDIO
             ) != android.content.pm.PackageManager.PERMISSION_GRANTED
         ) {
-            failCapture("Microphone not allowed", "LiveSub needs the microphone permission to listen. Press Start to allow it.")
+            failCapture(uiText(R.string.error_mic_permission_title), uiText(R.string.error_mic_permission))
             return
         }
 
@@ -551,7 +553,7 @@ class AudioCaptureService : Service() {
 
             if (record.state != AudioRecord.STATE_INITIALIZED) {
                 record.release()
-                failCapture("Couldn't use the microphone", "The microphone couldn't be opened. Another app may be using it. Close it, then press Start again.")
+                failCapture(uiText(R.string.error_mic_title), uiText(R.string.error_mic_busy))
                 return
             }
 
@@ -559,7 +561,7 @@ class AudioCaptureService : Service() {
             startAudioReadingLoop(record, sampleRate, isStereo = false)
 
         } catch (e: Exception) {
-            failCapture("Couldn't use the microphone", "The microphone couldn't be started (${e.localizedMessage}). Press Start to try again.", e)
+            failCapture(uiText(R.string.error_mic_title), uiText(R.string.error_mic_failed, e.localizedMessage), e)
         }
     }
 
@@ -749,7 +751,7 @@ class AudioCaptureService : Service() {
                                 val noiseStats = noiseReducer?.takeStats()
                                 val noiseText = if (noiseStats == null || noiseReductionLevel == NoiseReduction.OFF) "off"
                                     else String.format(java.util.Locale.US, "%s %.1f dB, %.1f ms per s",
-                                        noiseReductionLevel.label, noiseStats.reductionDb, noiseStats.msPerSecond)
+                                        noiseReductionLevel.name, noiseStats.reductionDb, noiseStats.msPerSecond)
                                 Log.i(TAG, String.format(java.util.Locale.US,
                                     "Input level (5 s): captured %.1f dBFS (peak %.1f), noise removal %s, sent to recognizer %.1f dBFS, clipped %.2f%%, dropped chunks %d",
                                     dbfs(statRawSq, statRawSamples),
@@ -851,7 +853,7 @@ class AudioCaptureService : Service() {
 
     private fun reportInterrupted(reason: String) {
         Log.e(TAG, "Audio capture interrupted: $reason")
-        AppErrors.report(this, ErrorKind.CAPTURE, "Subtitles stopped", "Listening was interrupted ($reason). Press Start to go on.")
+        AppErrors.report(this, ErrorKind.CAPTURE, uiText(R.string.error_stopped_title), uiText(R.string.error_interrupted, reason))
     }
 
     private fun onDrainFinished() {
@@ -890,7 +892,7 @@ class AudioCaptureService : Service() {
                 NoiseReducer.loadGtcrn(modelManager.denoiserModelFile())
             } finally {
                 modelManager.endDenoiserLoad()
-            }.also { Log.i(TAG, "Noise removal ready (${noiseReductionLevel.label})") }
+            }.also { Log.i(TAG, "Noise removal ready (${noiseReductionLevel.name})") }
         } catch (t: Throwable) {
             Log.e(TAG, "Could not load the noise remover; starting without it", t)
             null

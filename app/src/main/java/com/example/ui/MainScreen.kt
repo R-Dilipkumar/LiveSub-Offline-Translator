@@ -90,9 +90,12 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.AppError
 import com.example.ErrorKind
+import com.example.R
 import com.example.asr.ModelDownloadState
 import com.example.asr.SpeechValidator
 import com.example.data.TranscriptEntity
+import com.example.i18n.uiName
+import com.example.i18n.uiText
 import com.example.ui.components.AudioVisualizer
 import com.example.ui.components.HistoryBottomSheet
 import com.example.ui.components.LanguagePair
@@ -137,8 +140,8 @@ fun MainScreen(
                     Text(
                         text = when (selectedTab) {
                             TAB_TRANSLATE -> "LiveSub"
-                            TAB_MODELS -> "Models"
-                            else -> "Settings"
+                            TAB_MODELS -> uiText(R.string.tab_models)
+                            else -> uiText(R.string.tab_settings)
                         },
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
@@ -147,7 +150,7 @@ fun MainScreen(
                 actions = {
                     if (selectedTab == TAB_TRANSLATE) {
                         IconButton(onClick = { showHistorySheet = true }, modifier = Modifier.testTag("history_button")) {
-                            Icon(Icons.Default.History, contentDescription = "History")
+                            Icon(Icons.Default.History, contentDescription = uiText(R.string.history))
                         }
                     }
                 },
@@ -156,9 +159,9 @@ fun MainScreen(
         },
         bottomBar = {
             NavigationBar(modifier = Modifier.testTag("main_navigation_bar")) {
-                NavTab(selectedTab == TAB_TRANSLATE, Icons.Default.Translate, "Translate", "tab_translate") { selectedTab = TAB_TRANSLATE }
-                NavTab(selectedTab == TAB_MODELS, Icons.Default.Download, "Models", "tab_manage_models") { selectedTab = TAB_MODELS }
-                NavTab(selectedTab == TAB_SETTINGS, Icons.Outlined.Settings, "Settings", "tab_settings") { selectedTab = TAB_SETTINGS }
+                NavTab(selectedTab == TAB_TRANSLATE, Icons.Default.Translate, uiText(R.string.tab_translate), "tab_translate") { selectedTab = TAB_TRANSLATE }
+                NavTab(selectedTab == TAB_MODELS, Icons.Default.Download, uiText(R.string.tab_models), "tab_manage_models") { selectedTab = TAB_MODELS }
+                NavTab(selectedTab == TAB_SETTINGS, Icons.Outlined.Settings, uiText(R.string.tab_settings), "tab_settings") { selectedTab = TAB_SETTINGS }
             }
         }
     ) { innerPadding ->
@@ -236,9 +239,9 @@ private fun ErrorBanner(error: AppError?, onDismiss: () -> Unit, onOpenAppSettin
                     color = MaterialTheme.colorScheme.onErrorContainer,
                     modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }
                 )
-                if (shown?.kind == ErrorKind.PERMISSION) TextButton(onClick = onOpenAppSettings) { Text("Settings") }
+                if (shown?.kind == ErrorKind.PERMISSION) TextButton(onClick = onOpenAppSettings) { Text(uiText(R.string.tab_settings)) }
                 IconButton(onClick = onDismiss) {
-                    Icon(Icons.Default.Close, contentDescription = "Dismiss", tint = MaterialTheme.colorScheme.onErrorContainer)
+                    Icon(Icons.Default.Close, contentDescription = uiText(R.string.dismiss), tint = MaterialTheme.colorScheme.onErrorContainer)
                 }
             }
         }
@@ -326,7 +329,7 @@ private fun Choices(viewModel: AudioTranslatorViewModel, onOpenModels: () -> Uni
     }
     if (isCapturing && isTooSlow) {
         val hasOtherModel = source.isAutoDetect || viewModel.modelManager.availableModels.any { it.id != model.id && !it.isRetired && it.understands(source.code) }
-        SlowModelNotice(modelName, if (hasOtherModel) null else source.displayName, onOpenModels)
+        SlowModelNotice(modelName, if (hasOtherModel) null else source.uiName, onOpenModels)
     }
 
     LanguagePair(
@@ -339,7 +342,7 @@ private fun Choices(viewModel: AudioTranslatorViewModel, onOpenModels: () -> Uni
             val ownLanguage = if (voskId != null) voskLanguageOf(modelName) else null
             val isHeard = if (voskId != null) ownLanguage == null || ownLanguage.code == language.code else model.understands(language.code)
             if (language.isAutoDetect || isHeard) null
-            else suggestModelFor(language.code, viewModel.modelManager.availableModels, installed, latency)?.let { if (it.id in installed) "Uses ${it.name}" else "Needs ${it.name}" }
+            else suggestModelFor(language.code, viewModel.modelManager.availableModels, installed, latency)?.let { if (it.id in installed) uiText(R.string.language_uses_model, it.name) else uiText(R.string.language_needs_model, it.name) }
         },
         onSourceSelected = { viewModel.setSourceLanguage(it) },
         onTargetSelected = { viewModel.setTargetLanguage(it) },
@@ -359,8 +362,8 @@ private fun Choices(viewModel: AudioTranslatorViewModel, onOpenModels: () -> Uni
 }
 
 private fun voskHelp(modelName: String): String {
-    val language = voskLanguageOf(modelName) ?: return "Your own model. It hears only the language it was made for."
-    return "Your own model. It hears only ${language.displayName}."
+    val language = voskLanguageOf(modelName) ?: return uiText(R.string.vosk_help_unknown)
+    return uiText(R.string.vosk_help, language.uiName)
 }
 
 @Composable
@@ -416,11 +419,11 @@ private fun Controls(
         audioLevel = viewModel.audioLevelDb,
         startButton = {
             when (val step = setupStep) {
-                null -> StartButton("Start subtitles", Icons.Default.PlayArrow, "start_capture_button") { onRequestCapturePermission(isMicMode) }
+                null -> StartButton(uiText(R.string.start_subtitles), Icons.Default.PlayArrow, "start_capture_button") { onRequestCapturePermission(isMicMode) }
                 is SetupStep.GetPacks -> {
                     val codes = step.languages.map { it.code }
-                    if (codes.any { it in downloadingPacks }) StartButton("Downloading…", Icons.Default.Download, "setup_button", enabled = false) {}
-                    else StartButton(if (codes.size == 1) "Download pack" else "Download ${codes.size} packs", Icons.Default.Download, "setup_button") {
+                    if (codes.any { it in downloadingPacks }) StartButton(uiText(R.string.downloading_dots), Icons.Default.Download, "setup_button", enabled = false) {}
+                    else StartButton(if (codes.size == 1) uiText(R.string.download_pack) else uiText(R.string.download_packs, codes.size), Icons.Default.Download, "setup_button") {
                         viewModel.downloadPacks(codes)
                     }
                 }
@@ -429,16 +432,16 @@ private fun Controls(
                     val isInstalled = step is SetupStep.ChangeModel && step.isInstalled
                     when {
                         activeDownloadId != null -> StartButton(downloadLabel(downloadState), Icons.Default.Download, "setup_button") { onOpenModels() }
-                        isInstalled -> StartButton("Use ${model.name}", Icons.Default.GraphicEq, "setup_button") { viewModel.selectAsrModel(model) }
+                        isInstalled -> StartButton(uiText(R.string.use_model, model.name), Icons.Default.GraphicEq, "setup_button") { viewModel.selectAsrModel(model) }
                         step is SetupStep.ChangeModel || (step is SetupStep.GetModel && step.isRightChoice) -> StartButton(
-                            partialDownloads[model.id]?.let { "Continue (${formatMb(it / BYTES_PER_MB)} of ${formatMb(model.totalSizeBytes / BYTES_PER_MB)})" }
-                                ?: "Get ${model.name} (${formatMb(model.totalSizeBytes / BYTES_PER_MB)})",
+                            partialDownloads[model.id]?.let { uiText(R.string.continue_download, formatMb(it / BYTES_PER_MB), formatMb(model.totalSizeBytes / BYTES_PER_MB)) }
+                                ?: uiText(R.string.get_model, model.name, formatMb(model.totalSizeBytes / BYTES_PER_MB)),
                             Icons.Default.Download, "setup_button"
                         ) {
                             viewModel.selectAsrModel(model)
                             viewModel.downloadAsrModel(model)
                         }
-                        else -> StartButton("Choose a speech model", Icons.Default.Download, "setup_button") { onOpenModels() }
+                        else -> StartButton(uiText(R.string.choose_speech_model), Icons.Default.Download, "setup_button") { onOpenModels() }
                     }
                 }
             }
@@ -452,9 +455,9 @@ private fun Controls(
 private const val BYTES_PER_MB = 1024L * 1024L
 
 private fun downloadLabel(state: ModelDownloadState): String = when (state) {
-    is ModelDownloadState.Downloading -> if (state.isWaiting) "Waiting for the internet…" else "Downloading, ${(state.progress * 100).toInt()}%"
-    is ModelDownloadState.Extracting -> "Unpacking, ${(state.progress * 100).toInt()}%"
-    else -> "Downloading…"
+    is ModelDownloadState.Downloading -> if (state.isWaiting) uiText(R.string.waiting_for_internet) else uiText(R.string.downloading_percent, (state.progress * 100).toInt())
+    is ModelDownloadState.Extracting -> uiText(R.string.unpacking_percent, (state.progress * 100).toInt())
+    else -> uiText(R.string.downloading_dots)
 }
 
 @Composable
@@ -495,26 +498,26 @@ private fun SpeechModelLine(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
-            .clickable(onClickLabel = "Change the speech model", onClick = onChange)
+            .clickable(onClickLabel = uiText(R.string.change_speech_model), onClick = onChange)
             .testTag("speech_model_line")
     ) {
         Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Speech model ($latency)",
+                        text = uiText(R.string.speech_model_line, latency),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        text = modelName + if (isInstalled) "" else " (not downloaded)",
+                        text = if (isInstalled) modelName else uiText(R.string.name_not_downloaded, modelName),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                         color = if (isInstalled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 Text(
-                    text = "Change",
+                    text = uiText(R.string.change),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -534,17 +537,16 @@ private fun SpeechModelLine(
 private fun SetupNotice(step: SetupStep, isAutoDetect: Boolean, packError: String?) {
     val (title, text) = when (step) {
         is SetupStep.GetModel -> if (step.isRightChoice) {
-            "${step.model.name} isn't downloaded yet" to "It turns speech into text on your phone."
+            uiText(R.string.setup_model_missing, step.model.name) to uiText(R.string.setup_model_missing_text)
         } else {
-            "Download a speech model first" to "It turns speech into text on your phone. Pick one for the language you'll listen to."
+            uiText(R.string.setup_no_model) to uiText(R.string.setup_no_model_text)
         }
-        is SetupStep.ChangeModel -> "${step.current} doesn't work for ${step.language.displayName}" to
-            if (step.isInstalled) "${step.fix.name} does, and it's already on your phone." else "${step.fix.name} does."
+        is SetupStep.ChangeModel -> uiText(R.string.setup_wrong_model, step.current, step.language.uiName) to
+            if (step.isInstalled) uiText(R.string.setup_fix_installed, step.fix.name) else uiText(R.string.setup_fix, step.fix.name)
         is SetupStep.GetPacks -> {
-            val names = step.languages.joinToString(" and ") { it.displayName }
-            val packs = if (step.languages.size == 1) "The $names translation pack is" else "The $names translation packs are"
-            "$packs missing" to "About ${step.languages.size * PACK_MB} MB." +
-                if (isAutoDetect) " You also need the pack of the language you'll listen to." else ""
+            val names = step.languages.joinToString(uiText(R.string.list_and)) { it.uiName }
+            val missing = if (step.languages.size == 1) uiText(R.string.setup_pack_missing, names) else uiText(R.string.setup_packs_missing, names)
+            missing to if (isAutoDetect) uiText(R.string.setup_pack_size_auto, step.languages.size * PACK_MB) else uiText(R.string.setup_pack_size, step.languages.size * PACK_MB)
         }
     }
     Notice(title, packError ?: text, if (packError != null) Icons.Default.ErrorOutline else Icons.Default.Download, isProblem = packError != null, tag = "setup_notice")
@@ -556,13 +558,13 @@ private const val PACK_MB = 30
 @Composable
 private fun SlowModelNotice(modelName: String, onlyModelFor: String?, onOpenModels: () -> Unit) {
     Notice(
-        title = "$modelName is too slow for this phone",
-        text = "Subtitles fall behind and some speech is skipped. " +
-            if (onlyModelFor == null) "Pick a smaller model, or Instant in Settings." else "It is the only model that hears $onlyModelFor. Closing other apps can help.",
+        title = uiText(R.string.model_too_slow, modelName),
+        text = if (onlyModelFor == null) uiText(R.string.model_too_slow_text)
+            else uiText(R.string.model_too_slow_only, onlyModelFor),
         icon = Icons.Default.GraphicEq,
         isProblem = true,
         tag = "speech_model_too_slow_card",
-        action = if (onlyModelFor == null) ({ TextButton(onClick = onOpenModels) { Text("Models") } }) else null
+        action = if (onlyModelFor == null) ({ TextButton(onClick = onOpenModels) { Text(uiText(R.string.tab_models)) } }) else null
     )
 }
 
@@ -613,7 +615,7 @@ private fun AudioSourceSelector(isMicMode: Boolean, enabled: Boolean, onSelect: 
                 shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
                 colors = colors,
                 icon = { SourceIcon(Icons.AutoMirrored.Filled.VolumeUp, isChosen = !isMicMode) },
-                label = { Text("Phone audio") },
+                label = { Text(uiText(R.string.phone_audio)) },
                 modifier = Modifier.testTag("chip_internal_audio")
             )
             SegmentedButton(
@@ -623,12 +625,12 @@ private fun AudioSourceSelector(isMicMode: Boolean, enabled: Boolean, onSelect: 
                 shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
                 colors = colors,
                 icon = { SourceIcon(Icons.Default.Mic, isChosen = isMicMode) },
-                label = { Text("Microphone") },
+                label = { Text(uiText(R.string.microphone)) },
                 modifier = Modifier.testTag("chip_microphone")
             )
         }
         Text(
-            text = if (isMicMode) "Hears people talking around you." else "Hears videos, games and other apps on this phone.",
+            text = if (isMicMode) uiText(R.string.hears_people) else uiText(R.string.hears_phone),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(start = 4.dp, top = 4.dp)
@@ -677,8 +679,8 @@ private fun LiveFeedCard(
 
             if (status == FeedStatus.PHONE_SILENT || status == FeedStatus.MIC_SILENT) {
                 Text(
-                    text = if (status == FeedStatus.PHONE_SILENT) "No sound is coming through. Check that something is playing. Some apps, such as Netflix, don't let other apps hear them."
-                    else "The microphone hears only silence. Another app may be using it, or it is switched off.",
+                    text = if (status == FeedStatus.PHONE_SILENT) uiText(R.string.phone_silent)
+                    else uiText(R.string.mic_silent),
                     style = MaterialTheme.typography.bodySmall,
                     color = CaptionText,
                     modifier = Modifier
@@ -708,7 +710,7 @@ private fun LiveFeedCard(
                                 clipboard?.setPrimaryClip(
                                     android.content.ClipData.newPlainText("Translation", "${item.originalText}\n${item.translatedText}")
                                 )
-                                android.widget.Toast.makeText(context, "Copied", android.widget.Toast.LENGTH_SHORT).show()
+                                android.widget.Toast.makeText(context, uiText(R.string.copied), android.widget.Toast.LENGTH_SHORT).show()
                             },
                             modifier = Modifier.testTag("transcript_history_item_${item.id}")
                         )
@@ -751,7 +753,7 @@ private fun FeedItem(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(8.dp))
-            .then(if (onClick != null) Modifier.clickable(onClickLabel = "Copy", onClick = onClick) else Modifier)
+            .then(if (onClick != null) Modifier.clickable(onClickLabel = uiText(R.string.copy), onClick = onClick) else Modifier)
             .padding(horizontal = 8.dp, vertical = 7.dp)
     ) {
         if (heading != null) {
@@ -793,9 +795,9 @@ private fun EmptyFeed(status: FeedStatus) {
     ) {
         Text(
             text = when (status) {
-                FeedStatus.OFF -> "Your subtitles will appear here"
-                FeedStatus.PREPARING -> "Loading the speech model"
-                else -> "Waiting for someone to speak"
+                FeedStatus.OFF -> uiText(R.string.feed_empty)
+                FeedStatus.PREPARING -> uiText(R.string.feed_loading)
+                else -> uiText(R.string.feed_waiting)
             },
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
@@ -805,9 +807,9 @@ private fun EmptyFeed(status: FeedStatus) {
         Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = when (status) {
-                FeedStatus.OFF -> "Press Start, then open a video or game."
-                FeedStatus.PREPARING -> "This takes a few seconds. Big models take longer the first time."
-                else -> "They also show in the floating subtitles over your other apps."
+                FeedStatus.OFF -> uiText(R.string.feed_empty_text)
+                FeedStatus.PREPARING -> uiText(R.string.feed_loading_text)
+                else -> uiText(R.string.feed_waiting_text)
             },
             style = MaterialTheme.typography.bodySmall,
             color = CaptionMuted,
@@ -834,7 +836,7 @@ private fun ListeningStatus(isPreparing: Boolean) {
                 .background(CaptionLive)
         )
         Spacer(modifier = Modifier.width(7.dp))
-        Text(if (isPreparing) "Getting ready" else "Listening", style = MaterialTheme.typography.labelMedium, color = CaptionText)
+        Text(if (isPreparing) uiText(R.string.getting_ready) else uiText(R.string.listening), style = MaterialTheme.typography.labelMedium, color = CaptionText)
     }
 }
 
@@ -853,7 +855,7 @@ private fun CaptureControls(
         if (isCapturing) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 8.dp)) {
                 Text(
-                    text = if (isMicMode) "Microphone" else "Phone audio",
+                    text = if (isMicMode) uiText(R.string.microphone) else uiText(R.string.phone_audio),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.width(92.dp)
@@ -875,7 +877,7 @@ private fun CaptureControls(
                 ) {
                     Icon(Icons.Default.Stop, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Stop", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(uiText(R.string.stop), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 }
             } else {
                 startButton()
@@ -891,15 +893,15 @@ private fun CaptureControls(
             ) {
                 Icon(
                     Icons.Default.Subtitles,
-                    contentDescription = if (isOverlayActive) "Hide floating subtitles" else "Show floating subtitles"
+                    contentDescription = if (isOverlayActive) uiText(R.string.hide_floating) else uiText(R.string.show_floating)
                 )
             }
         }
 
         if (!isCapturing) {
             Text(
-                text = if (opensOverlayOnStart) "Subtitles float over your other apps once you start."
-                else "The button on the right floats subtitles over other apps.",
+                text = if (opensOverlayOnStart) uiText(R.string.floats_on_start)
+                else uiText(R.string.floats_by_button),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,

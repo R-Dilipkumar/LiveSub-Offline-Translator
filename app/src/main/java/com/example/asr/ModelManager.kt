@@ -3,9 +3,13 @@ package com.example.asr
 import android.content.Context
 import android.os.StatFs
 import android.util.Log
+import androidx.annotation.StringRes
 import com.example.AppErrors
 import com.example.BuildConfig
 import com.example.ErrorKind
+import com.example.R
+import com.example.i18n.uiLanguageName
+import com.example.i18n.uiText
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -55,7 +59,7 @@ data class AsrModelConfig(
     // offered. Checked on 15 real recordings each, cut into short pieces exactly like the app does: at
     // most a quarter of the letters wrong. "Supported" in a model's own description isn't enough.
     val spokenCodes: List<String>,
-    val description: String,
+    @param:StringRes val about: Int,
     val downloadUrl: String,
     val totalSizeBytes: Long,
     val memoryMb: Int,
@@ -90,7 +94,7 @@ data class AsrModelConfig(
 ) {
     /** Languages it recognizes, for display. */
     val languages: List<String>
-        get() = spokenCodes.map { languageDisplayName(it) } + if (offlineFamily == OfflineFamily.SENSE_VOICE) listOf("Cantonese") else emptyList()
+        get() = spokenCodes.map { uiLanguageName(it) } + if (offlineFamily == OfflineFamily.SENSE_VOICE) listOf(uiText(R.string.language_cantonese)) else emptyList()
 
     /** The files of the archive that are loaded; everything else in it is skipped. */
     val fileNames: Set<String>
@@ -99,15 +103,15 @@ data class AsrModelConfig(
 
 /** What to tell the user about a failed model download. [canContinue]: part of it was kept. */
 fun downloadErrorMessage(error: Throwable, canContinue: Boolean): String {
-    val next = if (canContinue) "What was downloaded is kept: tap Continue." else "Try again."
+    val next = if (canContinue) uiText(R.string.download_next_continue) else uiText(R.string.download_next_retry)
     return when {
-        error.isStorageFull() -> "The phone's storage is full. Free some space, then try again."
+        error.isStorageFull() -> uiText(R.string.download_error_full)
         error is java.net.UnknownHostException || error is java.net.ConnectException || error is java.net.NoRouteToHostException ->
-            "No internet connection. $next"
-        error is HttpStatusException && error.code == 404 -> "This model is no longer on the server. Check for an app update."
-        error is HttpStatusException -> "The download server answered with an error (${error.code}). Try again later."
-        error is IOException -> "The connection was lost. $next"
-        else -> "Something went wrong (${error.localizedMessage ?: error.javaClass.simpleName}). $next"
+            uiText(R.string.download_error_offline, next)
+        error is HttpStatusException && error.code == 404 -> uiText(R.string.download_error_gone)
+        error is HttpStatusException -> uiText(R.string.download_error_server, error.code)
+        error is IOException -> uiText(R.string.download_error_lost, next)
+        else -> uiText(R.string.download_error_other, error.localizedMessage ?: error.javaClass.simpleName, next)
     }
 }
 
@@ -144,7 +148,7 @@ class ModelManager(private val context: Context) {
             name = "Multilingual",
             languageCode = "multi",
             spokenCodes = listOf("ja", "zh", "en", "ru", "ar", "th", "vi", "id"),
-            description = "One model for 8 languages, switches automatically. The only streaming Zipformer that covers Japanese. PengChengStarling, 2025.",
+            about = R.string.about_multilingual,
             downloadUrl = "$RELEASE_URL/sherpa-onnx-streaming-zipformer-ar_en_id_ja_ru_th_vi_zh-2025-02-10.tar.bz2",
             totalSizeBytes = 259_067_783L,
             memoryMb = 340,
@@ -159,7 +163,7 @@ class ModelManager(private val context: Context) {
             name = "Kroko English",
             languageCode = "en",
             spokenCodes = listOf("en"),
-            description = "Kroko community model trained on real-world speech, with punctuation and capitals. 2025.",
+            about = R.string.about_kroko,
             downloadUrl = "$RELEASE_URL/sherpa-onnx-streaming-zipformer-en-kroko-2025-08-06.tar.bz2",
             totalSizeBytes = 57_267_600L,
             memoryMb = 70,
@@ -175,7 +179,7 @@ class ModelManager(private val context: Context) {
             name = "X-ASR Chinese",
             languageCode = "zh",
             spokenCodes = listOf("zh", "en"),
-            description = "X-ASR, trained on about 1 million hours. Handles Chinese with English mixed in, with punctuation. 2026.",
+            about = R.string.about_xasr,
             downloadUrl = "$RELEASE_URL/sherpa-onnx-x-asr-480ms-streaming-zipformer-transducer-zh-en-punct-int8-2026-06-05.tar.bz2",
             totalSizeBytes = 133_895_136L,
             memoryMb = 160,
@@ -190,7 +194,7 @@ class ModelManager(private val context: Context) {
             name = "Zipformer Korean",
             languageCode = "ko",
             spokenCodes = listOf("ko"),
-            description = "Misses whole sentences in our tests. SenseVoice hears Korean far better.",
+            about = R.string.about_zipformer_ko,
             isRetired = true,
             downloadUrl = "$RELEASE_URL/sherpa-onnx-streaming-zipformer-korean-2024-06-16.tar.bz2",
             totalSizeBytes = 418_218_652L,
@@ -204,7 +208,7 @@ class ModelManager(private val context: Context) {
             name = "Kroko Spanish",
             languageCode = "es",
             spokenCodes = listOf("es"),
-            description = "Kroko community model trained on real-world speech, with punctuation and capitals. 2025.",
+            about = R.string.about_kroko,
             downloadUrl = "$RELEASE_URL/sherpa-onnx-streaming-zipformer-es-kroko-2025-08-06.tar.bz2",
             totalSizeBytes = 124_394_665L,
             memoryMb = 150,
@@ -220,7 +224,7 @@ class ModelManager(private val context: Context) {
             name = "Kroko French",
             languageCode = "fr",
             spokenCodes = listOf("fr"),
-            description = "Kroko community model trained on real-world speech, with punctuation and capitals. 2025.",
+            about = R.string.about_kroko,
             downloadUrl = "$RELEASE_URL/sherpa-onnx-streaming-zipformer-fr-kroko-2025-08-06.tar.bz2",
             totalSizeBytes = 57_220_361L,
             memoryMb = 70,
@@ -236,7 +240,7 @@ class ModelManager(private val context: Context) {
             name = "Kroko German",
             languageCode = "de",
             spokenCodes = listOf("de"),
-            description = "Kroko community model trained on real-world speech, with punctuation and capitals. 2025.",
+            about = R.string.about_kroko,
             downloadUrl = "$RELEASE_URL/sherpa-onnx-streaming-zipformer-de-kroko-2025-08-06.tar.bz2",
             totalSizeBytes = 57_565_698L,
             memoryMb = 70,
@@ -252,7 +256,7 @@ class ModelManager(private val context: Context) {
             name = "Vosk Russian",
             languageCode = "ru",
             spokenCodes = listOf("ru"),
-            description = "Vosk Russian streaming model (full precision). 2025.",
+            about = R.string.about_vosk_ru,
             downloadUrl = "$RELEASE_URL/sherpa-onnx-streaming-zipformer-small-ru-vosk-2025-08-16.tar.bz2",
             totalSizeBytes = 89_653_224L,
             memoryMb = 90,
@@ -266,7 +270,7 @@ class ModelManager(private val context: Context) {
             name = "Vosk Bengali",
             languageCode = "bn",
             spokenCodes = listOf("bn"),
-            description = "Vosk Bengali streaming model. 2026.",
+            about = R.string.about_vosk_bn,
             downloadUrl = "$RELEASE_URL/sherpa-onnx-streaming-zipformer-bn-vosk-2026-02-09.tar.bz2",
             totalSizeBytes = 87_289_525L,
             memoryMb = 90,
@@ -286,7 +290,7 @@ class ModelManager(private val context: Context) {
             name = "SenseVoice",
             languageCode = "multi",
             spokenCodes = listOf("ja", "zh", "en", "ko"),
-            description = "Alibaba SenseVoice Small. Very accurate for Japanese and Chinese, adds punctuation, tells languages apart by sound and ignores music and laughter. Best choice for anime and dramas. 2024.",
+            about = R.string.about_sensevoice,
             downloadUrl = "$RELEASE_URL/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17.tar.bz2",
             totalSizeBytes = 163_002_883L,
             memoryMb = 240,
@@ -301,12 +305,12 @@ class ModelManager(private val context: Context) {
             languageHints = listOf("ja", "zh", "en", "ko")
         ),
         moonshine("ja", "Japanese", 104_162_109L, 140).copy(
-            description = "Gets over a quarter of the text wrong in our tests. SenseVoice hears Japanese far better.",
+            about = R.string.about_moonshine_ja,
             isRetired = true
         ),
         moonshine("en", "English", 111_266_225L, 140),
         moonshine("zh", "Chinese", 99_905_420L, 140).copy(
-            description = "Often repeats made-up text in our tests. SenseVoice hears Chinese far better.",
+            about = R.string.about_moonshine_zh,
             isRetired = true
         ),
         moonshine("es", "Spanish", 50_846_902L, 65),
@@ -323,7 +327,7 @@ class ModelManager(private val context: Context) {
                 "fi", "el", "hu", "lv", "lt", "mt", "ro", "sk", "sv"
             ),
             contextCodes = setOf("da", "el", "lv", "lt", "mt", "ro", "sk", "sv", "uk", "cs", "et"),
-            description = "NVIDIA Parakeet TDT 0.6B v3. The most accurate choice for most European languages, with punctuation and capitals. Large: needs a recent phone. 2025.",
+            about = R.string.about_parakeet,
             downloadUrl = "$RELEASE_URL/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2",
             totalSizeBytes = 488_251_891L,
             memoryMb = 670,
@@ -342,7 +346,7 @@ class ModelManager(private val context: Context) {
             name = "GigaAM v3 (Russian)",
             languageCode = "ru",
             spokenCodes = listOf("ru"),
-            description = "Sber GigaAM v3 with punctuation. The most accurate open Russian model. 2025.",
+            about = R.string.about_gigaam,
             downloadUrl = "$RELEASE_URL/sherpa-onnx-nemo-transducer-punct-giga-am-v3-russian-2025-12-16.tar.bz2",
             totalSizeBytes = 170_197_019L,
             memoryMb = 232,
@@ -365,7 +369,7 @@ class ModelManager(private val context: Context) {
                 "fr", "de", "it", "pt", "nl", "pl", "ro", "ru", "uk", "cs", "sk", "sl", "da", "sv", "fi", "et",
                 "lv", "lt", "el", "hu", "mt"
             ),
-            description = "Meta Omnilingual ASR, 300M. The only model here for Hindi, Telugu, Persian, Hebrew, Swahili and many others. It writes no punctuation and spells out numbers, so subtitles are rougher. 2026.",
+            about = R.string.about_omnilingual,
             downloadUrl = "$RELEASE_URL/sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05.tar.bz2",
             totalSizeBytes = 292_313_120L,
             memoryMb = 370,
@@ -383,7 +387,7 @@ class ModelManager(private val context: Context) {
             spokenCodes = listOf(
                 "en", "es", "pt", "it", "ru", "de", "tr", "id", "fr", "tl", "nl", "fi"
             ),
-            description = "OpenAI Whisper Base, with punctuation. Pick the spoken language for best results. Can invent text during music. 2022.",
+            about = R.string.about_whisper_base,
             downloadUrl = "$RELEASE_URL/sherpa-onnx-whisper-base.tar.bz2",
             totalSizeBytes = 207_557_382L,
             memoryMb = 160,
@@ -405,7 +409,7 @@ class ModelManager(private val context: Context) {
             spokenCodes = listOf(
                 "en", "es", "ru", "pt", "de", "it", "fi", "tr", "fr", "nl", "no", "id", "sv", "ca", "ms", "uk", "pl"
             ),
-            description = "OpenAI Whisper Small. More accurate than Base, but about three times slower: on many phones it can't keep up with live speech, so subtitles lag. Try Base first. 2022.",
+            about = R.string.about_whisper_small,
             downloadUrl = "$RELEASE_URL/sherpa-onnx-whisper-small.tar.bz2",
             totalSizeBytes = 639_387_718L,
             memoryMb = 375,
@@ -428,7 +432,7 @@ class ModelManager(private val context: Context) {
         name = "Moonshine ($language)",
         languageCode = code,
         spokenCodes = listOf(code),
-        description = "Useful Sensors Moonshine v2 $size, trained only on $language. Small and quick, with punctuation. 2026.",
+        about = R.string.about_moonshine,
         downloadUrl = "$RELEASE_URL/sherpa-onnx-moonshine-$size-$code-quantized-2026-02-27.tar.bz2",
         totalSizeBytes = archiveBytes,
         memoryMb = memoryMb,
@@ -667,7 +671,7 @@ class ModelManager(private val context: Context) {
     fun mayLoadAtLaunch(modelId: String): Boolean = prefs.getString(KEY_NO_AUTO_LOAD_ID, null) != modelId
 
     private fun damagedModelMessage(model: AsrModelConfig) =
-        "${model.name} could not be loaded (its files were damaged), so it was removed. Download it again in Models."
+        uiText(R.string.error_model_damaged, model.name)
 
     /** Removes the model whose load crashed the app last time, if any. Returns it. */
     internal fun removeModelThatCrashedOnLoad(
@@ -689,9 +693,8 @@ class ModelManager(private val context: Context) {
                 if (strikeTwice(crashedId) && model != null) {
                     prefs.edit().putString(KEY_NO_AUTO_LOAD_ID, crashedId).commit()
                     AppErrors.report(
-                        context, ErrorKind.ENGINE, "${model.name} is too big for this phone",
-                        "Android closed LiveSub twice while ${model.name} was loading, usually because memory ran out. " +
-                            "Pick a smaller model in Models."
+                        context, ErrorKind.ENGINE, uiText(R.string.error_model_too_big_title, model.name),
+                        uiText(R.string.error_model_too_big, model.name)
                     )
                 }
                 return null
@@ -709,8 +712,8 @@ class ModelManager(private val context: Context) {
             prefs.edit().putInt(KEY_DENOISER_CRASHED_VERSION, BuildConfig.VERSION_CODE).commit()
             AppErrors.report(
                 context, ErrorKind.ENGINE,
-                "Noise removal turned off",
-                "Loading the noise remover crashed LiveSub on this phone, so noise removal stays off until the next app update."
+                uiText(R.string.error_denoiser_title),
+                uiText(R.string.error_denoiser)
             )
             return null
         }
@@ -722,7 +725,7 @@ class ModelManager(private val context: Context) {
         val model = availableModels.firstOrNull { it.id == crashedId } ?: return null
         Log.e(TAG, "Loading ${model.id} crashed the app last time; removing its files")
         getModelDirectory(model).deleteRecursively()
-        AppErrors.report(context, ErrorKind.ENGINE, "Model removed", damagedModelMessage(model))
+        AppErrors.report(context, ErrorKind.ENGINE, uiText(R.string.error_model_removed), damagedModelMessage(model))
         return model
     }
 
@@ -1132,7 +1135,7 @@ class ModelManager(private val context: Context) {
             val requiredMb = requiredStorageMb(model, download.partialBytes())
             val availableMb = refreshAvailableStorage()
             if (availableMb < requiredMb) {
-                fail(model, "Not enough storage", "${model.name} needs about $requiredMb MB of free space while it installs, and this phone has $availableMb MB. Free some space and try again.")
+                fail(model, uiText(R.string.error_storage_title), uiText(R.string.error_storage, model.name, requiredMb, availableMb))
                 return
             }
 
@@ -1174,7 +1177,7 @@ class ModelManager(private val context: Context) {
             // Verify, then move the complete model into place in one step
             if (resolveFilesInModelDir(model, stagingDir) == null) {
                 download.discard()
-                fail(model, "Model not installed", "The downloaded files of ${model.name} are not what this version of LiveSub expects. Check for an app update.")
+                fail(model, uiText(R.string.error_not_installed_title), uiText(R.string.error_not_installed, model.name))
                 return
             }
             targetDir.deleteRecursively()
@@ -1187,7 +1190,7 @@ class ModelManager(private val context: Context) {
             throw e
         } catch (e: Throwable) {
             Log.e(TAG, "Installing ${model.id} failed", e)
-            fail(model, "Model not downloaded", downloadErrorMessage(e, download.partialBytes() > 0))
+            fail(model, uiText(R.string.error_not_downloaded_title), downloadErrorMessage(e, download.partialBytes() > 0))
         } finally {
             stagingDir.deleteRecursively()
             refreshPartialDownloads()

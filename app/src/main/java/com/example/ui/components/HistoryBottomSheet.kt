@@ -45,11 +45,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.R
 import com.example.data.TranscriptEntity
+import com.example.i18n.UiLocale
+import com.example.i18n.uiText
 import com.example.ui.languagePairLabel
 import java.text.SimpleDateFormat
 import java.util.Date
-import java.util.Locale
 import kotlinx.coroutines.launch
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.heading
@@ -72,7 +74,7 @@ fun HistoryBottomSheet(
     val context = LocalContext.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val timeFormat = remember { android.text.format.DateFormat.getTimeFormat(context) }
-    val dayFormat = remember { SimpleDateFormat("d MMM", Locale.getDefault()) }
+    val dayFormat = remember { SimpleDateFormat("d MMM", UiLocale.locale(context)) }
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
     var confirmClearAll by rememberSaveable { mutableStateOf(false) }
@@ -91,15 +93,15 @@ fun HistoryBottomSheet(
     if (confirmClearAll) {
         AlertDialog(
             onDismissRequest = { confirmClearAll = false },
-            title = { Text("Delete all history?") },
-            text = { Text("Every saved line is deleted from this phone. This can't be undone.") },
+            title = { Text(uiText(R.string.history_delete_question)) },
+            text = { Text(uiText(R.string.history_delete_text)) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmClearAll = false
                     onClearAll()
-                }) { Text("Delete all", color = MaterialTheme.colorScheme.error) }
+                }) { Text(uiText(R.string.delete_all), color = MaterialTheme.colorScheme.error) }
             },
-            dismissButton = { TextButton(onClick = { confirmClearAll = false }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { confirmClearAll = false }) { Text(uiText(R.string.cancel)) } }
         )
     }
 
@@ -119,21 +121,21 @@ fun HistoryBottomSheet(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "History",
+                    text = uiText(R.string.history),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.semantics { heading() }
                 )
                 if (transcripts.isNotEmpty()) {
                     TextButton(onClick = { confirmClearAll = true }, modifier = Modifier.testTag("clear_all_history_button")) {
-                        Text("Delete all")
+                        Text(uiText(R.string.delete_all))
                     }
                 }
             }
 
             if (transcripts.size >= HISTORY_SHOWN) {
                 Text(
-                    "The newest $HISTORY_SHOWN lines are shown. Older ones stay saved until you clear the history.",
+                    uiText(R.string.history_limit, HISTORY_SHOWN),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -145,9 +147,9 @@ fun HistoryBottomSheet(
                         .padding(vertical = 48.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Text(text = "Nothing saved yet", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text(text = uiText(R.string.history_empty), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Text(
-                        text = "Every finished subtitle is kept here, on this phone only.",
+                        text = uiText(R.string.history_empty_text),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -174,11 +176,11 @@ fun HistoryBottomSheet(
                                     val text = "${item.originalText}\n${item.translatedText}"
                                     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
                                     clipboard?.setPrimaryClip(ClipData.newPlainText("Transcript", text))
-                                    Toast.makeText(context, "Copied", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, uiText(R.string.copied), Toast.LENGTH_SHORT).show()
                                 }) {
                                     Icon(
                                         imageVector = Icons.Default.ContentCopy,
-                                        contentDescription = "Copy",
+                                        contentDescription = uiText(R.string.copy),
                                         modifier = Modifier.size(18.dp),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -187,8 +189,8 @@ fun HistoryBottomSheet(
                                     onDeleteItem(item)
                                     coroutineScope.launch {
                                         val result = snackbarHostState.showSnackbar(
-                                            message = "Line deleted",
-                                            actionLabel = "Undo",
+                                            message = uiText(R.string.line_deleted),
+                                            actionLabel = uiText(R.string.undo),
                                             duration = SnackbarDuration.Long
                                         )
                                         if (result == SnackbarResult.ActionPerformed) {
@@ -199,7 +201,7 @@ fun HistoryBottomSheet(
                                 }) {
                                     Icon(
                                         imageVector = Icons.Default.DeleteOutline,
-                                        contentDescription = "Delete",
+                                        contentDescription = uiText(R.string.delete),
                                         modifier = Modifier.size(20.dp),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                                     )

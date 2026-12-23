@@ -6,6 +6,7 @@ import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import com.example.R
+import com.example.i18n.uiText
 import com.example.overlay.FloatingSubtitleService
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -82,8 +83,8 @@ class LiveSubTileService : TileService() {
     private fun showState(isRunning: Boolean) {
         val tile = qsTile ?: return
         tile.state = if (isRunning) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-        tile.label = getString(R.string.tile_label)
-        tile.subtitle = getString(if (isRunning) R.string.tile_on else R.string.tile_off)
+        tile.label = uiText(R.string.tile_label)
+        tile.subtitle = uiText(if (isRunning) R.string.tile_on else R.string.tile_off)
         tile.updateTile()
     }
 }

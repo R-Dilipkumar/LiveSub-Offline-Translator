@@ -1,16 +1,19 @@
 package com.example.ui
 
+import com.example.R
 import com.example.asr.AsrModelConfig
 import com.example.asr.OfflineFamily
 import com.example.asr.RecognitionMode
+import com.example.i18n.uiLanguageName
+import com.example.i18n.uiName
+import com.example.i18n.uiText
 import com.example.translate.SupportedLanguage
 import com.example.translate.allTranslatableLanguages
-import com.example.translate.languageDisplayName
 
 /** Short name of a latency, as shown in Settings → Preferred latency. */
 fun latencyLabel(mode: RecognitionMode): String = when (mode) {
-    RecognitionMode.SPEED -> "Instant"
-    RecognitionMode.ACCURACY -> "About 1 second"
+    RecognitionMode.SPEED -> uiText(R.string.latency_instant)
+    RecognitionMode.ACCURACY -> uiText(R.string.latency_second)
 }
 
 /** Whether [this] model hears the language [code] (two-letter) well enough to offer it. */
@@ -77,16 +80,17 @@ fun nextSetupStep(
 /** One line explaining what the spoken-language choice does with [model]. */
 fun languageHelp(source: SupportedLanguage, model: AsrModelConfig, changeWaitsForStart: Boolean = false): String {
     val name = model.name
-    val language = source.displayName
+    val language = source.uiName
     return when {
-        changeWaitsForStart -> "Press Stop, then Start, to listen for ${if (source.isAutoDetect) "any language" else language}."
-        source.isAutoDetect && !model.isMultilingual -> "Understands ${model.languages.joinToString(" and ")}."
-        source.isAutoDetect -> "Works out the language by itself. If it mixes languages up, pick the spoken language."
-        !model.understands(source.code) -> "$name doesn't work for $language."
-        model.languageHints.isNotEmpty() -> "Listens for $language only, so it won't take it for another language."
-        model.offlineFamily == OfflineFamily.OMNILINGUAL || source.code in model.contextCodes -> "Listens for $language."
-        model.isMultilingual -> "Can't be told to expect $language, so mix-ups can still happen."
-        else -> "Made for $language."
+        changeWaitsForStart && source.isAutoDetect -> uiText(R.string.help_restart_any)
+        changeWaitsForStart -> uiText(R.string.help_restart, language)
+        source.isAutoDetect && !model.isMultilingual -> uiText(R.string.help_understands, model.languages.joinToString(uiText(R.string.list_and)))
+        source.isAutoDetect -> uiText(R.string.help_auto)
+        !model.understands(source.code) -> uiText(R.string.help_wrong, name, language)
+        model.languageHints.isNotEmpty() -> uiText(R.string.help_only, language)
+        model.offlineFamily == OfflineFamily.OMNILINGUAL || source.code in model.contextCodes -> uiText(R.string.help_listens, language)
+        model.isMultilingual -> uiText(R.string.help_cannot_lock, language)
+        else -> uiText(R.string.help_made_for, language)
     }
 }
 
@@ -107,10 +111,10 @@ fun voskLanguageOf(modelName: String): SupportedLanguage? {
 }
 
 fun formatMb(mb: Long): String =
-    if (mb >= 1024) String.format(java.util.Locale.US, "%.1f GB", mb / 1024f) else "$mb MB"
+    if (mb >= 1024) uiText(R.string.size_gb, String.format(java.util.Locale.US, "%.1f", mb / 1024f)) else uiText(R.string.size_mb, mb)
 
 /** "Japanese → English" for a saved line; Auto-Detect lines are stored as "auto (ja)". */
 fun languagePairLabel(source: String, target: String): String {
     val heard = if (source.startsWith("auto (")) source.substringAfter('(').substringBefore(')') else source
-    return if (heard == target) languageDisplayName(target) else "${languageDisplayName(heard)} → ${languageDisplayName(target)}"
+    return if (heard == target) uiLanguageName(target) else "${uiLanguageName(heard)} → ${uiLanguageName(target)}"
 }
