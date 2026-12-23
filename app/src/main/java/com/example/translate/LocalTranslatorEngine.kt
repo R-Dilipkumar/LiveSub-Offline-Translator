@@ -587,6 +587,9 @@ class LocalTranslatorEngine(private val context: Context) {
         } else {
             Log.w(TAG, "ML Kit translation failed or timed out (limit ${timeoutMs}ms, $key); status=$status")
         }
+        if (translated != null && translated.none { WritingSystem.isWordChar(it) }) {
+            return result(translated, TranslationStatus.NO_WORDS, srcCodeForEmission, detectedName)
+        }
         return result(translated ?: "Translation unavailable", status, srcCodeForEmission, detectedName)
     }
 

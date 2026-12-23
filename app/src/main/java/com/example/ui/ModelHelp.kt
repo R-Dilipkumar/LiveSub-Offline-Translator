@@ -4,6 +4,7 @@ import com.example.asr.AsrModelConfig
 import com.example.asr.OfflineFamily
 import com.example.asr.RecognitionMode
 import com.example.translate.SupportedLanguage
+import com.example.translate.allTranslatableLanguages
 import com.example.translate.languageDisplayName
 
 /** Short name of a latency, as shown in Settings → Preferred latency. */
@@ -43,16 +44,26 @@ sealed interface SetupStep {
     data class GetPacks(val languages: List<SupportedLanguage>) : SetupStep
 }
 
-/** The first thing missing, or null when Start will work. [usesOwnModel]: an imported Vosk model. */
+/**
+ * The first thing missing, or null when Start will work. [ownModel] is the name of the imported
+ * Vosk model in use, if any; its language is known only when its name says so.
+ */
 fun nextSetupStep(
     source: SupportedLanguage,
     selected: AsrModelConfig,
     models: List<AsrModelConfig>,
     installed: Set<String>,
-    usesOwnModel: Boolean,
+    ownModel: String?,
     missingPacks: List<SupportedLanguage>
 ): SetupStep? {
-    if (!usesOwnModel) {
+    if (ownModel != null) {
+        val hears = voskLanguageOf(ownModel)
+        if (hears != null && !source.isAutoDetect && source.code != hears.code) {
+            suggestModelFor(source.code, models, installed, selected.mode)?.let {
+                return SetupStep.ChangeModel(source, ownModel, it, it.id in installed)
+            }
+        }
+    } else {
         if (!source.isAutoDetect && !selected.understands(source.code)) {
             suggestModelFor(source.code, models, installed, selected.mode)?.let {
                 return SetupStep.ChangeModel(source, selected.name, it, it.id in installed)
@@ -71,12 +82,28 @@ fun languageHelp(source: SupportedLanguage, model: AsrModelConfig, changeWaitsFo
         changeWaitsForStart -> "Press Stop, then Start, to listen for ${if (source.isAutoDetect) "any language" else language}."
         source.isAutoDetect && !model.isMultilingual -> "Understands ${model.languages.joinToString(" and ")}."
         source.isAutoDetect -> "Works out the language by itself. If it mixes languages up, pick the spoken language."
-        !model.understands(source.code) -> "$name can't understand $language."
+        !model.understands(source.code) -> "$name doesn't work for $language."
         model.languageHints.isNotEmpty() -> "Listens for $language only, so it won't take it for another language."
         model.offlineFamily == OfflineFamily.OMNILINGUAL || source.code in model.contextCodes -> "Listens for $language."
         model.isMultilingual -> "Can't be told to expect $language, so mix-ups can still happen."
         else -> "Made for $language."
     }
+}
+
+private val VOSK_NAME = Regex("vosk-model-(?:small-|big-)?([a-z]{2})(?:-.*)?")
+
+/**
+ * The language of an imported Vosk model, from its official name ("vosk-model-small-nl-0.22"), or
+ * null when the name doesn't say or the language can't be translated.
+ */
+fun voskLanguageOf(modelName: String): SupportedLanguage? {
+    val code = when (val inName = VOSK_NAME.matchEntire(modelName.lowercase())?.groupValues?.get(1)) {
+        "cn" -> "zh"
+        "ua" -> "uk"
+        "vn" -> "vi"
+        else -> inName
+    }
+    return allTranslatableLanguages().firstOrNull { it.code == code }
 }
 
 fun formatMb(mb: Long): String =

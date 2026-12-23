@@ -106,14 +106,16 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
     val packErrors: StateFlow<Map<String, String>> = translatorEngine.packErrors
     val lastDetectedLanguage: StateFlow<String?> = translatorEngine.lastDetectedLanguage
 
-    // Only languages a speech model can hear. An imported Vosk model may be for any language.
+    // Only languages a speech model can hear. An imported Vosk model may be for any
+    // language, unless its name says which.
     val spokenLanguages: StateFlow<List<SupportedLanguage>> = voskModelStore.selectedId
         .map { spokenLanguagesFor(it) }
         .whileShown(spokenLanguagesFor(voskModelStore.selectedId.value))
 
     private fun spokenLanguagesFor(voskId: String?): List<SupportedLanguage> {
-        if (voskId != null) return translatorEngine.availableLanguages
-        val codes = speakableCodes(modelManager.availableModels)
+        val ownLanguage = voskModelStore.models.value.firstOrNull { it.id == voskId }?.let { voskLanguageOf(it.name) }
+        if (voskId != null && ownLanguage == null) return translatorEngine.availableLanguages
+        val codes = speakableCodes(modelManager.availableModels) + setOfNotNull(ownLanguage?.code)
         return translatorEngine.availableLanguages.filter { it.isAutoDetect || it.code in codes }
     }
 
@@ -132,7 +134,7 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
     ) { (hasScanned, installed), selected, voskId, source, missing ->
         // Nothing is known before the first scan; don't flash "download a model"
         if (!hasScanned) null else nextSetupStep(
-            source, selected, modelManager.availableModels, installed, usesOwnModel = voskId != null,
+            source, selected, modelManager.availableModels, installed, ownModel = voskModelStore.models.value.firstOrNull { it.id == voskId }?.name,
             missingPacks = subtitleLanguages.filter { it.code in missing }
         )
     }.whileShown(null)
@@ -287,14 +289,23 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
 
     fun importVoskModel(uri: android.net.Uri, fileName: String?) {
         viewModelScope.launch {
-            if (voskModelStore.importZip(uri, fileName)) initializeSpeechRecognizer()
+            if (voskModelStore.importZip(uri, fileName)) {
+                listenForVoskLanguage()
+                initializeSpeechRecognizer()
+            }
             modelManager.refreshAvailableStorage()
         }
     }
 
     fun selectVoskModel(modelId: String?) {
         voskModelStore.select(modelId)
+        listenForVoskLanguage()
         initializeSpeechRecognizer()
+    }
+
+    /** A Vosk model hears one language: with another one selected, its text is translated wrongly. */
+    private fun listenForVoskLanguage() {
+        voskModelStore.selected()?.let { voskLanguageOf(it.name) }?.let { setSourceLanguage(it) }
     }
 
     fun deleteVoskModel(modelId: String) {

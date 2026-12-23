@@ -1,0 +1,146 @@
+package com.example
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.doubleClick
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.dp
+import com.example.overlay.OverlaySettings
+import com.example.overlay.OverlaySubtitle
+import com.example.overlay.OverlayTheme
+import com.example.overlay.SubtitleStyle
+import com.example.ui.components.SubtitleOverlay
+import com.example.ui.theme.MyApplicationTheme
+import kotlinx.coroutines.flow.MutableSharedFlow
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+
+/** The floating subtitle window, without the service around it. */
+class SubtitleWindowTest {
+    @get:Rule val compose = createComposeRule()
+
+    private val subtitles = MutableSharedFlow<OverlaySubtitle>(extraBufferCapacity = 16)
+    private var settings by mutableStateOf(OverlaySettings(lingerTimeSeconds = 1f))
+    private var isListening by mutableStateOf(true)
+    private var closes = 0
+
+    private fun show(widthDp: Int = 340) = compose.setContent {
+        MyApplicationTheme {
+            Box(Modifier.width(widthDp.dp)) {
+                SubtitleOverlay(
+                    subtitles = subtitles, partialText = "", isListening = isListening, settings = settings,
+                    onSettingsChanged = { settings = it }, onClose = { closes++ }, onMove = { _, _ -> }, onMoveEnd = {},
+                    onResizeWidth = {}, onResizeEnd = {}, onControlsVisibilityChanged = { _, _ -> }
+                )
+            }
+        }
+    }
+
+    private fun say(id: Long, original: String, translation: String, isFinal: Boolean = true) {
+        compose.waitForIdle()
+        assertTrue(subtitles.tryEmit(OverlaySubtitle(original, translation, isFinal, id)))
+        compose.waitForIdle()
+    }
+
+    @Test
+    fun everyStyleShowsTheTranslationAndWhatWasSaid() {
+        show()
+        for ((index, style) in SubtitleStyle.entries.withIndex()) {
+            settings = settings.copy(style = style, lingerTimeSeconds = 0f)
+            say(index + 1L, "bonjour $style", "hello $style")
+            compose.onNodeWithText("hello $style", substring = true).assertIsDisplayed()
+            compose.onNodeWithText("bonjour $style").assertIsDisplayed()
+        }
+        settings = settings.copy(showOriginal = false)
+        compose.onNodeWithText("bonjour LIVE").assertDoesNotExist()
+    }
+
+    @Test
+    fun captionsInTheSpokenLanguageAreShownOnce() {
+        show()
+        settings = settings.copy(lingerTimeSeconds = 0f)
+        say(1, "good morning", "good morning")
+        compose.onAllNodesWithText("good morning").assertCountEquals(1)
+        say(2, "bonjour", "hello")
+        compose.onNodeWithText("bonjour").assertIsDisplayed()
+    }
+
+    @Test
+    fun theStateStaysReadableWhileNothingIsSaid() {
+        show()
+        settings = settings.copy(opacity = 1f)
+        Thread.sleep(2_000) // longer than the linger time
+        assertIsVisible("Listening…")
+        isListening = false
+        Thread.sleep(2_000)
+        assertIsVisible("Press Start in LiveSub")
+        settings = settings.copy(isPaused = true)
+        Thread.sleep(2_000)
+        assertIsVisible("Paused")
+    }
+
+    /** Looks at the pixels: a faded-out text still counts as displayed for the test library. */
+    private fun assertIsVisible(text: String) {
+        val image = compose.onNodeWithText(text).captureToImage().toPixelMap()
+        val brightest = (0 until image.width step 2).maxOf { x -> (0 until image.height step 2).maxOf { y -> image[x, y].luminance() } }
+        assertTrue("\"$text\" has faded away ($brightest)", brightest > 0.4f)
+    }
+
+    @Test
+    fun aDoubleTapHidesTheControlsAndBringsThemBack() {
+        show()
+        say(1, "bonjour", "hello")
+        compose.onNodeWithTag("close_subtitle_button").assertIsDisplayed()
+        compose.onNodeWithTag("floating_subtitle_window").performTouchInput { doubleClick(center) }
+        compose.waitForIdle()
+        compose.onNodeWithTag("close_subtitle_button").assertDoesNotExist()
+        compose.onNodeWithTag("floating_subtitle_window").performTouchInput { doubleClick(center) }
+        compose.waitForIdle()
+        compose.onNodeWithTag("close_subtitle_button").performClick()
+        assertEquals(1, closes)
+    }
+
+    @Test
+    fun everySettingWorksInTheNarrowestWindow() {
+        show(widthDp = 224)
+        for (button in listOf("Lock position", "Pause", "Subtitle settings", "Stop and close")) {
+            compose.onNodeWithContentDescription(button).assertIsDisplayed()
+        }
+        compose.onNodeWithTag("adjust_subtitle_style_button").performClick()
+        compose.waitForIdle()
+
+        val size = settings.fontSizeSp
+        compose.onNodeWithContentDescription("Larger text").performScrollTo().assertIsDisplayed().performClick()
+        assertEquals(size + 1, settings.fontSizeSp)
+        compose.onNodeWithContentDescription("More: lines").performScrollTo().assertIsDisplayed().performClick()
+        assertEquals(3, settings.maxSubtitleLines)
+        for (style in listOf(SubtitleStyle.MOVIE, SubtitleStyle.LIVE, SubtitleStyle.ROLL_UP)) {
+            compose.onNodeWithTag("style_${style.name.lowercase()}_button").performScrollTo().assertIsDisplayed().performClick()
+            compose.onNodeWithTag("style_${style.name.lowercase()}_button").assertIsSelected()
+            assertEquals(style, settings.style)
+        }
+        for (theme in listOf(OverlayTheme.OLED_BLACK, OverlayTheme.FROST_CLEAN, OverlayTheme.NEON_CYBER, OverlayTheme.CINEMA_DARK)) {
+            compose.onNodeWithContentDescription(theme.title).performScrollTo().assertIsDisplayed().performClick()
+            assertEquals(theme, settings.theme)
+        }
+    }
+}

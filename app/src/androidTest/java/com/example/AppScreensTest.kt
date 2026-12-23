@@ -1,0 +1,188 @@
+package com.example
+
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextInput
+import androidx.test.espresso.Espresso.pressBack
+import androidx.test.platform.app.InstrumentationRegistry
+import com.example.asr.RecognitionMode
+import com.example.data.AppDatabase
+import com.example.data.SettingsRepository
+import com.example.data.TranscriptEntity
+import com.example.service.AudioCaptureService
+import com.example.translate.allTranslatableLanguages
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.RuleChain
+
+/** Uses the real app the way a person does, without downloads and without starting a capture. */
+class AppScreensTest {
+    private val compose = createAndroidComposeRule<MainActivity>()
+    @get:Rule val rules: RuleChain = RuleChain.outerRule(EmulatorOnly()).around(compose)
+
+    private val context get() = InstrumentationRegistry.getInstrumentation().targetContext
+    private val translator get() = AudioCaptureService.getTranslatorEngine(context)
+    private val models get() = AudioCaptureService.getModelManager(context)
+    private val history get() = AppDatabase.getInstance(context).transcriptDao()
+    private val settings get() = SettingsRepository(context)
+
+    private fun language(code: String) = allTranslatableLanguages().first { it.code == code }
+
+    @Before
+    fun startFromAKnownState() = runBlocking {
+        history.clearAll()
+        settings.resetUserDefaults()
+        translator.setSourceLanguage(translator.autoDetectLanguage)
+        translator.setTargetLanguage(language("en"))
+        compose.waitForIdle()
+    }
+
+    private fun waitFor(what: String, condition: () -> Boolean) = compose.waitUntil(what, 5_000, condition)
+
+    private fun textOf(tag: String): String =
+        compose.onNodeWithTag(tag, useUnmergedTree = false).fetchSemanticsNode().config.getOrNull(SemanticsProperties.Text).orEmpty().joinToString(" ")
+
+    private fun pick(buttonTag: String, search: String, code: String) {
+        compose.onNodeWithTag(buttonTag).performClick()
+        compose.onNodeWithTag("language_search").performTextInput(search)
+        compose.onNodeWithTag("language_$code").performClick()
+        compose.waitForIdle()
+    }
+
+    @Test
+    fun onlyLanguagesThatCanBeHeardAreOfferedAsSpoken() {
+        compose.onNodeWithTag("source_language_button").performClick()
+        compose.onNodeWithTag("language_search").performTextInput("Urdu")
+        compose.onNodeWithTag("language_ur").assertDoesNotExist()
+        compose.onNodeWithText("No language called", substring = true).assertIsDisplayed()
+        pressBack() // the keyboard
+        pressBack()
+        // As a subtitle language it works, but then the two can't be swapped
+        pick("source_language_button", "Hindi", "hi")
+        compose.onNodeWithTag("swap_languages_button").assertIsEnabled()
+        pick("target_language_button", "Urdu", "ur")
+        assertTrue(textOf("target_language_button").contains("Urdu"))
+        compose.onNodeWithTag("swap_languages_button").assertIsNotEnabled()
+    }
+
+    @Test
+    fun swappingExchangesTheLanguages() {
+        pick("source_language_button", "Japan", "ja")
+        compose.onNodeWithTag("swap_languages_button").performClick()
+        compose.waitForIdle()
+        assertTrue(textOf("source_language_button").contains("English"))
+        assertTrue(textOf("target_language_button").contains("Japanese"))
+    }
+
+    @Test
+    fun theMainButtonOffersWhatIsMissing() {
+        // Swahili is heard by one model only, which a fresh emulator doesn't have
+        val isInstalled = "omnilingual" in models.readyModelIds.value
+        pick("source_language_button", "Swahili", "sw")
+        waitFor("the button offers the next step") { compose.onNodeWithTag("setup_button").isShown() }
+        val button = textOf("setup_button")
+        assertTrue(button, if (isInstalled) button.contains("Omnilingual") || button.contains("pack") else button.contains("Get Omnilingual"))
+        compose.onNodeWithTag("setup_notice").assertIsDisplayed()
+        compose.onNodeWithTag("start_capture_button").assertDoesNotExist()
+    }
+
+    @Test
+    fun tabsAndBackWork() {
+        compose.onNodeWithTag("tab_settings").performClick()
+        compose.onNodeWithTag("settings_screen_container").assertIsDisplayed()
+        compose.onNodeWithTag("open_developer_settings").performScrollTo().performClick()
+        compose.onNodeWithTag("developer_settings_container").assertIsDisplayed()
+        // The screen survives a rotation or a theme change
+        compose.activityRule.scenario.recreate()
+        compose.onNodeWithTag("developer_settings_container").assertIsDisplayed()
+        pressBack()
+        compose.onNodeWithTag("settings_screen_container").assertIsDisplayed()
+        pressBack()
+        compose.onNodeWithTag("source_language_button").assertIsDisplayed()
+    }
+
+    @Test
+    fun theMicrophoneCanBeChosen() {
+        compose.onNodeWithTag("chip_microphone").performClick().assertIsSelected()
+        compose.onNodeWithText("Hears people talking around you.").assertExists()
+        compose.onNodeWithTag("chip_internal_audio").performClick().assertIsSelected()
+    }
+
+    @Test
+    fun settingsAreSavedAndResetAsksFirst() {
+        fun saved() = runBlocking { settings.settingsFlow.first() }
+        compose.onNodeWithTag("tab_settings").performClick()
+        compose.onNodeWithTag("chip_subtitle_style_0").performScrollTo().performClick()
+        waitFor("Movie is saved") { saved().subtitleStyle == 0 }
+        compose.onNodeWithTag("toggle_show_original").performScrollTo().performClick()
+        waitFor("the switch is saved") { !saved().showOriginalSpeech }
+
+        compose.onNodeWithTag("reset_settings_button").performScrollTo().performClick()
+        compose.onNodeWithText("Cancel").performClick()
+        compose.waitForIdle()
+        assertEquals(0, saved().subtitleStyle)
+        compose.onNodeWithTag("reset_settings_button").performScrollTo().performClick()
+        compose.onNodeWithTag("confirm_reset_settings_button").performClick()
+        waitFor("the defaults are back") { saved().subtitleStyle == 1 && saved().showOriginalSpeech }
+    }
+
+    @Test
+    fun modelsForTheChosenLanguageComeFirst() {
+        pick("source_language_button", "Korean", "ko")
+        compose.onNodeWithTag("tab_manage_models").performClick()
+        val list = compose.onNodeWithTag("model_management_screen")
+        list.performScrollToNode(hasTestTag("asr_card_sensevoice"))
+        compose.onNodeWithTag("asr_card_gigaam_ru").assertDoesNotExist()
+        list.performScrollToNode(hasTestTag("other_models_accuracy"))
+        compose.onNodeWithTag("other_models_accuracy").performClick()
+        list.performScrollToNode(hasTestTag("asr_card_gigaam_ru"))
+        compose.onNodeWithTag("details_asr_gigaam_ru").performClick()
+        compose.onNodeWithText("License: MIT", substring = true).assertExists()
+        // Models that don't work well enough are not offered at all
+        assertTrue(models.modelsFor(RecognitionMode.SPEED).any { it.id == "zipformer_ko" && it.isRetired })
+        compose.onNodeWithTag("asr_card_zipformer_ko").assertDoesNotExist()
+        // English comes with the translator and can't be deleted
+        list.performScrollToNode(hasTestTag("lang_pack_en"))
+        compose.onNodeWithText("Built in").assertExists()
+        compose.onNodeWithTag("delete_lang_en").assertDoesNotExist()
+        list.performScrollToNode(hasTestTag("lang_pack_ur"))
+    }
+
+    @Test
+    fun aHistoryLineCanBeDeletedAndBroughtBack() {
+        compose.onNodeWithTag("history_button").performClick()
+        compose.onNodeWithText("Nothing saved yet").assertIsDisplayed()
+        val id = runBlocking {
+            history.insert(TranscriptEntity(originalText = "bonjour", translatedText = "good morning", sourceLanguage = "fr", targetLanguage = "en"))
+        }
+        waitFor("the line shows") { compose.onNodeWithTag("history_item_$id").isShown() }
+        compose.onNodeWithContentDescription("Delete").performClick()
+        waitFor("the line is gone") { !compose.onNodeWithTag("history_item_$id").isShown() }
+        compose.onNodeWithText("Undo").performClick()
+        waitFor("the line is back") { compose.onNodeWithTag("history_item_$id").isShown() }
+        compose.onNodeWithTag("clear_all_history_button").performClick()
+        compose.onNodeWithText("Delete all history?").assertIsDisplayed()
+        compose.onNode(hasText("Delete all") and !hasTestTag("clear_all_history_button")).performClick()
+        waitFor("everything is gone") { compose.onNodeWithText("Nothing saved yet").isShown() }
+    }
+
+    private fun androidx.compose.ui.test.SemanticsNodeInteraction.isShown() = runCatching { assertIsDisplayed() }.isSuccess
+}

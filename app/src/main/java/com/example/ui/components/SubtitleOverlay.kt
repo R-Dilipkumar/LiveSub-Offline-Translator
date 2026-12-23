@@ -318,15 +318,17 @@ fun SubtitleOverlay(
                             }
                         )
                     }
+                    // In the very corner, beside the last letters instead of on them
+                    .padding(4.dp)
                     .testTag("overlay_resize_grip"),
-                contentAlignment = Alignment.Center
+                contentAlignment = AbsoluteAlignment.BottomRight
             ) {
                 Icon(
                     imageVector = Icons.Default.OpenInFull,
                     contentDescription = "Resize: drag sideways for width, up or down for lines",
                     tint = theme.textColor.copy(alpha = 0.7f),
                     modifier = Modifier
-                        .size(18.dp)
+                        .size(14.dp)
                         .graphicsLayer { rotationZ = 90f }
                 )
             }
@@ -454,6 +456,8 @@ private fun SubtitleContent(
     var activeDraftLine by remember { mutableStateOf<String?>(null) }
     var currentActiveEpoch by remember { mutableStateOf(0L) }
     var latestOriginal by remember { mutableStateOf("") }
+    // Spoken and subtitle language are the same: the original would only repeat the subtitle
+    var isUntranslated by remember { mutableStateOf(false) }
 
     // Roll-up style: recent sentences, oldest first; the newest may still be a draft
     var rollLines by remember { mutableStateOf(listOf<RollLine>()) }
@@ -498,6 +502,7 @@ private fun SubtitleContent(
                 markSpeech()
             }
             val text = displayableText(subtitle.translatedText) ?: return@collect
+            isUntranslated = text == displayableText(subtitle.originalText)
 
             currentPager.submit(subtitle.utteranceId, text, subtitle.isFinal, System.currentTimeMillis())
             pagerVersion++
@@ -552,7 +557,7 @@ private fun SubtitleContent(
             .fillMaxWidth()
             .graphicsLayer { alpha = if (canFade) subtitleAlpha.value else 1f }
     ) {
-        if (settings.showOriginal) {
+        if (settings.showOriginal && !isUntranslated) {
             val original = if (partialText.isNotBlank()) "$partialText …" else latestOriginal
             if (original.isNotBlank()) {
                 TailText(

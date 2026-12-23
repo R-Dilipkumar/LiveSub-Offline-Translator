@@ -47,6 +47,9 @@ class MainActivity : ComponentActivity() {
 
     private var pendingMicCapture = false
     private var pendingCaptureAfterOverlay: Boolean? = null
+    // Start asks once for the floating window; after a "no" it goes on without (the subtitles
+    // button still asks)
+    private var refusedOverlay = false
     private var overlayCheckJob: Job? = null
 
     // Permission launcher for RECORD_AUDIO and POST_NOTIFICATIONS
@@ -76,6 +79,7 @@ class MainActivity : ComponentActivity() {
             onOverlayAllowed()
         } else {
             if (pendingCaptureAfterOverlay != null) {
+                refusedOverlay = true
                 Toast.makeText(this, "Without that permission subtitles show only inside LiveSub", Toast.LENGTH_LONG).show()
                 viewModel.dismissError()
                 resumePendingCapture()
@@ -89,6 +93,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         if (savedInstanceState != null) {
             pendingMicCapture = savedInstanceState.getBoolean(STATE_PENDING_MIC_CAPTURE)
+            refusedOverlay = savedInstanceState.getBoolean(STATE_REFUSED_OVERLAY)
             if (savedInstanceState.containsKey(STATE_PENDING_CAPTURE_AFTER_OVERLAY)) {
                 pendingCaptureAfterOverlay = savedInstanceState.getBoolean(STATE_PENDING_CAPTURE_AFTER_OVERLAY)
             }
@@ -125,6 +130,7 @@ class MainActivity : ComponentActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putBoolean(STATE_PENDING_MIC_CAPTURE, pendingMicCapture)
+        outState.putBoolean(STATE_REFUSED_OVERLAY, refusedOverlay)
         pendingCaptureAfterOverlay?.let { outState.putBoolean(STATE_PENDING_CAPTURE_AFTER_OVERLAY, it) }
     }
 
@@ -174,7 +180,7 @@ class MainActivity : ComponentActivity() {
                     return@launch
                 }
             }
-            Toast.makeText(this@MainActivity, "Allow \"Display over other apps\" so subtitles can float over videos and games", Toast.LENGTH_LONG).show()
+            Toast.makeText(this@MainActivity, "Tap LiveSub and allow it, so subtitles can float over other apps", Toast.LENGTH_LONG).show()
             try {
                 val intent = Intent(
                     Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
@@ -193,7 +199,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun checkAndRequestPermissions(isMic: Boolean = false, overlayAlreadyAsked: Boolean = false) {
-        if (!overlayAlreadyAsked && viewModel.appSettings.value.isAutoOverlayEnabled && !hasOverlayPermission()) {
+        if (!overlayAlreadyAsked && !refusedOverlay && viewModel.appSettings.value.isAutoOverlayEnabled && !hasOverlayPermission()) {
             pendingCaptureAfterOverlay = isMic
             requestFloatingOverlay()
             return
@@ -244,6 +250,7 @@ class MainActivity : ComponentActivity() {
 
     private companion object {
         const val STATE_PENDING_MIC_CAPTURE = "pending_mic_capture"
+        const val STATE_REFUSED_OVERLAY = "refused_overlay"
         const val STATE_PENDING_CAPTURE_AFTER_OVERLAY = "pending_capture_after_overlay"
     }
 }

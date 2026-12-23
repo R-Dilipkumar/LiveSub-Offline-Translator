@@ -122,6 +122,17 @@ class LanguageAndScriptTest {
         assertNull(WritingSystem.checkHeardLanguage("ja", "Hello there"))
     }
 
+    @Test
+    fun aStartInAnImpossibleScriptIsDroppedForAChosenLanguage() {
+        assertEquals("ภาษาอิตาลี", WritingSystem.withoutForeignStart("Àn học sinh này ภาษาอิตาลี", "th"))
+        assertEquals("привет", WritingSystem.withoutForeignStart("你好 привет", "ru"))
+        assertEquals("", WritingSystem.withoutForeignStart("Àn học", "th"))
+        // English words are used in every language, and Latin-script languages can't be told apart
+        assertEquals("YouTube 動画です", WritingSystem.withoutForeignStart("YouTube 動画です", "ja"))
+        assertEquals("“123” привет", WritingSystem.withoutForeignStart("“123” привет", "ru"))
+        assertEquals("Àn học", WritingSystem.withoutForeignStart("Àn học", "vi"))
+    }
+
     // ---- Language packs ----
 
     @Test

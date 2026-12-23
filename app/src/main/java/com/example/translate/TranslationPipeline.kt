@@ -25,6 +25,8 @@ enum class TranslationStatus(val isTranslation: Boolean) {
     PACK_MISSING(false),
     // Auto-detect is sure of the language, but ML Kit can't translate it (e.g. Malayalam).
     UNSUPPORTED_LANGUAGE(false),
+    // The translation has no words: ML Kit answers noise ("The.") and some fragments with ".".
+    NO_WORDS(false),
     // Auto-detect could not identify the spoken language yet.
     LANGUAGE_UNKNOWN(false),
     // ML Kit failed or timed out and no fallback was available.

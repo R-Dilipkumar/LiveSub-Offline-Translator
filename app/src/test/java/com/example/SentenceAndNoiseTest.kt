@@ -206,4 +206,22 @@ class SentenceAndNoiseTest {
         assertEquals(listOf("كيف حالك؟", "أنا بخير."), SentenceAssembler.splitSentences("كيف حالك؟ أنا بخير."))
         assertEquals("मैं ठीक हूँ", SpeechRecognizerEngine.trimCutPieceEnding("मैं ठीक हूँ।"))
     }
+
+    @Test
+    fun aStrayMarkAtTheStartIsNotASentence() {
+        assertEquals(listOf("Todėl yra."), SentenceAssembler.splitSentences(". Todėl yra."))
+        assertEquals(emptyList<String>(), SentenceAssembler.splitSentences(" . "))
+        assertEquals(listOf("¿Qué? Sí."), listOf(SentenceAssembler.splitSentences("¿Qué? Sí.").joinToString(" ")))
+    }
+
+    @Test
+    fun aFullStopAfterAWordThatCannotEndASentenceIsNotBelieved() {
+        // From SenseVoice, which closes every piece with a full stop
+        for (piece in listOf("入学することで、企画後に。", "友人とはぐれてしま。", "고대 신왕국 이집트인들은.", "报告警告称。")) {
+            assertTrue(piece, SentenceAssembler.hasFalseFullStop(piece))
+        }
+        for (sentence in listOf("実際に大学に進学しやすくなります。", "待って。", "行きたいけど。", "보여 줍니다.", "是这样的。", "What is it for.", "本当に？", "に")) {
+            assertFalse(sentence, SentenceAssembler.hasFalseFullStop(sentence))
+        }
+    }
 }

@@ -76,6 +76,25 @@ object WritingSystem {
     /** A character that belongs to a word: a letter, a digit, or a mark written on one. */
     fun isWordChar(c: Char): Boolean = c.isLetterOrDigit() || isCombiningMark(c)
 
+    /**
+     * [text] without a start that can't be [language], which has its own script: "Àn học sinh này
+     * ภาษาอิตาลี" during Thai speech. Models for many languages need a moment to tell which one
+     * they hear. Plain English letters stay: names and English words are common in any language.
+     */
+    fun withoutForeignStart(text: String, language: String): String {
+        val script = ofLanguage(language)
+        if (script == LATIN) return text
+        val start = text.indexOfFirst { it.isLetter() && ofChar(it) == script }.let { if (it < 0) text.length else it }
+        val isForeign = text.substring(0, start).any { c ->
+            c.isLetter() && when (ofChar(c)) {
+                null, script -> false
+                LATIN -> c.code > 0x7F
+                else -> true
+            }
+        }
+        return if (isForeign) text.substring(start) else text
+    }
+
     /** Number of letters in [text] (for weighing pieces against each other). */
     fun letterCount(text: String): Int = text.count { it.isLetter() }
 

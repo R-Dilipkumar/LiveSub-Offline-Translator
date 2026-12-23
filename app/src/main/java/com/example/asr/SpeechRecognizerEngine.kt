@@ -637,7 +637,9 @@ class SpeechRecognizerEngine(
     private fun cleanStreamText(raw: String): String {
         val text = OfflinePhraseRecognizer.tidySpaces(raw.trim())
         if (!SpeechValidator.isGenuineSpeech(text)) return ""
-        return if (loadedModel?.writesUpperCase == true) lowerCaseShouting(text) else text
+        val cased = if (loadedModel?.writesUpperCase == true) lowerCaseShouting(text) else text
+        val language = spokenLanguageHint?.takeIf { loadedModel?.isMultilingual == true } ?: return cased
+        return WritingSystem.withoutForeignStart(cased, language)
     }
 
     /** Must hold [recognizerLock]. Shows the text of the piece being spoken. */
@@ -907,7 +909,7 @@ class SpeechRecognizerEngine(
         }
         // A piece cut while the speaker kept talking: its full stop is the model's guess, not
         // the end of the sentence, so it must not end the sentence
-        val piece = if (phrase.cutMidSpeech) trimCutPieceEnding(text) else text
+        val piece = if (phrase.cutMidSpeech || SentenceAssembler.hasFalseFullStop(text)) trimCutPieceEnding(text) else text
         if (piece.isBlank()) return
         // Each sentence in the piece becomes its own subtitle (line, card and history entry);
         // an unfinished last part waits for the rest of its sentence. A sentence is translated

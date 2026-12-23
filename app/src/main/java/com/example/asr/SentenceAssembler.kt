@@ -147,6 +147,7 @@ class SentenceAssembler(
         )
 
         private val SPLIT_MARKS = setOf('.', '!', '?', '。', '！', '？', '．', '।', '॥', '۔', '؟', ';', '։', '။')
+        private val STRAY_START_MARKS = setOf('.', ',', '。', '，', '、')
         private val CJK_SPLIT_MARKS = setOf('。', '！', '？', '．')
         // Words that end in a full stop without ending the sentence
         private val ABBREVIATIONS = setOf(
@@ -154,11 +155,13 @@ class SentenceAssembler(
         )
 
         /**
-         * Splits [text] after each sentence end (. ! ? 。 ！ ？), so every sentence can be its
+         * Splits [piece] after each sentence end (. ! ? 。 ！ ？), so every sentence can be its
          * own subtitle. The last part may be unfinished. Not split: "...", "Mr. Smith", "J. K.",
          * "3.5", "e.g. this", or a full stop followed by a lowercase word.
          */
-        fun splitSentences(text: String): List<String> {
+        fun splitSentences(piece: String): List<String> {
+            // ". Then he left": the mark belongs to nothing (Parakeet writes this after a breath)
+            val text = piece.trimStart { it.isWhitespace() || it in STRAY_START_MARKS }
             val parts = mutableListOf<String>()
             var start = 0
             var i = 0
@@ -213,6 +216,24 @@ class SentenceAssembler(
                 return JAPANESE_ENDINGS.any { core.endsWith(it) }
             }
             return false
+        }
+
+        // Words and halves of verbs (しま|った) that can't end a Japanese, Korean or Chinese sentence. Particles that can (って, から,
+        // けど, 的) are left out.
+        private val NEVER_LAST = listOf(
+            "に", "を", "は", "が", "と", "へ", "てしま", "でしま", "まし", "でし", "なかっ",
+            "은", "는", "을", "를", "의", "에", "에서", "에게", "와", "과", "으로", "하고", "이고", "하며", "면서",
+            "称", "和", "把", "被", "与", "及", "让", "从", "但", "而", "或", "因为", "所以", "如果", "并且"
+        )
+
+        /**
+         * True if [text] ends in a full stop after a word that can't end a sentence ("...後に。").
+         * SenseVoice closes every piece it hears with a full stop, also in mid-sentence.
+         */
+        fun hasFalseFullStop(text: String): Boolean {
+            val core = text.trim()
+            if (!core.endsWith('。') && !core.endsWith('.')) return false
+            return NEVER_LAST.any { core.dropLast(1).endsWith(it) }
         }
 
         fun looksUnfinished(text: String): Boolean {

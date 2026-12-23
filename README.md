@@ -95,13 +95,13 @@ All models come from the official [Sherpa-ONNX model release](https://github.com
 | Moonshine | English, Spanish, Arabic, Vietnamese, Ukrainian, Korean (one model each) | 47–114 MB | Small and fast |
 | Parakeet v3 | 24 European languages | 465 MB | NVIDIA, punctuation and capitals |
 | GigaAM v3 | Russian | 162 MB | |
-| Omnilingual | 54 languages, from Hindi, Tamil and Telugu to Persian, Hebrew and Swahili | 279 MB | Meta; no punctuation, numbers as words |
+| Omnilingual | 53 languages, from Hindi, Tamil and Telugu to Persian, Hebrew and Swahili | 279 MB | Meta; no punctuation, numbers as words |
 | Whisper Base | 12 languages | 198 MB | Punctuation |
-| Whisper Small | 22 languages | 610 MB | More accurate than Base, but too slow for live speech on many phones |
+| Whisper Small | 17 languages | 610 MB | More accurate than Base, but too slow for live speech on many phones |
 
 ### Languages
 
-A model's own language list says what it was trained on, not what it gets right. So each model was tried on 15 real recordings per language, cut into short pieces the way the app does, and only languages with at most about a quarter of the letters wrong are offered. (Whisper Small is the exception: it was judged by the figures OpenAI published.)
+A model's own language list says what it was trained on, not what it gets right. So each model was tried on 15 real recordings per language, cut into short pieces the way the app does, and only languages with at most about a quarter of the letters wrong are offered.
 
 - **Spoken:** 56 languages. The most accurate are the ones with a model of their own above and the large European ones. Small languages that only Omnilingual hears come out rougher.
 - **Subtitles:** all 59 languages Google ML Kit can translate.
@@ -109,7 +109,7 @@ A model's own language list says what it was trained on, not what it gets right.
 
 About-1-second models also download the Silero speech detector (under 1 MB).
 
-**Your own Vosk model.** Any [Vosk model](https://alphacephei.com/vosk/models) can be imported from a ZIP on the phone: **Models → Vosk models → Import Vosk ZIP model**. Download the ZIP in a browser first; the import itself stays on the phone. This covers languages the list above doesn't, such as Persian. Pick a small model; the big ones are built for servers and need gigabytes of memory. A Vosk model only hears its own language, and it ignores the latency setting. The Vosk engine adds about 11 MB to the app. If an imported model crashes the app while loading, LiveSub switches it off on the next start and keeps its files, so you can delete it or try it again. Vosk models carry their own licenses (most are Apache-2.0), listed on the Vosk page.
+**Your own Vosk model.** Any [Vosk model](https://alphacephei.com/vosk/models) can be imported from a ZIP on the phone: **Models → Vosk models → Import Vosk ZIP model**. Download the ZIP in a browser first; the import itself stays on the phone. This covers languages the list above doesn't, and is another choice for the ones it does. Pick a small model; the big ones are built for servers and need gigabytes of memory. A Vosk model only hears its own language (LiveSub reads it from the file name and selects it), and it ignores the latency setting. The Vosk engine adds about 11 MB to the app. If an imported model crashes the app while loading, LiveSub switches it off on the next start and keeps its files, so you can delete it or try it again. Vosk models carry their own licenses (most are Apache-2.0), listed on the Vosk page.
 
 | License | Models |
 |---|---|
@@ -160,7 +160,10 @@ Create `local.properties` with `sdk.dir=<path to your Android SDK>`. Debug build
 ```bash
 ./gradlew assembleDebug              # app/build/outputs/apk/debug/app-debug.apk
 ./gradlew :app:testDebugUnitTest     # unit tests
+./gradlew :app:connectedDebugAndroidTest   # UI tests: emulator only, see below
 ```
+
+Run the UI tests on an emulator with no phone connected. Gradle uninstalls the app when they finish, and with it all models and history; the tests themselves skip real phones.
 
 `./gradlew assembleRelease` makes a smaller, faster build. It reads `KEYSTORE_PATH`, `STORE_PASSWORD` and `KEY_PASSWORD` from environment variables; without them it is signed like the debug build.
 

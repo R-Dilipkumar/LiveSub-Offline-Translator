@@ -167,7 +167,9 @@ fun MainScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            ErrorBanner(error = error, onDismiss = { viewModel.dismissError() }, onOpenAppSettings = onOpenAppSettings)
+            // The Models tab shows a failed download at its model
+            val bannerError = error?.takeUnless { it.kind == ErrorKind.DOWNLOAD && selectedTab == TAB_MODELS }
+            ErrorBanner(error = bannerError, onDismiss = { viewModel.dismissError() }, onOpenAppSettings = onOpenAppSettings)
 
             when (selectedTab) {
                 TAB_TRANSLATE -> TranslateTab(
@@ -251,6 +253,7 @@ private fun TranslateTab(
     onRequestOverlayPermission: () -> Unit,
     onOpenModels: () -> Unit
 ) {
+    val isCapturing by viewModel.isCapturing.collectAsStateWithLifecycle()
     BoxWithConstraints(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         val feed: @Composable (Modifier) -> Unit = { LiveFeed(viewModel, history, it) }
         val controls: @Composable () -> Unit = { Controls(viewModel, onRequestCapturePermission, onRequestOverlayPermission, onOpenModels) }
@@ -265,6 +268,14 @@ private fun TranslateTab(
                     feed(Modifier.weight(1f))
                     controls()
                 }
+            }
+            // Small screen while listening: the subtitles get the room of the choices that are
+            // fixed until Stop anyway
+            isCapturing && maxHeight > TINY_HEIGHT && (maxHeight < COMPACT_HEIGHT || LocalDensity.current.fontScale > LARGE_TEXT) -> Column {
+                Choices(viewModel, onOpenModels, onlyLanguages = true)
+                Spacer(modifier = Modifier.height(10.dp))
+                feed(Modifier.weight(1f))
+                controls()
             }
             // Split screen or very large text: everything scrolls, Start stays in reach
             maxHeight < COMPACT_HEIGHT || LocalDensity.current.fontScale > LARGE_TEXT -> Column {
@@ -286,12 +297,13 @@ private fun TranslateTab(
 }
 
 private val COMPACT_HEIGHT = 480.dp
+private val TINY_HEIGHT = 280.dp
 private val WIDE_WIDTH = 520.dp
 private const val LARGE_TEXT = 1.4f
 
 /** Languages, speech model and audio source, with a notice for whatever needs attention. */
 @Composable
-private fun Choices(viewModel: AudioTranslatorViewModel, onOpenModels: () -> Unit) {
+private fun Choices(viewModel: AudioTranslatorViewModel, onOpenModels: () -> Unit, onlyLanguages: Boolean = false) {
     val isCapturing by viewModel.isCapturing.collectAsStateWithLifecycle()
     val source by viewModel.sourceLanguage.collectAsStateWithLifecycle()
     val target by viewModel.targetLanguage.collectAsStateWithLifecycle()
@@ -307,7 +319,11 @@ private fun Choices(viewModel: AudioTranslatorViewModel, onOpenModels: () -> Uni
     val isTooSlow by viewModel.isSpeechModelTooSlow.collectAsStateWithLifecycle()
     val languageWaits by viewModel.languageWaitsForStart.collectAsStateWithLifecycle()
 
-    setupStep?.let { SetupNotice(it, source.isAutoDetect) }
+    val packErrors by viewModel.packErrors.collectAsStateWithLifecycle()
+    setupStep?.let { step ->
+        val packError = (step as? SetupStep.GetPacks)?.languages?.firstNotNullOfOrNull { packErrors[it.code] }
+        SetupNotice(step, source.isAutoDetect, packError)
+    }
     if (isCapturing && isTooSlow) {
         val hasOtherModel = source.isAutoDetect || viewModel.modelManager.availableModels.any { it.id != model.id && !it.isRetired && it.understands(source.code) }
         SlowModelNotice(modelName, if (hasOtherModel) null else source.displayName, onOpenModels)
@@ -320,23 +336,31 @@ private fun Choices(viewModel: AudioTranslatorViewModel, onOpenModels: () -> Uni
         subtitleLanguages = viewModel.subtitleLanguages,
         detectedCode = detectedCode.takeIf { isCapturing },
         spokenNote = { language ->
-            if (voskId != null || language.isAutoDetect || model.understands(language.code)) null
+            val ownLanguage = if (voskId != null) voskLanguageOf(modelName) else null
+            val isHeard = if (voskId != null) ownLanguage == null || ownLanguage.code == language.code else model.understands(language.code)
+            if (language.isAutoDetect || isHeard) null
             else suggestModelFor(language.code, viewModel.modelManager.availableModels, installed, latency)?.let { if (it.id in installed) "Uses ${it.name}" else "Needs ${it.name}" }
         },
         onSourceSelected = { viewModel.setSourceLanguage(it) },
         onTargetSelected = { viewModel.setTargetLanguage(it) },
         onSwap = { viewModel.swapLanguages() }
     )
+    if (onlyLanguages) return
     Spacer(modifier = Modifier.height(8.dp))
     SpeechModelLine(
         modelName = modelName,
         latency = if (voskId != null) "Vosk" else latencyLabel(latency),
         isInstalled = voskId != null || model.id in installed,
-        help = if (voskId != null) "Your own model. It hears only the language it was made for." else languageHelp(source, model, languageWaits),
+        help = if (voskId != null) voskHelp(modelName) else languageHelp(source, model, languageWaits),
         onChange = onOpenModels
     )
     Spacer(modifier = Modifier.height(10.dp))
     AudioSourceSelector(isMicMode = isMicMode, enabled = !isCapturing, onSelect = { viewModel.chooseMicrophone(it) })
+}
+
+private fun voskHelp(modelName: String): String {
+    val language = voskLanguageOf(modelName) ?: return "Your own model. It hears only the language it was made for."
+    return "Your own model. It hears only ${language.displayName}."
 }
 
 @Composable
@@ -360,6 +384,8 @@ private fun LiveFeed(viewModel: AudioTranslatorViewModel, history: List<Transcri
         modifier = modifier
     )
 }
+
+private const val PAST_THE_END = 100_000
 
 private enum class FeedStatus { OFF, PREPARING, LISTENING, PHONE_SILENT, MIC_SILENT }
 
@@ -505,14 +531,14 @@ private fun SpeechModelLine(
 
 /** Says what is missing; the big button below fixes it. */
 @Composable
-private fun SetupNotice(step: SetupStep, isAutoDetect: Boolean) {
+private fun SetupNotice(step: SetupStep, isAutoDetect: Boolean, packError: String?) {
     val (title, text) = when (step) {
         is SetupStep.GetModel -> if (step.isRightChoice) {
             "${step.model.name} isn't downloaded yet" to "It turns speech into text on your phone."
         } else {
             "Download a speech model first" to "It turns speech into text on your phone. Pick one for the language you'll listen to."
         }
-        is SetupStep.ChangeModel -> "${step.current} can't understand ${step.language.displayName}" to
+        is SetupStep.ChangeModel -> "${step.current} doesn't work for ${step.language.displayName}" to
             if (step.isInstalled) "${step.fix.name} does, and it's already on your phone." else "${step.fix.name} does."
         is SetupStep.GetPacks -> {
             val names = step.languages.joinToString(" and ") { it.displayName }
@@ -521,7 +547,7 @@ private fun SetupNotice(step: SetupStep, isAutoDetect: Boolean) {
                 if (isAutoDetect) " You also need the pack of the language you'll listen to." else ""
         }
     }
-    Notice(title, text, Icons.Default.Download, isProblem = false, tag = "setup_notice")
+    Notice(title, packError ?: text, if (packError != null) Icons.Default.ErrorOutline else Icons.Default.Download, isProblem = packError != null, tag = "setup_notice")
 }
 
 private const val PACK_MB = 30
@@ -572,6 +598,12 @@ private fun Notice(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AudioSourceSelector(isMicMode: Boolean, enabled: Boolean, onSelect: (isMic: Boolean) -> Unit) {
+    // While listening the choice is fixed: the source in use stays clear, the other one is faint
+    val colors = SegmentedButtonDefaults.colors(
+        disabledActiveContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+        disabledActiveContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        disabledInactiveContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+    )
     Column {
         SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
             SegmentedButton(
@@ -579,6 +611,7 @@ private fun AudioSourceSelector(isMicMode: Boolean, enabled: Boolean, onSelect: 
                 onClick = { onSelect(false) },
                 enabled = enabled,
                 shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
+                colors = colors,
                 icon = { SourceIcon(Icons.AutoMirrored.Filled.VolumeUp, isChosen = !isMicMode) },
                 label = { Text("Phone audio") },
                 modifier = Modifier.testTag("chip_internal_audio")
@@ -588,6 +621,7 @@ private fun AudioSourceSelector(isMicMode: Boolean, enabled: Boolean, onSelect: 
                 onClick = { onSelect(true) },
                 enabled = enabled,
                 shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
+                colors = colors,
                 icon = { SourceIcon(Icons.Default.Mic, isChosen = isMicMode) },
                 label = { Text("Microphone") },
                 modifier = Modifier.testTag("chip_microphone")
@@ -624,9 +658,10 @@ private fun LiveFeedCard(
     val showLiveCard = status != FeedStatus.OFF && SpeechValidator.isGenuineSpeech(partialSpeech)
 
     // Keep the newest line in view. By its id: the size stops changing at 100 lines.
-    LaunchedEffect(feed.lastOrNull()?.id, partialSpeech, translatedSpeech, showLiveCard) {
+    LaunchedEffect(feed.lastOrNull()?.id, partialSpeech, translatedSpeech, showLiveCard, status) {
         val lastIndex = feed.size - 1 + (if (showLiveCard) 1 else 0)
-        if (lastIndex >= 0) listState.animateScrollToItem(lastIndex)
+        // To the end of the last line, not its start: a long one can be taller than the feed
+        if (lastIndex >= 0) listState.animateScrollToItem(lastIndex, scrollOffset = PAST_THE_END)
     }
 
     Surface(

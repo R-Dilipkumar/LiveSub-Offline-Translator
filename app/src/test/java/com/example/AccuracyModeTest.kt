@@ -269,7 +269,7 @@ class AccuracyModeTest {
         val auto = SupportedLanguage("auto", "Auto-Detect", isAutoDetect = true)
 
         // A Japanese-only model can't hear English
-        assertTrue(languageHelp(english, manager.model("moonshine_ja")).contains("can't understand English"))
+        assertTrue(languageHelp(english, manager.model("moonshine_ja")).contains("doesn't work for English"))
         assertEquals("Made for Japanese.", languageHelp(japanese, manager.model("moonshine_ja")))
         // SenseVoice is locked to the chosen language
         val senseVoice = manager.model(ModelManager.DEFAULT_ACCURATE_MODEL_ID)

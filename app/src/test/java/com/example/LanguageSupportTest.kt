@@ -13,6 +13,7 @@ import com.example.ui.nextSetupStep
 import com.example.ui.speakableCodes
 import com.example.ui.suggestModelFor
 import com.example.ui.understands
+import com.example.ui.voskLanguageOf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -68,6 +69,16 @@ class LanguageSupportTest {
     }
 
     @Test
+    fun anImportedVoskModelTellsItsLanguage() {
+        for ((name, code) in listOf(
+            "vosk-model-small-nl-0.22" to "nl", "vosk-model-small-en-us-0.15" to "en", "vosk-model-cn-0.22" to "zh",
+            "vosk-model-small-uk-v3-nano" to "uk", "vosk-model-small-vn-0.4" to "vi", "vosk-model-fa-0.5" to "fa"
+        )) assertEquals(name, code, voskLanguageOf(name)?.code)
+        // Kazakh can't be translated; the other names say nothing
+        for (name in listOf("vosk-model-small-kz-0.15", "my-model", "vosk-model-spk-0.4")) assertNull(name, voskLanguageOf(name))
+    }
+
+    @Test
     fun anInstalledModelIsSuggestedBeforeADownload() {
         assertEquals("whisper_base", suggestModelFor("tr", models, setOf("whisper_base"), RecognitionMode.SPEED)?.id)
     }
@@ -81,8 +92,8 @@ class LanguageSupportTest {
 
     @Test
     fun startIsOnlyOfferedWhenItCanWork() {
-        fun step(source: SupportedLanguage, modelId: String, installed: Set<String>, vosk: Boolean = false, missing: List<SupportedLanguage> = emptyList()) =
-            nextSetupStep(source, model(modelId), models, installed, vosk, missing)
+        fun step(source: SupportedLanguage, modelId: String, installed: Set<String>, ownModel: String? = null, missing: List<SupportedLanguage> = emptyList()) =
+            nextSetupStep(source, model(modelId), models, installed, ownModel, missing)
 
         // Nothing installed yet
         assertEquals(SetupStep.GetModel(model("sensevoice"), isRightChoice = false), step(auto, "sensevoice", emptySet()))
@@ -97,8 +108,12 @@ class LanguageSupportTest {
         assertEquals(SetupStep.GetPacks(tamil), step(language("ta"), "omnilingual", setOf("omnilingual"), missing = tamil))
         assertNull(step(language("ta"), "omnilingual", setOf("omnilingual")))
         assertNull(step(auto, "sensevoice", setOf("sensevoice")))
-        // An imported model may be for any language, Urdu included
-        assertNull(step(language("ur"), "sensevoice", emptySet(), vosk = true))
+        // An imported model may be for any language, unless its name says which
+        assertNull(step(language("ur"), "sensevoice", emptySet(), ownModel = "my-model"))
+        assertNull(step(language("nl"), "sensevoice", emptySet(), ownModel = "vosk-model-small-nl-0.22"))
+        val leaveOwn = step(language("ja"), "sensevoice", setOf("sensevoice"), ownModel = "vosk-model-small-nl-0.22") as SetupStep.ChangeModel
+        assertEquals("sensevoice", leaveOwn.fix.id)
+        assertTrue(leaveOwn.isInstalled)
     }
 
     @Test

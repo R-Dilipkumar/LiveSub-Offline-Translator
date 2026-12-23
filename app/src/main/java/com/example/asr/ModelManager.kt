@@ -360,7 +360,7 @@ class ModelManager(private val context: Context) {
             name = "Omnilingual",
             languageCode = "multi",
             spokenCodes = listOf(
-                "hi", "ta", "te", "bn", "mr", "gu", "kn", "ar", "fa", "he", "tr", "id", "ms", "tl", "vi", "th", "sw",
+                "hi", "ta", "te", "bn", "mr", "gu", "kn", "ar", "fa", "he", "tr", "id", "ms", "tl", "vi", "sw",
                 "ka", "sq", "mk", "bg", "hr", "be", "ca", "gl", "no", "is", "af", "cy", "eo", "ko", "en", "es",
                 "fr", "de", "it", "pt", "nl", "pl", "ro", "ru", "uk", "cs", "sk", "sl", "da", "sv", "fi", "et",
                 "lv", "lt", "el", "hu", "mt"
@@ -402,10 +402,8 @@ class ModelManager(private val context: Context) {
             id = "whisper_small",
             name = "Whisper Small",
             languageCode = "multi",
-            // Too slow to test like the others: languages with at most 25% word errors in OpenAI's paper
             spokenCodes = listOf(
-                "en", "es", "it", "pt", "de", "ru", "ja", "pl", "fr", "tr", "ca", "id", "nl", "ms", "uk",
-                "ko", "sv", "zh", "vi", "th", "fi", "no"
+                "en", "es", "ru", "pt", "de", "it", "fi", "tr", "fr", "nl", "no", "id", "sv", "ca", "ms", "uk", "pl"
             ),
             description = "OpenAI Whisper Small. More accurate than Base, but about three times slower: on many phones it can't keep up with live speech, so subtitles lag. Try Base first. 2022.",
             downloadUrl = "$RELEASE_URL/sherpa-onnx-whisper-small.tar.bz2",
@@ -1204,7 +1202,7 @@ class ModelManager(private val context: Context) {
 
     private fun fail(model: AsrModelConfig, title: String, message: String) {
         _downloadState.value = ModelDownloadState.Error(message)
-        AppErrors.report(context, ErrorKind.DOWNLOAD, title, "${model.name}: $message")
+        AppErrors.report(context, ErrorKind.DOWNLOAD, title, if (message.startsWith(model.name)) message else "${model.name}: $message")
     }
 
     /** The rest of the archive, plus the unpacked files kept from it, plus some room to breathe. */

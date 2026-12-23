@@ -404,7 +404,7 @@ class OfflinePhraseRecognizer private constructor(
             val raw = if (lead.isEmpty()) result.text else SpeechContext.textAfter(result.tokens, result.timestamps, lead.size / SAMPLE_RATE.toFloat())
             val durationSec = samples.size / SAMPLE_RATE.toFloat()
             // Byte markers from the safe token list (Moonshine, Whisper) back into characters
-            val decoded = tidyJapanese(JniSafeTokens.decodeText(raw).trim())
+            val decoded = tidyJapanese(JniSafeTokens.decodeText(raw).replace(WORD_MARKS, " ").trim())
             val text = when (family) {
                 OfflineFamily.WHISPER -> removeSoundLabels(decoded)
                 OfflineFamily.OMNILINGUAL -> decoded.replace(UNKNOWN_TOKEN, "").trim()
@@ -494,6 +494,9 @@ class OfflinePhraseRecognizer private constructor(
         /** Whisper's sound labels removed, leaving only what was said. */
         fun removeSoundLabels(text: String): String =
             text.replace(SOUND_LABEL, " ").replace(EXTRA_SPACES, " ").trim()
+
+        // Some Moonshine models leave their word-start marks in the text
+        private val WORD_MARKS = Regex("[▁\\s]+")
 
         /**
          * Removes the spaces some models (X-ASR, Moonshine) write between all Chinese or Japanese
