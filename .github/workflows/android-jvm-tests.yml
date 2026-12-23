@@ -1,0 +1,85 @@
+name: Android JVM tests
+
+'on':
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-jvm-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit-tests:
+    name: JUnit and Robolectric
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Java 21
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Check Android SDK
+        shell: bash
+        run: |
+          sdk="${ANDROID_HOME:?Android SDK is missing}"
+          if [[ ! -f "$sdk/platforms/android-36.1/android.jar" || ! -x "$sdk/build-tools/36.0.0/aapt2" ]]; then
+            sdkmanager --sdk_root="$sdk" 'platforms;android-36.1' 'build-tools;36.0.0'
+          fi
+
+      - name: Run JVM tests without an emulator
+        run: bash ./gradlew --no-daemon --console=plain :app:testDebugUnitTest
+
+      - name: Summarize test results
+        if: always()
+        shell: bash
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          from pathlib import Path
+          from xml.etree import ElementTree
+
+          reports = sorted(Path("app/build/test-results/testDebugUnitTest").glob("TEST-*.xml"))
+          print("## Android JVM tests\n")
+          if not reports:
+              print("No JUnit XML was produced. Check the Gradle step above for a build or setup failure.")
+              raise SystemExit(0)
+
+          totals = dict(tests=0, failures=0, errors=0, skipped=0)
+          for report in reports:
+              suite = ElementTree.parse(report).getroot()
+              for key in totals:
+                  totals[key] += int(suite.get(key, 0))
+
+          failed = totals["failures"] + totals["errors"]
+          passed = totals["tests"] - failed - totals["skipped"]
+          print("| Total | Passed | Failed | Skipped |")
+          print("| ---: | ---: | ---: | ---: |")
+          print(f"| {totals['tests']} | {passed} | {failed} | {totals['skipped']} |")
+          print("\nSee the `android-jvm-test-reports` artifact for the HTML and JUnit XML reports.")
+          PY
+
+      - name: Upload HTML and JUnit XML
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: android-jvm-test-reports
+          path: |
+            app/build/reports/tests/testDebugUnitTest/
+            app/build/test-results/testDebugUnitTest/TEST-*.xml
+          if-no-files-found: warn
+          retention-days: 14
