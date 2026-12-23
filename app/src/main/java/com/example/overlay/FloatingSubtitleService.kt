@@ -1,6 +1,7 @@
 package com.example.overlay
 
 import android.app.AppOpsManager
+import android.util.Log
 import android.app.Service
 import android.content.Context
 import android.content.Intent
@@ -28,11 +29,14 @@ import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import com.example.AppErrors
+import com.example.ErrorKind
 import com.example.asr.SpeechValidator
 import com.example.data.SettingsRepository
 import com.example.service.AudioCaptureService
 import com.example.translate.SubtitleOrderGate
 import com.example.ui.components.SubtitleOverlay
+import com.example.ui.theme.MyApplicationTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -45,6 +49,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /**
@@ -90,6 +96,7 @@ class FloatingSubtitleService : Service() {
     // preventing multiple settings collectors from accumulating on each showOverlay() call.
     private var settingsCollectJob: Job? = null
     private var modeCollectJob: Job? = null
+    private var openJob: Job? = null
 
     // Only results for the same or a newer utterance are shown, and a partial never
     // replaces the final of the same utterance (late partial translations are ignored).
@@ -101,6 +108,7 @@ class FloatingSubtitleService : Service() {
     val floatingPartialText: StateFlow<String> = _floatingPartialText.asStateFlow()
 
     companion object {
+        private const val TAG = "FloatingSubtitleService"
         const val ACTION_START_OVERLAY = "com.example.action.START_OVERLAY"
         const val ACTION_STOP_OVERLAY = "com.example.action.STOP_OVERLAY"
 
@@ -138,12 +146,20 @@ class FloatingSubtitleService : Service() {
         when (intent?.action) {
             ACTION_START_OVERLAY -> {
                 if (!hasOverlayPermission()) {
-                    stopSelf()
+                    AppErrors.show(ErrorKind.PERMISSION, "Allow \"Display over other apps\" so subtitles can float over videos and games.")
+                    stopSelf(startId)
                     return START_NOT_STICKY
                 }
-                showOverlay()
+                // The saved size and look first, so the window doesn't open with the defaults
+                openJob?.cancel()
+                openJob = serviceScope.launch {
+                    val saved = SettingsRepository(this@FloatingSubtitleService).settingsFlow.first()
+                    _currentSettings.value = _currentSettings.value.with(saved)
+                    showOverlay()
+                }
             }
             else -> {
+                openJob?.cancel()
                 removeOverlay()
                 stopSelf()
             }
@@ -243,7 +259,7 @@ class FloatingSubtitleService : Service() {
         composeView.setViewTreeSavedStateRegistryOwner(lifecycleOwner)
 
         val subtitleFlow = subtitleEvents.receiveAsFlow()
-        composeView.setContent {
+        composeView.setContent { MyApplicationTheme {
             val partialText by floatingPartialText.collectAsStateWithLifecycle()
             val settings by currentSettings.collectAsStateWithLifecycle()
             val isListening by AudioCaptureService.isServiceRunning.collectAsStateWithLifecycle()
@@ -275,7 +291,9 @@ class FloatingSubtitleService : Service() {
                                 alignmentCode = newSettings.alignment.code,
                                 themeName = newSettings.theme.name
                             )
-                        } catch (_: Exception) {}
+                        } catch (e: java.io.IOException) {
+                            Log.w(TAG, "Could not save the window's settings", e)
+                        }
                     }
                 },
                 onClose = {
@@ -295,7 +313,7 @@ class FloatingSubtitleService : Service() {
                     moveWindowBy(0, if (visible) -controlsHeightPx else controlsHeightPx)
                 }
             )
-        }
+        } }
 
         overlayRootView = composeView
         // More lines make the window taller, which could push it past the bottom of the screen:
@@ -309,7 +327,10 @@ class FloatingSubtitleService : Service() {
             _isOverlayActive.value = true
             startObservingTranscripts()
         } catch (e: Exception) {
-            e.printStackTrace()
+            // Some phones refuse the window although the permission is on
+            Log.e(TAG, "Could not open the subtitle window", e)
+            AppErrors.report(this, ErrorKind.PERMISSION, "Floating subtitles couldn't open", "This phone refused the floating window. Turn \"Display over other apps\" off and on again for LiveSub.")
+            overlayRootView = null
             stopSelf()
         }
     }
@@ -328,35 +349,21 @@ class FloatingSubtitleService : Service() {
 
         settingsCollectJob?.cancel()
         settingsCollectJob = serviceScope.launch {
-            try {
-                SettingsRepository(this@FloatingSubtitleService).settingsFlow.collect { appSettings ->
-                    _currentSettings.value = _currentSettings.value.copy(
-                        fontSizeSp = appSettings.fontSizeSp,
-                        opacity = appSettings.overlayOpacity,
-                        maxSubtitleLines = appSettings.maxDisplayLines,
-                        maxLines = appSettings.maxDisplayLines,
-                        showOriginal = appSettings.showOriginalSpeech,
-                        lingerTimeSeconds = appSettings.subtitleLingerTimeSeconds,
-                        isTextOutlineShadowEnabled = appSettings.isTextOutlineShadowEnabled,
-                        textShadowRadius = appSettings.textShadowRadius,
-                        style = SubtitleStyle.fromCode(appSettings.subtitleStyle),
-                        widthDp = appSettings.overlayWidthDp,
-                        rollUpHistory = appSettings.rollUpHistory,
-                        alignment = SubtitleAlignment.fromCode(appSettings.subtitleAlignment),
-                        theme = OverlayTheme.entries.firstOrNull { it.name == appSettings.overlayTheme } ?: OverlayTheme.CINEMA_DARK
-                    )
-                    // Apply a saved width (e.g. on first show), unless the user is resizing right now
-                    if (!isResizing && appSettings.overlayWidthDp > 0) {
-                        setWindowWidth(dpToPx(appSettings.overlayWidthDp))
-                    }
-                }
-            } catch (_: Exception) {}
+            SettingsRepository(this@FloatingSubtitleService).settingsFlow.collect { saved ->
+                _currentSettings.value = _currentSettings.value.with(saved)
+                // Apply a saved width (e.g. on first show), unless the user is resizing right now
+                if (!isResizing && saved.overlayWidthDp > 0) setWindowWidth(dpToPx(saved.overlayWidthDp))
+            }
         }
 
         modeCollectJob?.cancel()
         modeCollectJob = serviceScope.launch {
-            AudioCaptureService.getModelManager(this@FloatingSubtitleService).mode.collect { mode ->
-                _currentSettings.value = _currentSettings.value.copy(isAccuracyMode = mode == com.example.asr.RecognitionMode.ACCURACY)
+            // An imported Vosk model writes word by word, whatever latency is set
+            combine(
+                AudioCaptureService.getModelManager(this@FloatingSubtitleService).mode,
+                AudioCaptureService.getVoskModelStore(this@FloatingSubtitleService).selectedId
+            ) { mode, voskId -> voskId == null && mode == com.example.asr.RecognitionMode.ACCURACY }.collect { isWholePhrase ->
+                _currentSettings.value = _currentSettings.value.copy(isAccuracyMode = isWholePhrase)
             }
         }
 
@@ -499,11 +506,7 @@ class FloatingSubtitleService : Service() {
         val widthPx = layoutParams?.width ?: return
         val widthDp = (widthPx / resources.displayMetrics.density).toInt()
         _currentSettings.value = _currentSettings.value.copy(widthDp = widthDp)
-        serviceScope.launch {
-            try {
-                SettingsRepository(this@FloatingSubtitleService).updateOverlayWidth(widthDp)
-            } catch (_: Exception) {}
-        }
+        serviceScope.launch { SettingsRepository(this@FloatingSubtitleService).updateOverlayWidth(widthDp) }
     }
 
     private fun dpToPx(dp: Int): Int {

@@ -23,6 +23,8 @@ enum class TranslationStatus(val isTranslation: Boolean) {
     OFFLINE_FALLBACK(true),
     // The language pack for this pair is not downloaded.
     PACK_MISSING(false),
+    // Auto-detect is sure of the language, but ML Kit can't translate it (e.g. Malayalam).
+    UNSUPPORTED_LANGUAGE(false),
     // Auto-detect could not identify the spoken language yet.
     LANGUAGE_UNKNOWN(false),
     // ML Kit failed or timed out and no fallback was available.
@@ -171,9 +173,10 @@ class LanguageDetectionGate {
      * target language) can be chosen or remembered.
      *
      * A line that is confidently in an unusable language:
-     * - uses the remembered language if [text] is written in that language's script. The
+     * - uses the remembered language if both are written with Chinese characters. The
      *   recognizer often writes misheard Japanese with Chinese characters (ありがとう as 谢谢);
-     *   such lines are translated as Japanese instead of being skipped.
+     *   such lines are translated as Japanese instead of being skipped. Only there: French after
+     *   English shares its alphabet too, but is not misheard English.
      * - otherwise returns the unusable language for this line only, so it is reported as missing
      *   and not shown. Music and noise read as Chinese during English speech end up here.
      * The remembered language is never replaced by an unusable one.
@@ -190,7 +193,9 @@ class LanguageDetectionGate {
             val bestOverall = candidates.maxByOrNull { it.second }
             if (bestOverall != null && bestOverall.second >= confidenceThreshold && !isUsable(bestOverall.first)) {
                 val remembered = lastConfidentLanguage
-                if (remembered != null && isUsable(remembered) && WritingSystem.majorityOf(text) == WritingSystem.ofLanguage(remembered)) {
+                if (remembered != null && isUsable(remembered) &&
+                    WritingSystem.ofLanguage(remembered) == WritingSystem.CJK && WritingSystem.majorityOf(text) == WritingSystem.CJK
+                ) {
                     return remembered
                 }
                 return bestOverall.first

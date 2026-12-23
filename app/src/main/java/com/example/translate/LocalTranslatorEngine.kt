@@ -1,8 +1,11 @@
 package com.example.translate
 
 import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.util.Log
-import com.example.service.NotificationHelper
+import com.example.AppErrors
+import com.example.logSpeech
 import com.example.text.WritingSystem
 import com.google.mlkit.common.model.DownloadConditions
 import com.google.mlkit.common.model.RemoteModelManager
@@ -96,6 +99,11 @@ class LocalTranslatorEngine(private val context: Context) {
     companion object {
         // A translation that takes longer than this is abandoned and the offline fallback is used.
         const val TRANSLATE_TIMEOUT_MS = 5_000L
+        // The first translation of a language pair also loads its model
+        private const val FIRST_TRANSLATE_TIMEOUT_MS = 20_000L
+        private const val PACK_MIN_FREE_BYTES = 80L * 1024 * 1024
+        // Marks a detected language that ML Kit can name but not translate
+        private const val UNSUPPORTED_PREFIX = "x-"
         const val LANGUAGE_ID_TIMEOUT_MS = 1_000L
         private const val PACK_DOWNLOAD_TIMEOUT_MS = 240_000L
         private const val LANGUAGE_PREFS = "translator_languages"
@@ -114,7 +122,7 @@ class LocalTranslatorEngine(private val context: Context) {
     val autoDetectLanguage = SupportedLanguage("auto", "Auto-Detect", "🌐", isAutoDetect = true)
 
     // Auto-Detect, then every language ML Kit can translate (Tamil, Telugu, Bengali, ...).
-    // Speech models understand fewer; the main screen says when the chosen one can't.
+    // Speech models understand fewer; the spoken-language list only offers those (see ModelHelp).
     val availableLanguages: List<SupportedLanguage> = listOf(autoDetectLanguage) + allTranslatableLanguages()
 
     // Language list excluding Auto-Detect for target language selection
@@ -134,9 +142,17 @@ class LocalTranslatorEngine(private val context: Context) {
     )
     val targetLanguage: StateFlow<SupportedLanguage> = _targetLanguage.asStateFlow()
 
-    // Lightweight state flag indicating if any required language model is currently missing on disk
-    private val _isModelMissing = MutableStateFlow(false)
-    val isModelMissing: StateFlow<Boolean> = _isModelMissing.asStateFlow()
+    // The language translated from right now. Follows sourceLanguage, except that a change during
+    // a capture waits for the next Start when the speech model is locked to the old language
+    // (it keeps writing that language until then).
+    @Volatile private var activeSource: SupportedLanguage = _sourceLanguage.value
+
+    // Languages the running speech model can hear; Auto-Detect looks for no others. Empty = any.
+    @Volatile private var heardLanguages: Set<String> = emptySet()
+
+    // Packs that must be downloaded before the chosen (or just heard) languages can be translated
+    private val _missingPacks = MutableStateFlow<Set<String>>(emptySet())
+    val missingPacks: StateFlow<Set<String>> = _missingPacks.asStateFlow()
 
     private val _lastDetectedLanguage = MutableStateFlow<String?>(null)
     val lastDetectedLanguage: StateFlow<String?> = _lastDetectedLanguage.asStateFlow()
@@ -145,9 +161,13 @@ class LocalTranslatorEngine(private val context: Context) {
     private val _downloadedLanguages = MutableStateFlow<Set<String>>(emptySet())
     val downloadedLanguages: StateFlow<Set<String>> = _downloadedLanguages.asStateFlow()
 
-    // Map of currently downloading language packs and their progress percentage
-    private val _downloadingPacks = MutableStateFlow<Map<String, Int>>(emptyMap())
-    val downloadingPacks: StateFlow<Map<String, Int>> = _downloadingPacks.asStateFlow()
+    // Packs being downloaded. ML Kit doesn't say how far along they are.
+    private val _downloadingPacks = MutableStateFlow<Set<String>>(emptySet())
+    val downloadingPacks: StateFlow<Set<String>> = _downloadingPacks.asStateFlow()
+
+    // Why the last download of a pack failed, by language code
+    private val _packErrors = MutableStateFlow<Map<String, String>>(emptyMap())
+    val packErrors: StateFlow<Map<String, String>> = _packErrors.asStateFlow()
 
     // Emits completed translation pairs in real-time
     private val _translationFlow = MutableSharedFlow<TranslationResult>(extraBufferCapacity = 64)
@@ -167,6 +187,7 @@ class LocalTranslatorEngine(private val context: Context) {
     private val translatorCache = object : LinkedHashMap<String, Translator>(4, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Translator>?): Boolean {
             if (size > maxCacheSize) {
+                eldest?.key?.let { loadedPairs.remove(it) }
                 try {
                     eldest?.value?.close()
                     Log.d(TAG, "Evicted translator for ${eldest?.key} from LRU cache to reclaim native RAM")
@@ -178,6 +199,9 @@ class LocalTranslatorEngine(private val context: Context) {
             return false
         }
     }
+
+    // Pairs that have translated at least once, so their model is in memory
+    private val loadedPairs = java.util.Collections.synchronizedSet(mutableSetOf<String>())
 
     // True once _downloadedLanguages has been read from ML Kit at least once.
     @Volatile private var downloadedLanguagesLoaded = false
@@ -203,7 +227,7 @@ class LocalTranslatorEngine(private val context: Context) {
         process = { request ->
             processTranslation(request).also { result ->
                 if (request.isFinal) {
-                    Log.d(TAG, "Final [${result.sourceLangCode}] \"${request.text}\" -> \"${result.translatedText}\" (${result.status})")
+                    logSpeech(TAG) { "Final [${result.sourceLangCode}] \"${request.text}\" -> \"${result.translatedText}\" (${result.status})" }
                 }
             }
         },
@@ -229,13 +253,23 @@ class LocalTranslatorEngine(private val context: Context) {
         }
     }
 
-    fun setSourceLanguage(language: SupportedLanguage) {
+    /** With [appliesNow] false, lines keep being translated from the old language until [beginCapture]. */
+    fun setSourceLanguage(language: SupportedLanguage, appliesNow: Boolean = true) {
         if (_sourceLanguage.value != language) {
             _sourceLanguage.value = language
+            if (appliesNow) activeSource = language
             languageDetectionGate.reset()
             saveLanguages()
             scope.launch { checkAndPrepareTranslator() }
         }
+    }
+
+    /** A capture starts with a speech model that hears [languages] (empty = not known). */
+    fun beginCapture(languages: Set<String>) {
+        activeSource = _sourceLanguage.value
+        heardLanguages = languages
+        languageDetectionGate.reset()
+        _lastDetectedLanguage.value = null
     }
 
     fun setTargetLanguage(language: SupportedLanguage) {
@@ -247,12 +281,13 @@ class LocalTranslatorEngine(private val context: Context) {
         }
     }
 
-    fun swapLanguages() {
+    fun swapLanguages(appliesNow: Boolean = true) {
         val src = _sourceLanguage.value
         val tgt = _targetLanguage.value
         if (!src.isAutoDetect) {
             _sourceLanguage.value = tgt
             _targetLanguage.value = src
+            if (appliesNow) activeSource = tgt
             languageDetectionGate.reset()
             saveLanguages()
             scope.launch { checkAndPrepareTranslator() }
@@ -286,135 +321,73 @@ class LocalTranslatorEngine(private val context: Context) {
     }
 
     /**
-     * Validates whether a specific language pack is downloaded on disk using RemoteModelManager.isModelDownloaded().
-     */
-    suspend fun isModelDownloadedOnDisk(langCode: String): Boolean = withContext(Dispatchers.IO) {
-        val mm = modelManager ?: return@withContext _downloadedLanguages.value.contains(langCode)
-        try {
-            val model = TranslateRemoteModel.Builder(langCode).build()
-            val isDownloaded = mm.isModelDownloaded(model).await()
-            if (isDownloaded && !_downloadedLanguages.value.contains(langCode)) {
-                _downloadedLanguages.value = _downloadedLanguages.value + langCode
-            }
-            isDownloaded
-        } catch (e: Exception) {
-            Log.w(TAG, "isModelDownloaded check failed for $langCode: ${e.message}")
-            _downloadedLanguages.value.contains(langCode)
-        }
-    }
-
-    /**
-     * Checks whether the packs for the chosen languages are downloaded and updates [isModelMissing].
-     * The translator itself is created on first use (getOrCreateTranslator).
+     * Packs still to download for the chosen languages, updating [missingPacks]. With
+     * Auto-Detect only the subtitle side is known until speech is heard.
      */
     suspend fun checkAndPrepareTranslator() = withContext(Dispatchers.IO) {
-        try {
-            val srcLang = _sourceLanguage.value
-            val tgtLang = _targetLanguage.value
+        refreshDownloadedLanguages()
+        // Not known (ML Kit didn't answer): better no warning than a wrong one
+        if (!downloadedLanguagesLoaded) return@withContext
+        val source = _sourceLanguage.value
+        val target = _targetLanguage.value.code
+        val required = if (source.isAutoDetect) setOf(target, TranslateLanguage.ENGLISH) else getRequiredLanguageCodes(source.code, target)
+        _missingPacks.value = required - _downloadedLanguages.value
+        if (_missingPacks.value.isEmpty() && !source.isAutoDetect && source.code != target) warmUpTranslator(source.code, target)
+    }
 
-            refreshDownloadedLanguages()
+    private fun hasInternet(): Boolean {
+        val connectivity = context.getSystemService(ConnectivityManager::class.java) ?: return true
+        val network = connectivity.activeNetwork ?: return false
+        return connectivity.getNetworkCapabilities(network)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
+    }
 
-            if (srcLang.isAutoDetect) {
-                val tgtDownloaded = isModelDownloadedOnDisk(tgtLang.code)
-                val needsPivot = tgtLang.code != TranslateLanguage.ENGLISH
-                val englishDownloaded = if (needsPivot) isModelDownloadedOnDisk(TranslateLanguage.ENGLISH) else true
-
-                _isModelMissing.value = !(tgtDownloaded && englishDownloaded)
-            } else if (srcLang.code == tgtLang.code) {
-                // Live captions in the spoken language: no pack is needed
-                _isModelMissing.value = false
-            } else {
-                val srcDownloaded = isModelDownloadedOnDisk(srcLang.code)
-                val tgtDownloaded = isModelDownloadedOnDisk(tgtLang.code)
-                val needsPivot = srcLang.code != TranslateLanguage.ENGLISH && tgtLang.code != TranslateLanguage.ENGLISH
-                val englishDownloaded = if (needsPivot) isModelDownloadedOnDisk(TranslateLanguage.ENGLISH) else true
-
-                _isModelMissing.value = !(srcDownloaded && tgtDownloaded && englishDownloaded)
-                if (!_isModelMissing.value) warmUpTranslator(srcLang.code, tgtLang.code)
-            }
-        } catch (e: Exception) {
-            val error = "Language model check error: ${e.localizedMessage}"
-            Log.e(TAG, error, e)
-            NotificationHelper.showErrorNotification(context, "Translation Engine Error", error)
+    /** Downloads a language pack. A failure is kept in [packErrors] for the pack's row. */
+    private suspend fun downloadPack(langCode: String) {
+        _packErrors.update { it - langCode }
+        val error = when {
+            modelManager == null -> "Translation isn't available on this phone."
+            // Asked first: without internet ML Kit just waits, for minutes
+            !hasInternet() -> "No internet connection. Connect and try again."
+            context.filesDir.usableSpace < PACK_MIN_FREE_BYTES -> "Not enough storage. A pack needs about 80 MB free while it installs."
+            else -> fetchPack(modelManager, langCode)
+        }
+        if (error == null) return
+        Log.e(TAG, "Download failed for $langCode: $error")
+        _packErrors.update { it + (langCode to error) }
+        if (!AppErrors.isAppVisible) {
+            com.example.service.NotificationHelper.showErrorNotification(
+                context, "${languageDisplayName(langCode)} pack not downloaded", error
+            )
         }
     }
 
-    /**
-     * Downloads an individual language pack upon explicit user action (e.g., from Model Management Screen).
-     */
-    suspend fun downloadSingleLanguagePack(langCode: String, maxRetries: Int = 2): Boolean = withContext(Dispatchers.IO) {
-        val mm = modelManager
-        if (mm == null) {
-            Log.w(TAG, "Cannot download language pack: RemoteModelManager is null. Offline fallback will be used.")
-            return@withContext false
-        }
-        // Always a new map through update { }: changing the map held by the StateFlow in place
-        // hides the change from collectors, and a stale copy would undo other downloads' progress
-        _downloadingPacks.update { it + (langCode to 20) }
-
-        val model = TranslateRemoteModel.Builder(langCode).build()
-        val conditions = DownloadConditions.Builder().build()
-
-        var lastException: Exception? = null
+    /** Returns why it failed, or null once the pack is installed. */
+    private suspend fun fetchPack(manager: RemoteModelManager, langCode: String): String? {
+        val download = manager.download(TranslateRemoteModel.Builder(langCode).build(), DownloadConditions.Builder().build())
         try {
-            for (attempt in 0 until maxRetries) {
-                try {
-                    _downloadingPacks.update { it + (langCode to (20 + attempt * 15)) }
-
-                    val download = mm.download(model, conditions)
-                    val finished = withTimeoutOrNull(PACK_DOWNLOAD_TIMEOUT_MS) {
-                        download.await()
-                        true
-                    } ?: false
-                    if (!finished) {
-                        lastException = java.io.IOException("No progress after ${PACK_DOWNLOAD_TIMEOUT_MS / 60_000} minutes")
-                        Log.w(TAG, "Download of $langCode timed out")
-                        download.addOnSuccessListener {
-                            Log.i(TAG, "The $langCode pack finished downloading after the time limit")
-                            scope.launch {
-                                refreshDownloadedLanguages()
-                                checkAndPrepareTranslator()
-                            }
-                        }
-                        break
-                    }
-
-                    _downloadingPacks.update { it + (langCode to 100) }
-                    delay(300)
-                    _downloadingPacks.update { it - langCode }
-
-                    refreshDownloadedLanguages()
-                    checkAndPrepareTranslator()
-                    return@withContext true
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    lastException = e
-                    Log.w(TAG, "Download attempt ${attempt + 1}/$maxRetries for $langCode failed: ${e.message}")
-                    if (attempt < maxRetries - 1) {
-                        delay(1500L * (attempt + 1)) // exponential backoff: 1.5s, 3s, ...
-                    }
+            if (withTimeoutOrNull(PACK_DOWNLOAD_TIMEOUT_MS) { download.await() } == null && !download.isComplete) {
+                download.addOnSuccessListener {
+                    Log.i(TAG, "The $langCode pack finished downloading after the time limit")
+                    _packErrors.update { it - langCode }
+                    scope.launch { checkAndPrepareTranslator() }
                 }
+                return "It didn't finish in ${PACK_DOWNLOAD_TIMEOUT_MS / 60_000} minutes. Packs come from Google's servers, so the phone must be able to reach them. Try again."
             }
-        } finally {
-            _downloadingPacks.update { it - langCode }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            return if (hasInternet()) "Google's server didn't send it (${e.localizedMessage}). Try again." else "The internet connection was lost. Connect and try again."
         }
-
-        Log.e(TAG, "Download failed for $langCode", lastException)
-        NotificationHelper.showErrorNotification(
-            context,
-            "Language pack not downloaded",
-            "The ${languageDisplayName(langCode)} pack didn't download (${lastException?.localizedMessage}). " +
-                "Packs come from Google's servers, so the phone must be able to reach them. Tap Download to try again."
-        )
-        false
+        checkAndPrepareTranslator()
+        return null
     }
 
     private fun warmUpTranslator(srcCode: String, tgtCode: String) {
         scope.launch {
             try {
                 val startedMs = android.os.SystemClock.elapsedRealtime()
-                getOrCreateTranslator(srcCode, tgtCode)?.translate("Hello")?.await()
+                getOrCreateTranslator(srcCode, tgtCode)?.translate("Hello")?.await() ?: return@launch
+                loadedPairs.add("${srcCode}_$tgtCode")
                 Log.d(TAG, "Translator ${srcCode}_$tgtCode ready in ${android.os.SystemClock.elapsedRealtime() - startedMs} ms")
             } catch (e: Exception) {
                 Log.w(TAG, "Could not prepare the ${srcCode}_$tgtCode translator: ${e.message}")
@@ -423,7 +396,16 @@ class LocalTranslatorEngine(private val context: Context) {
     }
 
     fun startLanguagePackDownload(langCode: String) {
-        scope.launch { downloadSingleLanguagePack(langCode) }
+        // One at a time per pack, also for quick double taps
+        if (langCode in _downloadingPacks.value) return
+        _downloadingPacks.update { it + langCode }
+        scope.launch {
+            try {
+                downloadPack(langCode)
+            } finally {
+                _downloadingPacks.update { it - langCode }
+            }
+        }
     }
 
     /**
@@ -439,6 +421,7 @@ class LocalTranslatorEngine(private val context: Context) {
                 while (iterator.hasNext()) {
                     val entry = iterator.next()
                     if (entry.key.startsWith("${langCode}_") || entry.key.endsWith("_$langCode")) {
+                        loadedPairs.remove(entry.key)
                         try {
                             entry.value.close()
                         } catch (_: Exception) {}
@@ -446,7 +429,6 @@ class LocalTranslatorEngine(private val context: Context) {
                     }
                 }
             }
-            refreshDownloadedLanguages()
             checkAndPrepareTranslator()
             true
         } catch (e: Exception) {
@@ -460,20 +442,12 @@ class LocalTranslatorEngine(private val context: Context) {
      */
     private suspend fun getOrCreateTranslator(srcCode: String, tgtCode: String): Translator? = withContext(Dispatchers.IO) {
         val key = "${srcCode}_$tgtCode"
-        synchronized(cacheLock) {
-            translatorCache[key]?.let { return@withContext it }
-        }
-
         try {
-            val options = TranslatorOptions.Builder()
-                .setSourceLanguage(srcCode)
-                .setTargetLanguage(tgtCode)
-                .build()
-            val translator = Translation.getClient(options)
             synchronized(cacheLock) {
-                translatorCache[key] = translator
+                translatorCache[key] ?: Translation.getClient(
+                    TranslatorOptions.Builder().setSourceLanguage(srcCode).setTargetLanguage(tgtCode).build()
+                ).also { translatorCache[key] = it }
             }
-            translator
         } catch (e: Exception) {
             Log.e(TAG, "Failed to get translator for $key: ${e.message}")
             null
@@ -483,8 +457,7 @@ class LocalTranslatorEngine(private val context: Context) {
     /**
      * Queues a translation request. Requests are translated one at a time, in order; only the
      * newest partial is kept, and a partial is dropped once a final for its utterance is queued.
-     */
-    /**
+     *
      * [languageHint] is the language the speech model heard (Accuracy mode). With Auto-Detect it
      * is used instead of guessing from the text, which tells Japanese and Chinese apart reliably.
      */
@@ -499,7 +472,8 @@ class LocalTranslatorEngine(private val context: Context) {
      * that can be translated. Returns the best of those whose confidence reaches
      * [confidenceThreshold], else the last confidently detected one, else null. A line that is
      * confidently in a language without a pack returns that language (so it is reported as
-     * missing) without changing the remembered language.
+     * missing) without changing the remembered language. A language ML Kit can't translate at
+     * all comes back marked with [UNSUPPORTED_PREFIX].
      */
     private suspend fun detectSourceLanguage(text: String): String? {
         val candidates = try {
@@ -510,7 +484,10 @@ class LocalTranslatorEngine(private val context: Context) {
                 withTimeoutOrNull(LANGUAGE_ID_TIMEOUT_MS) {
                     identifier.identifyPossibleLanguages(text).await()
                 }.orEmpty().mapNotNull { identified ->
-                    val code = toTranslateLanguage(identified.languageTag) ?: return@mapNotNull null
+                    val tag = identified.languageTag
+                    if (tag == "und" || tag.contains("-Latn", ignoreCase = true)) return@mapNotNull null
+                    val code = toTranslateLanguage(tag) ?: (UNSUPPORTED_PREFIX + tag)
+                    if (heardLanguages.isNotEmpty() && code !in heardLanguages) return@mapNotNull null
                     code to identified.confidence
                 }
             }
@@ -530,15 +507,14 @@ class LocalTranslatorEngine(private val context: Context) {
         }
     }
 
-    // Maps an ML Kit Language ID tag to a translatable language code. Romanized variants
-    // (e.g. "ja-Latn") and "und" (undetermined) are not usable as a translation source.
-    private fun toTranslateLanguage(tag: String): String? {
-        if (tag == "und" || tag.contains("-Latn", ignoreCase = true)) return null
-        return TranslateLanguage.fromLanguageTag(tag.substringBefore('-'))
+    // Language ID calls Filipino "fil", the translator calls it "tl" (Tagalog)
+    private fun toTranslateLanguage(tag: String): String? = when (val code = tag.substringBefore('-')) {
+        "fil" -> TranslateLanguage.TAGALOG
+        else -> TranslateLanguage.fromLanguageTag(code)
     }
 
     private fun languageName(code: String): String =
-        availableLanguages.find { it.code == code }?.displayName ?: code
+        availableLanguages.find { it.code == code }?.displayName ?: languageDisplayName(code)
 
     /**
      * Checks the pack status from the cached set of downloaded languages. The cache is refreshed
@@ -552,7 +528,7 @@ class LocalTranslatorEngine(private val context: Context) {
 
     private suspend fun processTranslation(request: TranslationRequest): TranslationResult {
         val text = request.text
-        val srcLang = _sourceLanguage.value
+        val srcLang = activeSource
         val tgtCode = _targetLanguage.value.code
 
         fun result(translated: String, status: TranslationStatus, srcCode: String, detectedName: String?) =
@@ -578,7 +554,7 @@ class LocalTranslatorEngine(private val context: Context) {
                 val checked = WritingSystem.checkHeardLanguage(heardCode, text)
                     ?.let { TranslateLanguage.fromLanguageTag(it) }
                 if (checked != null) {
-                    if (checked != heardCode) Log.d(TAG, "Heard $heardCode, but the text is written in $checked: \"$text\"")
+                    if (checked != heardCode) logSpeech(TAG) { "Heard $heardCode, but the text is written in $checked: \"$text\"" }
                     checked.also {
                         if (it == _targetLanguage.value.code || it in _downloadedLanguages.value) languageDetectionGate.remember(it)
                     }
@@ -593,6 +569,10 @@ class LocalTranslatorEngine(private val context: Context) {
         if (detectedCode == null) {
             return result("Detecting language…", TranslationStatus.LANGUAGE_UNKNOWN, "auto", null)
         }
+        if (detectedCode.startsWith(UNSUPPORTED_PREFIX)) {
+            val name = languageDisplayName(detectedCode.removePrefix(UNSUPPORTED_PREFIX))
+            return result("$name can't be translated", TranslationStatus.UNSUPPORTED_LANGUAGE, "auto", name)
+        }
         _lastDetectedLanguage.value = detectedCode
 
         val detectedName = languageName(detectedCode)
@@ -603,17 +583,17 @@ class LocalTranslatorEngine(private val context: Context) {
         }
 
         if (!hasRequiredPacks(detectedCode, tgtCode)) {
-            _isModelMissing.value = true
+            _missingPacks.value = getRequiredLanguageCodes(detectedCode, tgtCode) - _downloadedLanguages.value
             val message = "Language pack not downloaded ($detectedName → ${languageName(tgtCode)})"
             return result(message, TranslationStatus.PACK_MISSING, srcCodeForEmission, detectedName)
         }
 
-        _isModelMissing.value = false
         val key = "${detectedCode}_$tgtCode"
-        val translator = synchronized(cacheLock) { translatorCache[key] } ?: getOrCreateTranslator(detectedCode, tgtCode)
+        val translator = getOrCreateTranslator(detectedCode, tgtCode)
+        val timeoutMs = if (key in loadedPairs) TRANSLATE_TIMEOUT_MS else FIRST_TRANSLATE_TIMEOUT_MS
 
         val (translated, status) = translateWithFallback(
-            timeoutMs = TRANSLATE_TIMEOUT_MS,
+            timeoutMs = timeoutMs,
             translate = {
                 translator?.translate(text)?.await() ?: throw IllegalStateException("No translator for $key")
             },
@@ -621,8 +601,11 @@ class LocalTranslatorEngine(private val context: Context) {
                 fallbackOfflineTranslate(text, detectedCode, tgtCode).takeIf { it != text }
             }
         )
-        if (status != TranslationStatus.TRANSLATED) {
-            Log.w(TAG, "ML Kit translation failed or timed out (limit ${TRANSLATE_TIMEOUT_MS}ms, $key); status=$status")
+        if (status == TranslationStatus.TRANSLATED) {
+            loadedPairs.add(key)
+            _missingPacks.value = emptySet()
+        } else {
+            Log.w(TAG, "ML Kit translation failed or timed out (limit ${timeoutMs}ms, $key); status=$status")
         }
         return result(translated ?: "Translation unavailable", status, srcCodeForEmission, detectedName)
     }

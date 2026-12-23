@@ -2,10 +2,10 @@ package com.example.service
 
 import android.app.PendingIntent
 import android.content.Intent
-import android.graphics.drawable.Icon
 import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
+import com.example.R
 import com.example.overlay.FloatingSubtitleService
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -21,15 +21,9 @@ class LiveSubTileService : TileService() {
 
     override fun onStartListening() {
         super.onStartListening()
-        updateTileState()
         listeningJob?.cancel()
         listeningJob = serviceScope.launch {
-            AudioCaptureService.isServiceRunning.collect { isRunning ->
-                val tile = qsTile ?: return@collect
-                tile.state = if (isRunning) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-                tile.label = if (isRunning) "Subtitles: Active" else "Live Subtitles"
-                tile.updateTile()
-            }
+            AudioCaptureService.isServiceRunning.collect { showState(it) }
         }
     }
 
@@ -62,12 +56,7 @@ class LiveSubTileService : TileService() {
             }
             startService(stopOverlayIntent)
 
-            val tile = qsTile
-            if (tile != null) {
-                tile.state = Tile.STATE_INACTIVE
-                tile.label = "Live Subtitles"
-                tile.updateTile()
-            }
+            showState(isRunning = false)
         } else {
             // Android 14+ requires an Activity to request MediaProjection token.
             // Launch transparent trampoline Activity!
@@ -90,11 +79,11 @@ class LiveSubTileService : TileService() {
         }
     }
 
-    private fun updateTileState() {
+    private fun showState(isRunning: Boolean) {
         val tile = qsTile ?: return
-        val isRunning = AudioCaptureService.isServiceRunning.value
         tile.state = if (isRunning) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-        tile.label = if (isRunning) "Subtitles: Active" else "Live Subtitles"
+        tile.label = getString(R.string.tile_label)
+        tile.subtitle = getString(if (isRunning) R.string.tile_on else R.string.tile_off)
         tile.updateTile()
     }
 }

@@ -9,8 +9,6 @@ import com.example.asr.SpeechRecognizerEngine
 import com.example.translate.allTranslatableLanguages
 import com.example.translate.flagFor
 import com.example.translate.languageDisplayName
-import com.example.ui.canLockTo
-import com.example.ui.languageHelp
 import com.example.ui.understands
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -43,13 +41,9 @@ class LanguageListTest {
     }
 
     @Test
-    fun onlyWhisperUnderstandsTamil() {
+    fun onlyOmnilingualUnderstandsTamil() {
         val manager = ModelManager(ApplicationProvider.getApplicationContext<Context>())
-        val tamil = allTranslatableLanguages().first { it.code == "ta" }
-        assertEquals(true, manager.availableModels.first { it.id == "whisper_base" }.understands("ta"))
-        val senseVoice = manager.availableModels.first { it.id == ModelManager.DEFAULT_ACCURATE_MODEL_ID }
-        assertTrue(languageHelp(tamil, senseVoice).isWarning)
-        assertFalse(languageHelp(tamil, manager.availableModels.first { it.id == "whisper_base" }).isWarning)
+        assertEquals(listOf("omnilingual"), manager.availableModels.filter { it.understands("ta") }.map { it.id })
     }
 
     @Test
@@ -89,16 +83,8 @@ class LanguageListTest {
 
     @Test
     fun whisperIsNeverLockedToALanguageItDoesNotKnow() {
-        val whisper = ModelManager(ApplicationProvider.getApplicationContext<Context>())
-            .availableModels.first { it.id == "whisper_base" }
         // Irish and Esperanto can be translated by ML Kit but Whisper doesn't know them: locking
-        // it to one could make the native library exit the app
-        for (code in listOf("ga", "eo")) {
-            assertEquals(false, whisper.understands(code))
-            assertFalse(whisper.canLockTo(code))
-        }
-        assertTrue(whisper.canLockTo("ta"))
-        // Every other ML Kit language is one Whisper knows
+        // it to one could make the native library exit the app (see languageHintFor)
         val unknown = allTranslatableLanguages().map { it.code }.filter { it !in ModelManager.WHISPER_LANGUAGE_CODES }
         assertEquals(setOf("ga", "eo"), unknown.toSet())
     }

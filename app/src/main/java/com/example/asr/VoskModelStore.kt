@@ -11,9 +11,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 import java.io.File
-import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.IOException
+import java.io.InputStream
 import java.util.UUID
 import java.util.zip.ZipInputStream
 
@@ -53,20 +53,25 @@ class VoskModelStore(private val context: Context) {
         try {
             return load()
         } finally {
-            prefs.edit().remove(KEY_LOADING_ID).commit()
+            prefs.edit().remove(KEY_LOADING_ID).remove(KEY_STRUCK_ID).commit()
         }
     }
 
-    private fun switchOffModelThatCrashedOnLoad() {
+    internal fun switchOffModelThatCrashedOnLoad(lastExit: () -> LastExit = { ProcessExit.last(context) }) {
         val crashedId = prefs.getString(KEY_LOADING_ID, null) ?: return
         prefs.edit().remove(KEY_LOADING_ID).commit()
-        if (ProcessExit.lastExitWasNativeCrash(context) == false) {
-            Log.w("VoskModelStore", "The app stopped while loading Vosk model $crashedId, but not from a crash in native code; keeping it")
+        val exit = lastExit()
+        // Killed or unknown (Android 10) proves nothing the first time; twice in a row does
+        val isSecondTime = prefs.getString(KEY_STRUCK_ID, null) == crashedId
+        if (exit == LastExit.ORDINARY || (exit != LastExit.CRASHED && !isSecondTime)) {
+            Log.w("VoskModelStore", "The app stopped while loading Vosk model $crashedId ($exit); keeping it")
+            if (exit != LastExit.ORDINARY) prefs.edit().putString(KEY_STRUCK_ID, crashedId).commit()
             return
         }
+        prefs.edit().remove(KEY_STRUCK_ID).commit()
         Log.e("VoskModelStore", "Loading Vosk model $crashedId crashed the app last time; switching it off")
         if (_selectedId.value == crashedId) select(null)
-        _error.value = "The imported Vosk model crashed the app while loading, so it was switched off. Delete it here if you don't need it."
+        _error.value = "Loading the imported model made LiveSub close, so it was switched off. It may be too big for this phone."
     }
 
     fun refresh() {
@@ -90,15 +95,13 @@ class VoskModelStore(private val context: Context) {
         _importing.value = true
         _error.value = null
         val id = "vosk_" + UUID.randomUUID().toString()
-        val archive = File(context.cacheDir, id + ".zip")
         val staging = File(root, id + ".tmp")
         val destination = File(root, id)
         try {
-            context.contentResolver.openInputStream(uri)?.use { input ->
-                FileOutputStream(archive).use { output -> input.copyTo(output) }
-            } ?: throw IOException("Could not open the selected ZIP file.")
             staging.mkdirs()
-            extractZip(archive, staging)
+            // Unpacked straight from the chosen file: copying it first needed the space twice
+            context.contentResolver.openInputStream(uri)?.use { extractZip(it, staging) }
+                ?: throw IOException("The ZIP file could not be opened.")
             val children = staging.listFiles().orEmpty().filterNot { it.name == "__MACOSX" }
             val modelRoot = if (children.size == 1 && children[0].isDirectory) children[0] else staging
             if (!isVoskModel(modelRoot)) throw IOException("This ZIP is not a Vosk model (no final.mdl found).")
@@ -116,11 +119,14 @@ class VoskModelStore(private val context: Context) {
         } catch (t: Exception) {
             staging.deleteRecursively()
             destination.deleteRecursively()
-            _error.value = t.localizedMessage ?: "Could not import Vosk model."
+            _error.value = when {
+                t.isStorageFull() -> "Not enough storage to unpack this model. Free some space and import it again."
+                t is IOException -> t.localizedMessage ?: "The model could not be imported."
+                else -> "The model could not be imported (${t.localizedMessage ?: t.javaClass.simpleName})."
+            }
             Log.e("VoskModelStore", "Vosk ZIP import failed", t)
             false
         } finally {
-            archive.delete()
             staging.deleteRecursively()
             _importing.value = false
         }
@@ -136,10 +142,11 @@ class VoskModelStore(private val context: Context) {
     private fun isVoskModel(dir: File): Boolean =
         File(dir, "am/final.mdl").isFile || File(dir, "final.mdl").isFile
 
-    private fun extractZip(zip: File, target: File) {
+    internal fun extractZip(zip: InputStream, target: File) {
         val canonicalRoot = target.canonicalPath + File.separator
         val buffer = ByteArray(64 * 1024)
-        ZipInputStream(BufferedInputStream(FileInputStream(zip))).use { input ->
+        var written = 0L
+        ZipInputStream(BufferedInputStream(zip)).use { input ->
             var entry = input.nextEntry
             while (entry != null) {
                 val outputFile = File(target, entry.name)
@@ -152,6 +159,12 @@ class VoskModelStore(private val context: Context) {
                             val count = input.read(buffer)
                             if (count < 0) break
                             output.write(buffer, 0, count)
+                            written += count
+                            // Leave the phone room to work: a full disk breaks other apps too
+                            if (written >= CHECK_SPACE_BYTES) {
+                                written = 0L
+                                if (target.usableSpace < MIN_FREE_BYTES) throw IOException("ENOSPC")
+                            }
                         }
                     }
                 }
@@ -163,5 +176,8 @@ class VoskModelStore(private val context: Context) {
 
     private companion object {
         const val KEY_LOADING_ID = "loading_id"
+        const val KEY_STRUCK_ID = "struck_id"
+        const val MIN_FREE_BYTES = 100L * 1024 * 1024
+        const val CHECK_SPACE_BYTES = 16L * 1024 * 1024
     }
 }

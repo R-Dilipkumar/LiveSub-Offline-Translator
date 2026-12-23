@@ -15,9 +15,12 @@ import com.example.R
 object NotificationHelper {
     const val CHANNEL_CAPTURE_ID = "capture_channel"
     const val CHANNEL_ERROR_ID = "error_channel"
+    const val CHANNEL_DOWNLOAD_ID = "download_channel"
     const val NOTIFICATION_CAPTURE_ID = 1001
     const val NOTIFICATION_ERROR_ID = 1002
+    const val NOTIFICATION_DOWNLOAD_ID = 1003
 
+    /** Creating a channel that exists does nothing, so every notification makes sure of its own. */
     fun createNotificationChannels(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
@@ -47,13 +50,21 @@ object NotificationHelper {
 
             notificationManager.createNotificationChannel(captureChannel)
             notificationManager.createNotificationChannel(errorChannel)
+            notificationManager.createNotificationChannel(
+                NotificationChannel(
+                    CHANNEL_DOWNLOAD_ID,
+                    context.getString(R.string.channel_download_name),
+                    NotificationManager.IMPORTANCE_LOW
+                ).apply { description = context.getString(R.string.channel_download_desc) }
+            )
         }
     }
 
     fun buildCaptureNotification(
         context: Context,
-        contentText: String = context.getString(R.string.capture_service_desc)
+        source: CaptureSource
     ): Notification {
+        createNotificationChannels(context)
         val launchIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
@@ -75,22 +86,33 @@ object NotificationHelper {
         )
 
         return NotificationCompat.Builder(context, CHANNEL_CAPTURE_ID)
-            .setSmallIcon(android.R.drawable.ic_btn_speak_now)
-            .setContentTitle(context.getString(R.string.capture_service_running))
-            .setContentText(contentText)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(context.getString(R.string.capture_running))
+            .setContentText(
+                context.getString(if (source == CaptureSource.MICROPHONE) R.string.capture_microphone else R.string.capture_phone_audio)
+            )
             .setContentIntent(contentPendingIntent)
             .setOngoing(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
             .addAction(
-                android.R.drawable.ic_media_pause,
+                0,
                 context.getString(R.string.action_stop),
                 stopPendingIntent
             )
             .build()
     }
 
+    fun update(context: Context, id: Int, notification: Notification) {
+        try {
+            NotificationManagerCompat.from(context).notify(id, notification)
+        } catch (_: SecurityException) {
+            // Android 13+ without POST_NOTIFICATIONS permission
+        }
+    }
+
     fun showErrorNotification(context: Context, title: String, message: String) {
+        createNotificationChannels(context)
         val launchIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
@@ -102,7 +124,7 @@ object NotificationHelper {
         )
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ERROR_ID)
-            .setSmallIcon(android.R.drawable.stat_notify_error)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title)
             .setContentText(message)
             .setStyle(NotificationCompat.BigTextStyle().bigText(message))
@@ -112,10 +134,6 @@ object NotificationHelper {
             .setCategory(NotificationCompat.CATEGORY_ERROR)
             .build()
 
-        try {
-            NotificationManagerCompat.from(context).notify(NOTIFICATION_ERROR_ID, notification)
-        } catch (_: SecurityException) {
-            // Android 13+ without POST_NOTIFICATIONS permission
-        }
+        update(context, NOTIFICATION_ERROR_ID, notification)
     }
 }

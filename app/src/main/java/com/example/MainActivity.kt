@@ -20,6 +20,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
+import com.example.service.wholePhoneCaptureIntent
 import com.example.ui.AudioTranslatorViewModel
 import com.example.ui.MainScreen
 import com.example.ui.theme.MyApplicationTheme
@@ -40,7 +41,7 @@ class MainActivity : ComponentActivity() {
             openOverlayIfEnabled()
             viewModel.startInternalCapture(result.resultCode, result.data!!)
         } else {
-            viewModel.showError("Audio capture permission was denied or cancelled.")
+            viewModel.showError("Subtitles didn't start, because Android's capture prompt was closed. Press Start again and allow it.")
         }
     }
 
@@ -62,8 +63,8 @@ class MainActivity : ComponentActivity() {
                 launchScreenCaptureIntent()
             }
         } else {
-            viewModel.showError("Audio recording permission is required to capture sound.")
-            Toast.makeText(this, "Permission denied: Audio Recording", Toast.LENGTH_SHORT).show()
+            // After "Don't allow" twice Android no longer asks; the banner then opens the settings
+            viewModel.showError("LiveSub can't hear anything without the audio recording permission.", ErrorKind.PERMISSION)
         }
     }
 
@@ -72,10 +73,15 @@ class MainActivity : ComponentActivity() {
         ActivityResultContracts.StartActivityForResult()
     ) {
         if (hasOverlayPermission()) {
-            onOverlayAllowed(quiet = false)
+            onOverlayAllowed()
         } else {
-            viewModel.showError("Floating window overlay permission was not granted.")
-            resumePendingCapture()
+            if (pendingCaptureAfterOverlay != null) {
+                Toast.makeText(this, "Without that permission subtitles show only inside LiveSub", Toast.LENGTH_LONG).show()
+                viewModel.dismissError()
+                resumePendingCapture()
+            } else {
+                viewModel.showError("Subtitles can't float over other apps without \"Display over other apps\".")
+            }
         }
     }
 
@@ -94,10 +100,26 @@ class MainActivity : ComponentActivity() {
                 MainScreen(
                     viewModel = viewModel,
                     onRequestCapturePermission = { isMic -> checkAndRequestPermissions(isMic) },
-                    onRequestOverlayPermission = { requestFloatingOverlay() }
+                    onRequestOverlayPermission = { requestFloatingOverlay() },
+                    onOpenAppSettings = { openAppSettings() }
                 )
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        AppErrors.isAppVisible = true
+        viewModel.refreshStorage()
+    }
+
+    override fun onStop() {
+        AppErrors.isAppVisible = false
+        super.onStop()
+    }
+
+    private fun openAppSettings() {
+        startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -116,14 +138,13 @@ class MainActivity : ComponentActivity() {
         ) == AppOpsManager.MODE_ALLOWED
     }
 
-    private fun onOverlayAllowed(quiet: Boolean) {
+    private fun onOverlayAllowed() {
         viewModel.dismissError()
         if (pendingCaptureAfterOverlay != null) {
             resumePendingCapture()
             return
         }
         viewModel.startFloatingOverlay()
-        if (!quiet) Toast.makeText(this, "Floating subtitles on", Toast.LENGTH_SHORT).show()
     }
 
     private fun resumePendingCapture() {
@@ -139,9 +160,9 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    fun requestFloatingOverlay(quiet: Boolean = false) {
+    private fun requestFloatingOverlay() {
         if (hasOverlayPermission()) {
-            onOverlayAllowed(quiet)
+            onOverlayAllowed()
             return
         }
         if (overlayCheckJob?.isActive == true) return
@@ -149,13 +170,11 @@ class MainActivity : ComponentActivity() {
             repeat(4) {
                 delay(250)
                 if (hasOverlayPermission()) {
-                    onOverlayAllowed(quiet)
+                    onOverlayAllowed()
                     return@launch
                 }
             }
-            val explanation = "Allow 'Display over other apps' so subtitles can float over videos and games."
-            Toast.makeText(this@MainActivity, explanation, Toast.LENGTH_LONG).show()
-            viewModel.showError(explanation)
+            Toast.makeText(this@MainActivity, "Allow \"Display over other apps\" so subtitles can float over videos and games", Toast.LENGTH_LONG).show()
             try {
                 val intent = Intent(
                     Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
@@ -166,7 +185,7 @@ class MainActivity : ComponentActivity() {
                 try {
                     overlayPermissionLauncher.launch(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION))
                 } catch (e: Exception) {
-                    viewModel.showError("This phone has no screen for \"Display over other apps\", so subtitles can't float over other apps.")
+                    Toast.makeText(this@MainActivity, "This phone has no \"Display over other apps\" setting, so subtitles show only inside LiveSub", Toast.LENGTH_LONG).show()
                     resumePendingCapture()
                 }
             }
@@ -213,13 +232,13 @@ class MainActivity : ComponentActivity() {
         val mediaProjectionManager = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as? MediaProjectionManager
         if (mediaProjectionManager != null) {
             try {
-                val captureIntent = mediaProjectionManager.createScreenCaptureIntent()
+                val captureIntent = mediaProjectionManager.wholePhoneCaptureIntent()
                 mediaProjectionLauncher.launch(captureIntent)
             } catch (e: Exception) {
-                viewModel.showError("Failed to initiate screen/audio capture: ${e.localizedMessage}")
+                viewModel.showError("Android couldn't show its capture prompt (${e.localizedMessage}).")
             }
         } else {
-            viewModel.showError("MediaProjection service unavailable on this device.")
+            viewModel.showError("This phone can't capture its own audio. The microphone still works.")
         }
     }
 

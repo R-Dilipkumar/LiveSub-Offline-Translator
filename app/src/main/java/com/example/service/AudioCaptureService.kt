@@ -16,6 +16,9 @@ import android.os.IBinder
 import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
+import com.example.AppErrors
+import com.example.ErrorKind
+import com.example.logSpeech
 import com.example.audio.AudioUtils
 import com.example.audio.NoiseReducer
 import com.example.audio.NoiseReduction
@@ -45,6 +48,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
+/** What is being listened to. */
+enum class CaptureSource { PHONE_AUDIO, MICROPHONE }
+
 class AudioCaptureService : Service() {
 
     private val TAG = "AudioCaptureService"
@@ -62,6 +68,10 @@ class AudioCaptureService : Service() {
     private var wakeLock: PowerManager.WakeLock? = null
     private val pendingDrains = java.util.concurrent.atomic.AtomicInteger(0)
     @Volatile private var stopWhenDrained = false
+    // Stopping with the newest id never cancels a Start that Android has accepted but not
+    // delivered yet; plain stopSelf() does, and then the app is killed for not showing that
+    // Start's notification
+    private var lastStartId = 0
 
     // Audio Pre-processing: Voice isolation (IIR Biquad 150Hz - 3500Hz) & Noise Gate
     private val voiceIsolationProcessor = VoiceIsolationProcessor()
@@ -91,6 +101,10 @@ class AudioCaptureService : Service() {
         private const val AUDIO_THREAD_END_WAIT_MS = 3_000L
         private const val DRAIN_WAIT_MS = 5_000L
 
+        // Nothing louder than this for a while means no sound arrives at all (about -66 dBFS)
+        private const val SILENCE_PEAK = 0.0005f
+        private const val SILENCE_WARNING_SAMPLES = 16_000 * 12
+
         // Global state for UI to observe
         private val _isServiceRunning = MutableStateFlow(false)
         val isServiceRunning: StateFlow<Boolean> = _isServiceRunning.asStateFlow()
@@ -98,9 +112,17 @@ class AudioCaptureService : Service() {
         private val _liveAudioDb = MutableStateFlow(0f)
         val liveAudioDb: StateFlow<Float> = _liveAudioDb.asStateFlow()
 
-        // In-app error banner message for UI
-        private val _serviceErrorMessage = MutableStateFlow<String?>(null)
-        val serviceErrorMessage: StateFlow<String?> = _serviceErrorMessage.asStateFlow()
+        // Which source the running capture uses, or null when nothing is captured
+        private val _captureSource = MutableStateFlow<CaptureSource?>(null)
+        val captureSource: StateFlow<CaptureSource?> = _captureSource.asStateFlow()
+
+        // True from Start until audio really is being listened to (the speech model may still load)
+        private val _isPreparing = MutableStateFlow(false)
+        val isPreparing: StateFlow<Boolean> = _isPreparing.asStateFlow()
+
+        // True while capturing but only silence arrives (nothing plays, or the app blocks capture)
+        private val _hearsNothing = MutableStateFlow(false)
+        val hearsNothing: StateFlow<Boolean> = _hearsNothing.asStateFlow()
 
         // BUG 2 FIX: All shared singleton fields must be @Volatile to prevent instruction-reordering
         // NPE under concurrent access (e.g., Quick Settings tile + main app starting simultaneously).
@@ -149,6 +171,23 @@ class AudioCaptureService : Service() {
             }
         }
 
+        /** Passes the saved recognition settings to the engines (used on the next Start). */
+        fun applyRecognitionSettings(
+            settings: com.example.data.AppSettings,
+            speechEngine: SpeechRecognizerEngine,
+            translatorEngine: LocalTranslatorEngine
+        ) {
+            speechEngine.silenceEndpointDelay = settings.silenceEndpointDelay
+            speechEngine.maxUtteranceWindow = settings.maxUtteranceWindow
+            speechEngine.noSpeechRestartDelay = settings.noSpeechRestartDelay
+            speechEngine.minSentenceLength = settings.minSentenceLength
+            speechEngine.singleCharacterMode = settings.singleCharacterMode
+            speechEngine.joinSentencePieces = settings.isSentenceJoiningEnabled
+            speechEngine.filterNoiseText = settings.isNoiseTextFilterEnabled
+            speechEngine.isAntiFreezeWatchdogEnabled = settings.isAntiFreezeWatchdogEnabled
+            translatorEngine.confidenceThreshold = settings.languageIdConfidence
+        }
+
         private const val PIPELINE_TAG = "AudioCaptureService"
         private const val PARTIAL_DEBOUNCE_MS = 480L
 
@@ -179,7 +218,7 @@ class AudioCaptureService : Service() {
                 var delayedPartialId = Long.MIN_VALUE
                 fun sendPartial(partial: com.example.asr.AsrUtteranceEvent.Partial) {
                     lastPartialSentAtMs = SystemClock.elapsedRealtime()
-                    Log.d(PIPELINE_TAG, "Forwarding throttled partial draft (epoch=${partial.utteranceId}) to translator: \"${partial.text}\"")
+                    logSpeech(PIPELINE_TAG) { "Forwarding throttled partial draft (epoch=${partial.utteranceId}) to translator: \"${partial.text}\"" }
                     translatorEngine.translateText(partial.text, isFinal = false, utteranceId = partial.utteranceId, languageHint = partial.language)
                 }
                 speechEngine.utteranceFlow.collect { event ->
@@ -208,7 +247,7 @@ class AudioCaptureService : Service() {
                             is com.example.asr.AsrUtteranceEvent.Final -> {
                                 if (delayedPartialId <= event.utteranceId) delayedPartial?.cancel()
                                 if (SpeechValidator.isGenuineSpeech(event.text) && speechEngine.isConfirmedAsrEvent(event.text)) {
-                                    Log.d(PIPELINE_TAG, "Forwarding confirmed Final utterance (epoch=${event.utteranceId}) to translator: \"${event.text}\"")
+                                    logSpeech(PIPELINE_TAG) { "Forwarding confirmed Final utterance (epoch=${event.utteranceId}) to translator: \"${event.text}\"" }
                                     translatorEngine.translateText(event.text, isFinal = true, utteranceId = event.utteranceId, languageHint = event.language)
                                 }
                             }
@@ -240,9 +279,8 @@ class AudioCaptureService : Service() {
                             )
                         } catch (e: Exception) {
                             Log.w(PIPELINE_TAG, "Failed inserting transcript in background: ${e.message}")
+                            AppErrors.show(ErrorKind.STORAGE, "Subtitles can't be saved to history. The phone's storage may be full.")
                         }
-                    } else if (result.isFinal) {
-                        Log.d(PIPELINE_TAG, "Suppressed non-speech transcript from Room persistence: ${result.originalText}")
                     }
                 }
             }
@@ -253,8 +291,6 @@ class AudioCaptureService : Service() {
 
     override fun onCreate() {
         super.onCreate()
-        NotificationHelper.createNotificationChannels(this)
-
         val settingsRepo = SettingsRepository(this)
         val speechEngine = getSpeechEngine(this)
         val translatorEngine = getTranslatorEngine(this)
@@ -264,32 +300,27 @@ class AudioCaptureService : Service() {
         settingsObserverJob = serviceScope.launch {
             settingsRepo.applyTunedDefaultsOnce()
             settingsRepo.settingsFlow.collect { settings ->
-                isVoiceIsolationActive = settings.isVoiceIsolationEnabled
-                isQuietVoiceBoostActive = settings.isQuietVoiceBoostEnabled
-                noiseReductionLevel = NoiseReduction.fromCode(settings.noiseReduction)
-                isDebugRecordingActive = settings.isDebugAudioRecordingEnabled
-                noiseGateLevel = settings.noiseGateThreshold
-                isAutoOverlayEnabled = settings.isAutoOverlayEnabled
-
-                speechEngine.silenceEndpointDelay = settings.silenceEndpointDelay
-                speechEngine.maxUtteranceWindow = settings.maxUtteranceWindow
-                speechEngine.noSpeechRestartDelay = settings.noSpeechRestartDelay
-                speechEngine.minSentenceLength = settings.minSentenceLength
-                speechEngine.singleCharacterMode = settings.singleCharacterMode
-                speechEngine.joinSentencePieces = settings.isSentenceJoiningEnabled
-                speechEngine.filterNoiseText = settings.isNoiseTextFilterEnabled
-                speechEngine.isAntiFreezeWatchdogEnabled = settings.isAntiFreezeWatchdogEnabled
-
-                translatorEngine.confidenceThreshold = settings.languageIdConfidence
+                applyAudioSettings(settings)
+                applyRecognitionSettings(settings, speechEngine, translatorEngine)
             }
         }
     }
 
+    private fun applyAudioSettings(settings: com.example.data.AppSettings) {
+        isVoiceIsolationActive = settings.isVoiceIsolationEnabled
+        isQuietVoiceBoostActive = settings.isQuietVoiceBoostEnabled
+        noiseReductionLevel = NoiseReduction.fromCode(settings.noiseReduction)
+        isDebugRecordingActive = settings.isDebugAudioRecordingEnabled
+        noiseGateLevel = settings.noiseGateThreshold
+        isAutoOverlayEnabled = settings.isAutoOverlayEnabled
+    }
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        lastStartId = startId
         val action = intent?.action
         if (action == null) {
             // System restart with a null intent: the MediaProjection token is gone, so don't idle
-            stopSelf()
+            stopSelf(startId)
             return START_NOT_STICKY
         }
 
@@ -301,12 +332,9 @@ class AudioCaptureService : Service() {
             }
 
             ACTION_START_INTERNAL_CAPTURE -> {
+                if (isCapturing) return ignoreStart()
                 // Android 14 requirement: Promote to foreground service of type MEDIA_PROJECTION FIRST
                 startForegroundWithMediaProjection()
-                if (isCapturing) {
-                    Log.w(TAG, "Start ignored: a capture is already running")
-                    return START_STICKY
-                }
 
                 val resultCode = intent.getIntExtra(EXTRA_RESULT_CODE, android.app.Activity.RESULT_OK)
                 val resultData: Intent? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -318,46 +346,15 @@ class AudioCaptureService : Service() {
                         ?: @Suppress("DEPRECATION") intent.getParcelableExtra(EXTRA_RESULT_DATA)
                 }
 
-                if (resultData == null) {
-                    Log.e(TAG, "Invalid MediaProjection extras in intent")
-                    NotificationHelper.showErrorNotification(
-                        this,
-                        "Capture Permission Error",
-                        "Missing MediaProjection token to capture internal audio."
-                    )
-                    stopCapture()
-                    return START_NOT_STICKY
-                }
-
-                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
-                    NotificationHelper.showErrorNotification(
-                        this,
-                        "Unsupported Android Version",
-                        "Internal audio playback capture requires Android 10 (API 29) or higher."
-                    )
-                    stopCapture()
-                    return START_NOT_STICKY
-                }
-
-                val projectionManager = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as? MediaProjectionManager
-                if (projectionManager == null) {
-                    Log.e(TAG, "MediaProjectionManager not available")
-                    NotificationHelper.showErrorNotification(this, "Capture Error", "MediaProjection service not available.")
-                    stopCapture()
-                    return START_NOT_STICKY
-                }
-
                 val projection = try {
-                    projectionManager.getMediaProjection(resultCode, resultData)
+                    resultData?.let { getSystemService(MediaProjectionManager::class.java)?.getMediaProjection(resultCode, it) }
                 } catch (e: Exception) {
                     Log.e(TAG, "Failed to get MediaProjection token: ${e.message}", e)
                     null
                 }
 
                 if (projection == null) {
-                    Log.e(TAG, "MediaProjection token denied or null")
-                    NotificationHelper.showErrorNotification(this, "Capture Denied", "System denied access to screen/audio capture.")
-                    stopCapture()
+                    failCapture("Couldn't listen to phone audio", "Android didn't allow capturing the phone's audio. Press Start and choose to share the entire screen.")
                     return START_NOT_STICKY
                 }
 
@@ -369,11 +366,8 @@ class AudioCaptureService : Service() {
             ACTION_START_MIC_CAPTURE -> {
                 // BUG 6 FIX: Use FOREGROUND_SERVICE_TYPE_MICROPHONE for mic capture,
                 // NOT FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION (throws SecurityException on Android 14+)
+                if (isCapturing) return ignoreStart()
                 startForegroundForMic()
-                if (isCapturing) {
-                    Log.w(TAG, "Start ignored: a capture is already running")
-                    return START_STICKY
-                }
                 startMicrophoneCapture()
             }
         }
@@ -381,17 +375,26 @@ class AudioCaptureService : Service() {
         return START_STICKY
     }
 
+    /** Android still wants startForeground() for this start: repeat the running capture's own. */
+    private fun ignoreStart(): Int {
+        Log.w(TAG, "Start ignored: a capture is already running")
+        if (_captureSource.value == CaptureSource.MICROPHONE) startForegroundForMic() else startForegroundWithMediaProjection()
+        return START_STICKY
+    }
+
+    /** Shows why a capture can't start or go on, and ends it. */
+    private fun failCapture(title: String, message: String, cause: Throwable? = null) {
+        Log.e(TAG, message, cause)
+        AppErrors.report(this, ErrorKind.CAPTURE, title, message)
+        stopCapture()
+    }
+
     private fun startForegroundWithMediaProjection() {
-        val notification = NotificationHelper.buildCaptureNotification(this)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(
-                NotificationHelper.NOTIFICATION_CAPTURE_ID,
-                notification,
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
-            )
-        } else {
-            startForeground(NotificationHelper.NOTIFICATION_CAPTURE_ID, notification)
-        }
+        startForeground(
+            NotificationHelper.NOTIFICATION_CAPTURE_ID,
+            NotificationHelper.buildCaptureNotification(this, _captureSource.value ?: CaptureSource.PHONE_AUDIO),
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
+        )
         _isServiceRunning.value = true
 
         // Requirement 2: Acquire PARTIAL_WAKE_LOCK to prevent battery optimizer from killing ASR during gaming/video sessions
@@ -404,7 +407,7 @@ class AudioCaptureService : Service() {
      * and throws SecurityException when the declared type doesn't match actual usage.
      */
     private fun startForegroundForMic() {
-        val notification = NotificationHelper.buildCaptureNotification(this)
+        val notification = NotificationHelper.buildCaptureNotification(this, _captureSource.value ?: CaptureSource.MICROPHONE)
         // The microphone type exists from Android 11; Android 10 needs no type for the mic
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             startForeground(
@@ -451,22 +454,12 @@ class AudioCaptureService : Service() {
     }
 
     private fun startInternalPlaybackCaptureWithProjection(projection: MediaProjection) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
-            NotificationHelper.showErrorNotification(
-                this,
-                "Unsupported Android Version",
-                "Internal audio playback capture requires Android 10 (API 29) or higher."
-            )
-            stopSelf()
-            return
-        }
-
         try {
             val callback = object : MediaProjection.Callback() {
                 override fun onStop() {
                     super.onStop()
-                    Log.w(TAG, "MediaProjection session terminated by user or system")
-                    stopCapture()
+                    // Newer Android versions do this when the screen locks
+                    failCapture("Subtitles stopped", "Android ended the audio capture. This happens when the screen locks, another app captures the screen, or you stop the sharing. Press Start to go on.")
                 }
             }
             projectionCallback = callback
@@ -518,35 +511,15 @@ class AudioCaptureService : Service() {
             }
 
             if (selectedRecord == null || selectedRecord.state != AudioRecord.STATE_INITIALIZED) {
-                Log.e(TAG, "Failed to initialize AudioRecord with playback capture config")
-                NotificationHelper.showErrorNotification(
-                    this,
-                    "Audio Capture Blocked",
-                    "Could not initialize internal audio capture. Target app may have FLAG_SECURE or disallow playback capture."
-                )
-                stopSelf()
+                failCapture("Couldn't listen to phone audio", "This phone refused to record its own audio. Close other apps that record, then press Start again.")
                 return
             }
 
             audioRecord = selectedRecord
             startAudioReadingLoop(selectedRecord, selectedRate, isStereo = true)
 
-        } catch (e: SecurityException) {
-            Log.e(TAG, "SecurityException starting MediaProjection", e)
-            NotificationHelper.showErrorNotification(
-                this,
-                "Security Restriction",
-                "MediaProjection was rejected by the system: ${e.localizedMessage}"
-            )
-            stopSelf()
         } catch (e: Exception) {
-            Log.e(TAG, "Exception initializing internal capture", e)
-            NotificationHelper.showErrorNotification(
-                this,
-                "Internal Capture Error",
-                "Failed to capture internal audio: ${e.localizedMessage}"
-            )
-            stopSelf()
+            failCapture("Couldn't listen to phone audio", "Capturing the phone's audio failed (${e.localizedMessage}). Press Start to try again.", e)
         }
     }
 
@@ -556,13 +529,7 @@ class AudioCaptureService : Service() {
                 android.Manifest.permission.RECORD_AUDIO
             ) != android.content.pm.PackageManager.PERMISSION_GRANTED
         ) {
-            Log.e(TAG, "RECORD_AUDIO permission missing for microphone capture")
-            NotificationHelper.showErrorNotification(
-                this,
-                "Microphone Permission Required",
-                "Audio recording permission is required to capture microphone audio."
-            )
-            stopSelf()
+            failCapture("Microphone not allowed", "LiveSub needs the microphone permission to listen. Press Start to allow it.")
             return
         }
 
@@ -583,12 +550,8 @@ class AudioCaptureService : Service() {
             )
 
             if (record.state != AudioRecord.STATE_INITIALIZED) {
-                NotificationHelper.showErrorNotification(
-                    this,
-                    "Microphone Error",
-                    "Could not initialize microphone audio record."
-                )
-                stopSelf()
+                record.release()
+                failCapture("Couldn't use the microphone", "The microphone couldn't be opened. Another app may be using it. Close it, then press Start again.")
                 return
             }
 
@@ -596,13 +559,7 @@ class AudioCaptureService : Service() {
             startAudioReadingLoop(record, sampleRate, isStereo = false)
 
         } catch (e: Exception) {
-            Log.e(TAG, "Microphone capture init failed", e)
-            NotificationHelper.showErrorNotification(
-                this,
-                "Microphone Capture Error",
-                "Failed to start microphone: ${e.localizedMessage}"
-            )
-            stopSelf()
+            failCapture("Couldn't use the microphone", "The microphone couldn't be started (${e.localizedMessage}). Press Start to try again.", e)
         }
     }
 
@@ -619,31 +576,20 @@ class AudioCaptureService : Service() {
 
         isCapturing = true
         stopWhenDrained = false
+        _captureSource.value = if (isStereo) CaptureSource.PHONE_AUDIO else CaptureSource.MICROPHONE
+        _isPreparing.value = true
+        _hearsNothing.value = false
+        AppErrors.clear(ErrorKind.CAPTURE, ErrorKind.TRANSLATION)
         val generation = ++captureGeneration
         captureJob?.cancel()
 
         captureJob = serviceScope.launch(Dispatchers.Default) {
             // Apply the saved endpoint settings before the recognizer is built; the settings
             // observer in onCreate() may not have delivered its first value yet.
-            try {
-                settingsRepo.applyTunedDefaultsOnce()
-                val settings = settingsRepo.settingsFlow.first()
-                isVoiceIsolationActive = settings.isVoiceIsolationEnabled
-                isQuietVoiceBoostActive = settings.isQuietVoiceBoostEnabled
-                noiseReductionLevel = NoiseReduction.fromCode(settings.noiseReduction)
-                isDebugRecordingActive = settings.isDebugAudioRecordingEnabled
-                noiseGateLevel = settings.noiseGateThreshold
-                speechEngine.silenceEndpointDelay = settings.silenceEndpointDelay
-                speechEngine.maxUtteranceWindow = settings.maxUtteranceWindow
-                speechEngine.noSpeechRestartDelay = settings.noSpeechRestartDelay
-                speechEngine.minSentenceLength = settings.minSentenceLength
-                speechEngine.singleCharacterMode = settings.singleCharacterMode
-                speechEngine.joinSentencePieces = settings.isSentenceJoiningEnabled
-                speechEngine.filterNoiseText = settings.isNoiseTextFilterEnabled
-                speechEngine.isAntiFreezeWatchdogEnabled = settings.isAntiFreezeWatchdogEnabled
-                translatorEngine.confidenceThreshold = settings.languageIdConfidence
-            } catch (e: Exception) {
-                Log.w(TAG, "Could not read settings before engine start: ${e.message}")
+            settingsRepo.applyTunedDefaultsOnce()
+            settingsRepo.settingsFlow.first().let {
+                applyAudioSettings(it)
+                applyRecognitionSettings(it, speechEngine, translatorEngine)
             }
 
             if (pendingDrains.get() > 0) Log.i(TAG, "Start: waiting for the previous capture to finish its last speech")
@@ -659,15 +605,7 @@ class AudioCaptureService : Service() {
             Log.i(TAG, "Initializing Sherpa-ONNX speech engine on background dispatcher before audio capture...")
             val isEngineReady = speechEngine.initEngine()
             if (!isEngineReady) {
-                val errorMsg = (speechEngine.engineState.value as? com.example.asr.RecognizerState.Error)?.message
-                    ?: "ASR Model not initialized. Please install model in Manage Models."
-                Log.e(TAG, errorMsg)
-                _serviceErrorMessage.value = errorMsg
-                NotificationHelper.showErrorNotification(
-                    this@AudioCaptureService,
-                    "ASR Model Missing",
-                    errorMsg
-                )
+                // The engine has shown the reason
                 try {
                     record.stop()
                     record.release()
@@ -677,11 +615,16 @@ class AudioCaptureService : Service() {
                 mainHandler.post { if (captureGeneration == generation) stopCapture() }
                 return@launch
             }
-            _serviceErrorMessage.value = null
+            translatorEngine.beginCapture(speechEngine.heardLanguages)
 
             // Background noise removal, the first clean-up step (see NoiseReducer). Used and
             // released by the audio thread below; null = audio is used as it is.
             val noiseReducer = createNoiseReducer()
+            if (!isActive || captureGeneration != generation) {
+                // Stopped while loading: stopCapture() has already released the recording
+                noiseReducer?.release()
+                return@launch
+            }
 
             // Dedicated High-Priority Audio Buffer:
             // Push raw PCM chunks immediately into a buffered Kotlin Channel<FloatArray>(capacity = AUDIO_BUFFER_CAPACITY).
@@ -738,8 +681,10 @@ class AudioCaptureService : Service() {
                 var statSentSq = 0.0
                 var statPeak = 0f
                 var statClipped = 0
+                var silentSamples = 0
                 try {
                     record.startRecording()
+                    _isPreparing.value = false
                     Log.i(TAG, "Audio capture loop started successfully on dedicated thread with initialized ASR engine")
 
                     while (isCapturing && isActive) {
@@ -749,12 +694,7 @@ class AudioCaptureService : Service() {
                             // the recording can't continue, and reading again at once would spin
                             // at audio priority. After Stop this is the normal way out (record released).
                             if (isCapturing && isActive) {
-                                Log.e(TAG, "AudioRecord.read failed with error $readShorts; ending capture")
-                                NotificationHelper.showErrorNotification(
-                                    this@AudioCaptureService,
-                                    "Audio Stream Interrupted",
-                                    "Audio capture stopped (error $readShorts). Press Start to try again."
-                                )
+                                reportInterrupted("error $readShorts")
                             }
                             break
                         }
@@ -764,10 +704,14 @@ class AudioCaptureService : Service() {
                                 AudioUtils.toMonoFloats(shortBuffer, readShorts, isStereo)
                             )
                             if (floatSamples.isEmpty()) continue
+                            var chunkPeak = 0f
                             for (raw in floatSamples) {
                                 statRawSq += raw * raw
-                                if (kotlin.math.abs(raw) > statPeak) statPeak = kotlin.math.abs(raw)
+                                if (kotlin.math.abs(raw) > chunkPeak) chunkPeak = kotlin.math.abs(raw)
                             }
+                            if (chunkPeak > statPeak) statPeak = chunkPeak
+                            silentSamples = if (chunkPeak > SILENCE_PEAK) 0 else minOf(silentSamples + floatSamples.size, SILENCE_WARNING_SAMPLES)
+                            _hearsNothing.value = silentSamples >= SILENCE_WARNING_SAMPLES
                             statRawSamples += floatSamples.size
 
                             // First: remove background noise, so the boost below lifts the voice and
@@ -824,12 +768,9 @@ class AudioCaptureService : Service() {
                         }
                     }
                 } catch (e: Exception) {
-                    Log.e(TAG, "Error in audio reading loop", e)
-                    NotificationHelper.showErrorNotification(
-                        this@AudioCaptureService,
-                        "Audio Stream Interrupted",
-                        "The audio capture stream encountered an error: ${e.localizedMessage}"
-                    )
+                    // A Stop during start-up releases the recording under this thread
+                    if (isCapturing && captureGeneration == generation) reportInterrupted(e.localizedMessage ?: e.javaClass.simpleName)
+                    Log.w(TAG, "Audio reading loop ended: ${e.message}")
                 } finally {
                     try {
                         record.stop()
@@ -905,30 +846,34 @@ class AudioCaptureService : Service() {
             return
         }
         releaseWakeLock()
-        stopSelf()
+        stopSelf(lastStartId)
+    }
+
+    private fun reportInterrupted(reason: String) {
+        Log.e(TAG, "Audio capture interrupted: $reason")
+        AppErrors.report(this, ErrorKind.CAPTURE, "Subtitles stopped", "Listening was interrupted ($reason). Press Start to go on.")
     }
 
     private fun onDrainFinished() {
         if (stopWhenDrained && pendingDrains.get() == 0 && !isCapturing) {
             stopWhenDrained = false
             releaseWakeLock()
-            stopSelf()
+            stopSelf(lastStartId)
         }
     }
 
     /**
      * Loads the noise remover for this capture, fetching its 0.5 MB model first if needed.
-     * Returns null when noise removal is off, or its model is missing or can't be loaded; the
-     * audio is then used as it is.
+     * Returns null when its model is missing or can't be loaded; the audio is then used as it
+     * is. Loaded also while noise removal is off, so it can be switched on during the capture.
      */
     private suspend fun createNoiseReducer(): NoiseReducer? {
-        if (noiseReductionLevel == NoiseReduction.OFF) return null
         val modelManager = getModelManager(this)
         if (!modelManager.isDenoiserAllowed()) {
             Log.w(TAG, "Noise removal is off: it crashed on this phone before")
             return null
         }
-        if (!modelManager.isDenoiserInstalled() && !triedDenoiserDownload) {
+        if (!modelManager.isDenoiserInstalled() && !triedDenoiserDownload && noiseReductionLevel != NoiseReduction.OFF) {
             triedDenoiserDownload = true
             try {
                 withContext(Dispatchers.IO) { modelManager.ensureDenoiserInstalled() }
@@ -945,7 +890,7 @@ class AudioCaptureService : Service() {
                 NoiseReducer.loadGtcrn(modelManager.denoiserModelFile())
             } finally {
                 modelManager.endDenoiserLoad()
-            }.also { Log.i(TAG, "Noise removal on (${noiseReductionLevel.label})") }
+            }.also { Log.i(TAG, "Noise removal ready (${noiseReductionLevel.label})") }
         } catch (t: Throwable) {
             Log.e(TAG, "Could not load the noise remover; starting without it", t)
             null
@@ -972,11 +917,15 @@ class AudioCaptureService : Service() {
 
         _liveAudioDb.value = 0f
         _isServiceRunning.value = false
+        _captureSource.value = null
+        _isPreparing.value = false
+        _hearsNothing.value = false
 
         // The floating window that Start opened closes with every kind of stop: the app's Stop,
         // the notification, the tile, a failed start, or the audio ending by itself. Asked
         // while still a foreground service, so the start is never refused as a background start.
-        if (isAutoOverlayEnabled && com.example.overlay.FloatingSubtitleService.isOverlayActive.value) {
+        // Not from onDestroy: it comes seconds after Stop, when the window may be open again.
+        if (!calledFromDestroy && isAutoOverlayEnabled && com.example.overlay.FloatingSubtitleService.isOverlayActive.value) {
             try {
                 startService(Intent(this, com.example.overlay.FloatingSubtitleService::class.java).apply {
                     action = com.example.overlay.FloatingSubtitleService.ACTION_STOP_OVERLAY
@@ -986,12 +935,7 @@ class AudioCaptureService : Service() {
             }
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            stopForeground(STOP_FOREGROUND_REMOVE)
-        } else {
-            @Suppress("DEPRECATION")
-            stopForeground(true)
-        }
+        stopForeground(STOP_FOREGROUND_REMOVE)
 
         // BUG 12 FIX: Stop the service so it doesn't linger as an invisible background service.
         // Guard against double-call when invoked from onDestroy() (Android already handles teardown).

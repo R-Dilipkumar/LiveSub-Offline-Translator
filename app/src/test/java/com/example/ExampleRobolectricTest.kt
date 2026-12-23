@@ -18,15 +18,19 @@ class ExampleRobolectricTest {
     fun `read string from context`() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val appName = context.getString(R.string.app_name)
-        assertEquals("LiveAudio Translate", appName)
+        assertEquals("LiveSub", appName)
     }
 
     @Test
     fun `verify notification helper creates capture notification`() {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        NotificationHelper.createNotificationChannels(context)
-        val notification = NotificationHelper.buildCaptureNotification(context)
-        assertNotNull(notification)
+        val microphone = NotificationHelper.buildCaptureNotification(context, com.example.service.CaptureSource.MICROPHONE)
+        assertEquals("Listening through the microphone", microphone.extras.getString("android.text"))
+        val phone = NotificationHelper.buildCaptureNotification(context, com.example.service.CaptureSource.PHONE_AUDIO)
+        assertEquals("Listening to this phone's audio", phone.extras.getString("android.text"))
+        // An error before the first Start needs its channel too, or Android drops it
+        val manager = context.getSystemService(android.app.NotificationManager::class.java)
+        assertNotNull(manager.getNotificationChannel(NotificationHelper.CHANNEL_ERROR_ID))
     }
 
     @Test
@@ -51,7 +55,7 @@ class ExampleRobolectricTest {
         val state = speechEngine.engineState.value
         org.junit.Assert.assertTrue(state is com.example.asr.RecognizerState.Error)
         assertEquals(
-            "ASR model not installed: ${modelManager.selectedModel.value.name}. Please install it in Manage Models.",
+            "${modelManager.selectedModel.value.name} isn't downloaded yet. Get it in Models.",
             (state as com.example.asr.RecognizerState.Error).message
         )
     }

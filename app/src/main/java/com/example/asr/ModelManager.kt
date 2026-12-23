@@ -3,29 +3,30 @@ package com.example.asr
 import android.content.Context
 import android.os.StatFs
 import android.util.Log
+import com.example.AppErrors
 import com.example.BuildConfig
-import com.example.service.NotificationHelper
+import com.example.ErrorKind
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.example.translate.languageDisplayName
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
 import org.apache.commons.compress.compressors.bzip2.BZip2CompressorInputStream
-import java.io.BufferedOutputStream
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.IOException
 import java.util.concurrent.TimeUnit
-import java.util.zip.ZipInputStream
 
 /**
  * Speed: streaming models that show words while they are spoken.
@@ -34,7 +35,7 @@ import java.util.zip.ZipInputStream
 enum class RecognitionMode { SPEED, ACCURACY }
 
 /** How an Accuracy-mode model is loaded (which sherpa-onnx offline model config it uses). */
-enum class OfflineFamily { SENSE_VOICE, WHISPER, MOONSHINE, TRANSDUCER }
+enum class OfflineFamily { SENSE_VOICE, WHISPER, MOONSHINE, TRANSDUCER, OMNILINGUAL }
 
 /**
  * A speech recognition model for Sherpa-ONNX.
@@ -50,8 +51,10 @@ data class AsrModelConfig(
     val name: String,
     // Main language code ("multi" for the multilingual model)
     val languageCode: String,
-    // Languages it recognizes, for display
-    val languages: List<String>,
+    // Languages it hears well enough for subtitles (two-letter translator codes). Only these are
+    // offered. Checked on 15 real recordings each, cut into short pieces exactly like the app does: at
+    // most a quarter of the letters wrong. "Supported" in a model's own description isn't enough.
+    val spokenCodes: List<String>,
     val description: String,
     val downloadUrl: String,
     val totalSizeBytes: Long,
@@ -71,8 +74,42 @@ data class AsrModelConfig(
     // Set for Accuracy-mode models
     val offlineFamily: OfflineFamily? = null,
     // Spoken-language codes the model can be locked to (SenseVoice, Whisper); empty if it can't
-    val languageHints: List<String> = emptyList()
-)
+    val languageHints: List<String> = emptyList(),
+    // Streaming: audio from just before a restart that is fed again to the fresh stream, because
+    // the decoder hadn't used it yet. Without it, words after a pause were cut (letters wrong
+    // 9.8% -> 3.8% in German, 8.4% -> 4.3% in English). The multilingual model gets worse with it.
+    val replayTailSec: Float = 0f,
+    // Whole-phrase models that hear many languages can lose track of the language on short pieces.
+    // For these languages each piece gets some earlier speech as context (see SpeechContext).
+    // Measured per language: it helps small languages a lot and hurts big ones.
+    val contextCodes: Set<String> = emptySet(),
+    // No longer offered, because it hears too badly; still works for people who have it
+    val isRetired: Boolean = false,
+    // The model writes only capital letters, which read badly and translate badly
+    val writesUpperCase: Boolean = false
+) {
+    /** Languages it recognizes, for display. */
+    val languages: List<String>
+        get() = spokenCodes.map { languageDisplayName(it) } + if (offlineFamily == OfflineFamily.SENSE_VOICE) listOf("Cantonese") else emptyList()
+
+    /** The files of the archive that are loaded; everything else in it is skipped. */
+    val fileNames: Set<String>
+        get() = setOf(encoderFilename, decoderFilename, joinerFilename, tokensFilename).filter { it.isNotBlank() }.toSet()
+}
+
+/** What to tell the user about a failed model download. [canContinue]: part of it was kept. */
+fun downloadErrorMessage(error: Throwable, canContinue: Boolean): String {
+    val next = if (canContinue) "What was downloaded is kept: tap Continue." else "Try again."
+    return when {
+        error.isStorageFull() -> "The phone's storage is full. Free some space, then try again."
+        error is java.net.UnknownHostException || error is java.net.ConnectException || error is java.net.NoRouteToHostException ->
+            "No internet connection. $next"
+        error is HttpStatusException && error.code == 404 -> "This model is no longer on the server. Check for an app update."
+        error is HttpStatusException -> "The download server answered with an error (${error.code}). Try again later."
+        error is IOException -> "The connection was lost. $next"
+        else -> "Something went wrong (${error.localizedMessage ?: error.javaClass.simpleName}). $next"
+    }
+}
 
 sealed class ModelDownloadState {
     object NotDownloaded : ModelDownloadState()
@@ -80,19 +117,6 @@ sealed class ModelDownloadState {
     data class Extracting(val currentFile: String = "", val progress: Float = 0f) : ModelDownloadState()
     data class Ready(val modelDir: File) : ModelDownloadState()
     data class Error(val errorMsg: String) : ModelDownloadState()
-}
-
-sealed class DownloadState {
-    object Idle : DownloadState()
-    data class Downloading(
-        val progress: Float,
-        val speedBytesPerSec: Long = 0L,
-        val bytesDownloaded: Long = 0L,
-        val totalBytes: Long = 0L
-    ) : DownloadState()
-    object Extracting : DownloadState()
-    object Ready : DownloadState()
-    data class Error(val message: String) : DownloadState()
 }
 
 class ModelManager(private val context: Context) {
@@ -113,21 +137,22 @@ class ModelManager(private val context: Context) {
             id = "zipformer_multilingual_universal",
             name = "Multilingual",
             languageCode = "multi",
-            languages = listOf("Japanese", "Chinese", "English", "Russian", "Arabic", "Thai", "Vietnamese", "Indonesian"),
+            spokenCodes = listOf("ja", "zh", "en", "ru", "ar", "th", "vi", "id"),
             description = "One model for 8 languages, switches automatically. The only streaming Zipformer that covers Japanese. PengChengStarling, 2025.",
             downloadUrl = "$RELEASE_URL/sherpa-onnx-streaming-zipformer-ar_en_id_ja_ru_th_vi_zh-2025-02-10.tar.bz2",
-            totalSizeBytes = 258_999_581L,
-            memoryMb = 325,
+            totalSizeBytes = 259_067_783L,
+            memoryMb = 340,
             encoderFilename = "encoder-epoch-75-avg-11-chunk-16-left-128.int8.onnx",
             decoderFilename = "decoder-epoch-75-avg-11-chunk-16-left-128.onnx",
             joinerFilename = "joiner-epoch-75-avg-11-chunk-16-left-128.int8.onnx",
-            isMultilingual = true
+            isMultilingual = true,
+            writesUpperCase = true
         ),
         AsrModelConfig(
             id = "kroko_en",
-            name = "English",
+            name = "Kroko English",
             languageCode = "en",
-            languages = listOf("English"),
+            spokenCodes = listOf("en"),
             description = "Kroko community model trained on real-world speech, with punctuation and capitals. 2025.",
             downloadUrl = "$RELEASE_URL/sherpa-onnx-streaming-zipformer-en-kroko-2025-08-06.tar.bz2",
             totalSizeBytes = 57_267_600L,
@@ -136,13 +161,14 @@ class ModelManager(private val context: Context) {
             decoderFilename = "decoder.onnx",
             joinerFilename = "joiner.onnx",
             hasPunctuation = true,
-            license = "CC-BY-SA (Kroko community)"
+            license = "CC-BY-SA (Kroko community)",
+            replayTailSec = STREAM_REPLAY_SEC
         ),
         AsrModelConfig(
             id = "xasr_zh_en",
-            name = "Chinese",
+            name = "X-ASR Chinese",
             languageCode = "zh",
-            languages = listOf("Chinese", "English"),
+            spokenCodes = listOf("zh", "en"),
             description = "X-ASR, trained on about 1 million hours. Handles Chinese with English mixed in, with punctuation. 2026.",
             downloadUrl = "$RELEASE_URL/sherpa-onnx-x-asr-480ms-streaming-zipformer-transducer-zh-en-punct-int8-2026-06-05.tar.bz2",
             totalSizeBytes = 133_895_136L,
@@ -150,14 +176,16 @@ class ModelManager(private val context: Context) {
             encoderFilename = "encoder.int8.onnx",
             decoderFilename = "decoder.onnx",
             joinerFilename = "joiner.int8.onnx",
-            hasPunctuation = true
+            hasPunctuation = true,
+            replayTailSec = STREAM_REPLAY_SEC
         ),
         AsrModelConfig(
             id = "zipformer_ko",
-            name = "Korean",
+            name = "Zipformer Korean",
             languageCode = "ko",
-            languages = listOf("Korean"),
-            description = "Trained on KsponSpeech conversational Korean. 2024.",
+            spokenCodes = listOf("ko"),
+            description = "Misses whole sentences in our tests. SenseVoice hears Korean far better.",
+            isRetired = true,
             downloadUrl = "$RELEASE_URL/sherpa-onnx-streaming-zipformer-korean-2024-06-16.tar.bz2",
             totalSizeBytes = 418_218_652L,
             memoryMb = 135,
@@ -167,9 +195,9 @@ class ModelManager(private val context: Context) {
         ),
         AsrModelConfig(
             id = "kroko_es",
-            name = "Spanish",
+            name = "Kroko Spanish",
             languageCode = "es",
-            languages = listOf("Spanish"),
+            spokenCodes = listOf("es"),
             description = "Kroko community model trained on real-world speech, with punctuation and capitals. 2025.",
             downloadUrl = "$RELEASE_URL/sherpa-onnx-streaming-zipformer-es-kroko-2025-08-06.tar.bz2",
             totalSizeBytes = 124_394_665L,
@@ -178,13 +206,14 @@ class ModelManager(private val context: Context) {
             decoderFilename = "decoder.onnx",
             joinerFilename = "joiner.onnx",
             hasPunctuation = true,
-            license = "CC-BY-SA (Kroko community)"
+            license = "CC-BY-SA (Kroko community)",
+            replayTailSec = STREAM_REPLAY_SEC
         ),
         AsrModelConfig(
             id = "kroko_fr",
-            name = "French",
+            name = "Kroko French",
             languageCode = "fr",
-            languages = listOf("French"),
+            spokenCodes = listOf("fr"),
             description = "Kroko community model trained on real-world speech, with punctuation and capitals. 2025.",
             downloadUrl = "$RELEASE_URL/sherpa-onnx-streaming-zipformer-fr-kroko-2025-08-06.tar.bz2",
             totalSizeBytes = 57_220_361L,
@@ -193,13 +222,14 @@ class ModelManager(private val context: Context) {
             decoderFilename = "decoder.onnx",
             joinerFilename = "joiner.onnx",
             hasPunctuation = true,
-            license = "CC-BY-SA (Kroko community)"
+            license = "CC-BY-SA (Kroko community)",
+            replayTailSec = STREAM_REPLAY_SEC
         ),
         AsrModelConfig(
             id = "kroko_de",
-            name = "German",
+            name = "Kroko German",
             languageCode = "de",
-            languages = listOf("German"),
+            spokenCodes = listOf("de"),
             description = "Kroko community model trained on real-world speech, with punctuation and capitals. 2025.",
             downloadUrl = "$RELEASE_URL/sherpa-onnx-streaming-zipformer-de-kroko-2025-08-06.tar.bz2",
             totalSizeBytes = 57_565_698L,
@@ -208,33 +238,36 @@ class ModelManager(private val context: Context) {
             decoderFilename = "decoder.onnx",
             joinerFilename = "joiner.onnx",
             hasPunctuation = true,
-            license = "CC-BY-SA (Kroko community)"
+            license = "CC-BY-SA (Kroko community)",
+            replayTailSec = STREAM_REPLAY_SEC
         ),
         AsrModelConfig(
             id = "vosk_ru",
-            name = "Russian",
+            name = "Vosk Russian",
             languageCode = "ru",
-            languages = listOf("Russian"),
+            spokenCodes = listOf("ru"),
             description = "Vosk Russian streaming model (full precision). 2025.",
             downloadUrl = "$RELEASE_URL/sherpa-onnx-streaming-zipformer-small-ru-vosk-2025-08-16.tar.bz2",
             totalSizeBytes = 89_653_224L,
             memoryMb = 90,
             encoderFilename = "encoder.onnx",
             decoderFilename = "decoder.onnx",
-            joinerFilename = "joiner.onnx"
+            joinerFilename = "joiner.onnx",
+            replayTailSec = STREAM_REPLAY_SEC
         ),
         AsrModelConfig(
             id = "zipformer_bn",
-            name = "Bengali",
+            name = "Vosk Bengali",
             languageCode = "bn",
-            languages = listOf("Bengali"),
+            spokenCodes = listOf("bn"),
             description = "Vosk Bengali streaming model. 2026.",
             downloadUrl = "$RELEASE_URL/sherpa-onnx-streaming-zipformer-bn-vosk-2026-02-09.tar.bz2",
             totalSizeBytes = 87_289_525L,
             memoryMb = 90,
             encoderFilename = "encoder.onnx",
             decoderFilename = "decoder.onnx",
-            joinerFilename = "joiner.onnx"
+            joinerFilename = "joiner.onnx",
+            replayTailSec = STREAM_REPLAY_SEC
         ),
         // ---- Accuracy mode: whole-phrase (offline) models ----
         // The speech detector cuts audio into phrases; each phrase is recognized at once.
@@ -246,7 +279,7 @@ class ModelManager(private val context: Context) {
             id = "sensevoice",
             name = "SenseVoice",
             languageCode = "multi",
-            languages = listOf("Japanese", "Chinese", "English", "Korean", "Cantonese"),
+            spokenCodes = listOf("ja", "zh", "en", "ko"),
             description = "Alibaba SenseVoice Small. Very accurate for Japanese and Chinese, adds punctuation, tells languages apart by sound and ignores music and laughter. Best choice for anime and dramas. 2024.",
             downloadUrl = "$RELEASE_URL/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17.tar.bz2",
             totalSizeBytes = 163_002_883L,
@@ -261,9 +294,15 @@ class ModelManager(private val context: Context) {
             offlineFamily = OfflineFamily.SENSE_VOICE,
             languageHints = listOf("ja", "zh", "en", "ko")
         ),
-        moonshine("ja", "Japanese", 104_162_109L, 140),
+        moonshine("ja", "Japanese", 104_162_109L, 140).copy(
+            description = "Gets over a quarter of the text wrong in our tests. SenseVoice hears Japanese far better.",
+            isRetired = true
+        ),
         moonshine("en", "English", 111_266_225L, 140),
-        moonshine("zh", "Chinese", 99_905_420L, 140),
+        moonshine("zh", "Chinese", 99_905_420L, 140).copy(
+            description = "Often repeats made-up text in our tests. SenseVoice hears Chinese far better.",
+            isRetired = true
+        ),
         moonshine("es", "Spanish", 50_846_902L, 65),
         moonshine("ar", "Arabic", 119_143_068L, 140),
         moonshine("vi", "Vietnamese", 106_719_129L, 140),
@@ -273,10 +312,14 @@ class ModelManager(private val context: Context) {
             id = "parakeet_v3",
             name = "Parakeet v3 (European)",
             languageCode = "multi",
-            languages = listOf("English", "Spanish", "French", "German", "Italian", "Portuguese", "Russian", "Ukrainian", "Polish", "Dutch", "and 15 more"),
-            description = "NVIDIA Parakeet TDT 0.6B v3. Top accuracy for 25 European languages, with punctuation and capitals. Large: needs a recent phone. 2025.",
+            spokenCodes = listOf(
+                "en", "es", "fr", "de", "it", "pt", "ru", "uk", "pl", "nl", "bg", "hr", "cs", "da", "et",
+                "fi", "el", "hu", "lv", "lt", "mt", "ro", "sk", "sv"
+            ),
+            contextCodes = setOf("da", "el", "lv", "lt", "mt"),
+            description = "NVIDIA Parakeet TDT 0.6B v3. The most accurate choice for most European languages, with punctuation and capitals. Large: needs a recent phone. 2025.",
             downloadUrl = "$RELEASE_URL/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2",
-            totalSizeBytes = 487_170_055L,
+            totalSizeBytes = 488_251_891L,
             memoryMb = 670,
             encoderFilename = "encoder.int8.onnx",
             decoderFilename = "decoder.int8.onnx",
@@ -292,7 +335,7 @@ class ModelManager(private val context: Context) {
             id = "gigaam_ru",
             name = "GigaAM v3 (Russian)",
             languageCode = "ru",
-            languages = listOf("Russian"),
+            spokenCodes = listOf("ru"),
             description = "Sber GigaAM v3 with punctuation. The most accurate open Russian model. 2025.",
             downloadUrl = "$RELEASE_URL/sherpa-onnx-nemo-transducer-punct-giga-am-v3-russian-2025-12-16.tar.bz2",
             totalSizeBytes = 170_197_019L,
@@ -307,11 +350,34 @@ class ModelManager(private val context: Context) {
             offlineFamily = OfflineFamily.TRANSDUCER
         ),
         AsrModelConfig(
+            id = "omnilingual",
+            name = "Omnilingual",
+            languageCode = "multi",
+            spokenCodes = listOf(
+                "hi", "ta", "te", "bn", "mr", "gu", "kn", "ar", "fa", "he", "tr", "id", "ms", "tl", "vi", "sw",
+                "ka", "sq", "mk", "bg", "hr", "be", "ca", "gl", "no", "is", "af", "cy", "eo", "ko", "en", "es",
+                "fr", "de", "it", "pt", "nl", "pl", "ro", "ru", "uk", "cs", "sk", "sl", "da", "sv", "fi", "et",
+                "lv", "lt", "el", "hu", "mt"
+            ),
+            description = "Meta Omnilingual ASR, 300M. The only model here for Hindi, Telugu, Persian, Hebrew, Swahili and many others. It writes no punctuation and spells out numbers, so subtitles are rougher. 2026.",
+            downloadUrl = "$RELEASE_URL/sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05.tar.bz2",
+            totalSizeBytes = 292_313_120L,
+            memoryMb = 370,
+            encoderFilename = "model.int8.onnx",
+            decoderFilename = "",
+            joinerFilename = "",
+            isMultilingual = true,
+            mode = RecognitionMode.ACCURACY,
+            offlineFamily = OfflineFamily.OMNILINGUAL
+        ),
+        AsrModelConfig(
             id = "whisper_base",
             name = "Whisper Base",
             languageCode = "multi",
-            languages = listOf("99 languages, incl. Hindi, Tamil, Thai, Indonesian, Turkish"),
-            description = "OpenAI Whisper Base. Covers almost any language, with punctuation. Pick the spoken language for best results. Can invent text during music. 2022.",
+            spokenCodes = listOf(
+                "en", "es", "pt", "it", "ru", "de", "tr", "id", "fr", "tl", "nl", "fi"
+            ),
+            description = "OpenAI Whisper Base, with punctuation. Pick the spoken language for best results. Can invent text during music. 2022.",
             downloadUrl = "$RELEASE_URL/sherpa-onnx-whisper-base.tar.bz2",
             totalSizeBytes = 207_557_382L,
             memoryMb = 160,
@@ -330,7 +396,11 @@ class ModelManager(private val context: Context) {
             id = "whisper_small",
             name = "Whisper Small",
             languageCode = "multi",
-            languages = listOf("99 languages"),
+            // Too slow to test like the others: languages with at most 25% word errors in OpenAI's paper
+            spokenCodes = listOf(
+                "en", "es", "it", "pt", "de", "ru", "ja", "pl", "fr", "tr", "ca", "id", "nl", "ms", "uk",
+                "ko", "sv", "zh", "vi", "th", "fi", "no"
+            ),
             description = "OpenAI Whisper Small. More accurate than Base, but about three times slower: on many phones it can't keep up with live speech, so subtitles lag. Try Base first. 2022.",
             downloadUrl = "$RELEASE_URL/sherpa-onnx-whisper-small.tar.bz2",
             totalSizeBytes = 639_387_718L,
@@ -353,7 +423,7 @@ class ModelManager(private val context: Context) {
         id = "moonshine_$code",
         name = "Moonshine ($language)",
         languageCode = code,
-        languages = listOf(language),
+        spokenCodes = listOf(code),
         description = "Useful Sensors Moonshine v2 $size, trained only on $language. Small and quick, with punctuation. 2026.",
         downloadUrl = "$RELEASE_URL/sherpa-onnx-moonshine-$size-$code-quantized-2026-02-27.tar.bz2",
         totalSizeBytes = archiveBytes,
@@ -370,6 +440,8 @@ class ModelManager(private val context: Context) {
     companion object {
         // Official sherpa-onnx model release (GitHub)
         const val RELEASE_URL = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models"
+
+        private const val STREAM_REPLAY_SEC = 0.4f
 
         // Default selection on a fresh install
         const val DEFAULT_MODEL_ID = "zipformer_multilingual_universal"
@@ -419,6 +491,9 @@ class ModelManager(private val context: Context) {
         private const val KEY_DENOISER_CRASHED_VERSION = "denoiser_crashed_version"
         private const val KEY_LOAD_STRIKES = "load_strikes"
         private const val KEY_LOADING_DENOISER = "loading_denoiser"
+        // A model Android killed the app over, twice, while loading it (usually too big for memory)
+        private const val KEY_NO_AUTO_LOAD_ID = "no_auto_load_id"
+        private const val ARCHIVE_SUFFIX = "_temp.archive"
 
         // A model is unpacked into models/<id><STAGING_SUFFIX>/ and moved into place only when complete
         const val STAGING_SUFFIX = ".installing"
@@ -476,15 +551,27 @@ class ModelManager(private val context: Context) {
             prefs.edit().putString(KEY_MODE, mode.name).apply()
             _selectedModel.value = savedSelection(mode)
         }
-        checkCurrentModelStatus()
     }
 
+    // Of the latest download only (lastDownloadId); which models are installed is readyModelIds
     private val _downloadState = MutableStateFlow<ModelDownloadState>(ModelDownloadState.NotDownloaded)
     val downloadState: StateFlow<ModelDownloadState> = _downloadState.asStateFlow()
 
     // Id of the model being downloaded or unpacked, or null. Only one download runs at a time.
     private val _activeDownloadId = MutableStateFlow<String?>(null)
     val activeDownloadId: StateFlow<String?> = _activeDownloadId.asStateFlow()
+
+    @Volatile private var activeDownload: ResumableDownload? = null
+    @Volatile private var activeDownloadJob: Job? = null
+
+    // Bytes already here of downloads that were interrupted, by model id: they can be continued
+    private val _partialDownloads = MutableStateFlow<Map<String, Long>>(emptyMap())
+    val partialDownloads: StateFlow<Map<String, Long>> = _partialDownloads.asStateFlow()
+
+    // Whole-phrase models that are complete but can't be used because the small speech detector
+    // is missing (it is removed when it crashes): "downloading" one only fetches the detector
+    private val _needsDetectorIds = MutableStateFlow<Set<String>>(emptySet())
+    val needsDetectorIds: StateFlow<Set<String>> = _needsDetectorIds.asStateFlow()
 
     // True once the startup scan of installed models has finished.
     private val _hasScannedModels = MutableStateFlow(false)
@@ -501,21 +588,24 @@ class ModelManager(private val context: Context) {
     @Volatile private var legacyMigrationDone = false
     private val migrationLock = Any()
 
-    private val modelThatCrashedAtStart: AsrModelConfig? = removeModelThatCrashedOnLoad()
-
     init {
+        removeModelThatCrashedOnLoad()
         scope.launch {
             migrateLegacyFlatInstall()
             cleanupOrphanedTempFiles()
-            val damagedModel = modelThatCrashedAtStart
+            refreshPartialDownloads()
+            if (!isVadInstalled() && availableModels.any { isOnlyMissingDetector(it) }) {
+                try {
+                    ensureVadInstalled()
+                } catch (e: IOException) {
+                    Log.w(TAG, "Could not fetch the missing speech detector: ${e.message}")
+                }
+            }
             val ready = refreshReadyModels()
             // Free space taken by files of earlier installs that are never loaded
             availableModels.filter { it.id in ready }.forEach { pruneUnusedFiles(it) }
             refreshAvailableStorage()
             chooseInitialSelectionIfUnset(ready)
-            if (damagedModel != null && damagedModel.id == _selectedModel.value.id) {
-                _downloadState.value = ModelDownloadState.Error(damagedModelMessage(damagedModel))
-            }
             _hasScannedModels.value = true
         }
     }
@@ -530,9 +620,12 @@ class ModelManager(private val context: Context) {
         prefs.edit().putString(KEY_LOADING_MODEL_ID, modelId).commit()
     }
 
-    /** Call after the native load returned, whether it worked or threw. */
-    fun endNativeLoad() {
-        prefs.edit().remove(KEY_LOADING_MODEL_ID).remove(KEY_LOAD_STRIKES).commit()
+    /** Call after the native load of [modelId] returned, whether it worked or threw. */
+    fun endNativeLoad(modelId: String) {
+        val edit = prefs.edit().remove(KEY_LOADING_MODEL_ID)
+        clearStrikes(edit, modelId)
+        if (prefs.getString(KEY_NO_AUTO_LOAD_ID, null) == modelId) edit.remove(KEY_NO_AUTO_LOAD_ID)
+        edit.commit()
     }
 
     fun beginDenoiserLoad() {
@@ -540,14 +633,18 @@ class ModelManager(private val context: Context) {
     }
 
     fun endDenoiserLoad() {
-        prefs.edit().remove(KEY_LOADING_DENOISER).remove(KEY_LOAD_STRIKES).commit()
+        val edit = prefs.edit().remove(KEY_LOADING_DENOISER)
+        clearStrikes(edit, DENOISER_DIR)
+        edit.commit()
     }
 
-    private fun loadCrashedNatively(modelId: String, lastExitWasNativeCrash: Boolean?): Boolean {
-        if (lastExitWasNativeCrash != null) {
-            prefs.edit().remove(KEY_LOAD_STRIKES).commit()
-            return lastExitWasNativeCrash
-        }
+    /** Only the strikes of [modelId]: the detector loading fine says nothing about the model. */
+    private fun clearStrikes(edit: android.content.SharedPreferences.Editor, modelId: String) {
+        if (prefs.getString(KEY_LOAD_STRIKES, null)?.substringBeforeLast(':') == modelId) edit.remove(KEY_LOAD_STRIKES)
+    }
+
+    /** Counts a load that never returned. True from the second time in a row for [modelId]. */
+    private fun strikeTwice(modelId: String): Boolean {
         val previous = prefs.getString(KEY_LOAD_STRIKES, null)
         val strikes = if (previous?.substringBeforeLast(':') == modelId) {
             (previous.substringAfterLast(':').toIntOrNull() ?: 0) + 1
@@ -562,21 +659,43 @@ class ModelManager(private val context: Context) {
         return false
     }
 
+    /** False for a model that got the app killed twice while loading; Start still tries it. */
+    fun mayLoadAtLaunch(modelId: String): Boolean = prefs.getString(KEY_NO_AUTO_LOAD_ID, null) != modelId
+
     private fun damagedModelMessage(model: AsrModelConfig) =
         "${model.name} could not be loaded (its files were damaged), so it was removed. Download it again in Models."
 
     /** Removes the model whose load crashed the app last time, if any. Returns it. */
     internal fun removeModelThatCrashedOnLoad(
-        lastExitWasNativeCrash: () -> Boolean? = { ProcessExit.lastExitWasNativeCrash(context) }
+        lastExit: () -> LastExit = { ProcessExit.last(context) }
     ): AsrModelConfig? {
         val loadingModelId = prefs.getString(KEY_LOADING_MODEL_ID, null)
         val denoiserWasLoading = prefs.getBoolean(KEY_LOADING_DENOISER, false) || loadingModelId == DENOISER_DIR
         if (loadingModelId == null && !denoiserWasLoading) return null
         prefs.edit().remove(KEY_LOADING_MODEL_ID).remove(KEY_LOADING_DENOISER).commit()
         val crashedId = if (denoiserWasLoading) DENOISER_DIR else loadingModelId!!
-        if (!loadCrashedNatively(crashedId, lastExitWasNativeCrash())) {
-            Log.w(TAG, "The app stopped while loading $crashedId, but not from a crash in native code; keeping it")
-            return null
+        when (lastExit()) {
+            LastExit.CRASHED -> Unit
+            LastExit.UNKNOWN -> if (!strikeTwice(crashedId)) {
+                Log.w(TAG, "The app stopped while loading $crashedId for an unknown reason; keeping it this time")
+                return null
+            }
+            LastExit.KILLED -> {
+                val model = availableModels.firstOrNull { it.id == crashedId }
+                if (strikeTwice(crashedId) && model != null) {
+                    prefs.edit().putString(KEY_NO_AUTO_LOAD_ID, crashedId).commit()
+                    AppErrors.report(
+                        context, ErrorKind.ENGINE, "${model.name} is too big for this phone",
+                        "Android closed LiveSub twice while ${model.name} was loading, usually because memory ran out. " +
+                            "Pick a smaller model in Models."
+                    )
+                }
+                return null
+            }
+            LastExit.ORDINARY -> {
+                Log.w(TAG, "The app was closed while loading $crashedId; keeping it")
+                return null
+            }
         }
         if (crashedId == DENOISER_DIR) {
             // The file was checked against its checksum, so downloading it again would crash
@@ -584,8 +703,8 @@ class ModelManager(private val context: Context) {
             Log.e(TAG, "Loading the noise remover crashed the app last time; turning it off for this version")
             denoiserModelFile().delete()
             prefs.edit().putInt(KEY_DENOISER_CRASHED_VERSION, BuildConfig.VERSION_CODE).commit()
-            NotificationHelper.showErrorNotification(
-                context,
+            AppErrors.report(
+                context, ErrorKind.ENGINE,
                 "Noise removal turned off",
                 "Loading the noise remover crashed LiveSub on this phone, so noise removal stays off until the next app update."
             )
@@ -599,7 +718,7 @@ class ModelManager(private val context: Context) {
         val model = availableModels.firstOrNull { it.id == crashedId } ?: return null
         Log.e(TAG, "Loading ${model.id} crashed the app last time; removing its files")
         getModelDirectory(model).deleteRecursively()
-        NotificationHelper.showErrorNotification(context, "Model removed", damagedModelMessage(model))
+        AppErrors.report(context, ErrorKind.ENGINE, "Model removed", damagedModelMessage(model))
         return model
     }
 
@@ -654,21 +773,28 @@ class ModelManager(private val context: Context) {
             prefs.edit().putString(selectionKey(mode), pick.id).apply()
             refreshChosenModelIds()
         }
-        checkCurrentModelStatus()
     }
 
     /**
      * After [model] is downloaded: if its latency has no installed model yet, [model] becomes
-     * that latency's model. The latency itself never changes here; downloading is not choosing.
+     * that latency's model. Downloading is not choosing, so the latency only changes when the
+     * current one has no installed model either.
      */
     private fun adoptIfLatencyHasNoInstalledModel(model: AsrModelConfig, ready: Set<String>) {
         synchronized(selectionLock) {
             if (savedSelection(model.mode).id in ready && savedSelection(model.mode).id != model.id) return
             prefs.edit().putString(selectionKey(model.mode), model.id).apply()
-            if (_mode.value == model.mode) _selectedModel.value = model
+            if (_mode.value == model.mode) {
+                _selectedModel.value = model
+            } else if (_selectedModel.value.id !in ready) {
+                // Nothing usable was selected (first download): without this the main screen
+                // kept asking for a model although one had just been installed
+                _mode.value = model.mode
+                prefs.edit().putString(KEY_MODE, model.mode.name).apply()
+                _selectedModel.value = model
+            }
             refreshChosenModelIds()
         }
-        checkCurrentModelStatus()
     }
 
     suspend fun refreshAvailableStorage(): Long = withContext(Dispatchers.IO) {
@@ -692,49 +818,43 @@ class ModelManager(private val context: Context) {
             }
         }
         _readyModelIds.value = ready
-        checkCurrentModelStatus()
+        _needsDetectorIds.value = availableModels.filter { isOnlyMissingDetector(it) }.map { it.id }.toSet()
         ready
     }
 
-    fun getAvailableStorageMb(): Long {
-        val cached = _availableStorageMb.value
-        if (cached > 0L) return cached
-
-        return try {
-            val statFs = StatFs(context.filesDir.path)
-            val availableBytes = statFs.availableBlocksLong * statFs.blockSizeLong
-            val mb = availableBytes / (1024L * 1024L)
-            _availableStorageMb.value = mb
-            mb
-        } catch (e: Exception) {
-            Log.w(TAG, "Failed reading StatFs during storage fallback: ${e.message}")
-            0L
+    /** Deletes temporary files of downloads that can't be continued. */
+    fun cleanupOrphanedTempFiles() {
+        val archives = availableModels.map { archiveFile(it).name }.toSet()
+        getModelsDirectory().listFiles()?.filter { it.isFile }?.forEach { file ->
+            val canContinue = file.name.removeSuffix(ResumableDownload.ETAG_SUFFIX) in archives &&
+                File(file.path.removeSuffix(ResumableDownload.ETAG_SUFFIX) + ResumableDownload.ETAG_SUFFIX).exists()
+            if (!canContinue) file.delete()
         }
     }
 
-    /**
-     * Cleans up any leftover temporary archive files from interrupted downloads.
-     */
-    fun cleanupOrphanedTempFiles() {
-        try {
-            val modelsDir = getModelsDirectory()
-            modelsDir.listFiles()?.forEach { file ->
-                if (file.name.endsWith(".archive") || file.name.contains("_temp")) {
-                    file.delete()
-                }
-            }
-        } catch (_: Exception) {}
+    private fun archiveFile(model: AsrModelConfig) = File(getModelsDirectory(), model.id + ARCHIVE_SUFFIX)
+
+    private fun archiveDownload(model: AsrModelConfig) = ResumableDownload(httpClient, model.downloadUrl, archiveFile(model))
+
+    private fun refreshPartialDownloads() {
+        _partialDownloads.value = availableModels.associate { it.id to archiveDownload(it).partialBytes() }.filterValues { it > 0 }
     }
 
-    private fun cleanupPartialFiles(tempFile: File?, targetDir: File?, model: AsrModelConfig) {
-        try {
-            if (tempFile != null && tempFile.exists()) {
-                tempFile.delete()
-            }
-            if (targetDir != null && targetDir.exists() && resolveFilesInModelDir(model, targetDir, requireVad = false) == null) {
-                targetDir.deleteRecursively()
-            }
-        } catch (_: Exception) {}
+    /** Throws away what is left of an interrupted download of [model]. */
+    fun discardPartialDownload(model: AsrModelConfig) {
+        scope.launch {
+            if (_activeDownloadId.value == model.id) return@launch
+            archiveDownload(model).discard()
+            if (_lastDownloadId.value == model.id) _downloadState.value = ModelDownloadState.NotDownloaded
+            refreshPartialDownloads()
+            refreshAvailableStorage()
+        }
+    }
+
+    /** Stops the running download or unpacking and deletes what it had fetched. */
+    fun cancelDownload() {
+        activeDownload?.cancel()
+        activeDownloadJob?.cancel()
     }
 
     /**
@@ -752,7 +872,6 @@ class ModelManager(private val context: Context) {
             prefs.edit().putString(selectionKey(model.mode), model.id).apply()
             refreshChosenModelIds()
         }
-        checkCurrentModelStatus()
     }
 
     fun getModelsDirectory(): File {
@@ -843,6 +962,10 @@ class ModelManager(private val context: Context) {
     fun vadModelFile(): File = File(File(getModelsDirectory(), VAD_DIR), VAD_FILENAME)
 
     fun isVadInstalled(): Boolean = hasUsableModelFile(vadModelFile(), 100_000L)
+
+    private fun isOnlyMissingDetector(model: AsrModelConfig): Boolean =
+        model.mode == RecognitionMode.ACCURACY && !isVadInstalled() &&
+            resolveFilesInModelDir(model, requireVad = false) != null
 
     /** Downloads the small speech detector model if it is missing. Throws on failure. */
     private fun ensureVadInstalled() {
@@ -962,181 +1085,121 @@ class ModelManager(private val context: Context) {
      */
     fun resolveSelectedModelFiles(): ResolvedModelFiles? = resolveFilesForModel(_selectedModel.value)
 
-    fun checkCurrentModelStatus() {
-        val current = _selectedModel.value
-        if (isModelReady(current)) {
-            _downloadState.value = ModelDownloadState.Ready(getModelDirectory(current))
-        } else {
-            if (_downloadState.value is ModelDownloadState.Ready) {
-                _downloadState.value = ModelDownloadState.NotDownloaded
-            }
-        }
-    }
-
     /**
-     * Downloads and installs [model] into its own folder, models/<model id>/, with byte-level
-     * progress reporting. Files in the archive that the app never loads are deleted afterwards.
+     * Downloads and installs [model] into its own folder, models/<model id>/. An interrupted
+     * download is continued. Only one runs at a time; null if another one is still running.
      */
-    fun downloadModelInBackground(model: AsrModelConfig): Job = scope.launch { downloadModel(model) }
-
-    suspend fun downloadModel(model: AsrModelConfig = _selectedModel.value) = withContext(Dispatchers.IO) {
-        synchronized(this@ModelManager) {
+    fun downloadModelInBackground(model: AsrModelConfig): Job? {
+        synchronized(this) {
             if (_activeDownloadId.value != null) {
                 Log.w(TAG, "Download of ${model.id} ignored: ${_activeDownloadId.value} is still downloading")
-                return@withContext
+                return null
             }
             _activeDownloadId.value = model.id
             _lastDownloadId.value = model.id
+            _downloadState.value = ModelDownloadState.Downloading(0, model.totalSizeBytes, 0f)
+            AppErrors.clear(ErrorKind.DOWNLOAD)
+            val job = scope.launch { downloadAndInstall(model) }
+            activeDownloadJob = job
+            job.invokeOnCompletion {
+                activeDownload = null
+                activeDownloadJob = null
+                _activeDownloadId.value = null
+            }
+            return job
         }
+    }
+
+    private suspend fun downloadAndInstall(model: AsrModelConfig) {
         val targetDir = getModelDirectory(model)
-        val tempArchiveFile = File(getModelsDirectory(), "${model.id}_temp.archive")
+        val download = archiveDownload(model)
         // Unpacked here first, so a half-unpacked model is never seen as installed (loading one
         // crashes the native loader)
         val stagingDir = File(getModelsDirectory(), "${model.id}$STAGING_SUFFIX")
-
-        fun report(state: ModelDownloadState) {
-            _downloadState.value = state
-        }
+        activeDownload = download
 
         try {
-            // Storage pre-flight check: the archive plus its unpacked files must fit before the
-            // unused files are deleted. Unpacked files are up to about twice the archive size.
+            if (isOnlyMissingDetector(model)) {
+                ensureVadInstalled()
+                finishInstall(model)
+                return
+            }
+            requireHttpsUrl(model.downloadUrl)
+            val requiredMb = requiredStorageMb(model, download.partialBytes())
             val availableMb = refreshAvailableStorage()
-            val minRequiredMb = maxOf(150L, (model.totalSizeBytes * 3) / (1024L * 1024L))
-            if (availableMb < minRequiredMb) {
-                val error = "Insufficient storage space: About ${minRequiredMb}MB of free space is needed to install this model (Available: ${availableMb}MB)."
-                report(ModelDownloadState.Error(error))
-                NotificationHelper.showErrorNotification(context, "Storage Check Failed", error)
-                return@withContext
+            if (availableMb < requiredMb) {
+                fail(model, "Not enough storage", "${model.name} needs about $requiredMb MB of free space while it installs, and this phone has $availableMb MB. Free some space and try again.")
+                return
             }
 
-            requireHttpsUrl(model.downloadUrl)
-            report(ModelDownloadState.Downloading(0, model.totalSizeBytes, 0f))
             // Accuracy-mode models need the speech detector (under 1 MB) to find phrases
             if (model.mode == RecognitionMode.ACCURACY) ensureVadInstalled()
             // Both latencies use the noise remover; without it, audio is used as it is
             try {
                 ensureDenoiserInstalled()
-            } catch (e: Exception) {
-                if (e is CancellationException) throw e
+            } catch (e: IOException) {
                 Log.w(TAG, "Noise remover download failed: ${e.message}")
             }
 
-            val request = Request.Builder()
-                .url(model.downloadUrl)
-                .build()
-
-            httpClient.newCall(request).execute().use { response ->
-                if (!response.isSuccessful) {
-                    val error = "Download failed with HTTP ${response.code}: ${response.message}"
-                    cleanupPartialFiles(tempArchiveFile, targetDir, model)
-                    report(ModelDownloadState.Error(error))
-                    NotificationHelper.showErrorNotification(context, "Model Download Failed", error)
-                    return@withContext
-                }
-
-                val contentType = response.header("Content-Type")?.lowercase().orEmpty()
-                if (contentType.contains("text/html")) {
-                    cleanupPartialFiles(tempArchiveFile, targetDir, model)
-                    throw IOException("File not found on server")
-                }
-
-                val body = response.body ?: throw IOException("Empty response body")
-                val contentLength = if (body.contentLength() > 0) body.contentLength() else model.totalSizeBytes
-
-                // Download file stream with progress tracking
-                body.byteStream().use { input ->
-                    FileOutputStream(tempArchiveFile).use { output ->
-                        val buffer = ByteArray(32 * 1024)
-                        var bytesRead: Int
-                        var totalRead = 0L
-
-                        while (input.read(buffer).also { bytesRead = it } != -1) {
-                            output.write(buffer, 0, bytesRead)
-                            totalRead += bytesRead
-                            val progress = if (contentLength > 0) (totalRead.toFloat() / contentLength.toFloat()).coerceIn(0f, 1f) else 0f
-                            report(ModelDownloadState.Downloading(totalRead, contentLength, progress))
-                        }
-                        output.flush()
-                    }
-                }
+            download.run { done, total ->
+                val size = if (total > 0) total else model.totalSizeBytes
+                _downloadState.value = ModelDownloadState.Downloading(done, size, (done.toFloat() / size).coerceIn(0f, 1f))
             }
 
-            // Extract the downloaded model
-            report(ModelDownloadState.Extracting("Preparing model directory...", 0f))
+            _downloadState.value = ModelDownloadState.Extracting("", 0f)
             val unpackStartMs = System.currentTimeMillis()
-            val archiveMb = tempArchiveFile.length() / (1024L * 1024L)
-            if (stagingDir.exists()) {
-                stagingDir.deleteRecursively()
-            }
+            val archive = archiveFile(model)
+            stagingDir.deleteRecursively()
             stagingDir.mkdirs()
-
-            val progressCallback: (String, Float) -> Unit = { entryName, prog ->
-                report(ModelDownloadState.Extracting(entryName, prog))
-            }
-
-            // Try unpacking based on archive format (tar.bz2, zip, or direct file)
-            val isZip = isZipFile(tempArchiveFile)
-            val isBz2 = isBzip2File(tempArchiveFile) || model.downloadUrl.endsWith(".tar.bz2") || model.downloadUrl.endsWith(".bz2")
-            if (isZip) {
-                unzip(tempArchiveFile, stagingDir, progressCallback)
-            } else if (isBz2) {
-                extractTarBz2(tempArchiveFile, stagingDir, progressCallback)
-            } else {
-                // For direct file or custom archive, move to target
-                val extractedFile = File(stagingDir, model.encoderFilename)
-                tempArchiveFile.copyTo(extractedFile, overwrite = true)
-            }
-
-            tempArchiveFile.delete()
-            Log.i(TAG, "Unpacked ${model.id} ($archiveMb MB) in ${(System.currentTimeMillis() - unpackStartMs) / 1000} s")
-
-            // Verify installation, then move the complete model into place in one step
-            if (resolveFilesInModelDir(model, stagingDir) != null) {
-                pruneUnusedFiles(model, stagingDir)
-                if (targetDir.exists()) {
-                    targetDir.deleteRecursively()
+            val job = kotlin.coroutines.coroutineContext
+            try {
+                extractTarBz2(archive, stagingDir, model.fileNames, { job.ensureActive() }) { entryName, progress ->
+                    _downloadState.value = ModelDownloadState.Extracting(entryName, progress)
                 }
-                if (!stagingDir.renameTo(targetDir)) {
-                    throw IOException("Could not move the unpacked model into place")
-                }
-                report(ModelDownloadState.Ready(targetDir))
-                adoptIfLatencyHasNoInstalledModel(model, refreshReadyModels())
-                refreshAvailableStorage()
-            } else {
-                // BUG 4 FIX: Do NOT write zero-byte placeholder ONNX files. If the archive
-                // extracted but the expected model files are still missing, the archive content
-                // is incompatible or corrupt. Delete the partial directory and report a hard error.
-                // Writing placeholder bytes causes a silent crash in the Sherpa-ONNX JNI native loader.
-                Log.e(TAG, "Model extraction succeeded but required files are missing. Cleaning up.")
-                stagingDir.deleteRecursively()
-                val error = "Model archive did not contain expected ONNX files. Please retry the download."
-                report(ModelDownloadState.Error(error))
-                NotificationHelper.showErrorNotification(context, "Model Extraction Failed", error)
+            } catch (e: IOException) {
+                // A damaged archive would fail the same way every time it is continued
+                if (!e.isStorageFull()) download.discard()
+                throw e
             }
+            Log.i(TAG, "Unpacked ${model.id} in ${(System.currentTimeMillis() - unpackStartMs) / 1000} s")
 
+            // Verify, then move the complete model into place in one step
+            if (resolveFilesInModelDir(model, stagingDir) == null) {
+                download.discard()
+                fail(model, "Model not installed", "The downloaded files of ${model.name} are not what this version of LiveSub expects. Check for an app update.")
+                return
+            }
+            targetDir.deleteRecursively()
+            if (!stagingDir.renameTo(targetDir)) throw IOException("Could not move the unpacked model into place")
+            download.discard()
+            finishInstall(model)
         } catch (e: CancellationException) {
-            // Requirement 2: Clean up partial corrupted files on cancellation
-            cleanupPartialFiles(tempArchiveFile, targetDir, model)
-            report(ModelDownloadState.NotDownloaded)
+            download.discard()
+            _downloadState.value = ModelDownloadState.NotDownloaded
             throw e
         } catch (e: Throwable) {
-            // Requirement 2: Clean up partial corrupted files on failure
             Log.e(TAG, "Installing ${model.id} failed", e)
-            cleanupPartialFiles(tempArchiveFile, targetDir, model)
-            val error = e.localizedMessage ?: "Unknown model download error (${e.javaClass.simpleName})"
-            report(ModelDownloadState.Error(error))
-            NotificationHelper.showErrorNotification(context, "ASR Model Download Error", error)
+            fail(model, "Model not downloaded", downloadErrorMessage(e, download.partialBytes() > 0))
         } finally {
-            if (tempArchiveFile.exists()) {
-                tempArchiveFile.delete()
-            }
-            if (stagingDir.exists()) {
-                stagingDir.deleteRecursively()
-            }
-            _activeDownloadId.value = null
+            stagingDir.deleteRecursively()
+            refreshPartialDownloads()
         }
     }
+
+    private suspend fun finishInstall(model: AsrModelConfig) {
+        adoptIfLatencyHasNoInstalledModel(model, refreshReadyModels())
+        _downloadState.value = ModelDownloadState.Ready(getModelDirectory(model))
+        refreshAvailableStorage()
+    }
+
+    private fun fail(model: AsrModelConfig, title: String, message: String) {
+        _downloadState.value = ModelDownloadState.Error(message)
+        AppErrors.report(context, ErrorKind.DOWNLOAD, title, "${model.name}: $message")
+    }
+
+    /** The rest of the archive, plus the unpacked files kept from it, plus some room to breathe. */
+    private fun requiredStorageMb(model: AsrModelConfig, alreadyHereBytes: Long): Long =
+        ((model.totalSizeBytes - alreadyHereBytes).coerceAtLeast(0L) / (1024L * 1024L)) + (model.memoryMb * 11L / 10L) + 100L
 
     /**
      * Deletes the model's folder to reclaim storage. This is the only place a model's files live,
@@ -1147,6 +1210,8 @@ class ModelManager(private val context: Context) {
         migrateLegacyFlatInstall()
         val dir = getModelDirectory(model)
         val success = if (dir.exists()) dir.deleteRecursively() else true
+        archiveDownload(model).discard()
+        refreshPartialDownloads()
         val ready = refreshReadyModels()
         // If this was the model kept for its latency (current or not), keep another installed
         // model of that latency instead. The latency itself is not changed.
@@ -1160,120 +1225,52 @@ class ModelManager(private val context: Context) {
             }
         }
         refreshAvailableStorage()
-        checkCurrentModelStatus()
         success
     }
 
     /**
      * Extracted model files are loaded by native code, so only fetch archives over HTTPS.
-     * Throws IllegalArgumentException, which downloadModel() reports as an error state.
+     * Throws IllegalArgumentException, which the download reports as an error state.
      */
     private fun requireHttpsUrl(url: String) {
         require(url.startsWith("https://", ignoreCase = true)) { "Insecure model download URL (HTTPS required): $url" }
     }
 
-    private fun isZipFile(file: File): Boolean {
-        if (!file.exists() || file.length() < 4) return false
-        FileInputStream(file).use { fis ->
-            val header = ByteArray(4)
-            val read = fis.read(header)
-            return read == 4 && header[0] == 0x50.toByte() && header[1] == 0x4B.toByte()
-        }
-    }
-
-    private fun isBzip2File(file: File): Boolean {
-        if (!file.exists() || file.length() < 3) return false
-        FileInputStream(file).use { fis ->
-            val header = ByteArray(3)
-            val read = fis.read(header)
-            // 'B' 'Z' 'h' magic bytes
-            return read == 3 && header[0] == 'B'.code.toByte() && header[1] == 'Z'.code.toByte() && header[2] == 'h'.code.toByte()
-        }
-    }
-
-    private fun extractTarBz2(
+    /** Unpacks only the files in [wanted]; archives also hold test audio and bigger variants. */
+    internal fun extractTarBz2(
         archiveFile: File,
         targetDirectory: File,
-        onProgress: ((entryName: String, progress: Float) -> Unit)? = null
+        wanted: Set<String>,
+        checkActive: () -> Unit = {},
+        onProgress: (entryName: String, progress: Float) -> Unit = { _, _ -> }
     ) {
-        val targetCanonicalDirPath = targetDirectory.canonicalPath + File.separator
-        val bufferSize = 64 * 1024
+        val targetRoot = targetDirectory.canonicalPath + File.separator
+        val buffer = ByteArray(64 * 1024)
         var currentName = ""
         val archiveInput = ProgressInputStream(FileInputStream(archiveFile), archiveFile.length(), { percent ->
-            onProgress?.invoke(currentName, percent / 100f)
+            checkActive()
+            onProgress(currentName, percent / 100f)
         })
-
         archiveInput.use { input ->
-            BZip2CompressorInputStream(input).use { bzIn ->
-                TarArchiveInputStream(bzIn).use { tarIn ->
-                    var entry = tarIn.nextEntry
-                    val buffer = ByteArray(bufferSize)
-                    while (entry != null) {
-                        val newFile = File(targetDirectory, entry.name)
-                        val canonicalPath = newFile.canonicalPath
-                        // Protect against Zip/Tar Slip vulnerability
-                        if (!canonicalPath.startsWith(targetCanonicalDirPath) && canonicalPath != targetDirectory.canonicalPath) {
-                            throw SecurityException("Tar entry is outside of target dir: ${entry.name}")
-                        }
-                        if (entry.isDirectory) {
-                            newFile.mkdirs()
-                        } else {
-                            newFile.parentFile?.mkdirs()
-                            currentName = entry.name.substringAfterLast('/')
-
-                            BufferedOutputStream(FileOutputStream(newFile), bufferSize).use { bos ->
-                                var count: Int
-                                while (tarIn.read(buffer).also { count = it } != -1) {
-                                    bos.write(buffer, 0, count)
-                                }
-                                bos.flush()
-                            }
-                        }
-                        entry = tarIn.nextEntry
-                    }
-                }
-            }
-        }
-    }
-
-    private fun unzip(
-        zipFile: File,
-        targetDirectory: File,
-        onProgress: ((entryName: String, progress: Float) -> Unit)? = null
-    ) {
-        val targetCanonicalDirPath = targetDirectory.canonicalPath + File.separator
-        val bufferSize = 64 * 1024
-        var currentName = ""
-        val buffer = ByteArray(bufferSize)
-
-        ProgressInputStream(FileInputStream(zipFile), zipFile.length(), { percent ->
-            onProgress?.invoke(currentName, percent / 100f)
-        }).use { input ->
-            ZipInputStream(input).use { zis ->
-                var entry = zis.nextEntry
-                while (entry != null) {
+            TarArchiveInputStream(BZip2CompressorInputStream(input)).use { tarIn ->
+                while (true) {
+                    val entry = tarIn.nextEntry ?: break
                     val newFile = File(targetDirectory, entry.name)
-                    val canonicalPath = newFile.canonicalPath
-                    // Protect against Zip Slip vulnerability
-                    if (!canonicalPath.startsWith(targetCanonicalDirPath) && canonicalPath != targetDirectory.canonicalPath) {
-                        throw SecurityException("Zip entry is outside of target dir: ${entry.name}")
+                    // Protect against Zip/Tar Slip vulnerability
+                    if (!newFile.canonicalPath.startsWith(targetRoot) && newFile.canonicalPath != targetDirectory.canonicalPath) {
+                        throw SecurityException("Archive entry is outside of its folder: ${entry.name}")
                     }
-                    if (entry.isDirectory) {
-                        newFile.mkdirs()
-                    } else {
-                        newFile.parentFile?.mkdirs()
-                        currentName = entry.name.substringAfterLast('/')
-
-                        BufferedOutputStream(FileOutputStream(newFile), bufferSize).use { bos ->
-                            var count: Int
-                            while (zis.read(buffer).also { count = it } != -1) {
-                                bos.write(buffer, 0, count)
-                            }
-                            bos.flush()
+                    if (entry.isDirectory || newFile.name !in wanted) continue
+                    newFile.parentFile?.mkdirs()
+                    currentName = newFile.name
+                    FileOutputStream(newFile).use { output ->
+                        while (true) {
+                            checkActive()
+                            val count = tarIn.read(buffer)
+                            if (count < 0) break
+                            output.write(buffer, 0, count)
                         }
                     }
-                    zis.closeEntry()
-                    entry = zis.nextEntry
                 }
             }
         }

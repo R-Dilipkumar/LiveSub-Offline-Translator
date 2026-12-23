@@ -64,6 +64,18 @@ object WritingSystem {
         return if (counts.isEmpty()) null else counts.maxByOrNull { it.value }?.key
     }
 
+    /**
+     * A vowel sign, tone mark or other combining mark. Hindi, Bengali, Tamil, Thai and similar
+     * words often end in one; [Char.isLetterOrDigit] is false for them, so they need asking for.
+     */
+    fun isCombiningMark(c: Char): Boolean = when (Character.getType(c).toByte()) {
+        Character.NON_SPACING_MARK, Character.COMBINING_SPACING_MARK, Character.ENCLOSING_MARK -> true
+        else -> false
+    }
+
+    /** A character that belongs to a word: a letter, a digit, or a mark written on one. */
+    fun isWordChar(c: Char): Boolean = c.isLetterOrDigit() || isCombiningMark(c)
+
     /** Number of letters in [text] (for weighing pieces against each other). */
     fun letterCount(text: String): Int = text.count { it.isLetter() }
 

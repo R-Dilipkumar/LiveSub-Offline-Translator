@@ -1,5 +1,7 @@
 package com.example.asr
 
+import com.example.text.WritingSystem
+
 /**
  * Drops recognized text that is most likely music or background noise rather than speech.
  *
@@ -8,7 +10,7 @@ package com.example.asr
  * translated as Chinese (or fail with "pack missing") and push real subtitles off screen.
  * This filter removes:
  * - filler-only text: 嗯, 啊, えー, "um", "hmm", ...
- * - repeated syllables, typical for singing: 啦啦啦啦, "la la la la"
+ * - repeated syllables, typical for singing: 啦啦啦啦, "la la la la", or one word six times over
  * - Chinese/Japanese characters mixed into otherwise English text
  * - a lone letter or digit in another script ("N", "H", ๐ during Japanese speech)
  * - short pieces in a different non-Latin script than the speech so far (a stray 嗯嗯好
@@ -79,7 +81,7 @@ class NoiseTextFilter(
     }
 
     companion object {
-        private const val CHINESE_FILLERS = "嗯啊哦呃唔哈嘿呀吧噢喔欸诶哎唉嘛呢了"
+        private const val CHINESE_FILLERS = "嗯啊哦呃唔哈嘿呀吧噢喔欸诶哎唉嘛呢了啦"
         // Japanese hesitation sounds (えー, あー); ん is left out so うん ("yeah") is kept
         private const val JAPANESE_FILLERS = "えあうおーっ"
         private val LATIN_FILLERS = setOf(
@@ -98,7 +100,10 @@ class NoiseTextFilter(
             return words.isNotEmpty() && words.all { it in LATIN_FILLERS }
         }
 
-        /** Four or more units (CJK characters or words) where one makes up at least 75%. */
+        /**
+         * Six or more units (CJK characters or words) where one makes up at least 75%. Fewer are
+         * kept: people do say "No, no, no, no!" and 对对对对.
+         */
         fun isRepetitive(text: String): Boolean {
             val units = mutableListOf<String>()
             val word = StringBuilder()
@@ -108,12 +113,12 @@ class NoiseTextFilter(
                         if (word.isNotEmpty()) { units.add(word.toString()); word.clear() }
                         units.add(c.toString())
                     }
-                    c.isLetterOrDigit() -> word.append(c)
+                    WritingSystem.isWordChar(c) -> word.append(c)
                     else -> if (word.isNotEmpty()) { units.add(word.toString()); word.clear() }
                 }
             }
             if (word.isNotEmpty()) units.add(word.toString())
-            if (units.size < 4) return false
+            if (units.size < 6) return false
             val top = units.groupingBy { it }.eachCount().maxOf { it.value }
             return top * 4 >= units.size * 3
         }

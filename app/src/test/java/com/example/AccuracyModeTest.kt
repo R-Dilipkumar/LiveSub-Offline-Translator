@@ -2,6 +2,7 @@ package com.example
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import com.example.asr.LastExit
 import com.example.asr.ModelManager
 import com.example.asr.OfflineFamily
 import com.example.asr.OfflinePhraseRecognizer
@@ -186,7 +187,7 @@ class AccuracyModeTest {
         val manager = startedManager()
         val dir = installFakeSenseVoice(manager)
         manager.beginNativeLoad(ModelManager.DEFAULT_ACCURATE_MODEL_ID)
-        manager.endNativeLoad()
+        manager.endNativeLoad(ModelManager.DEFAULT_ACCURATE_MODEL_ID)
         assertNull(manager.removeModelThatCrashedOnLoad())
         assertTrue(manager.checkModelFilesOnDisk(manager.model(ModelManager.DEFAULT_ACCURATE_MODEL_ID)))
         assertTrue(dir.exists())
@@ -199,7 +200,7 @@ class AccuracyModeTest {
         val dir = installFakeSenseVoice(manager)
         // The app died inside the native load: the marker was never cleared
         manager.beginNativeLoad(ModelManager.DEFAULT_ACCURATE_MODEL_ID)
-        manager.removeModelThatCrashedOnLoad { true }
+        manager.removeModelThatCrashedOnLoad { LastExit.CRASHED }
         assertFalse(dir.exists())
         assertFalse(manager.checkModelFilesOnDisk(manager.model(ModelManager.DEFAULT_ACCURATE_MODEL_ID)))
         // Only once: the marker is gone
@@ -211,7 +212,7 @@ class AccuracyModeTest {
         val manager = startedManager()
         val dir = installFakeSenseVoice(manager)
         manager.beginNativeLoad(ModelManager.VAD_DIR)
-        assertNull(manager.removeModelThatCrashedOnLoad { true })
+        assertNull(manager.removeModelThatCrashedOnLoad { LastExit.CRASHED })
         assertFalse(manager.vadModelFile().exists())
         assertTrue(dir.exists())
     }
@@ -222,7 +223,7 @@ class AccuracyModeTest {
         val dir = installFakeSenseVoice(manager)
         manager.beginNativeLoad(ModelManager.DEFAULT_ACCURATE_MODEL_ID)
         manager.beginDenoiserLoad()
-        assertNull(manager.removeModelThatCrashedOnLoad { true })
+        assertNull(manager.removeModelThatCrashedOnLoad { LastExit.CRASHED })
         assertTrue(dir.exists())
         assertFalse(manager.isDenoiserAllowed())
     }
@@ -232,7 +233,7 @@ class AccuracyModeTest {
         val manager = startedManager()
         val dir = installFakeSenseVoice(manager)
         manager.beginNativeLoad(ModelManager.DEFAULT_ACCURATE_MODEL_ID)
-        assertNull(manager.removeModelThatCrashedOnLoad { false })
+        assertNull(manager.removeModelThatCrashedOnLoad { LastExit.ORDINARY })
         assertTrue(dir.exists())
         assertTrue(manager.checkModelFilesOnDisk(manager.model(ModelManager.DEFAULT_ACCURATE_MODEL_ID)))
     }
@@ -242,10 +243,10 @@ class AccuracyModeTest {
         val manager = startedManager()
         val dir = installFakeSenseVoice(manager)
         manager.beginNativeLoad(ModelManager.DEFAULT_ACCURATE_MODEL_ID)
-        assertNull(manager.removeModelThatCrashedOnLoad { null })
+        assertNull(manager.removeModelThatCrashedOnLoad { LastExit.UNKNOWN })
         assertTrue(dir.exists())
         manager.beginNativeLoad(ModelManager.DEFAULT_ACCURATE_MODEL_ID)
-        assertEquals(ModelManager.DEFAULT_ACCURATE_MODEL_ID, manager.removeModelThatCrashedOnLoad { null }?.id)
+        assertEquals(ModelManager.DEFAULT_ACCURATE_MODEL_ID, manager.removeModelThatCrashedOnLoad { LastExit.UNKNOWN }?.id)
         assertFalse(dir.exists())
     }
 
@@ -267,19 +268,18 @@ class AccuracyModeTest {
         val english = SupportedLanguage("en", "English", "")
         val auto = SupportedLanguage("auto", "Auto-Detect", "", isAutoDetect = true)
 
-        // A Japanese-only model can't hear English: a warning
-        assertTrue(languageHelp(english, manager.model("moonshine_ja")).isWarning)
-        assertFalse(languageHelp(japanese, manager.model("moonshine_ja")).isWarning)
+        // A Japanese-only model can't hear English
+        assertTrue(languageHelp(english, manager.model("moonshine_ja")).contains("can't understand English"))
+        assertEquals("Made for Japanese.", languageHelp(japanese, manager.model("moonshine_ja")))
         // SenseVoice is locked to the chosen language
         val senseVoice = manager.model(ModelManager.DEFAULT_ACCURATE_MODEL_ID)
-        assertTrue(languageHelp(japanese, senseVoice).text.contains("only"))
+        assertTrue(languageHelp(japanese, senseVoice).contains("only"))
+        // Already told its language: a change waits for the next Start
+        assertTrue(languageHelp(english, senseVoice, changeWaitsForStart = true).contains("Stop, then Start"))
         // The multilingual streaming model can't be locked
         val streaming = manager.model(ModelManager.DEFAULT_MODEL_ID)
-        assertTrue(languageHelp(japanese, streaming).text.contains("can't be locked"))
-        assertFalse(languageHelp(auto, streaming).isWarning)
-        // Whisper understands any language; Parakeet's list is incomplete, so no false warning
-        assertEquals(true, manager.model("whisper_small").understands("ta"))
-        assertEquals(null, manager.model("parakeet_v3").understands("sv"))
+        assertTrue(languageHelp(japanese, streaming).contains("Can't be told"))
+        assertTrue(languageHelp(auto, streaming).contains("by itself"))
         assertEquals(false, manager.model("moonshine_ja").understands("en"))
     }
 

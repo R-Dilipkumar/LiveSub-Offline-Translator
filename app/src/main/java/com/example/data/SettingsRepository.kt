@@ -1,19 +1,36 @@
 package com.example.data
 
 import android.content.Context
+import android.util.Log
 import androidx.datastore.core.DataStore
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.example.AppErrors
+import com.example.ErrorKind
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import java.io.IOException
 
-val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "live_sub_settings")
+private const val TAG = "SettingsRepository"
+
+val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
+    name = "live_sub_settings",
+    // Without a handler a damaged file throws on every read, which crashed the app at each start
+    corruptionHandler = ReplaceFileCorruptionHandler {
+        Log.e(TAG, "The settings file was damaged; starting from the defaults", it)
+        emptyPreferences()
+    }
+)
 
 /**
  * Defaults are tuned so quiet, soft or husky voices are still recognized and translated:
@@ -102,7 +119,23 @@ class SettingsRepository(context: Context) {
         val KEY_OVERLAY_THEME = stringPreferencesKey("pref_overlay_theme")
     }
 
-    val settingsFlow: Flow<AppSettings> = appContext.dataStore.data.map { preferences ->
+    private val storedPreferences: Flow<Preferences> = appContext.dataStore.data.catch { error ->
+        if (error !is IOException) throw error
+        Log.e(TAG, "Could not read the settings; using the defaults", error)
+        emit(emptyPreferences())
+    }
+
+    /** Saves a change. A failed write (full storage) is shown to the user instead of crashing. */
+    private suspend fun save(change: (MutablePreferences) -> Unit) {
+        try {
+            appContext.dataStore.edit { change(it) }
+        } catch (e: IOException) {
+            Log.e(TAG, "Could not save the settings", e)
+            AppErrors.show(ErrorKind.STORAGE, "This setting couldn't be saved. The phone's storage may be full.")
+        }
+    }
+
+    val settingsFlow: Flow<AppSettings> = storedPreferences.map { preferences ->
         val d = AppSettings()
         AppSettings(
             isVoiceIsolationEnabled = preferences[PreferencesKeys.KEY_VOICE_ISOLATION] ?: d.isVoiceIsolationEnabled,
@@ -140,95 +173,95 @@ class SettingsRepository(context: Context) {
     }
 
     suspend fun updateVoiceIsolation(enabled: Boolean) {
-        appContext.dataStore.edit { it[PreferencesKeys.KEY_VOICE_ISOLATION] = enabled }
+        save { it[PreferencesKeys.KEY_VOICE_ISOLATION] = enabled }
     }
 
     suspend fun updateQuietVoiceBoost(enabled: Boolean) {
-        appContext.dataStore.edit { it[PreferencesKeys.KEY_QUIET_BOOST] = enabled }
+        save { it[PreferencesKeys.KEY_QUIET_BOOST] = enabled }
     }
 
     suspend fun updateNoiseReduction(code: Int) {
-        appContext.dataStore.edit { it[PreferencesKeys.KEY_NOISE_REDUCTION] = code }
+        save { it[PreferencesKeys.KEY_NOISE_REDUCTION] = code }
     }
 
     suspend fun updateDebugAudioRecording(enabled: Boolean) {
-        appContext.dataStore.edit { it[PreferencesKeys.KEY_DEBUG_RECORD] = enabled }
+        save { it[PreferencesKeys.KEY_DEBUG_RECORD] = enabled }
     }
 
     suspend fun updateNoSpeechRestartDelay(seconds: Float) {
-        appContext.dataStore.edit { it[PreferencesKeys.KEY_NO_SPEECH_RESTART] = seconds }
+        save { it[PreferencesKeys.KEY_NO_SPEECH_RESTART] = seconds }
     }
 
     suspend fun updateMinSentenceLength(seconds: Float) {
-        appContext.dataStore.edit { it[PreferencesKeys.KEY_MIN_SENTENCE] = seconds }
+        save { it[PreferencesKeys.KEY_MIN_SENTENCE] = seconds }
     }
 
     suspend fun updateSingleCharacterMode(mode: Int) {
-        appContext.dataStore.edit { it[PreferencesKeys.KEY_SINGLE_CHAR_MODE] = mode }
+        save { it[PreferencesKeys.KEY_SINGLE_CHAR_MODE] = mode }
     }
 
     suspend fun updateSentenceJoining(enabled: Boolean) {
-        appContext.dataStore.edit { it[PreferencesKeys.KEY_SENTENCE_JOINING] = enabled }
+        save { it[PreferencesKeys.KEY_SENTENCE_JOINING] = enabled }
     }
 
     suspend fun updateNoiseTextFilter(enabled: Boolean) {
-        appContext.dataStore.edit { it[PreferencesKeys.KEY_NOISE_TEXT_FILTER] = enabled }
+        save { it[PreferencesKeys.KEY_NOISE_TEXT_FILTER] = enabled }
     }
 
     suspend fun updateNoiseGateThreshold(threshold: Float) {
-        appContext.dataStore.edit { it[PreferencesKeys.KEY_NOISE_GATE] = threshold }
+        save { it[PreferencesKeys.KEY_NOISE_GATE] = threshold }
     }
 
     suspend fun updateSilenceEndpointDelay(delay: Float) {
-        appContext.dataStore.edit { it[PreferencesKeys.KEY_ENDPOINT_DELAY] = delay }
+        save { it[PreferencesKeys.KEY_ENDPOINT_DELAY] = delay }
     }
 
     suspend fun updateMaxUtteranceWindow(window: Float) {
-        appContext.dataStore.edit { it[PreferencesKeys.KEY_MAX_UTTERANCE] = window }
+        save { it[PreferencesKeys.KEY_MAX_UTTERANCE] = window }
     }
 
     suspend fun updateLanguageIdConfidence(confidence: Float) {
-        appContext.dataStore.edit { it[PreferencesKeys.KEY_LANG_CONFIDENCE] = confidence }
+        save { it[PreferencesKeys.KEY_LANG_CONFIDENCE] = confidence }
     }
 
     suspend fun updateAntiFreezeWatchdog(enabled: Boolean) {
-        appContext.dataStore.edit { it[PreferencesKeys.KEY_ANTI_FREEZE] = enabled }
+        save { it[PreferencesKeys.KEY_ANTI_FREEZE] = enabled }
     }
 
     suspend fun updateSubtitleLingerTime(seconds: Float) {
-        appContext.dataStore.edit { it[PreferencesKeys.KEY_LINGER_TIME] = seconds }
+        save { it[PreferencesKeys.KEY_LINGER_TIME] = seconds }
     }
 
     suspend fun updateOverlayOpacity(opacity: Float) {
-        appContext.dataStore.edit { it[PreferencesKeys.KEY_OPACITY] = opacity }
+        save { it[PreferencesKeys.KEY_OPACITY] = opacity }
     }
 
     suspend fun updateFontSize(sizeSp: Float) {
-        appContext.dataStore.edit { it[PreferencesKeys.KEY_FONT_SIZE] = sizeSp }
+        save { it[PreferencesKeys.KEY_FONT_SIZE] = sizeSp }
     }
 
     suspend fun updateMaxDisplayLines(lines: Int) {
-        appContext.dataStore.edit { it[PreferencesKeys.KEY_MAX_LINES] = lines }
+        save { it[PreferencesKeys.KEY_MAX_LINES] = lines }
     }
 
     suspend fun updateShowOriginalSpeech(show: Boolean) {
-        appContext.dataStore.edit { it[PreferencesKeys.KEY_SHOW_ORIGINAL] = show }
+        save { it[PreferencesKeys.KEY_SHOW_ORIGINAL] = show }
     }
 
     suspend fun updateTextOutlineShadow(enabled: Boolean) {
-        appContext.dataStore.edit { it[PreferencesKeys.KEY_TEXT_OUTLINE_SHADOW] = enabled }
+        save { it[PreferencesKeys.KEY_TEXT_OUTLINE_SHADOW] = enabled }
     }
 
     suspend fun updateTextShadowRadius(radius: Float) {
-        appContext.dataStore.edit { it[PreferencesKeys.KEY_TEXT_SHADOW_RADIUS] = radius }
+        save { it[PreferencesKeys.KEY_TEXT_SHADOW_RADIUS] = radius }
     }
 
     suspend fun updateSubtitleStyle(styleCode: Int) {
-        appContext.dataStore.edit { it[PreferencesKeys.KEY_SUBTITLE_STYLE] = styleCode }
+        save { it[PreferencesKeys.KEY_SUBTITLE_STYLE] = styleCode }
     }
 
     suspend fun updateSubtitleAlignment(alignmentCode: Int) {
-        appContext.dataStore.edit { it[PreferencesKeys.KEY_SUBTITLE_ALIGNMENT] = alignmentCode }
+        save { it[PreferencesKeys.KEY_SUBTITLE_ALIGNMENT] = alignmentCode }
     }
 
     /**
@@ -248,7 +281,7 @@ class SettingsRepository(context: Context) {
         alignmentCode: Int,
         themeName: String
     ) {
-        appContext.dataStore.edit {
+        save {
             it[PreferencesKeys.KEY_OVERLAY_THEME] = themeName
             it[PreferencesKeys.KEY_FONT_SIZE] = fontSizeSp
             it[PreferencesKeys.KEY_OPACITY] = opacity
@@ -264,15 +297,15 @@ class SettingsRepository(context: Context) {
     }
 
     suspend fun updateRollUpHistory(count: Int) {
-        appContext.dataStore.edit { it[PreferencesKeys.KEY_ROLL_UP_HISTORY] = count }
+        save { it[PreferencesKeys.KEY_ROLL_UP_HISTORY] = count }
     }
 
     suspend fun updateAutoOverlay(enabled: Boolean) {
-        appContext.dataStore.edit { it[PreferencesKeys.KEY_AUTO_OVERLAY] = enabled }
+        save { it[PreferencesKeys.KEY_AUTO_OVERLAY] = enabled }
     }
 
     suspend fun updateOverlayWidth(widthDp: Int) {
-        appContext.dataStore.edit { it[PreferencesKeys.KEY_OVERLAY_WIDTH] = widthDp }
+        save { it[PreferencesKeys.KEY_OVERLAY_WIDTH] = widthDp }
     }
 
     /**
@@ -280,15 +313,17 @@ class SettingsRepository(context: Context) {
      * filter). Resets the developer settings once so existing installs get the tuned defaults.
      */
     suspend fun applyTunedDefaultsOnce() {
-        val alreadyApplied = appContext.dataStore.data.first()[PreferencesKeys.KEY_SETTINGS_VERSION] ?: 0
+        val alreadyApplied = storedPreferences.first()[PreferencesKeys.KEY_SETTINGS_VERSION] ?: 0
         if (alreadyApplied >= SETTINGS_VERSION) return
-        resetDeveloperDefaults()
-        appContext.dataStore.edit { it[PreferencesKeys.KEY_SETTINGS_VERSION] = SETTINGS_VERSION }
+        save { preferences ->
+            removeDeveloperSettings(preferences)
+            preferences[PreferencesKeys.KEY_SETTINGS_VERSION] = SETTINGS_VERSION
+        }
     }
 
     /** Resets the user-facing settings. Developer settings are left as they are. */
     suspend fun resetUserDefaults() {
-        appContext.dataStore.edit { preferences ->
+        save { preferences ->
             listOf(
                 PreferencesKeys.KEY_NOISE_REDUCTION,
                 PreferencesKeys.KEY_LINGER_TIME,
@@ -308,25 +343,25 @@ class SettingsRepository(context: Context) {
     }
 
     /** Resets the developer settings (audio, recognition, text rendering) to the tuned defaults. */
-    suspend fun resetDeveloperDefaults() {
-        appContext.dataStore.edit { preferences ->
-            listOf(
-                PreferencesKeys.KEY_VOICE_ISOLATION,
-                PreferencesKeys.KEY_QUIET_BOOST,
-                PreferencesKeys.KEY_NOISE_GATE,
-                PreferencesKeys.KEY_ENDPOINT_DELAY,
-                PreferencesKeys.KEY_MAX_UTTERANCE,
-                PreferencesKeys.KEY_NO_SPEECH_RESTART,
-                PreferencesKeys.KEY_MIN_SENTENCE,
-                PreferencesKeys.KEY_SINGLE_CHAR_MODE,
-                PreferencesKeys.KEY_SENTENCE_JOINING,
-                PreferencesKeys.KEY_NOISE_TEXT_FILTER,
-                PreferencesKeys.KEY_LANG_CONFIDENCE,
-                PreferencesKeys.KEY_ANTI_FREEZE,
-                PreferencesKeys.KEY_DEBUG_RECORD,
-                PreferencesKeys.KEY_TEXT_OUTLINE_SHADOW,
-                PreferencesKeys.KEY_TEXT_SHADOW_RADIUS
-            ).forEach { preferences.remove(it) }
-        }
+    suspend fun resetDeveloperDefaults() = save { removeDeveloperSettings(it) }
+
+    private fun removeDeveloperSettings(preferences: MutablePreferences) {
+        listOf(
+            PreferencesKeys.KEY_VOICE_ISOLATION,
+            PreferencesKeys.KEY_QUIET_BOOST,
+            PreferencesKeys.KEY_NOISE_GATE,
+            PreferencesKeys.KEY_ENDPOINT_DELAY,
+            PreferencesKeys.KEY_MAX_UTTERANCE,
+            PreferencesKeys.KEY_NO_SPEECH_RESTART,
+            PreferencesKeys.KEY_MIN_SENTENCE,
+            PreferencesKeys.KEY_SINGLE_CHAR_MODE,
+            PreferencesKeys.KEY_SENTENCE_JOINING,
+            PreferencesKeys.KEY_NOISE_TEXT_FILTER,
+            PreferencesKeys.KEY_LANG_CONFIDENCE,
+            PreferencesKeys.KEY_ANTI_FREEZE,
+            PreferencesKeys.KEY_DEBUG_RECORD,
+            PreferencesKeys.KEY_TEXT_OUTLINE_SHADOW,
+            PreferencesKeys.KEY_TEXT_SHADOW_RADIUS
+        ).forEach { preferences.remove(it) }
     }
 }

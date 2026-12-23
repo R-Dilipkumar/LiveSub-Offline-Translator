@@ -47,6 +47,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -56,10 +57,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.TranscriptEntity
+import com.example.ui.languagePairLabel
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.launch
+
+// Same as the limit in TranscriptDao.getAllTranscripts()
+private const val HISTORY_SHOWN = 500
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -73,10 +78,11 @@ fun HistoryBottomSheet(
 ) {
     val context = LocalContext.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val dateFormat = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
+    val timeFormat = remember { android.text.format.DateFormat.getTimeFormat(context) }
+    val dayFormat = remember { SimpleDateFormat("d MMM", Locale.getDefault()) }
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
-    var confirmClearAll by remember { mutableStateOf(false) }
+    var confirmClearAll by rememberSaveable { mutableStateOf(false) }
     val listState = rememberLazyListState()
     var restoredItemId by remember { mutableStateOf<Long?>(null) }
 
@@ -127,7 +133,7 @@ fun HistoryBottomSheet(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "Transcript History (${transcripts.size})",
+                        text = "History",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
@@ -152,6 +158,13 @@ fun HistoryBottomSheet(
                 }
             }
 
+            if (transcripts.size >= HISTORY_SHOWN) {
+                Text(
+                    "The newest $HISTORY_SHOWN lines are shown. Older ones stay saved until you clear the history.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
             Spacer(modifier = Modifier.height(12.dp))
             HorizontalDivider()
 
@@ -163,12 +176,12 @@ fun HistoryBottomSheet(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
-                        text = "No saved transcripts yet",
+                        text = "Nothing here yet",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        text = "Start audio capture to record live translations",
+                        text = "Every finished subtitle is saved here, on this phone only.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                     )
@@ -199,10 +212,11 @@ fun HistoryBottomSheet(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
-                                        text = "${item.sourceLanguage.uppercase()} → ${item.targetLanguage.uppercase()} • ${dateFormat.format(Date(item.timestamp))}",
+                                        text = "${dayFormat.format(Date(item.timestamp))}, ${timeFormat.format(Date(item.timestamp))} · ${languagePairLabel(item.sourceLanguage, item.targetLanguage)}",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.primary,
-                                        fontWeight = FontWeight.SemiBold
+                                        fontWeight = FontWeight.SemiBold,
+                                        modifier = Modifier.weight(1f)
                                     )
 
                                     Row {

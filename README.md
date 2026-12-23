@@ -1,8 +1,8 @@
 # LiveSub — Offline Translator
 
-**Local, privacy-first live subtitles and translation for any app on Android. Runs offline with zero data egress: speech and text never leave your phone.**
+**Local, privacy-first live subtitles and translation for other apps on Android. Once its models are downloaded it works offline, and what is said never leaves your phone.**
 
-Live subtitles for anything playing on your Android phone. LiveSub listens to a video, stream, game or call, turns the speech into text, translates it, and shows the translation in a floating subtitle box on top of the app you are using.
+Live subtitles for anything playing on your Android phone. LiveSub listens to a video, stream or game (or to people around you, through the microphone), turns the speech into text, translates it, and shows the translation in a floating subtitle box on top of the app you are using.
 
 Speech recognition and translation run on the phone. Audio and text are not sent to a server.
 
@@ -19,7 +19,7 @@ Speech recognition and translation run on the phone. Audio and text are not sent
 
 Most live-translation apps send your audio to a cloud service, only listen to the microphone, or show text inside their own app. Google's Live Translate only runs on some phones. LiveSub is different:
 
-- **Subtitles over any app.** A floating box on top of YouTube, games, calls and more.
+- **Subtitles over other apps.** A floating box on top of YouTube, games, podcasts and more.
 - **Hears your phone's own audio**, not just the microphone.
 - **Fully on the phone.** No account, no API key, no audio uploaded.
 - **Fast or accurate, your choice.** Instant shows words while people speak; About 1 second waits for each phrase and gets far more right, with punctuation.
@@ -38,27 +38,27 @@ Test builds are signed with a debug key, so Android may warn that the developer 
 
 ## How to use
 
-1. **Download a speech model.** Open the **Models** tab and download a model for the language you will listen to. For Japanese, Chinese or Korean, **SenseVoice** is the most accurate. For live word-by-word text, use **Multilingual**.
-2. **Download translation packs.** In the same tab, download the pack for the spoken language and the pack for the language you read. If one is missing, the main screen tells you which.
-3. **Pick languages.** On the **Translate** tab, choose the **Spoken language** (or Auto-Detect) and **Subtitles in**. The line below shows which speech model is listening and whether it understands that language.
-4. **Start.** Choose **Phone audio** or **Microphone**, press **Start**, and allow audio capture when Android asks. The floating subtitles open by themselves (you can turn that off in Settings).
-5. **Use the floating subtitles.** Drag the top bar to move them, drag the corner to resize, and double-tap to hide the controls. The gear icon sets text size, lines (up to 8), how far back you can scroll, style and theme.
+1. **Pick languages.** On the **Translate** tab, choose the language that is **spoken** (or Auto-Detect) and the language you want to read. Only languages a speech model can really hear are offered as spoken languages.
+2. **Follow the big button.** While something is missing, it offers the next step: getting a speech model that understands your language, then the translation pack (about 30 MB each; English is built in). You can also choose a model yourself in the **Models** tab. For Japanese, Chinese or Korean, **SenseVoice** is the most accurate.
+3. **Choose what to listen to:** **Phone audio** (videos, games, other apps) or **Microphone**.
+4. **Start.** Press **Start subtitles** and allow audio capture when Android asks. The floating subtitles open by themselves (you can turn that off in Settings).
+5. **Use the floating subtitles.** Drag the top bar to move them, drag the corner to resize, and double-tap to hide the controls. The sliders icon sets text size, lines (up to 8), how far back you can scroll, style and theme.
 
 **Preferred latency** (Settings): **Instant** uses a streaming model, so words appear while spoken. **About 1 second** uses a whole-phrase model: text appears sentence by sentence, usually within a few seconds, with punctuation and far fewer mistakes. Each latency keeps its own model.
 
 **Background noise removal** (Settings): cleans crowd, street and other background sound out of the audio before speech is recognized. **Normal** is the default; try **Strong** for loud backgrounds, or **Off** to compare. The first Start downloads its small model (0.5 MB).
 
-Some apps block audio capture (DRM-protected video, for example); LiveSub then receives only silence.
+Some apps don't let other apps hear them (Netflix and other protected video, for example), and Android never shares the audio of phone or internet calls. LiveSub then receives only silence and says so. For a call on loudspeaker, use the microphone.
 
 ## Features
 
 - **Captures app audio or the microphone.** Internal capture uses Android's audio playback capture (Android 10+).
 - **Two kinds of speech recognition** from Sherpa-ONNX:
   - **Instant:** streaming models; words appear while they are spoken.
-  - **About 1 second:** speech is cut into pieces at sentence breaks (judged from the speaker's own rhythm) or, in long non-stop speech, at a gap between words; how long a piece may get depends on how fast the model runs on your phone. A stronger model (SenseVoice, Moonshine, Parakeet, GigaAM or Whisper) recognizes each piece in the background, with punctuation. A translated draft shows right away; the whole sentence replaces it when complete. Music and laughter are ignored, and the model can be locked to the spoken language.
+  - **About 1 second:** speech is cut into pieces at sentence breaks (judged from the speaker's own rhythm) or, in long non-stop speech, at a gap between words; how long a piece may get depends on how fast the model runs on your phone. A stronger model (SenseVoice, Moonshine, Parakeet, GigaAM, Omnilingual or Whisper) recognizes each piece in the background, with punctuation. A translated draft shows right away; the whole sentence replaces it when complete. Music and laughter are ignored, and the model can be locked to the spoken language.
 - **Bring your own Vosk model:** import a Vosk ZIP from the phone for a language the built-in list lacks (see [Speech models](#speech-models)).
 - **Whole-sentence translation:** pieces split by short pauses are joined before translating, so meaning isn't cut in half.
-- **On-device translation** with Google ML Kit between 59 languages (including Tamil, Telugu, Kannada, Marathi, Bengali, Gujarati and Urdu), with automatic detection of the spoken language. For speech in Indian languages, use a Whisper model.
+- **On-device translation** with Google ML Kit into 59 languages, with automatic detection of the spoken language. Speech is understood in 56 of them (see [Languages](#languages)).
 - **Remembers your languages:** the spoken and subtitle languages you pick stay set the next time you open the app.
 - **Floating subtitles** over any app, in three styles:
   - **Roll-up:** lines stack and roll up; scroll back to reread, and it returns to live by itself.
@@ -66,6 +66,7 @@ Some apps block audio capture (DRM-protected video, for example); LiveSub then r
   - **Live:** one line rewritten as words arrive.
   Each sentence gets its own line or card. Drag the corner to resize it (sideways for width, up or down for up to 8 lines), choose how many past subtitles you can scroll back to (10–200), and change text size, text position, background and themes. Arabic and other right-to-left languages sit on the right by themselves; Text position can also force Left, Center or Right. Double-tap hides the controls.
 - **Live feed and history** in the app, saved on the phone. Tap a line to copy it. A deleted line can be brought back with Undo, and clearing all history asks first.
+- **Downloads that survive interruptions:** a dropped connection continues where it stopped, also after closing the app.
 - **Quick Settings tile** to start and stop without opening the app.
 - **Background noise removal** before speech recognition (GTCRN speech-enhancement model, 0.5 MB): Off, Normal or Strong.
 - **Audio clean-up tuned for speech**: rumble filter, a boost for quiet or husky voices, and an optional noise gate.
@@ -80,25 +81,31 @@ All models come from the official [Sherpa-ONNX model release](https://github.com
 | Model | Languages | Download | Notes |
 |---|---|---|---|
 | Multilingual | Japanese, Chinese, English, Russian, Arabic, Thai, Vietnamese, Indonesian | 247 MB | Switches language automatically |
-| English | English | 55 MB | Kroko, punctuation and capitals |
-| Chinese | Chinese with English | 128 MB | X-ASR, punctuation |
-| Spanish | Spanish | 119 MB | Kroko, punctuation and capitals |
-| French | French | 55 MB | Kroko, punctuation and capitals |
-| German | German | 55 MB | Kroko, punctuation and capitals |
-| Korean | Korean | 399 MB | |
-| Russian | Russian | 86 MB | Vosk |
-| Bengali | Bengali | 83 MB | Vosk |
+| Kroko English, French, German | One language each | 55 MB each | Punctuation and capitals |
+| Kroko Spanish | Spanish | 119 MB | Punctuation and capitals |
+| X-ASR Chinese | Chinese with English | 128 MB | Punctuation |
+| Vosk Russian | Russian | 86 MB | |
+| Vosk Bengali | Bengali | 83 MB | |
 
 **About 1 second** (whole phrases, most accurate)
 
 | Model | Languages | Download | Notes |
 |---|---|---|---|
 | SenseVoice | Japanese, Chinese, English, Korean, Cantonese | 155 MB | Best for anime and dramas; ignores music and laughter |
-| Moonshine | Japanese, English, Chinese, Spanish, Arabic, Vietnamese, Ukrainian, Korean (one model each) | 47–114 MB | Small and fast |
-| Parakeet v3 | 25 European languages | 465 MB | NVIDIA, punctuation and capitals |
+| Moonshine | English, Spanish, Arabic, Vietnamese, Ukrainian, Korean (one model each) | 47–114 MB | Small and fast |
+| Parakeet v3 | 24 European languages | 465 MB | NVIDIA, punctuation and capitals |
 | GigaAM v3 | Russian | 162 MB | |
-| Whisper Base | 99 languages | 198 MB | Hindi, Tamil, Thai, Turkish and more |
-| Whisper Small | 99 languages | 610 MB | More accurate, but too slow for live speech on many phones |
+| Omnilingual | 53 languages, from Hindi, Tamil and Telugu to Persian, Hebrew and Swahili | 279 MB | Meta; no punctuation, numbers as words |
+| Whisper Base | 12 languages | 198 MB | Punctuation |
+| Whisper Small | 22 languages | 610 MB | More accurate than Base, but too slow for live speech on many phones |
+
+### Languages
+
+A model's own language list says what it was trained on, not what it gets right. So each model was tried on 15 real recordings per language, cut into short pieces the way the app does, and only languages with at most about a quarter of the letters wrong are offered. (Whisper Small is the exception: it was judged by the figures OpenAI published.)
+
+- **Spoken:** 56 languages. The most accurate are the ones with a model of their own above and the large European ones. Small languages that only Omnilingual hears come out rougher.
+- **Subtitles:** all 59 languages Google ML Kit can translate.
+- **Subtitles only:** Irish and Urdu (every model gets too much wrong) and Haitian Creole (no recordings to test with).
 
 About-1-second models also download the Silero speech detector (under 1 MB).
 
@@ -106,8 +113,8 @@ About-1-second models also download the Silero speech detector (under 1 MB).
 
 | License | Models |
 |---|---|
-| Apache-2.0 | Multilingual, Chinese, Korean, Russian (Vosk), Bengali |
-| CC-BY-SA (Kroko community) | English, Spanish, French, German |
+| Apache-2.0 | Multilingual, X-ASR Chinese, Vosk Russian, Vosk Bengali, Omnilingual |
+| CC-BY-SA (Kroko community) | Kroko English, Spanish, French, German |
 | FunASR model license | SenseVoice |
 | Moonshine Community License | Moonshine |
 | CC-BY-4.0 | Parakeet v3 |
@@ -155,7 +162,9 @@ Create `local.properties` with `sdk.dir=<path to your Android SDK>`. Debug build
 ./gradlew :app:testDebugUnitTest     # unit tests
 ```
 
-Release builds read `KEYSTORE_PATH`, `STORE_PASSWORD` and `KEY_PASSWORD` from environment variables.
+`./gradlew assembleRelease` makes a smaller, faster build. It reads `KEYSTORE_PATH`, `STORE_PASSWORD` and `KEY_PASSWORD` from environment variables; without them it is signed like the debug build.
+
+What was said is never written to the system log. To see it while debugging: `adb shell setprop log.tag.SpeechRecognizerEngine DEBUG` (also `LocalTranslatorEngine`, `OfflinePhraseRecognizer`, `AudioCaptureService`).
 
 ## Permissions
 
@@ -163,7 +172,7 @@ Release builds read `KEYSTORE_PATH`, `STORE_PASSWORD` and `KEY_PASSWORD` from en
 |---|---|
 | Record audio | Capture app audio or the microphone |
 | Display over other apps | Show the floating subtitles |
-| Foreground service (media projection, microphone) | Keep capturing while you use other apps |
+| Foreground service (media projection, microphone, data sync) | Keep capturing while you use other apps, and finish a model download in the background |
 | Notifications | Show the capture notification and errors |
 | Internet | Download speech models and translation packs |
 

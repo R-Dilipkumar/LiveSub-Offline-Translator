@@ -34,6 +34,8 @@
 # --- Google ML Kit Translate ---
 -keep class com.google.mlkit.nl.translate.** { *; }
 -dontwarn com.google.mlkit.nl.translate.**
+# ML Kit creates its registrars by reflection; without their constructors nothing translates
+-keep class * implements com.google.firebase.components.ComponentRegistrar { public <init>(); }
 
 # --- Room Database ---
 -keep class * extends androidx.room.RoomDatabase

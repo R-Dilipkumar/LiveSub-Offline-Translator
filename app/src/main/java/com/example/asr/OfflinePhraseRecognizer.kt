@@ -2,9 +2,12 @@ package com.example.asr
 
 import android.os.SystemClock
 import android.util.Log
+import com.example.logSpeech
+import com.example.text.WritingSystem
 import com.k2fsa.sherpa.onnx.FeatureConfig
 import com.k2fsa.sherpa.onnx.OfflineModelConfig
 import com.k2fsa.sherpa.onnx.OfflineMoonshineModelConfig
+import com.k2fsa.sherpa.onnx.OfflineOmnilingualAsrCtcModelConfig
 import com.k2fsa.sherpa.onnx.OfflineRecognizer
 import com.k2fsa.sherpa.onnx.OfflineRecognizerConfig
 import com.k2fsa.sherpa.onnx.OfflineSenseVoiceModelConfig
@@ -17,10 +20,11 @@ import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.LinkedBlockingDeque
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicReference
 
 /**
  * Accuracy mode ("About 1 second" latency): the Silero speech detector finds speech, and an
- * offline model (SenseVoice, Whisper, Moonshine, or a NeMo/Zipformer transducer) recognizes it
+ * offline model (SenseVoice, Whisper, Moonshine, Omnilingual, or a NeMo transducer) recognizes it
  * in pieces, with punctuation and far fewer mistakes than streaming models.
  *
  * A piece ends at a pause, so subtitles come sentence by sentence:
@@ -41,7 +45,8 @@ import java.util.concurrent.atomic.AtomicInteger
 class OfflinePhraseRecognizer private constructor(
     private val vad: Vad,
     private val recognizer: OfflineRecognizer,
-    private val family: OfflineFamily
+    private val family: OfflineFamily,
+    private val context: SpeechContext?
 ) {
     /**
      * A recognized piece. [language] is the language the model heard (SenseVoice, Whisper), as a
@@ -90,7 +95,11 @@ class OfflinePhraseRecognizer private constructor(
     private val unfinished = AtomicInteger(0)
     private val skipped = AtomicInteger(0)
     private val pieceEpoch = AtomicInteger(0)
+    private val failure = AtomicReference<Throwable?>(null)
+    // Used only on the recognizer thread
+    private var failuresInARow = 0
     @Volatile private var closed = false
+    @Volatile private var resetContext = false
     private val worker = Thread({ recognizeLoop() }, "PhraseRecognizer").apply {
         isDaemon = true
         start()
@@ -138,8 +147,9 @@ class OfflinePhraseRecognizer private constructor(
         quietRun = 0
         bestGapRun = 0
         bestGapMiddle = -1L
-        // The next capture may be another video or speaker
+        // The next capture may be another video, speaker or language
         timing.resetRhythm()
+        resetContext = true
         // Called from the capture thread, which is interrupted when capture ends: keep waiting
         // for the last pieces anyway (an escaping InterruptedException would crash the app),
         // then restore the interrupt for the caller
@@ -168,6 +178,9 @@ class OfflinePhraseRecognizer private constructor(
 
     /** Pieces skipped since the last call because the model couldn't keep up. */
     fun takeSkippedCount(): Int = skipped.getAndSet(0)
+
+    /** Set once recognizing keeps failing, so the user can be told instead of seeing no subtitles. */
+    fun takeFailure(): Throwable? = failure.getAndSet(null)
 
     fun release() {
         closed = true
@@ -216,6 +229,14 @@ class OfflinePhraseRecognizer private constructor(
         if (isQuiet) {
             if (quietRun == 0) quietRunStart = now - VAD_WINDOW
             quietRun++
+            if (quietRun >= windowsFor(SOFT_SPEECH_SEC)) {
+                // Longer than any gap the detector accepts inside speech: someone is talking
+                // more softly than before. Measured against the louder voice, all of it looked
+                // like silence and was cut at random or dropped.
+                speechLevel = level
+                quietRun = 0
+                return
+            }
             val gapMiddle = (quietRunStart + now) / 2
             val longEnough = gapMiddle - pieceStart >= CHUNK_MIN_SAMPLES
             if (longEnough && quietRun > bestGapRun) {
@@ -267,7 +288,8 @@ class OfflinePhraseRecognizer private constructor(
                 lastCut > start -> {
                     val rest = segment.samples.copyOfRange((lastCut - start).toInt(), segment.samples.size)
                     // Often just the pause after a sentence break: Whisper invents text for silence
-                    if (speechLevel == 0f || rms(rest) >= speechLevel * GAP_LEVEL) enqueue(rest, cutMidSpeech = false)
+                    val isPause = rest.size < SOFT_SPEECH_SEC * SAMPLE_RATE && speechLevel > 0f && rms(rest) < speechLevel * GAP_LEVEL
+                    if (!isPause) enqueue(rest, cutMidSpeech = false)
                 }
                 else -> enqueue(withLeadIn(segment.start, segment.samples), cutMidSpeech = false)
             }
@@ -305,6 +327,10 @@ class OfflinePhraseRecognizer private constructor(
                 null
             } ?: continue
             val started = SystemClock.elapsedRealtime()
+            if (resetContext) {
+                resetContext = false
+                context?.reset()
+            }
             try {
                 decode(piece.samples, piece.cutMidSpeech)?.let { phrase ->
                     if (piece.epoch == pieceEpoch.get()) {
@@ -371,22 +397,32 @@ class OfflinePhraseRecognizer private constructor(
         val started = SystemClock.elapsedRealtime()
         val stream = recognizer.createStream()
         try {
-            stream.acceptWaveform(samples, SAMPLE_RATE)
+            val lead = context?.lead() ?: FloatArray(0)
+            stream.acceptWaveform(if (lead.isEmpty()) samples else lead + samples, SAMPLE_RATE)
             recognizer.decode(stream)
             val result = recognizer.getResult(stream)
+            val raw = if (lead.isEmpty()) result.text else SpeechContext.textAfter(result.tokens, result.timestamps, lead.size / SAMPLE_RATE.toFloat())
             val durationSec = samples.size / SAMPLE_RATE.toFloat()
             // Byte markers from the safe token list (Moonshine, Whisper) back into characters
-            val decoded = tidyJapanese(JniSafeTokens.decodeText(result.text).trim())
-            val text = if (family == OfflineFamily.WHISPER) removeSoundLabels(decoded) else decoded
+            val decoded = tidyJapanese(JniSafeTokens.decodeText(raw).trim())
+            val text = when (family) {
+                OfflineFamily.WHISPER -> removeSoundLabels(decoded)
+                OfflineFamily.OMNILINGUAL -> decoded.replace(UNKNOWN_TOKEN, "").trim()
+                else -> decoded
+            }
             val language = normalizeLanguageTag(result.lang)
             val isSpeech = isSpeechResult(text, result.event)
             val elapsedMs = SystemClock.elapsedRealtime() - started
             Log.d(TAG, "Phrase (${"%.1f".format(durationSec)} s audio${if (cutMidSpeech) ", cut" else ""}, $elapsedMs ms, " +
-                "lang=$language event=${result.event}): $text")
-            if (text.isEmpty()) return null
+                "lang=$language event=${result.event}, ${text.length} characters)")
+            logSpeech(TAG) { "Phrase text: $text" }
+            failuresInARow = 0
+            context?.onRecognized(samples, text)
+            if (text.isEmpty() || context?.isMisread(text) == true) return null
             return Phrase(text, language, isSpeech, durationSec, elapsedMs / 1000f, cutMidSpeech)
         } catch (t: Throwable) {
             Log.e(TAG, "Offline recognition failed", t)
+            if (++failuresInARow == FAILURES_TO_REPORT) failure.set(t)
             return null
         } finally {
             stream.release()
@@ -424,6 +460,10 @@ class OfflinePhraseRecognizer private constructor(
         // splitting a word, and the shortest gap counted in the speaker's rhythm
         private const val WORD_GAP_WINDOWS = 2
         private const val GAP_LEVEL = 0.35f
+        // "Quiet" for longer than this while the detector still hears speech is soft speech
+        private const val SOFT_SPEECH_SEC = 0.65f
+        private const val FAILURES_TO_REPORT = 2
+        private const val UNKNOWN_TOKEN = "<unk>"
         // How late the detector notices speech: two windows plus its minimum speech length
         private const val SPEECH_ONSET_SAMPLES = 2 * VAD_WINDOW + (VAD_MIN_SPEECH_SEC * SAMPLE_RATE).toInt()
         // Pieces allowed to wait while one is being recognized; beyond that the oldest is skipped
@@ -438,7 +478,10 @@ class OfflinePhraseRecognizer private constructor(
         private const val RECENT_SAMPLES = SAMPLE_RATE * 12
 
         private val CJK = Regex("[\\p{IsHiragana}\\p{IsKatakana}\\p{IsHan}ー]")
-        private val SPACE_BETWEEN_CJK = Regex("(?<=[\\p{IsHiragana}\\p{IsKatakana}\\p{IsHan}ー])\\s+(?=[\\p{IsHiragana}\\p{IsKatakana}\\p{IsHan}ー])")
+        // Also around the full-width marks (、。「」！？) of Chinese and Japanese text
+        private const val CJK_CHARS = "[\\p{IsHiragana}\\p{IsKatakana}\\p{IsHan}ー\\u3000-\\u303F\\uFF00-\\uFFEF]"
+        private val SPACE_BETWEEN_CJK = Regex("(?<=$CJK_CHARS)\\s+(?=$CJK_CHARS)")
+        private val SPACE_BEFORE_COMMA = Regex("\\s+(?=[,.](?:\\s|$))")
         // A full stop or comma inside a word: before ます/ました/ません (which never start a
         // sentence), or inside ございます ("ありがとうござ。います")
         private val BREAK_BEFORE_MASU = Regex("[。、]\\s*(?=ま(?:す|した|せん))")
@@ -452,10 +495,20 @@ class OfflinePhraseRecognizer private constructor(
         fun removeSoundLabels(text: String): String =
             text.replace(SOUND_LABEL, " ").replace(EXTRA_SPACES, " ").trim()
 
+        /**
+         * Removes the spaces some models (X-ASR, Moonshine) write between all Chinese or Japanese
+         * characters, and before a comma or full stop.
+         */
+        fun tidySpaces(text: String): String {
+            if (' ' !in text) return text
+            val tidy = text.replace(SPACE_BEFORE_COMMA, "")
+            return if (CJK.containsMatchIn(tidy)) tidy.replace(SPACE_BETWEEN_CJK, "") else tidy
+        }
+
         /** Removes stray spaces and full stops that SenseVoice sometimes puts inside Japanese words. */
         fun tidyJapanese(text: String): String {
             if (!CJK.containsMatchIn(text)) return text
-            return text.replace(SPACE_BETWEEN_CJK, "")
+            return tidySpaces(text)
                 .replace(BREAK_BEFORE_MASU, "")
                 .replace(BREAK_INSIDE_GOZAIMASU, "")
         }
@@ -469,6 +522,8 @@ class OfflinePhraseRecognizer private constructor(
             model: AsrModelConfig,
             files: ModelManager.ResolvedModelFiles,
             languageHint: String?,
+            // The chosen spoken language, also for models that can't be locked to it
+            spokenLanguage: String? = null,
             guardVadLoad: (() -> Vad) -> Vad = { it() },
             guardModelLoad: (() -> OfflineRecognizer) -> OfflineRecognizer = { it() }
         ): OfflinePhraseRecognizer {
@@ -530,6 +585,11 @@ class OfflinePhraseRecognizer private constructor(
                     tokens = tokens,
                     numThreads = numThreads
                 )
+                OfflineFamily.OMNILINGUAL -> OfflineModelConfig(
+                    omnilingual = OfflineOmnilingualAsrCtcModelConfig(model = files.encoderFile.absolutePath),
+                    tokens = tokens,
+                    numThreads = numThreads
+                )
                 OfflineFamily.TRANSDUCER -> OfflineModelConfig(
                     transducer = OfflineTransducerModelConfig(
                         encoder = files.encoderFile.absolutePath,
@@ -556,7 +616,9 @@ class OfflinePhraseRecognizer private constructor(
                 vad.release()
                 throw t
             }
-            return OfflinePhraseRecognizer(vad, recognizer, family)
+            val needsContext = family == OfflineFamily.OMNILINGUAL || spokenLanguage in model.contextCodes
+            val context = if (needsContext) SpeechContext(SAMPLE_RATE, spokenLanguage?.let { WritingSystem.ofLanguage(it) }) else null
+            return OfflinePhraseRecognizer(vad, recognizer, family, context)
         }
 
         /** "<|ja|>", "ja" or "yue" -> a two-letter translator code ("ja", "zh"), or null. */

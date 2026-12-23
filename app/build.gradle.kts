@@ -30,11 +30,20 @@ android {
 
   signingConfigs {
     create("release") {
-      val keystorePath = System.getenv("KEYSTORE_PATH") ?: "${rootDir}/my-upload-key.jks"
-      storeFile = file(keystorePath)
-      storePassword = System.getenv("STORE_PASSWORD")
-      keyAlias = "upload"
-      keyPassword = System.getenv("KEY_PASSWORD")
+      // Without an upload key the project's debug key signs it, the one every GitHub release
+      // so far was signed with, so a release build installs over them
+      val uploadKeystore = System.getenv("KEYSTORE_PATH")
+      if (uploadKeystore != null) {
+        storeFile = file(uploadKeystore)
+        storePassword = System.getenv("STORE_PASSWORD")
+        keyAlias = "upload"
+        keyPassword = System.getenv("KEY_PASSWORD")
+      } else {
+        storeFile = file("${rootDir}/debug.keystore")
+        storePassword = "android"
+        keyAlias = "androiddebugkey"
+        keyPassword = "android"
+      }
     }
     create("debugConfig") {
       storeFile = file("${rootDir}/debug.keystore")
@@ -67,7 +76,12 @@ android {
     compose = true
     buildConfig = true
   }
-  testOptions { unitTests { isIncludeAndroidResources = true } }
+  testOptions {
+    unitTests {
+      isIncludeAndroidResources = true
+      all { it.maxParallelForks = (Runtime.getRuntime().availableProcessors() / 4).coerceIn(1, 3) }
+    }
+  }
   dependenciesInfo {
     includeInApk = false
     includeInBundle = true

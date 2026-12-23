@@ -78,7 +78,6 @@ enum class SubtitleAlignment(val code: Int, val label: String) {
     }
 }
 
-/** Most subtitle lines the window can show at once. */
 data class OverlaySubtitle(
     val originalText: String,
     val translatedText: String,
@@ -86,7 +85,12 @@ data class OverlaySubtitle(
     val utteranceId: Long
 )
 
+/** Most subtitle lines the window can show at once. */
 const val MAX_OVERLAY_LINES = 8
+
+// Text sizes offered, the same in Settings and in the window's own panel
+const val MIN_FONT_SP = 12f
+const val MAX_FONT_SP = 30f
 
 /** Choices for how many past subtitles Roll-up keeps for scrolling back. */
 val ROLL_UP_HISTORY_CHOICES = listOf(10, 25, 50, 100, 200)
@@ -109,9 +113,26 @@ data class OverlaySettings(
     val style: SubtitleStyle = SubtitleStyle.ROLL_UP,
     // Window width chosen by resizing, in dp; 0 = automatic
     val widthDp: Int = 0,
-    // Accuracy recognition mode: subtitles arrive per phrase and stay up longer
+    // Whole-phrase model: subtitles arrive per phrase and stay up longer
     val isAccuracyMode: Boolean = false,
     // Roll-up style: how many past subtitles are kept to scroll back to (upper limit)
     val rollUpHistory: Int = DEFAULT_ROLL_UP_HISTORY,
     val alignment: SubtitleAlignment = SubtitleAlignment.AUTO
-)
+) {
+    /** These settings with everything the user saved applied; pause and lock stay as they are. */
+    fun with(saved: com.example.data.AppSettings): OverlaySettings = copy(
+        fontSizeSp = saved.fontSizeSp,
+        opacity = saved.overlayOpacity,
+        maxSubtitleLines = saved.maxDisplayLines,
+        maxLines = saved.maxDisplayLines,
+        showOriginal = saved.showOriginalSpeech,
+        lingerTimeSeconds = saved.subtitleLingerTimeSeconds,
+        isTextOutlineShadowEnabled = saved.isTextOutlineShadowEnabled,
+        textShadowRadius = saved.textShadowRadius,
+        style = SubtitleStyle.fromCode(saved.subtitleStyle),
+        widthDp = saved.overlayWidthDp,
+        rollUpHistory = saved.rollUpHistory,
+        alignment = SubtitleAlignment.fromCode(saved.subtitleAlignment),
+        theme = OverlayTheme.entries.firstOrNull { it.name == saved.overlayTheme } ?: OverlayTheme.CINEMA_DARK
+    )
+}

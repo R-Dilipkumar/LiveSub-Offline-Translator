@@ -1,72 +1,10 @@
 package com.example.audio
 
 import kotlin.math.log10
-import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sqrt
 
 object AudioUtils {
-
-    /**
-     * Downmixes interleaved stereo 16-bit PCM (shorts) to a mono short array.
-     * Each pair [left, right] is averaged: (left + right) / 2.
-     */
-    fun downmixStereoToMono(stereoBuffer: ShortArray, readShorts: Int): ShortArray {
-        val validRead = min(readShorts, stereoBuffer.size)
-        if (validRead <= 0) return ShortArray(0)
-        val monoLength = validRead / 2
-        val mono = ShortArray(monoLength)
-        for (i in 0 until monoLength) {
-            val left = stereoBuffer[i * 2].toInt()
-            val right = stereoBuffer[i * 2 + 1].toInt()
-            mono[i] = ((left + right) / 2).toShort()
-        }
-        return mono
-    }
-
-    /**
-     * Resamples mono 16-bit PCM audio from inSampleRate (e.g. 48000 Hz or 44100 Hz)
-     * down to outSampleRate (typically 16000 Hz) using linear interpolation.
-     */
-    fun resampleLinear(
-        input: ShortArray,
-        inSampleRate: Int,
-        outSampleRate: Int = 16000
-    ): ShortArray {
-        if (inSampleRate <= 0 || outSampleRate <= 0 || inSampleRate == outSampleRate || input.isEmpty()) {
-            return input
-        }
-
-        val ratio = inSampleRate.toDouble() / outSampleRate.toDouble()
-        val outLength = (input.size.toLong() * outSampleRate / inSampleRate).toInt()
-        if (outLength <= 0) return ShortArray(0)
-        val output = ShortArray(outLength)
-
-        for (i in 0 until outLength) {
-            val srcIndex = i * ratio
-            val indexFloor = min(srcIndex.toInt(), input.size - 1)
-            val indexCeil = min(indexFloor + 1, input.size - 1)
-            val fraction = (srcIndex - indexFloor).toFloat()
-
-            val sample0 = input[indexFloor].toFloat()
-            val sample1 = input[indexCeil].toFloat()
-            val interpolated = sample0 + fraction * (sample1 - sample0)
-
-            output[i] = min(32767f, max(-32768f, interpolated)).toInt().toShort()
-        }
-        return output
-    }
-
-    /**
-     * Normalizes 16-bit integer PCM shorts (-32768 to 32767) into 32-bit floats (-1.0f to 1.0f).
-     */
-    fun normalizeToFloat(input: ShortArray): FloatArray {
-        val output = FloatArray(input.size)
-        for (i in input.indices) {
-            output[i] = input[i] / 32768.0f
-        }
-        return output
-    }
 
     /**
      * Converts interleaved stereo (or mono) 16-bit PCM to mono floats in [-1, 1] at the original

@@ -25,7 +25,7 @@ abstract class AppDatabase : RoomDatabase() {
 
         fun getInstance(context: Context): AppDatabase {
             return INSTANCE ?: synchronized(this) {
-                val instance = Room.databaseBuilder(
+                INSTANCE ?: Room.databaseBuilder(
                     context.applicationContext,
                     AppDatabase::class.java,
                     "liveaudio_translate.db"
@@ -34,8 +34,7 @@ abstract class AppDatabase : RoomDatabase() {
                 // Only for versions without a migration path; add a Migration for each future bump
                 .fallbackToDestructiveMigration(dropAllTables = false)
                 .build()
-                INSTANCE = instance
-                instance
+                .also { INSTANCE = it }
             }
         }
     }

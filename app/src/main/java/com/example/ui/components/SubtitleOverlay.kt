@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -29,6 +31,7 @@ import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -48,6 +51,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -57,6 +61,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -73,6 +78,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
@@ -97,7 +105,9 @@ import com.example.overlay.OverlayTheme
 import com.example.overlay.SubtitleFrame
 import com.example.overlay.SubtitleLayout
 import com.example.overlay.SubtitlePager
+import com.example.overlay.MAX_FONT_SP
 import com.example.overlay.MAX_OVERLAY_LINES
+import com.example.overlay.MIN_FONT_SP
 import com.example.overlay.ROLL_UP_HISTORY_CHOICES
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -267,7 +277,9 @@ fun SubtitleOverlay(
             val lineHeightPx = with(LocalDensity.current) { (settings.fontSizeSp * 1.3f).sp.toPx() }
             Box(
                 modifier = Modifier
-                    .align(Alignment.BottomEnd)
+                    // Always the right corner: the window grows to the right, also on phones set
+                    // to a right-to-left language, where "end" is the left
+                    .align(AbsoluteAlignment.BottomRight)
                     .size(36.dp)
                     .pointerInput(lineHeightPx) {
                         var verticalTravel = 0f
@@ -448,6 +460,10 @@ private fun SubtitleContent(
     var pagerVersion by remember { mutableIntStateOf(0) }
 
     var lastSpeechTimestamp by remember { mutableStateOf(System.currentTimeMillis()) }
+    // Text stays up beyond the linger time while a Movie card is still being read, and for as
+    // long as the user is scrolled back in Roll-up
+    var readableUntil by remember { mutableStateOf(0L) }
+    var isReadingBack by remember { mutableStateOf(false) }
     val subtitleAlpha = remember { Animatable(1f) }
 
     fun markSpeech() {
@@ -488,9 +504,9 @@ private fun SubtitleContent(
     }
 
     // Keep the text fully visible for the linger time after speech, then fade out
-    LaunchedEffect(settings.lingerTimeSeconds, lastSpeechTimestamp) {
-        if (settings.lingerTimeSeconds > 0.05f) {
-            delay((settings.lingerTimeSeconds * 1000L).toLong())
+    LaunchedEffect(settings.lingerTimeSeconds, lastSpeechTimestamp, readableUntil, isReadingBack) {
+        if (settings.lingerTimeSeconds > 0.05f && !isReadingBack) {
+            delay(maxOf((settings.lingerTimeSeconds * 1000L).toLong(), readableUntil - System.currentTimeMillis()))
             subtitleAlpha.animateTo(0f, animationSpec = tween(durationMillis = 400))
         } else {
             subtitleAlpha.snapTo(1f)
@@ -559,7 +575,7 @@ private fun SubtitleContent(
                 lineHeight = lineHeight,
                 style = translationStyle,
                 textColor = theme.textColor,
-                onUserScroll = { markSpeech() },
+                onReadingBack = { isReadingBack = it },
                 modifier = Modifier.testTag("floating_translated_subtitle_text")
             )
             settings.style == SubtitleStyle.MOVIE -> MovieSubtitleText(
@@ -568,7 +584,10 @@ private fun SubtitleContent(
                 visibleLines = lineCount,
                 lineHeight = lineHeight,
                 style = translationStyle,
-                onCardShown = { markSpeech() },
+                onCardShown = { until ->
+                    readableUntil = until
+                    markSpeech()
+                },
                 modifier = Modifier.testTag("floating_translated_subtitle_text")
             )
             else -> {
@@ -620,6 +639,7 @@ private fun PlaceholderText(text: String, style: TextStyle, lineHeight: TextUnit
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun OverlaySettingsPanel(
     settings: OverlaySettings,
@@ -637,8 +657,8 @@ private fun OverlaySettingsPanel(
         // Text size: A- / value / A+
         PanelRow(label = "Text size") {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                PillButton(text = "A−", selected = false, tag = "size_smaller_button") {
-                    onSettingsChanged(settings.copy(fontSizeSp = (settings.fontSizeSp - 1f).coerceAtLeast(12f)))
+                PillButton(text = "A−", selected = false, tag = "size_smaller_button", isChoice = false, description = "Smaller text") {
+                    onSettingsChanged(settings.copy(fontSizeSp = (settings.fontSizeSp - 1f).coerceAtLeast(MIN_FONT_SP)))
                 }
                 Text(
                     text = "${settings.fontSizeSp.toInt()}",
@@ -647,8 +667,8 @@ private fun OverlaySettingsPanel(
                     textAlign = TextAlign.Center,
                     modifier = Modifier.width(36.dp)
                 )
-                PillButton(text = "A+", selected = false, tag = "size_larger_button") {
-                    onSettingsChanged(settings.copy(fontSizeSp = (settings.fontSizeSp + 1f).coerceAtMost(30f)))
+                PillButton(text = "A+", selected = false, tag = "size_larger_button", isChoice = false, description = "Larger text") {
+                    onSettingsChanged(settings.copy(fontSizeSp = (settings.fontSizeSp + 1f).coerceAtMost(MAX_FONT_SP)))
                 }
             }
         }
@@ -682,7 +702,7 @@ private fun OverlaySettingsPanel(
         }
 
         PanelRow(label = "Style") {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf(SubtitleStyle.ROLL_UP to "Roll-up", SubtitleStyle.MOVIE to "Movie", SubtitleStyle.LIVE to "Live").forEach { (option, label) ->
                     PillButton(text = label, selected = settings.style == option, tag = "style_${option.name.lowercase()}_button") {
                         onSettingsChanged(settings.copy(style = option))
@@ -692,7 +712,7 @@ private fun OverlaySettingsPanel(
         }
 
         PanelRow(label = "Align") {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 SubtitleAlignment.entries.forEach { option ->
                     PillButton(text = option.label, selected = settings.alignment == option, tag = "align_${option.name.lowercase()}_button") {
                         onSettingsChanged(settings.copy(alignment = option))
@@ -702,7 +722,7 @@ private fun OverlaySettingsPanel(
         }
 
         PanelRow(label = "Keep on screen") {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf(2f to "2s", 4f to "4s", 7f to "7s", 0f to "Always").forEach { (seconds, label) ->
                     val selected = kotlin.math.abs(settings.lingerTimeSeconds - seconds) < 0.5f
                     PillButton(text = label, selected = selected, tag = "linger_${label}_button") {
@@ -716,7 +736,7 @@ private fun OverlaySettingsPanel(
             Switch(
                 checked = settings.showOriginal,
                 onCheckedChange = { onSettingsChanged(settings.copy(showOriginal = it)) },
-                modifier = Modifier.testTag("toggle_overlay_original")
+                modifier = Modifier.semantics { contentDescription = "Original speech" }.testTag("toggle_overlay_original")
             )
         }
 
@@ -726,7 +746,7 @@ private fun OverlaySettingsPanel(
                 value = settings.opacity.coerceIn(0.2f, 1f),
                 onValueChange = { onSettingsChanged(settings.copy(opacity = it)) },
                 valueRange = 0.2f..1f,
-                modifier = Modifier.fillMaxWidth().height(32.dp)
+                modifier = Modifier.fillMaxWidth().height(32.dp).semantics { contentDescription = "Background" }
             )
         }
 
@@ -737,7 +757,7 @@ private fun OverlaySettingsPanel(
                         val selected = settings.theme == option
                         Box(
                             modifier = Modifier
-                                .size(26.dp)
+                                .size(34.dp)
                                 .clip(CircleShape)
                                 .background(option.backgroundColor)
                                 .border(
@@ -745,7 +765,8 @@ private fun OverlaySettingsPanel(
                                     color = if (selected) MaterialTheme.colorScheme.primary else Color.Gray.copy(alpha = 0.5f),
                                     shape = CircleShape
                                 )
-                                .clickable { onSettingsChanged(settings.copy(theme = option)) },
+                                .selectable(selected = selected, role = Role.RadioButton) { onSettingsChanged(settings.copy(theme = option)) }
+                                .semantics { contentDescription = option.title },
                             contentAlignment = Alignment.Center
                         ) {
                             Text("A", color = option.textColor, fontSize = 11.sp, fontWeight = FontWeight.Bold)
@@ -762,15 +783,21 @@ private fun OverlaySettingsPanel(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PanelRow(label: String, content: @Composable () -> Unit) {
-    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    // The choices move below their label when the window is narrow or the text is large
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
         Text(
             text = label,
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.padding(end = 12.dp).align(Alignment.CenterVertically)
         )
         content()
     }
@@ -787,7 +814,7 @@ private fun Stepper(
     onIncrease: () -> Unit
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        PillButton(text = "−", selected = false, tag = "${tag}_decrease_button") { if (canDecrease) onDecrease() }
+        PillButton(text = "−", selected = false, tag = "${tag}_decrease_button", isChoice = false, description = "Fewer: $tag") { if (canDecrease) onDecrease() }
         Text(
             text = value,
             style = MaterialTheme.typography.labelLarge,
@@ -798,21 +825,25 @@ private fun Stepper(
                 .padding(horizontal = 6.dp)
                 .testTag("${tag}_value")
         )
-        PillButton(text = "+", selected = false, tag = "${tag}_increase_button") { if (canIncrease) onIncrease() }
+        PillButton(text = "+", selected = false, tag = "${tag}_increase_button", isChoice = false, description = "More: $tag") { if (canIncrease) onIncrease() }
     }
 }
 
 @Composable
-private fun PillButton(text: String, selected: Boolean, tag: String, onClick: () -> Unit) {
+private fun PillButton(text: String, selected: Boolean, tag: String, isChoice: Boolean = true, description: String? = null, onClick: () -> Unit) {
     Box(
         modifier = Modifier
-            .heightIn(min = 30.dp)
+            .heightIn(min = 36.dp)
             .clip(RoundedCornerShape(15.dp))
             .background(
                 if (selected) MaterialTheme.colorScheme.primary
                 else MaterialTheme.colorScheme.surfaceVariant
             )
-            .clickable(onClick = onClick)
+            .then(
+                if (isChoice) Modifier.selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+                else Modifier.clickable(role = Role.Button, onClick = onClick)
+            )
+            .then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier)
             .padding(horizontal = 11.dp, vertical = 6.dp)
             .testTag(tag),
         contentAlignment = Alignment.Center
@@ -872,7 +903,7 @@ private fun RollUpSubtitles(
     lineHeight: TextUnit,
     style: TextStyle,
     textColor: Color,
-    onUserScroll: () -> Unit,
+    onReadingBack: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val boxHeight = with(LocalDensity.current) { lineHeight.toDp() } * visibleLines
@@ -880,15 +911,14 @@ private fun RollUpSubtitles(
     val listState = rememberLazyListState()
     val isDragging by listState.interactionSource.collectIsDraggedAsState()
     var following by remember { mutableStateOf(true) }
-    val currentOnUserScroll by rememberUpdatedState(onUserScroll)
+    val currentOnReadingBack by rememberUpdatedState(onReadingBack)
 
     // Touching the list stops following; reaching the bottom again resumes it
     LaunchedEffect(isDragging) {
-        if (isDragging) {
-            following = false
-            currentOnUserScroll()
-        }
+        if (isDragging) following = false
     }
+    LaunchedEffect(following) { currentOnReadingBack(!following) }
+    DisposableEffect(Unit) { onDispose { currentOnReadingBack(false) } }
     LaunchedEffect(listState) {
         // Checked again when a fling stops, so flinging back to the bottom also resumes it
         snapshotFlow {
@@ -1036,7 +1066,7 @@ private fun MovieSubtitleText(
     visibleLines: Int,
     lineHeight: TextUnit,
     style: TextStyle,
-    onCardShown: () -> Unit,
+    onCardShown: (readableUntilMs: Long) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val boxHeight = with(LocalDensity.current) { lineHeight.toDp() } * visibleLines
@@ -1081,7 +1111,7 @@ private fun MovieSubtitleText(
             }
         }
         LaunchedEffect(frame.text) {
-            if (frame.text.isNotBlank()) currentOnCardShown()
+            if (frame.text.isNotBlank()) currentOnCardShown(frame.readableUntilMs)
         }
 
         Text(

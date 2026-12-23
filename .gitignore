@@ -16,6 +16,7 @@
 local.properties
 .env
 debug.keystore
+*.jks
 
 
 # Local notes and Claude Code files (kept on this computer only)

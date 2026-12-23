@@ -98,6 +98,17 @@ class VoiceIsolationProcessor(
         isFilterEnabled: Boolean = true,
         boostQuietVoices: Boolean = false
     ): FloatArray {
+        // The gain and the gate react per block. Microphone reads are 256 ms long, phone-audio
+        // reads 43 ms: without even blocks the gain fell six times slower on the microphone, and
+        // a loud voice after a quiet one was clipped for seconds.
+        if (input.size > BLOCK_SAMPLES) {
+            val output = FloatArray(input.size)
+            for (start in input.indices step BLOCK_SAMPLES) {
+                val block = input.copyOfRange(start, minOf(start + BLOCK_SAMPLES, input.size))
+                process(block, noiseGateThreshold, isFilterEnabled, boostQuietVoices).copyInto(output, start)
+            }
+            return output
+        }
         if (input.isEmpty()) return FloatArray(0)
 
         val output = FloatArray(input.size)
@@ -144,6 +155,10 @@ class VoiceIsolationProcessor(
             for (i in output.indices) output[i] *= closedGateGain
         }
         return output
+    }
+
+    private companion object {
+        const val BLOCK_SAMPLES = 640
     }
 
     fun reset() {

@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -39,8 +40,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -48,6 +51,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -100,10 +107,12 @@ private fun UserSettings(
             val mode by viewModel.recognitionMode.collectAsStateWithLifecycle()
             val model by viewModel.selectedAsrModel.collectAsStateWithLifecycle()
             val ready by viewModel.readyModelIds.collectAsStateWithLifecycle()
+            val voskId by viewModel.voskModelStore.selectedId.collectAsStateWithLifecycle()
+            val modelName by viewModel.selectedSpeechModelName.collectAsStateWithLifecycle()
             LatencyPreference(
-                mode = mode,
-                modelName = model.name,
-                isModelInstalled = model.id in ready,
+                mode = mode.takeIf { voskId == null },
+                modelName = modelName,
+                isModelInstalled = voskId != null || model.id in ready,
                 onSelect = { viewModel.setRecognitionMode(it) },
                 onOpenModels = onOpenModels
             )
@@ -112,8 +121,11 @@ private fun UserSettings(
                 title = "Background noise removal",
                 subtitle = "Cleans crowd, street and other background sound out of the audio before speech is recognized. " +
                     "Strong removes the most, but can blur soft words. Default: Normal" +
-                    if (viewModel.modelManager.isDenoiserAllowed()) "" else
-                        "\nOff on this phone until the next app update: loading it crashed LiveSub.",
+                    when {
+                        !viewModel.modelManager.isDenoiserAllowed() -> "\nOff on this phone until the next app update: loading it crashed LiveSub."
+                        !viewModel.modelManager.isDenoiserInstalled() -> "\nNot active yet: its small model (0.5 MB) comes with your first speech model or the next Start with internet."
+                        else -> ""
+                    },
                 options = NoiseReduction.entries.map { it.code to it.label },
                 selected = NoiseReduction.fromCode(settings.noiseReduction).code,
                 tagPrefix = "chip_noise_reduction_"
@@ -124,24 +136,21 @@ private fun UserSettings(
             SliderSetting(
                 title = "Text size",
                 value = settings.fontSizeSp,
-                valueText = "${settings.fontSizeSp.toInt()}",
-                range = 12f..26f,
-                steps = 13,
+                valueText = { "${it.toInt()}" },
+                range = com.example.overlay.MIN_FONT_SP..com.example.overlay.MAX_FONT_SP,
+                steps = (com.example.overlay.MAX_FONT_SP - com.example.overlay.MIN_FONT_SP).toInt() - 1,
                 tag = "slider_font_size"
             ) { scope.launch { repo.updateFontSize(it) } }
 
             SliderSetting(
                 title = "Lines shown",
                 value = settings.maxDisplayLines.toFloat(),
-                valueText = "${settings.maxDisplayLines}",
+                valueText = { "${kotlin.math.round(it).toInt()}" },
                 range = 1f..com.example.overlay.MAX_OVERLAY_LINES.toFloat(),
                 steps = com.example.overlay.MAX_OVERLAY_LINES - 2,
                 tag = "slider_max_lines",
                 subtitle = "You can also drag the corner of the floating subtitles: sideways for width, up or down for lines."
-            ) { value ->
-                val lines = kotlin.math.round(value).toInt()
-                if (lines != settings.maxDisplayLines) scope.launch { repo.updateMaxDisplayLines(lines) }
-            }
+            ) { scope.launch { repo.updateMaxDisplayLines(kotlin.math.round(it).toInt()) } }
 
             ChoiceSetting(
                 title = "Scroll-back limit",
@@ -177,7 +186,7 @@ private fun UserSettings(
             SliderSetting(
                 title = "Background",
                 value = settings.overlayOpacity,
-                valueText = "${(settings.overlayOpacity * 100).toInt()}%",
+                valueText = { "${(it * 100).toInt()}%" },
                 range = 0.2f..1f,
                 tag = "slider_overlay_opacity"
             ) { scope.launch { repo.updateOverlayOpacity(it) } }
@@ -284,51 +293,13 @@ private fun DeveloperSettings(
                 title = "Background noise gate",
                 subtitle = "Turns down quiet sound between sentences. Can cut soft speakers. Default: off",
                 value = settings.noiseGateThreshold,
-                valueText = if (settings.noiseGateThreshold <= 0.0005f) "Off" else "${(settings.noiseGateThreshold * 1000).toInt()}",
+                valueText = { if (it < 0.001f) "Off" else "${(it * 1000).toInt()}" },
                 range = 0f..0.05f,
                 tag = "slider_noise_gate"
             ) { scope.launch { repo.updateNoiseGateThreshold(if (it < 0.001f) 0f else it) } }
         }
 
         SettingsGroup(icon = Icons.Default.RecordVoiceOver, title = "Recognition and translation") {
-            SliderSetting(
-                title = "Pause that ends a sentence",
-                subtitle = "Longer keeps sentences together; shorter shows translations sooner. Default: ${format1(defaults.silenceEndpointDelay)} s",
-                value = settings.silenceEndpointDelay,
-                valueText = "${format1(settings.silenceEndpointDelay)} s",
-                range = 0.5f..2.5f,
-                steps = 19,
-                tag = "slider_endpoint_delay"
-            ) { scope.launch { repo.updateSilenceEndpointDelay(it) } }
-
-            SliderSetting(
-                title = "Restart after no words",
-                subtitle = "How long with no recognized words before listening starts fresh. Shorter recovers faster after music or noise; longer avoids cutting slow speakers. Default: ${format1(defaults.noSpeechRestartDelay)} s",
-                value = settings.noSpeechRestartDelay,
-                valueText = "${format1(settings.noSpeechRestartDelay)} s",
-                range = 0.5f..3f,
-                steps = 24,
-                tag = "slider_no_speech_restart"
-            ) { scope.launch { repo.updateNoSpeechRestartDelay(it) } }
-
-            SliderSetting(
-                title = "Shortest sentence",
-                subtitle = "A pause only ends a sentence once it is at least this long, so short fragments are not translated on their own. Default: off",
-                value = settings.minSentenceLength,
-                valueText = if (settings.minSentenceLength < 0.05f) "Off" else "${format1(settings.minSentenceLength)} s",
-                range = 0f..3f,
-                steps = 29,
-                tag = "slider_min_sentence"
-            ) { scope.launch { repo.updateMinSentenceLength(it) } }
-
-            ChoiceSetting(
-                title = "One-character lines",
-                subtitle = "When a sentence ends after one character: join it to the start of the next sentence so the meaning stays whole, drop it as noise, or keep it as its own line. Default: join",
-                options = listOf(0 to "Join next", 1 to "Drop", 2 to "Keep"),
-                selected = settings.singleCharacterMode,
-                tagPrefix = "chip_single_char_"
-            ) { scope.launch { repo.updateSingleCharacterMode(it) } }
-
             SwitchSetting(
                 title = "Translate whole sentences",
                 subtitle = "Hold the pieces of a sentence that is split by a short pause and translate it once it is finished. Better translations, slightly later. Default: on",
@@ -344,24 +315,76 @@ private fun DeveloperSettings(
             ) { scope.launch { repo.updateNoiseTextFilter(it) } }
 
             SliderSetting(
-                title = "Longest sentence",
-                subtitle = "Non-stop speech is split after this long. Default: ${defaults.maxUtteranceWindow.toInt()} s",
-                value = settings.maxUtteranceWindow,
-                valueText = "${settings.maxUtteranceWindow.toInt()} s",
-                range = 5f..25f,
-                steps = 19,
-                tag = "slider_max_utterance"
-            ) { scope.launch { repo.updateMaxUtteranceWindow(it) } }
-
-            SliderSetting(
                 title = "Auto-detect certainty",
                 subtitle = "How sure language detection must be before switching language. Default: ${(defaults.languageIdConfidence * 100).toInt()}%",
                 value = settings.languageIdConfidence,
-                valueText = "${(settings.languageIdConfidence * 100).toInt()}%",
+                valueText = { "${(it * 100).toInt()}%" },
                 range = 0.3f..0.9f,
                 steps = 11,
                 tag = "slider_lang_confidence"
             ) { scope.launch { repo.updateLanguageIdConfidence(it) } }
+
+            SwitchSetting(
+                title = "Save recognizer audio",
+                subtitle = "Records up to 2 minutes of the audio the speech engine receives, for troubleshooting. Default: off",
+                checked = settings.isDebugAudioRecordingEnabled,
+                tag = "toggle_debug_record"
+            ) { scope.launch { repo.updateDebugAudioRecording(it) } }
+        }
+
+        SettingsGroup(icon = Icons.Default.RecordVoiceOver, title = "Instant models only") {
+            Text(
+                "About-1-second models find pauses by themselves, so these change nothing there.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            SliderSetting(
+                title = "Pause that ends a sentence",
+                subtitle = "Longer keeps sentences together; shorter shows translations sooner. Default: ${format1(defaults.silenceEndpointDelay)} s",
+                value = settings.silenceEndpointDelay,
+                valueText = { "${format1(it)} s" },
+                range = 0.5f..2.5f,
+                steps = 19,
+                tag = "slider_endpoint_delay"
+            ) { scope.launch { repo.updateSilenceEndpointDelay(it) } }
+
+            SliderSetting(
+                title = "Restart after no words",
+                subtitle = "How long with no recognized words before listening starts fresh. Shorter recovers faster after music or noise; longer avoids cutting slow speakers. Default: ${format1(defaults.noSpeechRestartDelay)} s",
+                value = settings.noSpeechRestartDelay,
+                valueText = { "${format1(it)} s" },
+                range = 0.5f..3f,
+                steps = 24,
+                tag = "slider_no_speech_restart"
+            ) { scope.launch { repo.updateNoSpeechRestartDelay(it) } }
+
+            SliderSetting(
+                title = "Shortest sentence",
+                subtitle = "A pause only ends a sentence once it is at least this long, so short fragments are not translated on their own. Default: off",
+                value = settings.minSentenceLength,
+                valueText = { if (it < 0.05f) "Off" else "${format1(it)} s" },
+                range = 0f..3f,
+                steps = 29,
+                tag = "slider_min_sentence"
+            ) { scope.launch { repo.updateMinSentenceLength(it) } }
+
+            ChoiceSetting(
+                title = "One-character lines",
+                subtitle = "When a sentence ends after one character: join it to the start of the next sentence so the meaning stays whole, drop it as noise, or keep it as its own line. Default: join",
+                options = listOf(0 to "Join next", 1 to "Drop", 2 to "Keep"),
+                selected = settings.singleCharacterMode,
+                tagPrefix = "chip_single_char_"
+            ) { scope.launch { repo.updateSingleCharacterMode(it) } }
+
+            SliderSetting(
+                title = "Longest sentence",
+                subtitle = "Non-stop speech is split after this long. Default: ${defaults.maxUtteranceWindow.toInt()} s",
+                value = settings.maxUtteranceWindow,
+                valueText = { "${it.toInt()} s" },
+                range = 5f..25f,
+                steps = 19,
+                tag = "slider_max_utterance"
+            ) { scope.launch { repo.updateMaxUtteranceWindow(it) } }
 
             SwitchSetting(
                 title = "Recover from stalls",
@@ -370,12 +393,6 @@ private fun DeveloperSettings(
                 tag = "toggle_anti_freeze"
             ) { scope.launch { repo.updateAntiFreezeWatchdog(it) } }
 
-            SwitchSetting(
-                title = "Save recognizer audio",
-                subtitle = "Records up to 2 minutes of the audio the speech engine receives, for troubleshooting. Default: off",
-                checked = settings.isDebugAudioRecordingEnabled,
-                tag = "toggle_debug_record"
-            ) { scope.launch { repo.updateDebugAudioRecording(it) } }
         }
 
         SettingsGroup(icon = Icons.Default.TextFields, title = "Subtitle rendering") {
@@ -389,7 +406,7 @@ private fun DeveloperSettings(
             SliderSetting(
                 title = "Shadow softness",
                 value = settings.textShadowRadius,
-                valueText = format1(settings.textShadowRadius),
+                valueText = { format1(it) },
                 range = 0f..10f,
                 steps = 9,
                 tag = "slider_shadow_radius"
@@ -449,22 +466,32 @@ private fun SettingTitle(title: String, valueText: String?, subtitle: String?) {
 private fun SliderSetting(
     title: String,
     value: Float,
-    valueText: String,
+    valueText: (Float) -> String,
     range: ClosedFloatingPointRange<Float>,
     tag: String,
     subtitle: String? = null,
     steps: Int = 0,
     onChange: (Float) -> Unit
 ) {
+    // Saved once, when the finger lifts. Saving every step of a drag queued dozens of writes,
+    // whose older values came back and pulled the slider back.
+    var dragged by remember { mutableStateOf<Float?>(null) }
+    val shown = dragged ?: value.coerceIn(range.start, range.endInclusive)
+    LaunchedEffect(value) { dragged = null }
     Column(modifier = Modifier.padding(vertical = 6.dp)) {
-        SettingTitle(title, valueText, subtitle)
+        SettingTitle(title, valueText(shown), subtitle)
         Slider(
-            value = value.coerceIn(range.start, range.endInclusive),
-            onValueChange = onChange,
+            value = shown,
+            onValueChange = { dragged = it },
+            onValueChangeFinished = { dragged?.let(onChange) },
             valueRange = range,
             steps = steps,
             modifier = Modifier
                 .fillMaxWidth()
+                .semantics {
+                    contentDescription = title
+                    stateDescription = valueText(shown)
+                }
                 .testTag(tag)
         )
     }
@@ -507,14 +534,17 @@ private fun SwitchSetting(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 6.dp),
+            // The whole row is the switch, so a screen reader reads its name and state together
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onChange)
+            .padding(vertical = 6.dp)
+            .testTag(tag),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
             SettingTitle(title, null, subtitle)
         }
         Spacer(modifier = Modifier.width(12.dp))
-        Switch(checked = checked, onCheckedChange = onChange, modifier = Modifier.testTag(tag))
+        Switch(checked = checked, onCheckedChange = null)
     }
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
 }

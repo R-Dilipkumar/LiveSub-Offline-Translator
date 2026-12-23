@@ -3,23 +3,32 @@ package com.example.ui
 import android.app.Application
 import android.content.Context
 import android.content.Intent
-import android.os.Build
+import android.util.Log
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import android.util.Log
+import com.example.AppError
+import com.example.AppErrors
+import com.example.ErrorKind
 import com.example.asr.AsrModelConfig
 import com.example.asr.ModelDownloadState
 import com.example.asr.ModelManager
+import com.example.asr.RecognitionMode
 import com.example.asr.SpeechRecognizerEngine
 import com.example.asr.SpeechValidator
+import com.example.asr.VoskModelStore
 import com.example.data.AppDatabase
+import com.example.data.AppSettings
+import com.example.data.SettingsRepository
 import com.example.data.TranscriptEntity
 import com.example.overlay.FloatingSubtitleService
 import com.example.service.AudioCaptureService
+import com.example.service.CaptureSource
+import com.example.service.DownloadService
 import com.example.translate.LocalTranslatorEngine
 import com.example.translate.SubtitleOrderGate
 import com.example.translate.SupportedLanguage
+import com.example.translate.TranslationStatus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -35,90 +44,98 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
 
     private val context: Context get() = getApplication()
     val modelManager: ModelManager = AudioCaptureService.getModelManager(context)
-    val voskModelStore: com.example.asr.VoskModelStore = AudioCaptureService.getVoskModelStore(context)
-    val speechEngine: SpeechRecognizerEngine = AudioCaptureService.getSpeechEngine(context)
-    val translatorEngine: LocalTranslatorEngine = AudioCaptureService.getTranslatorEngine(context)
+    val voskModelStore: VoskModelStore = AudioCaptureService.getVoskModelStore(context)
+    private val speechEngine: SpeechRecognizerEngine = AudioCaptureService.getSpeechEngine(context)
+    private val translatorEngine: LocalTranslatorEngine = AudioCaptureService.getTranslatorEngine(context)
     private val transcriptDao = AppDatabase.getInstance(context).transcriptDao()
-    val settingsRepository = com.example.data.SettingsRepository(context)
+    val settingsRepository = SettingsRepository(context)
 
-    // Persistent App Settings Flow
-    val appSettings: StateFlow<com.example.data.AppSettings> = settingsRepository.settingsFlow
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), com.example.data.AppSettings())
+    private fun <T> kotlinx.coroutines.flow.Flow<T>.whileShown(initial: T): StateFlow<T> =
+        stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), initial)
 
-    // Service capture state
+    val appSettings: StateFlow<AppSettings> = settingsRepository.settingsFlow.whileShown(AppSettings())
+
+    // ---- Capture ----
+
     val isCapturing: StateFlow<Boolean> = AudioCaptureService.isServiceRunning
+    val isPreparing: StateFlow<Boolean> = AudioCaptureService.isPreparing
+    val hearsNothing: StateFlow<Boolean> = AudioCaptureService.hearsNothing
     val audioLevelDb: StateFlow<Float> = AudioCaptureService.liveAudioDb
 
-    // ASR model state
-    val asrDownloadState: StateFlow<ModelDownloadState> = modelManager.downloadState
-    val selectedAsrModel: StateFlow<AsrModelConfig> = modelManager.selectedModel
-    val activeAsrDownloadId: StateFlow<String?> = modelManager.activeDownloadId
-    val availableAsrModels: List<AsrModelConfig> = modelManager.availableModels
-    // The model each latency uses, and the model of the latest download attempt
-    val chosenAsrModelIds: StateFlow<Map<com.example.asr.RecognitionMode, String>> = modelManager.chosenModelIds
-    val lastAsrDownloadId: StateFlow<String?> = modelManager.lastDownloadId
+    private val _wantsMicrophone = MutableStateFlow(false)
 
-    // False once the startup scan has run and the selected model is not on disk.
-    // Starts true so the "no model installed" hint does not flash before the scan finishes.
-    val isSelectedAsrModelInstalled: StateFlow<Boolean> = combine(
-        modelManager.hasScannedModels,
-        modelManager.readyModelIds,
-        modelManager.selectedModel,
-        voskModelStore.selectedId
-    ) { scanned, ready, selected, voskId -> voskId != null || !scanned || selected.id in ready }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
+    // What is really being recorded comes from the service: it outlives this screen, and the
+    // Quick Settings tile can start it too
+    val isMicMode: StateFlow<Boolean> = combine(AudioCaptureService.captureSource, _wantsMicrophone) { running, wanted ->
+        if (running != null) running == CaptureSource.MICROPHONE else wanted
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, AudioCaptureService.captureSource.value == CaptureSource.MICROPHONE)
+
+    // ---- Speech models ----
+
+    val downloadState: StateFlow<ModelDownloadState> = modelManager.downloadState
+    val activeDownloadId: StateFlow<String?> = modelManager.activeDownloadId
+    val lastDownloadId: StateFlow<String?> = modelManager.lastDownloadId
+    val partialDownloads: StateFlow<Map<String, Long>> = modelManager.partialDownloads
+    val needsDetectorIds: StateFlow<Set<String>> = modelManager.needsDetectorIds
+    val selectedAsrModel: StateFlow<AsrModelConfig> = modelManager.selectedModel
+    val chosenAsrModelIds: StateFlow<Map<RecognitionMode, String>> = modelManager.chosenModelIds
+    val readyModelIds: StateFlow<Set<String>> = modelManager.readyModelIds
+    val availableStorageMb: StateFlow<Long> = modelManager.availableStorageMb
+
+    // Speed (streaming, word by word) or Accuracy (whole phrases). Each remembers its own model.
+    val recognitionMode: StateFlow<RecognitionMode> = modelManager.mode
 
     val selectedSpeechModelName: StateFlow<String> = combine(
         modelManager.selectedModel,
         voskModelStore.models,
         voskModelStore.selectedId
-    ) { sherpa, voskModels, voskId ->
-        voskModels.firstOrNull { it.id == voskId }?.name ?: sherpa.name
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), modelManager.selectedModel.value.name)
+    ) { builtIn, voskModels, voskId ->
+        voskModels.firstOrNull { it.id == voskId }?.name ?: builtIn.name
+    }.whileShown(modelManager.selectedModel.value.name)
 
-    fun initializeSpeechRecognizer() {
-        viewModelScope.launch(Dispatchers.IO) {
-            // Accuracy-mode models can be locked to the chosen spoken language
-            speechEngine.spokenLanguageHint = sourceLanguage.value.takeUnless { it.isAutoDetect }?.code
-            if (voskModelStore.selected() == null && !modelManager.isSelectedModelReady()) {
-                Log.w("AudioTranslatorViewModel", "Cannot initialize speech recognizer: selected model ${modelManager.selectedModel.value.id} is not installed")
-                return@launch
-            }
-            // Single-flight; a no-op if this model is already loaded or a capture is running.
-            speechEngine.initEngine()
-        }
-    }
+    // The chosen phrase model can't keep up on this phone (shown as a warning while capturing)
+    val isSpeechModelTooSlow: StateFlow<Boolean> = speechEngine.isFallingBehind
 
-    // Translation engine state
+    // ---- Languages and translation ----
+
     val sourceLanguage: StateFlow<SupportedLanguage> = translatorEngine.sourceLanguage
     val targetLanguage: StateFlow<SupportedLanguage> = translatorEngine.targetLanguage
-    val availableLanguages: List<SupportedLanguage> = translatorEngine.availableLanguages
-    val targetAvailableLanguages: List<SupportedLanguage> = translatorEngine.targetAvailableLanguages
+    val subtitleLanguages: List<SupportedLanguage> = translatorEngine.targetAvailableLanguages
     val downloadedLanguages: StateFlow<Set<String>> = translatorEngine.downloadedLanguages
-    val downloadingPacks: StateFlow<Map<String, Int>> = translatorEngine.downloadingPacks
+    val downloadingPacks: StateFlow<Set<String>> = translatorEngine.downloadingPacks
+    val packErrors: StateFlow<Map<String, String>> = translatorEngine.packErrors
     val lastDetectedLanguage: StateFlow<String?> = translatorEngine.lastDetectedLanguage
 
-    // Offloaded storage and readiness state flows (prevent Choreographer frame drops)
-    val availableStorageMb: StateFlow<Long> = modelManager.availableStorageMb
-    val readyModelIds: StateFlow<Set<String>> = modelManager.readyModelIds
+    // Only languages a speech model can hear. An imported Vosk model may be for any language.
+    val spokenLanguages: StateFlow<List<SupportedLanguage>> = voskModelStore.selectedId
+        .map { spokenLanguagesFor(it) }
+        .whileShown(spokenLanguagesFor(voskModelStore.selectedId.value))
 
-    fun getAvailableStorageMb(): Long = modelManager.getAvailableStorageMb()
-
-    fun downloadSingleLanguagePack(langCode: String) {
-        val availableMb = getAvailableStorageMb()
-        if (availableMb < 50L) {
-            val error = "Insufficient storage: At least 50MB of free space is required to download this language pack (Available: ${availableMb}MB)."
-            showError(error)
-            return
-        }
-        translatorEngine.startLanguagePackDownload(langCode)
+    private fun spokenLanguagesFor(voskId: String?): List<SupportedLanguage> {
+        if (voskId != null) return translatorEngine.availableLanguages
+        val codes = speakableCodes(modelManager.availableModels)
+        return translatorEngine.availableLanguages.filter { it.isAutoDetect || it.code in codes }
     }
 
-    fun deleteLanguageModel(langCode: String) {
-        viewModelScope.launch {
-            translatorEngine.deleteLanguageModel(langCode)
-        }
-    }
+    // True after the spoken language changed during a capture whose model was already told
+    // which language to listen for: the change waits for the next Start
+    private val _languageWaitsForStart = MutableStateFlow(false)
+    val languageWaitsForStart: StateFlow<Boolean> = combine(_languageWaitsForStart, isCapturing) { waits, capturing -> waits && capturing }
+        .whileShown(false)
+
+    val setupStep: StateFlow<SetupStep?> = combine(
+        combine(modelManager.hasScannedModels, modelManager.readyModelIds, ::Pair),
+        modelManager.selectedModel,
+        voskModelStore.selectedId,
+        sourceLanguage,
+        translatorEngine.missingPacks
+    ) { (hasScanned, installed), selected, voskId, source, missing ->
+        // Nothing is known before the first scan; don't flash "download a model"
+        if (!hasScanned) null else nextSetupStep(
+            source, selected, modelManager.availableModels, installed, usesOwnModel = voskId != null,
+            missingPacks = subtitleLanguages.filter { it.code in missing }
+        )
+    }.whileShown(null)
 
     // Translation of the sentence still being spoken (empty once that sentence is final)
     private val _liveDraftTranslation = MutableStateFlow("")
@@ -126,26 +143,9 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
 
     val livePartialSpeech: StateFlow<String> = speechEngine.partialTextFlow
 
-    // The chosen phrase model can't keep up on this phone (shown as a warning while capturing)
-    val isSpeechModelTooSlow: StateFlow<Boolean> = speechEngine.isFallingBehind
+    val isFloatingOverlayActive: StateFlow<Boolean> = FloatingSubtitleService.isOverlayActive
 
-    // Floating overlay window state
-    val isFloatingOverlayActive: StateFlow<Boolean> = com.example.overlay.FloatingSubtitleService.isOverlayActive
-
-    // Capture mode toggle (Internal Media vs Microphone)
-    private val _isMicMode = MutableStateFlow(false)
-    val isMicMode: StateFlow<Boolean> = _isMicMode.asStateFlow()
-
-    // In-app error banner
-    private val _errorMessage = MutableStateFlow<String?>(null)
-    val errorMessage: StateFlow<String?> = _errorMessage.asStateFlow()
-
-    // "Language pack not downloaded (Japanese → English)" from the latest result, shown as a
-    // banner while a pack is still missing. Subtitles never show it (it is not a translation).
-    private val _packMissingMessage = MutableStateFlow<String?>(null)
-    val translationPackWarning: StateFlow<String?> = combine(_packMissingMessage, translatorEngine.isModelMissing) { message, missing ->
-        message.takeIf { missing }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+    val error: StateFlow<AppError?> = AppErrors.current
 
     // Rejects translation results that are older than what is shown, or a partial arriving
     // after the final of the same utterance.
@@ -159,153 +159,118 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
                 SpeechValidator.isGenuineSpeech(item.translatedText)
             }
         }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+        .whileShown(emptyList())
 
     init {
         viewModelScope.launch { settingsRepository.applyTunedDefaultsOnce() }
 
         // Recognized speech is shown from speechEngine.partialTextFlow and translated by the
         // capture service's process-wide pipeline (AudioCaptureService.ensurePipeline).
-
-        // Collect completed translations for live UI display. Only real translations are shown
-        // as translated text; status results ("Detecting language…", "Translation unavailable",
-        // a missing pack) never are. A missing pack is reported in a banner instead.
+        // Only real translations are shown as translated text; the reason a line has none is
+        // shown as an error or setup step instead.
         viewModelScope.launch {
             translatorEngine.translationFlow.collect { result ->
                 if (!SpeechValidator.isGenuineSpeech(result.originalText) || !subtitleOrderGate.accept(result)) return@collect
-                if (result.status.isTranslation) {
-                    _packMissingMessage.value = null
-                    _liveDraftTranslation.value = if (result.isFinal) "" else result.translatedText
-                } else {
-                    if (result.status == com.example.translate.TranslationStatus.PACK_MISSING) {
-                        _packMissingMessage.value = result.translatedText
+                _liveDraftTranslation.value = if (result.status.isTranslation && !result.isFinal) result.translatedText else ""
+                when (result.status) {
+                    TranslationStatus.TRANSLATED, TranslationStatus.SAME_LANGUAGE -> AppErrors.clear(ErrorKind.TRANSLATION)
+                    TranslationStatus.UNSUPPORTED_LANGUAGE -> if (result.isFinal) {
+                        AppErrors.show(ErrorKind.TRANSLATION, "This sounds like ${result.detectedSourceLanguage}, which can't be translated. If that's wrong, pick the spoken language.")
                     }
-                    _liveDraftTranslation.value = ""
+                    TranslationStatus.FAILED -> if (result.isFinal) {
+                        AppErrors.show(ErrorKind.TRANSLATION, "A line couldn't be translated in time and was left out.")
+                    }
+                    else -> Unit
                 }
             }
         }
 
-        // Collect speech recognizer engine states to show in-app error banners (e.g. uninitialized ASR model)
+        // Loads the recognizer with the right pause settings before the first Start
         viewModelScope.launch {
-            speechEngine.engineState.collect { state ->
-                when (state) {
-                    is com.example.asr.RecognizerState.Error -> {
-                        _errorMessage.value = state.message
-                    }
-                    else -> {
-                        if (_errorMessage.value?.contains("ASR") == true) {
-                            _errorMessage.value = null
-                        }
-                    }
-                }
-            }
+            settingsRepository.settingsFlow.collect { AudioCaptureService.applyRecognitionSettings(it, speechEngine, translatorEngine) }
         }
 
-        // Collect service-level error messages to show in-app error banners
+        // A language no model can hear (saved by an older version, or picked for a Vosk model
+        // that is no longer used) can't stay selected
         viewModelScope.launch {
-            com.example.service.AudioCaptureService.serviceErrorMessage.collect { error ->
-                if (error != null) {
-                    _errorMessage.value = error
-                }
-            }
-        }
-
-        // Keep local engines and floating overlay settings synchronized with persisted AppSettings
-        viewModelScope.launch {
-            settingsRepository.settingsFlow.collect { settings ->
-                speechEngine.silenceEndpointDelay = settings.silenceEndpointDelay
-                speechEngine.maxUtteranceWindow = settings.maxUtteranceWindow
-                speechEngine.noSpeechRestartDelay = settings.noSpeechRestartDelay
-                speechEngine.minSentenceLength = settings.minSentenceLength
-                speechEngine.singleCharacterMode = settings.singleCharacterMode
-                speechEngine.joinSentencePieces = settings.isSentenceJoiningEnabled
-                speechEngine.filterNoiseText = settings.isNoiseTextFilterEnabled
-                speechEngine.isAntiFreezeWatchdogEnabled = settings.isAntiFreezeWatchdogEnabled
-                translatorEngine.confidenceThreshold = settings.languageIdConfidence
-
-                val currentFloating = FloatingSubtitleService.currentSettings.value
-                val updatedFloating = currentFloating.copy(
-                    fontSizeSp = settings.fontSizeSp,
-                    opacity = settings.overlayOpacity,
-                    maxSubtitleLines = settings.maxDisplayLines,
-                    maxLines = settings.maxDisplayLines,
-                    showOriginal = settings.showOriginalSpeech,
-                    lingerTimeSeconds = settings.subtitleLingerTimeSeconds,
-                    isTextOutlineShadowEnabled = settings.isTextOutlineShadowEnabled,
-                    textShadowRadius = settings.textShadowRadius,
-                    style = com.example.overlay.SubtitleStyle.fromCode(settings.subtitleStyle),
-                    widthDp = settings.overlayWidthDp,
-                    rollUpHistory = settings.rollUpHistory,
-                    alignment = com.example.overlay.SubtitleAlignment.fromCode(settings.subtitleAlignment)
-                )
-                FloatingSubtitleService.updateSettings(updatedFloating)
+            combine(spokenLanguages, sourceLanguage, ::Pair).collect { (offered, source) ->
+                if (offered.none { it.code == source.code }) setSourceLanguage(translatorEngine.autoDetectLanguage)
             }
         }
     }
 
-    fun toggleMicMode(enabled: Boolean) {
-        if (!isCapturing.value) {
-            _isMicMode.value = enabled
+    /** Loads the chosen model if it is installed, so the first Start is quick. */
+    fun initializeSpeechRecognizer(isAppLaunch: Boolean = false) {
+        viewModelScope.launch(Dispatchers.IO) {
+            speechEngine.spokenLanguageHint = sourceLanguage.value.takeUnless { it.isAutoDetect }?.code
+            if (voskModelStore.selected() == null) {
+                val model = modelManager.selectedModel.value
+                if (!modelManager.isSelectedModelReady()) {
+                    speechEngine.releaseIfNotSelected()
+                    return@launch
+                }
+                if (isAppLaunch && !modelManager.mayLoadAtLaunch(model.id)) return@launch
+            }
+            // Single-flight; a no-op if this model is already loaded or a capture is running.
+            speechEngine.initEngine()
         }
+    }
+
+    fun chooseMicrophone(enabled: Boolean) {
+        if (!isCapturing.value) _wantsMicrophone.value = enabled
     }
 
     fun startInternalCapture(resultCode: Int, data: Intent) {
-        val intent = Intent(context, AudioCaptureService::class.java).apply {
+        ContextCompat.startForegroundService(context, Intent(context, AudioCaptureService::class.java).apply {
             action = AudioCaptureService.ACTION_START_INTERNAL_CAPTURE
             putExtra(AudioCaptureService.EXTRA_RESULT_CODE, resultCode)
             putExtra(AudioCaptureService.EXTRA_RESULT_DATA, data)
-            putExtra(AudioCaptureService.EXTRA_MEDIA_PROJECTION_DATA, data)
-        }
-        ContextCompat.startForegroundService(context, intent)
+        })
     }
 
     fun startMicCapture() {
-        val intent = Intent(context, AudioCaptureService::class.java).apply {
+        ContextCompat.startForegroundService(context, Intent(context, AudioCaptureService::class.java).apply {
             action = AudioCaptureService.ACTION_START_MIC_CAPTURE
-        }
-        ContextCompat.startForegroundService(context, intent)
+        })
     }
 
     fun stopCapture() {
-        val intent = Intent(context, AudioCaptureService::class.java).apply {
-            action = AudioCaptureService.ACTION_STOP_CAPTURE
-        }
         // A plain start: a stop never calls startForeground(), so startForegroundService() would
-        // crash the app if the service was not already in the foreground (e.g. a second tap)
-        context.startService(intent)
-        // The overlay opened with Start closes with Stop
-        if (appSettings.value.isAutoOverlayEnabled && isFloatingOverlayActive.value) {
-            stopFloatingOverlay()
-        }
+        // crash the app if the service was not already in the foreground (e.g. a second tap).
+        // The service also closes the window that Start opened.
+        context.startService(Intent(context, AudioCaptureService::class.java).setAction(AudioCaptureService.ACTION_STOP_CAPTURE))
     }
 
     fun downloadAsrModel(model: AsrModelConfig) {
-        val availableMb = modelManager.getAvailableStorageMb()
-        if (availableMb < 150L) {
-            val error = "Insufficient storage: At least 150MB of free space is required to download offline models (Available: ${availableMb}MB)."
-            showError(error)
-            return
-        }
+        val job = modelManager.downloadModelInBackground(model) ?: return
+        DownloadService.start(context)
         viewModelScope.launch {
-            modelManager.downloadModelInBackground(model).join()
+            job.join()
             // Load it now if it is the selected model
             initializeSpeechRecognizer()
         }
     }
 
+    fun cancelModelDownload() = modelManager.cancelDownload()
+
+    fun discardPartialDownload(model: AsrModelConfig) = modelManager.discardPartialDownload(model)
+
+    fun refreshStorage() {
+        viewModelScope.launch { modelManager.refreshAvailableStorage() }
+    }
+
     fun deleteAsrModel(model: AsrModelConfig) {
         viewModelScope.launch {
-            modelManager.deleteModel(model)
+            if (!modelManager.deleteModel(model)) {
+                AppErrors.show(ErrorKind.STORAGE, "${model.name} couldn't be deleted completely. Restart LiveSub and try again.")
+            }
             withContext(Dispatchers.IO) { speechEngine.onModelDeleted(model.id) }
             // deleteModel may have switched the selection to another installed model
             initializeSpeechRecognizer()
         }
     }
 
-    // Speed (streaming, word by word) or Accuracy (whole phrases). Each remembers its own model.
-    val recognitionMode: StateFlow<com.example.asr.RecognitionMode> = modelManager.mode
-
-    fun setRecognitionMode(mode: com.example.asr.RecognitionMode) {
+    fun setRecognitionMode(mode: RecognitionMode) {
         voskModelStore.select(null)
         modelManager.setMode(mode)
         // Load that mode's model now if installed (no-op during capture; applies on next start)
@@ -320,11 +285,10 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
         initializeSpeechRecognizer()
     }
 
-
     fun importVoskModel(uri: android.net.Uri, fileName: String?) {
         viewModelScope.launch {
-            val imported = voskModelStore.importZip(uri, fileName)
-            if (imported) initializeSpeechRecognizer()
+            if (voskModelStore.importZip(uri, fileName)) initializeSpeechRecognizer()
+            modelManager.refreshAvailableStorage()
         }
     }
 
@@ -336,66 +300,71 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
     fun deleteVoskModel(modelId: String) {
         viewModelScope.launch {
             voskModelStore.delete(modelId)
-            if (voskModelStore.selectedId.value == null) initializeSpeechRecognizer()
+            withContext(Dispatchers.IO) { speechEngine.onModelDeleted("vosk_$modelId") }
+            initializeSpeechRecognizer()
+            modelManager.refreshAvailableStorage()
         }
+    }
+
+    fun downloadPacks(codes: Collection<String>) = codes.forEach { translatorEngine.startLanguagePackDownload(it) }
+
+    fun deleteLanguagePack(langCode: String) {
+        viewModelScope.launch {
+            if (!translatorEngine.deleteLanguageModel(langCode)) {
+                AppErrors.show(ErrorKind.STORAGE, "The language pack couldn't be deleted. Try again.")
+            }
+            modelManager.refreshAvailableStorage()
+        }
+    }
+
+    // A model that was told its language at Start keeps writing that language, so translating
+    // from the new one must wait for the next Start too
+    private fun languageAppliesNow(): Boolean {
+        val waits = isCapturing.value && speechEngine.isLockedAtStart
+        _languageWaitsForStart.value = waits
+        return !waits
     }
 
     fun setSourceLanguage(lang: SupportedLanguage) {
-        _packMissingMessage.value = null
-        translatorEngine.setSourceLanguage(lang)
-        // Re-lock Accuracy-mode models to the new spoken language (rebuilt only if it changed)
+        if (lang == sourceLanguage.value) return
+        translatorEngine.setSourceLanguage(lang, languageAppliesNow())
+        // Re-lock phrase models to the new spoken language (rebuilt only if it changed)
         initializeSpeechRecognizer()
     }
 
-    fun setTargetLanguage(lang: SupportedLanguage) {
-        _packMissingMessage.value = null
-        translatorEngine.setTargetLanguage(lang)
-    }
+    fun setTargetLanguage(lang: SupportedLanguage) = translatorEngine.setTargetLanguage(lang)
 
     fun swapLanguages() {
-        _packMissingMessage.value = null
-        translatorEngine.swapLanguages()
-        // The spoken language changed: re-lock phrase models to it, as setSourceLanguage does
+        translatorEngine.swapLanguages(languageAppliesNow())
         initializeSpeechRecognizer()
     }
 
-    fun clearHistory() {
+    private fun changeHistory(change: suspend () -> Unit) {
         viewModelScope.launch(Dispatchers.IO) {
-            transcriptDao.clearAll()
+            try {
+                change()
+            } catch (e: android.database.SQLException) {
+                Log.e("AudioTranslatorViewModel", "Could not change the history", e)
+                AppErrors.show(ErrorKind.STORAGE, "History couldn't be changed. The phone's storage may be full.")
+            }
         }
     }
 
-    fun deleteHistoryItem(id: Long) {
-        viewModelScope.launch(Dispatchers.IO) {
-            transcriptDao.deleteById(id)
-        }
-    }
+    fun clearHistory() = changeHistory { transcriptDao.clearAll() }
 
-    fun restoreHistoryItem(item: com.example.data.TranscriptEntity) {
-        viewModelScope.launch(Dispatchers.IO) {
-            transcriptDao.insert(item)
-        }
-    }
+    fun deleteHistoryItem(id: Long) = changeHistory { transcriptDao.deleteById(id) }
+
+    fun restoreHistoryItem(item: TranscriptEntity) = changeHistory { transcriptDao.insert(item) }
 
     fun startFloatingOverlay() {
-        val intent = Intent(context, com.example.overlay.FloatingSubtitleService::class.java).apply {
-            action = com.example.overlay.FloatingSubtitleService.ACTION_START_OVERLAY
-        }
-        context.startService(intent)
+        context.startService(Intent(context, FloatingSubtitleService::class.java).setAction(FloatingSubtitleService.ACTION_START_OVERLAY))
     }
 
     fun stopFloatingOverlay() {
-        val intent = Intent(context, com.example.overlay.FloatingSubtitleService::class.java).apply {
-            action = com.example.overlay.FloatingSubtitleService.ACTION_STOP_OVERLAY
-        }
-        context.startService(intent)
+        context.startService(Intent(context, FloatingSubtitleService::class.java).setAction(FloatingSubtitleService.ACTION_STOP_OVERLAY))
     }
 
-    fun dismissError() {
-        _errorMessage.value = null
-    }
+    fun dismissError() = AppErrors.dismiss()
 
-    fun showError(message: String) {
-        _errorMessage.value = message
-    }
+    fun showError(message: String, kind: ErrorKind = ErrorKind.CAPTURE) = AppErrors.show(kind, message)
 }

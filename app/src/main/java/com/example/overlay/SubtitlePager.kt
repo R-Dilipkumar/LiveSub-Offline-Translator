@@ -1,5 +1,7 @@
 package com.example.overlay
 
+import com.example.text.WritingSystem
+
 /**
  * Movie-style subtitle cards.
  *
@@ -57,6 +59,13 @@ class SubtitlePager(
         if (queue.lastOrNull()?.isFinal == false) queue.removeLast()
         queue.addLast(Utterance(utteranceId, trimmed, isFinal))
         lastUtteranceId = utteranceId
+        // display() only runs in Movie style. Without this limit the queue grew for as long as
+        // another style was used, and switching to Movie then froze the app working through it.
+        while (queue.size > maxBacklogCards + 1) {
+            queue.removeFirst()
+            cardIndex = 0
+            onCardChanged(nowMs)
+        }
         if (queue.size == 1) {
             cardIndex = 0
             onCardChanged(nowMs)
@@ -104,7 +113,8 @@ class SubtitlePager(
         return SubtitleFrame(
             text = cards[cardIndex],
             isLive = !head.isFinal && cardIndex == cards.lastIndex,
-            nextCheckAtMs = if (hasNext(cards)) dueAt(cards, paginate) else null
+            nextCheckAtMs = if (hasNext(cards)) dueAt(cards, paginate) else null,
+            readableUntilMs = cardShownSince + readingHoldMs(cards[cardIndex])
         )
     }
 
@@ -176,7 +186,9 @@ data class SubtitleFrame(
     /** True while the shown card is still being filled by live speech. */
     val isLive: Boolean,
     /** When the next card may be due, or null if nothing is waiting. */
-    val nextCheckAtMs: Long?
+    val nextCheckAtMs: Long?,
+    /** Until when this card needs to stay visible to be read. */
+    val readableUntilMs: Long = 0L
 ) {
     companion object {
         val EMPTY = SubtitleFrame("", isLive = false, nextCheckAtMs = null)
@@ -195,7 +207,7 @@ object SubtitleLayout {
         val tokens = mutableListOf<String>()
         val current = StringBuilder()
         for (c in text) {
-            val startsNew = current.isNotEmpty() && !c.isWhitespace() && !isCombiningMark(c) && (
+            val startsNew = current.isNotEmpty() && !c.isWhitespace() && !WritingSystem.isCombiningMark(c) && (
                 current.last().isWhitespace() ||
                     isCjkLetter(c) ||
                     (isCjkLetter(current.last()) && c.isLetterOrDigit())
@@ -208,11 +220,6 @@ object SubtitleLayout {
         }
         if (current.isNotEmpty()) tokens.add(current.toString())
         return tokens
-    }
-
-    private fun isCombiningMark(c: Char): Boolean = when (Character.getType(c).toByte()) {
-        Character.NON_SPACING_MARK, Character.COMBINING_SPACING_MARK, Character.ENCLOSING_MARK -> true
-        else -> false
     }
 
     /**

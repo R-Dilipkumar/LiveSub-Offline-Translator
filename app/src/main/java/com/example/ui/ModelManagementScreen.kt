@@ -46,6 +46,7 @@ import android.provider.OpenableColumns
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
@@ -65,6 +66,7 @@ import com.example.asr.AsrModelConfig
 import com.example.asr.ModelDownloadState
 import com.example.asr.RecognitionMode
 import com.example.translate.SupportedLanguage
+import com.google.mlkit.nl.translate.TranslateLanguage
 
 private class DeleteRequest(val title: String, val message: String, val onConfirm: () -> Unit)
 
@@ -73,13 +75,15 @@ fun ModelManagementScreen(
     viewModel: AudioTranslatorViewModel,
     modifier: Modifier = Modifier
 ) {
-    val downloadState by viewModel.asrDownloadState.collectAsStateWithLifecycle()
-    val activeDownloadId by viewModel.activeAsrDownloadId.collectAsStateWithLifecycle()
+    val downloadState by viewModel.downloadState.collectAsStateWithLifecycle()
+    val activeDownloadId by viewModel.activeDownloadId.collectAsStateWithLifecycle()
+    val partialDownloads by viewModel.partialDownloads.collectAsStateWithLifecycle()
+    val needsDetectorIds by viewModel.needsDetectorIds.collectAsStateWithLifecycle()
     val selectedAsrModel by viewModel.selectedAsrModel.collectAsStateWithLifecycle()
     val readyModelIds by viewModel.readyModelIds.collectAsStateWithLifecycle()
     val mode by viewModel.recognitionMode.collectAsStateWithLifecycle()
     val chosenModelIds by viewModel.chosenAsrModelIds.collectAsStateWithLifecycle()
-    val lastDownloadId by viewModel.lastAsrDownloadId.collectAsStateWithLifecycle()
+    val lastDownloadId by viewModel.lastDownloadId.collectAsStateWithLifecycle()
     val availableStorageMb by viewModel.availableStorageMb.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val voskModels by viewModel.voskModelStore.models.collectAsStateWithLifecycle()
@@ -95,9 +99,13 @@ fun ModelManagementScreen(
     }
     val isCapturing by viewModel.isCapturing.collectAsStateWithLifecycle()
 
-    val packLanguages = viewModel.targetAvailableLanguages
     val downloadedLanguages by viewModel.downloadedLanguages.collectAsStateWithLifecycle()
     val downloadingPacks by viewModel.downloadingPacks.collectAsStateWithLifecycle()
+    val packErrors by viewModel.packErrors.collectAsStateWithLifecycle()
+    // Installed packs first; the order is fixed while the screen is open, so rows don't jump
+    val packLanguages = remember {
+        viewModel.subtitleLanguages.sortedBy { it.code !in viewModel.downloadedLanguages.value }
+    }
     var pendingDelete by remember { mutableStateOf<DeleteRequest?>(null) }
 
     pendingDelete?.let { request ->
@@ -158,12 +166,13 @@ fun ModelManagementScreen(
                 }
             }
         }
-        items(viewModel.availableAsrModels.filter { it.mode == groupMode }, key = { it.id }) { model ->
+        items(
+            viewModel.modelManager.modelsFor(groupMode).filter { !it.isRetired || it.id in readyModelIds },
+            key = { it.id }
+        ) { model ->
             val isDownloadingThis = activeDownloadId == model.id
             val isInstalled = model.id in readyModelIds
             val isChosenForItsLatency = chosenModelIds[model.mode] == model.id
-            // A download error belongs to the model that was being downloaded
-            val errorModelId = lastDownloadId ?: selectedAsrModel.id
             SpeechModelCard(
                 model = model,
                 isInUse = selectedVoskId == null && isInstalled && model.mode == mode && model.id == selectedAsrModel.id,
@@ -172,7 +181,9 @@ fun ModelManagementScreen(
                 isInstalled = isInstalled,
                 downloadState = if (isDownloadingThis) downloadState else null,
                 errorMessage = (downloadState as? ModelDownloadState.Error)?.errorMsg
-                    ?.takeIf { model.id == errorModelId && !isDownloadingThis },
+                    ?.takeIf { model.id == lastDownloadId && !isDownloadingThis },
+                partialBytes = partialDownloads[model.id] ?: 0L,
+                needsDetector = model.id in needsDetectorIds,
                 isDownloadingThis = isDownloadingThis,
                 anotherDownloadRunning = activeDownloadId != null && !isDownloadingThis,
                 onSelect = {
@@ -185,6 +196,8 @@ fun ModelManagementScreen(
                     ).show()
                 },
                 onDownload = { viewModel.downloadAsrModel(model) },
+                onCancel = { viewModel.cancelModelDownload() },
+                onDiscard = { viewModel.discardPartialDownload(model) },
                 onDelete = {
                     pendingDelete = DeleteRequest(
                         title = "Delete ${model.name}?",
@@ -211,7 +224,7 @@ fun ModelManagementScreen(
             SectionHeader(
                 icon = Icons.Default.Translate,
                 title = "Translation packs",
-                subtitle = "Google ML Kit, about 30 MB each. Download the language you listen to and the one you read."
+                subtitle = "From Google, about 30 MB each. You need the language you listen to and the one you read. English is built in."
             )
         }
 
@@ -219,13 +232,14 @@ fun ModelManagementScreen(
             LanguagePackRow(
                 language = lang,
                 isDownloaded = lang.code in downloadedLanguages,
-                downloadProgress = downloadingPacks[lang.code],
-                onDownload = { viewModel.downloadSingleLanguagePack(lang.code) },
+                isDownloading = lang.code in downloadingPacks,
+                errorMessage = packErrors[lang.code],
+                onDownload = { viewModel.downloadPacks(listOf(lang.code)) },
                 onDelete = {
                     pendingDelete = DeleteRequest(
                         title = "Delete the ${lang.displayName} pack?",
                         message = "Lines in this language can't be translated until you download it again (about 30 MB)."
-                    ) { viewModel.deleteLanguageModel(lang.code) }
+                    ) { viewModel.deleteLanguagePack(lang.code) }
                 }
             )
         }
@@ -241,7 +255,8 @@ fun ModelManagementScreen(
  */
 @Composable
 fun LatencyPreference(
-    mode: RecognitionMode,
+    // Null while an imported Vosk model is used: it has no latency setting
+    mode: RecognitionMode?,
     modelName: String,
     isModelInstalled: Boolean,
     onSelect: (RecognitionMode) -> Unit,
@@ -267,10 +282,10 @@ fun LatencyPreference(
             }
         }
         Text(
-            text = if (mode == RecognitionMode.SPEED) {
-                "Words appear while they are spoken. Quickest, but mishears more."
-            } else {
-                "Text appears sentence by sentence, usually within a few seconds, with punctuation and far fewer mistakes."
+            text = when (mode) {
+                RecognitionMode.SPEED -> "Words appear while they are spoken. Quickest, but mishears more."
+                RecognitionMode.ACCURACY -> "Text appears sentence by sentence, usually within a few seconds, with fewer mistakes."
+                null -> "Your imported Vosk model is in use. Choosing one of these switches back to a built-in model."
             },
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -314,7 +329,7 @@ private fun VoskModelsCard(models: List<com.example.asr.VoskLocalModel>, selecte
                     IconButton(onClick = { onDelete(model.id) }) { Icon(Icons.Default.DeleteOutline, contentDescription = "Delete Vosk model", tint = MaterialTheme.colorScheme.error) }
                 }
             }
-            if (selectedId != null) OutlinedButton(onClick = { onSelect(null) }, modifier = Modifier.fillMaxWidth()) { Text("Switch back to Sherpa-ONNX models") }
+            if (selectedId != null) OutlinedButton(onClick = { onSelect(null) }, modifier = Modifier.fillMaxWidth()) { Text("Use the built-in models instead") }
             Button(onClick = onImport, enabled = !isImporting, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) {
                 if (isImporting) { CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp); Spacer(modifier = Modifier.width(8.dp)); Text("Importing ZIP…") } else Text("Import Vosk ZIP model")
             }
@@ -391,10 +406,16 @@ private fun SpeechModelCard(
     isInstalled: Boolean,
     downloadState: ModelDownloadState?,
     errorMessage: String?,
+    // Already downloaded part of an interrupted download
+    partialBytes: Long,
+    // Complete, except for the small shared speech detector
+    needsDetector: Boolean,
     isDownloadingThis: Boolean,
     anotherDownloadRunning: Boolean,
     onSelect: () -> Unit,
     onDownload: () -> Unit,
+    onCancel: () -> Unit,
+    onDiscard: () -> Unit,
     onDelete: () -> Unit
 ) {
     val isActive = isInUse
@@ -436,11 +457,7 @@ private fun SpeechModelCard(
                             )
                         }
                     }
-                    Text(
-                        text = model.languages.joinToString(" · "),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    ModelLanguages(model)
                 }
             }
 
@@ -468,14 +485,16 @@ private fun SpeechModelCard(
                     ProgressBlock(
                         progress = downloadState.progress,
                         left = "${downloadState.bytesDownloaded / (1024 * 1024)} of ${downloadState.totalBytes / (1024 * 1024)} MB",
-                        right = "${(downloadState.progress * 100).toInt()}%"
+                        right = "${(downloadState.progress * 100).toInt()}%",
+                        onCancel = onCancel
                     )
                 }
                 isDownloadingThis && downloadState is ModelDownloadState.Extracting -> {
                     ProgressBlock(
                         progress = downloadState.progress,
-                        left = "Unpacking… big models can take a few minutes",
-                        right = "${(downloadState.progress * 100).toInt()}%"
+                        left = "Unpacking. Big models take a few minutes",
+                        right = "${(downloadState.progress * 100).toInt()}%",
+                        onCancel = onCancel
                     )
                 }
                 isInstalled -> Column {
@@ -541,7 +560,19 @@ private fun SpeechModelCard(
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text(if (anotherDownloadRunning) "Another download is running" else "Download")
+                        Text(
+                            when {
+                                anotherDownloadRunning -> "Another download is running"
+                                needsDetector -> "Download the missing part (1 MB)"
+                                partialBytes > 0 -> "Continue (${formatMb(partialBytes / BYTES_PER_MB)} of ${formatMb(model.totalSizeBytes / BYTES_PER_MB)} done)"
+                                else -> "Download"
+                            }
+                        )
+                    }
+                    if (partialBytes > 0 && !anotherDownloadRunning) {
+                        TextButton(onClick = onDiscard, modifier = Modifier.fillMaxWidth().testTag("discard_asr_${model.id}")) {
+                            Text("Delete the unfinished download")
+                        }
                     }
                 }
             }
@@ -578,7 +609,8 @@ private fun SpeechModelCard(
 private fun LanguagePackRow(
     language: SupportedLanguage,
     isDownloaded: Boolean,
-    downloadProgress: Int?,
+    isDownloading: Boolean,
+    errorMessage: String?,
     onDownload: () -> Unit,
     onDelete: () -> Unit
 ) {
@@ -601,9 +633,17 @@ private fun LanguagePackRow(
                     modifier = Modifier.weight(1f)
                 )
                 when {
-                    downloadProgress != null -> CircularProgressIndicator(
-                        modifier = Modifier.size(22.dp),
-                        strokeWidth = 2.dp
+                    isDownloading -> {
+                        Text("Downloading", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Spacer(modifier = Modifier.width(10.dp))
+                        CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
+                        Spacer(modifier = Modifier.width(10.dp).height(48.dp))
+                    }
+                    isDownloaded && language.code == TranslateLanguage.ENGLISH -> Text(
+                        text = "Built in",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(end = 12.dp, top = 14.dp, bottom = 14.dp)
                     )
                     isDownloaded -> {
                         Text(
@@ -629,14 +669,12 @@ private fun LanguagePackRow(
                     ) { Text("Download") }
                 }
             }
-            if (downloadProgress != null) {
-                LinearProgressIndicator(
-                    progress = { (downloadProgress / 100f).coerceIn(0f, 1f) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 6.dp, bottom = 2.dp)
-                        .height(4.dp)
-                        .clip(RoundedCornerShape(2.dp))
+            if (errorMessage != null) {
+                Text(
+                    errorMessage,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(bottom = 4.dp)
                 )
             }
         }
@@ -691,24 +729,15 @@ private fun InfoChip(text: String) {
 }
 
 @Composable
-private fun ProgressBlock(progress: Float?, left: String, right: String) {
+private fun ProgressBlock(progress: Float, left: String, right: String, onCancel: () -> Unit) {
     Column(modifier = Modifier.padding(top = 10.dp)) {
-        if (progress != null) {
-            LinearProgressIndicator(
-                progress = { progress },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(6.dp)
-                    .clip(RoundedCornerShape(3.dp))
-            )
-        } else {
-            LinearProgressIndicator(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(6.dp)
-                    .clip(RoundedCornerShape(3.dp))
-            )
-        }
+        LinearProgressIndicator(
+            progress = { progress },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(6.dp)
+                .clip(RoundedCornerShape(3.dp))
+        )
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -718,8 +747,23 @@ private fun ProgressBlock(progress: Float?, left: String, right: String) {
             Text(left, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(right, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
         }
+        TextButton(onClick = onCancel, modifier = Modifier.align(Alignment.End).testTag("cancel_download")) { Text("Cancel") }
     }
 }
 
-private fun formatMb(mb: Long): String =
-    if (mb >= 1024) String.format(java.util.Locale.US, "%.1f GB", mb / 1024f) else "$mb MB"
+private const val BYTES_PER_MB = 1024L * 1024L
+private const val LANGUAGES_SHOWN = 6
+
+/** The model's languages; a long list opens with a tap. */
+@Composable
+private fun ModelLanguages(model: AsrModelConfig) {
+    var isOpen by rememberSaveable(model.id) { mutableStateOf(false) }
+    val isLong = model.languages.size > LANGUAGES_SHOWN + 2
+    val shown = if (isLong && !isOpen) model.languages.take(LANGUAGES_SHOWN) else model.languages
+    Text(
+        text = shown.joinToString(", ") + if (isLong && !isOpen) " and ${model.languages.size - LANGUAGES_SHOWN} more" else "",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = if (isLong) Modifier.clickable(onClickLabel = if (isOpen) "Show fewer languages" else "Show all languages") { isOpen = !isOpen } else Modifier
+    )
+}
