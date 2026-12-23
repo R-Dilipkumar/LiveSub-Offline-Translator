@@ -167,7 +167,7 @@ Run the UI tests on an emulator with no phone connected. Gradle uninstalls the a
 
 `./gradlew assembleRelease` makes a smaller, faster build. It reads `KEYSTORE_PATH`, `STORE_PASSWORD` and `KEY_PASSWORD` from environment variables; without them it is signed like the debug build.
 
-What was said is never written to the system log. To see it while debugging: `adb shell setprop log.tag.SpeechRecognizerEngine DEBUG` (also `LocalTranslatorEngine`, `OfflinePhraseRecognizer`, `AudioCaptureService`).
+What was said is not written to the system log, and the app logs only warnings and errors. To see everything while debugging, run `adb shell setprop log.tag.LocalTranslatorEngine DEBUG` before opening the app (and the same for `SpeechRecognizerEngine`, `OfflinePhraseRecognizer` and `AudioCaptureService`).
 
 ## Permissions
 
@@ -183,6 +183,7 @@ What was said is never written to the system log. To see it while debugging: `ad
 
 - Audio, transcripts and translations are processed on the phone and are not uploaded.
 - The internet is used to download models (HTTPS only) and language packs. The app has no cloud or analytics SDKs of its own.
+- On Android 10 only, Google's translator writes the sentences it translates to the phone's system log, which other apps can't read but a bug report contains. Newer versions let LiveSub switch that off, and it does.
 - Google ML Kit may send anonymous usage statistics to Google, as described in its terms.
 - History is stored on the phone until you clear it. It is left out of Android cloud backups (a phone-to-phone transfer brings it to your new phone). Downloaded and imported models and recorded debug audio are left out of backups and transfers.
 

@@ -77,18 +77,19 @@ class AppScreensTest {
         pressBack()
         // As a subtitle language it works, but then the two can't be swapped
         pick("source_language_button", "Hindi", "hi")
+        waitFor("Hindi is chosen") { textOf("source_language_button").contains("Hindi") }
         compose.onNodeWithTag("swap_languages_button").assertIsEnabled()
         pick("target_language_button", "Urdu", "ur")
-        assertTrue(textOf("target_language_button").contains("Urdu"))
+        waitFor("Urdu is chosen") { textOf("target_language_button").contains("Urdu") }
         compose.onNodeWithTag("swap_languages_button").assertIsNotEnabled()
     }
 
     @Test
     fun swappingExchangesTheLanguages() {
         pick("source_language_button", "Japan", "ja")
+        waitFor("Japanese is chosen") { textOf("source_language_button").contains("Japanese") }
         compose.onNodeWithTag("swap_languages_button").performClick()
-        compose.waitForIdle()
-        assertTrue(textOf("source_language_button").contains("English"))
+        waitFor("the languages are swapped") { textOf("source_language_button").contains("English") }
         assertTrue(textOf("target_language_button").contains("Japanese"))
     }
 

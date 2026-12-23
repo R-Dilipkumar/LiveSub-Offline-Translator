@@ -29,7 +29,10 @@ class SpeechContextTest {
     fun textInAnImpossibleScriptIsNotShown() {
         val tamil = SpeechContext(16_000, expectedScript = "tamil")
         assertTrue(tamil.isMisread("मतियरसै मिघौ"))
-        assertTrue(!tamil.isMisread("இந்த விதிகள்") && !tamil.isMisread("okay super") && !tamil.isMisread("123"))
+        assertTrue(tamil.isMisread("keta bodo bi"))
+        assertTrue(!tamil.isMisread("இந்த விதிகள்") && !tamil.isMisread("okay சூப்பர்") && !tamil.isMisread("123"))
+        // Latin-script languages: a stray Greek or Russian word may well have been said
+        assertTrue(!SpeechContext(16_000, "latin").isMisread("привет"))
         assertTrue(!SpeechContext(16_000, null).isMisread("मतियरसै"))
     }
 

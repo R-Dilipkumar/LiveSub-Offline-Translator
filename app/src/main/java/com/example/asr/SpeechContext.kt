@@ -38,11 +38,12 @@ class SpeechContext(private val sampleRate: Int, private val expectedScript: Str
 
     /**
      * True for text in a script the chosen language never uses (Hindi letters for Tamil speech):
-     * the model got lost. Latin letters are left alone, people do say English words.
+     * the model got lost. Pieces only in Latin letters count too: the models that need context
+     * write English words in the language's own letters, and got lost if they don't.
      */
     fun isMisread(text: String): Boolean {
         val script = WritingSystem.mainOf(text)
-        return expectedScript != null && script != null && script != expectedScript && script != WritingSystem.LATIN
+        return expectedScript != null && script != null && script != expectedScript && expectedScript != WritingSystem.LATIN
     }
 
     /** The script of at least two thirds of the recent pieces, or null while they disagree. */

@@ -6,6 +6,7 @@ import android.net.NetworkCapabilities
 import android.util.Log
 import com.example.AppErrors
 import com.example.logSpeech
+import com.example.silenceNativeSpeechLogs
 import com.example.text.WritingSystem
 import com.google.mlkit.common.model.DownloadConditions
 import com.google.mlkit.common.model.RemoteModelManager
@@ -216,6 +217,7 @@ class LocalTranslatorEngine(private val context: Context) {
 
     init {
         scope.launch {
+            silenceNativeSpeechLogs()
             refreshDownloadedLanguages()
             checkAndPrepareTranslator()
         }
