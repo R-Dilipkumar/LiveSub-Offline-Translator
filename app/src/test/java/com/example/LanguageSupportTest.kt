@@ -30,7 +30,7 @@ class LanguageSupportTest {
 
     private lateinit var models: List<AsrModelConfig>
     private val languages = allTranslatableLanguages().associateBy { it.code }
-    private val auto = SupportedLanguage("auto", "Auto-Detect", "", isAutoDetect = true)
+    private val auto = SupportedLanguage("auto", "Auto-Detect", isAutoDetect = true)
 
     @Before
     fun setUp() {

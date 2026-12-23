@@ -73,7 +73,7 @@ fun languageHelp(source: SupportedLanguage, model: AsrModelConfig, changeWaitsFo
         source.isAutoDetect -> "Works out the language by itself. If it mixes languages up, pick the spoken language."
         !model.understands(source.code) -> "$name can't understand $language."
         model.languageHints.isNotEmpty() -> "Listens for $language only, so it won't take it for another language."
-        model.offlineFamily == OfflineFamily.OMNILINGUAL || source.code in model.contextCodes -> "Expects $language."
+        model.offlineFamily == OfflineFamily.OMNILINGUAL || source.code in model.contextCodes -> "Listens for $language."
         model.isMultilingual -> "Can't be told to expect $language, so mix-ups can still happen."
         else -> "Made for $language."
     }

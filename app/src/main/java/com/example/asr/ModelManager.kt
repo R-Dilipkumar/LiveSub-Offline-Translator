@@ -113,7 +113,13 @@ fun downloadErrorMessage(error: Throwable, canContinue: Boolean): String {
 
 sealed class ModelDownloadState {
     object NotDownloaded : ModelDownloadState()
-    data class Downloading(val bytesDownloaded: Long, val totalBytes: Long, val progress: Float) : ModelDownloadState()
+    data class Downloading(
+        val bytesDownloaded: Long,
+        val totalBytes: Long,
+        val progress: Float,
+        // The connection was lost; it tries again by itself
+        val isWaiting: Boolean = false
+    ) : ModelDownloadState()
     data class Extracting(val currentFile: String = "", val progress: Float = 0f) : ModelDownloadState()
     data class Ready(val modelDir: File) : ModelDownloadState()
     data class Error(val errorMsg: String) : ModelDownloadState()
@@ -316,7 +322,7 @@ class ModelManager(private val context: Context) {
                 "en", "es", "fr", "de", "it", "pt", "ru", "uk", "pl", "nl", "bg", "hr", "cs", "da", "et",
                 "fi", "el", "hu", "lv", "lt", "mt", "ro", "sk", "sv"
             ),
-            contextCodes = setOf("da", "el", "lv", "lt", "mt"),
+            contextCodes = setOf("da", "el", "lv", "lt", "mt", "ro", "sk", "sv", "uk", "cs", "et"),
             description = "NVIDIA Parakeet TDT 0.6B v3. The most accurate choice for most European languages, with punctuation and capitals. Large: needs a recent phone. 2025.",
             downloadUrl = "$RELEASE_URL/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2",
             totalSizeBytes = 488_251_891L,
@@ -354,7 +360,7 @@ class ModelManager(private val context: Context) {
             name = "Omnilingual",
             languageCode = "multi",
             spokenCodes = listOf(
-                "hi", "ta", "te", "bn", "mr", "gu", "kn", "ar", "fa", "he", "tr", "id", "ms", "tl", "vi", "sw",
+                "hi", "ta", "te", "bn", "mr", "gu", "kn", "ar", "fa", "he", "tr", "id", "ms", "tl", "vi", "th", "sw",
                 "ka", "sq", "mk", "bg", "hr", "be", "ca", "gl", "no", "is", "af", "cy", "eo", "ko", "en", "es",
                 "fr", "de", "it", "pt", "nl", "pl", "ro", "ru", "uk", "cs", "sk", "sl", "da", "sv", "fi", "et",
                 "lv", "lt", "el", "hu", "mt"
@@ -1141,7 +1147,11 @@ class ModelManager(private val context: Context) {
                 Log.w(TAG, "Noise remover download failed: ${e.message}")
             }
 
-            download.run { done, total ->
+            val markWaiting = {
+                (_downloadState.value as? ModelDownloadState.Downloading)?.let { _downloadState.value = it.copy(isWaiting = true) }
+                Unit
+            }
+            download.run(onWaiting = markWaiting) { done, total ->
                 val size = if (total > 0) total else model.totalSizeBytes
                 _downloadState.value = ModelDownloadState.Downloading(done, size, (done.toFloat() / size).coerceIn(0f, 1f))
             }

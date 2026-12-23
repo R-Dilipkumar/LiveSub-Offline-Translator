@@ -7,7 +7,6 @@ import com.example.asr.OfflinePhraseRecognizer
 import com.example.asr.SlowModelWatch
 import com.example.asr.SpeechRecognizerEngine
 import com.example.translate.allTranslatableLanguages
-import com.example.translate.flagFor
 import com.example.translate.languageDisplayName
 import com.example.ui.understands
 import org.junit.Assert.assertEquals
@@ -36,8 +35,6 @@ class LanguageListTest {
         // Sorted by name, with no blank names
         assertEquals(languages.map { it.displayName }.sorted(), languages.map { it.displayName })
         assertTrue(languages.none { it.displayName.isBlank() || it.isAutoDetect })
-        assertEquals("🇮🇳", flagFor("ta"))
-        assertEquals("🌐", flagFor("eo"))
     }
 
     @Test

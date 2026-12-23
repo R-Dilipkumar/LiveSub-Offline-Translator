@@ -69,7 +69,10 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
@@ -79,13 +82,13 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.LineHeightStyle
@@ -180,13 +183,21 @@ fun SubtitleOverlay(
         if (!visible) showSettings = false
     }
 
+    // The box turns faint once its text has faded, and stays as a mark of where the window is
+    var isTextGone by remember { mutableStateOf(false) }
+    val boxStrength by animateFloatAsState(
+        targetValue = if (isTextGone && !controlsVisible) 0.35f else 1f,
+        animationSpec = tween(durationMillis = 400),
+        label = "box_strength"
+    )
+
     val shape = RoundedCornerShape(if (controlsVisible) 18.dp else 14.dp)
     Box(
         modifier = modifier
             .fillMaxWidth()
             .padding(4.dp)
             .clip(shape)
-            .background(theme.backgroundColor.copy(alpha = settings.opacity.coerceIn(0.2f, 1f)))
+            .background(theme.backgroundColor.copy(alpha = settings.opacity.coerceIn(0.2f, 1f) * boxStrength))
             .then(
                 if (controlsVisible) Modifier.border(1.dp, theme.borderColor.copy(alpha = 0.5f), shape)
                 else Modifier
@@ -246,6 +257,7 @@ fun SubtitleOverlay(
                 isListening = isListening,
                 settings = settings,
                 lineCount = lineCount,
+                onTextGone = { isTextGone = it },
                 modifier = Modifier.padding(
                     start = 14.dp,
                     end = 14.dp,
@@ -262,9 +274,9 @@ fun SubtitleOverlay(
         if (hintAlpha > 0f && !showSettings) {
             Text(
                 text = if (controlsVisible) "Double-tap to hide controls" else "Double-tap to show controls",
-                fontSize = 9.sp,
-                lineHeight = 10.sp,
-                color = theme.textColor.copy(alpha = 0.3f * hintAlpha),
+                fontSize = 10.sp,
+                lineHeight = 11.sp,
+                color = theme.textColor.copy(alpha = 0.65f * hintAlpha),
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(bottom = 1.dp)
@@ -348,7 +360,8 @@ private fun OverlayHeader(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .background(theme.headerColor.copy(alpha = 0.55f))
+            // Always solid enough for the buttons, also when the subtitles' own background is faint
+            .background(theme.headerColor.copy(alpha = 0.85f))
             .padding(start = 6.dp, end = 2.dp, top = 1.dp, bottom = 1.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -370,34 +383,36 @@ private fun OverlayHeader(
             text = status,
             fontSize = 11.sp,
             fontWeight = FontWeight.SemiBold,
-            color = theme.textColor.copy(alpha = 0.75f),
+            color = theme.textColor.copy(alpha = 0.85f),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f)
         )
         HeaderButton(
             icon = if (isLocked) Icons.Default.Lock else Icons.Default.LockOpen,
             description = if (isLocked) "Unlock position" else "Lock position",
-            tint = if (isLocked) MaterialTheme.colorScheme.primary else theme.textColor.copy(alpha = 0.7f),
+            tint = if (isLocked) theme.activeColor else theme.textColor.copy(alpha = 0.8f),
             tag = "lock_subtitle_button",
             onClick = onToggleLock
         )
         HeaderButton(
             icon = if (isPaused) Icons.Default.PlayArrow else Icons.Default.Pause,
             description = if (isPaused) "Resume" else "Pause",
-            tint = theme.textColor.copy(alpha = 0.7f),
+            tint = theme.textColor.copy(alpha = 0.8f),
             tag = "pause_subtitle_button",
             onClick = onTogglePause
         )
         HeaderButton(
             icon = Icons.Default.Tune,
             description = "Subtitle settings",
-            tint = if (isSettingsOpen) MaterialTheme.colorScheme.primary else theme.textColor.copy(alpha = 0.7f),
+            tint = if (isSettingsOpen) theme.activeColor else theme.textColor.copy(alpha = 0.8f),
             tag = "adjust_subtitle_style_button",
             onClick = onToggleSettings
         )
         HeaderButton(
             icon = Icons.Default.Close,
             description = "Stop and close",
-            tint = theme.textColor.copy(alpha = 0.7f),
+            tint = theme.textColor.copy(alpha = 0.8f),
             tag = "close_subtitle_button",
             onClick = onClose
         )
@@ -412,8 +427,8 @@ private fun HeaderButton(
     tag: String,
     onClick: () -> Unit
 ) {
-    IconButton(onClick = onClick, modifier = Modifier.size(32.dp).testTag(tag)) {
-        Icon(imageVector = icon, contentDescription = description, tint = tint, modifier = Modifier.size(17.dp))
+    IconButton(onClick = onClick, modifier = Modifier.size(width = 42.dp, height = 40.dp).testTag(tag)) {
+        Icon(imageVector = icon, contentDescription = description, tint = tint, modifier = Modifier.size(19.dp))
     }
 }
 
@@ -428,6 +443,7 @@ private fun SubtitleContent(
     isListening: Boolean,
     settings: OverlaySettings,
     lineCount: Int,
+    onTextGone: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val theme = settings.theme
@@ -513,22 +529,28 @@ private fun SubtitleContent(
         }
     }
 
+    // Even all round, in the opposite of the text's brightness, so letters stand out from any
+    // video that shows through. In dp: in pixels it all but vanished on sharp screens.
     val shadow = if (settings.isTextOutlineShadowEnabled) {
         Shadow(
-            color = Color.Black.copy(alpha = if (theme == OverlayTheme.FROST_CLEAN) 0.55f else 0.85f),
-            offset = Offset(1.5f, 1.5f),
-            blurRadius = settings.textShadowRadius.coerceAtLeast(1f)
+            color = if (theme.textColor.luminance() > 0.5f) Color.Black else Color.White,
+            offset = Offset.Zero,
+            blurRadius = with(LocalDensity.current) { settings.textShadowRadius.coerceAtLeast(1f).dp.toPx() }
         )
     } else {
         Shadow.None
     }
     val lineHeight = (settings.fontSizeSp * 1.30f).sp
     val hasSubtitles = committedFinalLines.isNotEmpty() || activeDraftLine != null
+    // "Listening", "Paused" and "Press Start" say what is going on, so they don't fade
+    val canFade = hasSubtitles && !settings.isPaused
+    val isGone = canFade && subtitleAlpha.value == 0f
+    LaunchedEffect(isGone) { onTextGone(isGone) }
 
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .graphicsLayer { alpha = subtitleAlpha.value }
+            .graphicsLayer { alpha = if (canFade) subtitleAlpha.value else 1f }
     ) {
         if (settings.showOriginal) {
             val original = if (partialText.isNotBlank()) "$partialText …" else latestOriginal
@@ -536,11 +558,10 @@ private fun SubtitleContent(
                 TailText(
                     text = AnnotatedString(original),
                     visibleLines = 1,
-                    lineHeight = (settings.fontSizeSp * 1.15f).sp,
+                    lineHeight = (settings.fontSizeSp * 1.3f).sp,
                     style = TextStyle(
                         fontSize = (settings.fontSizeSp - 3.5f).coerceAtLeast(11f).sp,
                         color = theme.originalTextColor,
-                        fontStyle = FontStyle.Italic,
                         shadow = shadow,
                         textAlign = settings.alignment.textAlign(),
                         textDirection = TextDirection.Content
@@ -565,7 +586,7 @@ private fun SubtitleContent(
                     !isListening -> "Press Start in LiveSub"
                     else -> "Listening…"
                 },
-                style = translationStyle.copy(color = theme.textColor.copy(alpha = 0.55f), fontWeight = FontWeight.Medium),
+                style = translationStyle.copy(color = theme.textColor.copy(alpha = 0.8f), fontWeight = FontWeight.Medium),
                 lineHeight = lineHeight,
                 lineCount = lineCount
             )
@@ -635,7 +656,44 @@ private fun displayableText(raw: String): String? {
 private fun PlaceholderText(text: String, style: TextStyle, lineHeight: TextUnit, lineCount: Int) {
     val height = with(LocalDensity.current) { lineHeight.toDp() } * lineCount
     Box(modifier = Modifier.fillMaxWidth().height(height), contentAlignment = Alignment.CenterStart) {
-        Text(text = text, style = style, maxLines = lineCount, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
+        SubtitleText(AnnotatedString(text), style, maxLines = lineCount, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
+    }
+}
+
+/**
+ * Subtitle text with an outline in the style's shadow colour, drawn under it: over a bright video
+ * a soft shadow alone leaves small letters unreadable. No outline when the shadow is off.
+ */
+@Composable
+private fun SubtitleText(
+    text: AnnotatedString,
+    style: TextStyle,
+    modifier: Modifier = Modifier,
+    maxLines: Int = Int.MAX_VALUE,
+    overflow: TextOverflow = TextOverflow.Clip
+) {
+    val shadow = style.shadow
+    if (shadow == null || shadow == Shadow.None) {
+        Text(text = text, style = style, maxLines = maxLines, overflow = overflow, modifier = modifier)
+        return
+    }
+    val outlineWidth = with(LocalDensity.current) { (style.fontSize.toPx() * 0.16f) }
+    // Parts of the text may have colours of their own; the outline has just one
+    val outlineText = remember(text) {
+        buildAnnotatedString {
+            append(text.text)
+            text.spanStyles.forEach { addStyle(it.item.copy(color = Color.Unspecified), it.start, it.end) }
+        }
+    }
+    Box(modifier = modifier) {
+        Text(
+            text = outlineText,
+            style = style.copy(color = shadow.color.copy(alpha = style.color.alpha), drawStyle = Stroke(width = outlineWidth, join = StrokeJoin.Round)),
+            maxLines = maxLines,
+            overflow = overflow,
+            modifier = Modifier.fillMaxWidth().clearAndSetSemantics { }
+        )
+        Text(text = text, style = style.copy(shadow = null), maxLines = maxLines, overflow = overflow, modifier = Modifier.fillMaxWidth())
     }
 }
 
@@ -964,12 +1022,11 @@ private fun RollUpSubtitles(
                 // Older lines fade a little the further they have rolled up
                 val alpha = when (index) {
                     0 -> 1f
-                    1 -> 0.78f
-                    2 -> 0.62f
-                    else -> 0.5f
+                    1 -> 0.85f
+                    else -> 0.75f
                 }
-                Text(
-                    text = line.text,
+                SubtitleText(
+                    text = AnnotatedString(line.text),
                     style = lineStyle.copy(
                         color = textColor.copy(alpha = alpha),
                         fontWeight = if (index == 0) FontWeight.Bold else FontWeight.Medium
@@ -1037,7 +1094,7 @@ private fun TailText(
             .clipToBounds(),
         contentAlignment = Alignment.BottomStart
     ) {
-        Text(
+        SubtitleText(
             text = text,
             style = style.copy(
                 lineHeight = lineHeight,
@@ -1046,7 +1103,6 @@ private fun TailText(
                     trim = LineHeightStyle.Trim.None
                 )
             ),
-            softWrap = true,
             modifier = Modifier
                 .fillMaxWidth()
                 .wrapContentHeight(align = Alignment.Bottom, unbounded = true)
@@ -1114,8 +1170,8 @@ private fun MovieSubtitleText(
             if (frame.text.isNotBlank()) currentOnCardShown(frame.readableUntilMs)
         }
 
-        Text(
-            text = frame.text,
+        SubtitleText(
+            text = AnnotatedString(frame.text),
             style = textStyle,
             maxLines = visibleLines,
             overflow = TextOverflow.Clip,

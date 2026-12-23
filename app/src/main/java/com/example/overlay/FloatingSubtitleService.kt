@@ -113,7 +113,8 @@ class FloatingSubtitleService : Service() {
         const val ACTION_STOP_OVERLAY = "com.example.action.STOP_OVERLAY"
 
         // Narrowest the window can be resized to
-        private const val MIN_WINDOW_WIDTH_DP = 180
+        // Fits the four buttons, the status and the grip
+        private const val MIN_WINDOW_WIDTH_DP = 224
 
         private val _isOverlayActive = MutableStateFlow(false)
         val isOverlayActive: StateFlow<Boolean> = _isOverlayActive.asStateFlow()

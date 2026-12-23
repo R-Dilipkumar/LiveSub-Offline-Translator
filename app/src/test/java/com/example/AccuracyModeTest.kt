@@ -264,9 +264,9 @@ class AccuracyModeTest {
     @Test
     fun spokenLanguageHelpMatchesWhatTheModelCanDo() {
         val manager = ModelManager(context)
-        val japanese = SupportedLanguage("ja", "Japanese", "")
-        val english = SupportedLanguage("en", "English", "")
-        val auto = SupportedLanguage("auto", "Auto-Detect", "", isAutoDetect = true)
+        val japanese = SupportedLanguage("ja", "Japanese")
+        val english = SupportedLanguage("en", "English")
+        val auto = SupportedLanguage("auto", "Auto-Detect", isAutoDetect = true)
 
         // A Japanese-only model can't hear English
         assertTrue(languageHelp(english, manager.model("moonshine_ja")).contains("can't understand English"))

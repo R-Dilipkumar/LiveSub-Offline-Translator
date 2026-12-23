@@ -39,7 +39,7 @@ Test builds are signed with a debug key, so Android may warn that the developer 
 ## How to use
 
 1. **Pick languages.** On the **Translate** tab, choose the language that is **spoken** (or Auto-Detect) and the language you want to read. Only languages a speech model can really hear are offered as spoken languages.
-2. **Follow the big button.** While something is missing, it offers the next step: getting a speech model that understands your language, then the translation pack (about 30 MB each; English is built in). You can also choose a model yourself in the **Models** tab. For Japanese, Chinese or Korean, **SenseVoice** is the most accurate.
+2. **Follow the big button.** While something is missing, it offers the next step: getting a speech model that understands your language, then the translation pack (about 30 MB each; English is built in). You can also choose a model yourself in the **Models** tab; it lists the ones for your language first. For Japanese, Chinese or Korean, **SenseVoice** is the most accurate.
 3. **Choose what to listen to:** **Phone audio** (videos, games, other apps) or **Microphone**.
 4. **Start.** Press **Start subtitles** and allow audio capture when Android asks. The floating subtitles open by themselves (you can turn that off in Settings).
 5. **Use the floating subtitles.** Drag the top bar to move them, drag the corner to resize, and double-tap to hide the controls. The sliders icon sets text size, lines (up to 8), how far back you can scroll, style and theme.
@@ -95,7 +95,7 @@ All models come from the official [Sherpa-ONNX model release](https://github.com
 | Moonshine | English, Spanish, Arabic, Vietnamese, Ukrainian, Korean (one model each) | 47–114 MB | Small and fast |
 | Parakeet v3 | 24 European languages | 465 MB | NVIDIA, punctuation and capitals |
 | GigaAM v3 | Russian | 162 MB | |
-| Omnilingual | 53 languages, from Hindi, Tamil and Telugu to Persian, Hebrew and Swahili | 279 MB | Meta; no punctuation, numbers as words |
+| Omnilingual | 54 languages, from Hindi, Tamil and Telugu to Persian, Hebrew and Swahili | 279 MB | Meta; no punctuation, numbers as words |
 | Whisper Base | 12 languages | 198 MB | Punctuation |
 | Whisper Small | 22 languages | 610 MB | More accurate than Base, but too slow for live speech on many phones |
 

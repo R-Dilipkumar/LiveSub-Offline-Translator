@@ -40,7 +40,6 @@ import java.util.Locale
 data class SupportedLanguage(
     val code: String,
     val displayName: String,
-    val flagEmoji: String,
     val isAutoDetect: Boolean = false
 )
 
@@ -60,7 +59,7 @@ data class TranslationResult(
 /** Every language ML Kit can translate, sorted by English name. */
 fun allTranslatableLanguages(): List<SupportedLanguage> =
     TranslateLanguage.getAllLanguages()
-        .map { code -> SupportedLanguage(code, languageDisplayName(code), flagFor(code)) }
+        .map { code -> SupportedLanguage(code, languageDisplayName(code)) }
         .sortedBy { it.displayName }
 
 /**
@@ -73,25 +72,6 @@ fun languageDisplayName(code: String): String = when (code) {
     TranslateLanguage.HAITIAN_CREOLE -> "Haitian Creole"
     TranslateLanguage.TAGALOG -> "Tagalog (Filipino)"
     else -> Locale.forLanguageTag(code).getDisplayLanguage(Locale.ENGLISH).ifBlank { code }
-}
-
-// A country commonly linked to each language, for the flag shown next to it
-private val LANGUAGE_COUNTRY = mapOf(
-    "af" to "ZA", "ar" to "SA", "be" to "BY", "bg" to "BG", "bn" to "BD", "ca" to "AD", "cs" to "CZ",
-    "cy" to "GB", "da" to "DK", "de" to "DE", "el" to "GR", "en" to "US", "es" to "ES", "et" to "EE",
-    "fa" to "IR", "fi" to "FI", "fr" to "FR", "ga" to "IE", "gl" to "ES", "gu" to "IN", "he" to "IL",
-    "hi" to "IN", "hr" to "HR", "ht" to "HT", "hu" to "HU", "id" to "ID", "is" to "IS", "it" to "IT",
-    "ja" to "JP", "ka" to "GE", "kn" to "IN", "ko" to "KR", "lt" to "LT", "lv" to "LV", "mk" to "MK",
-    "mr" to "IN", "ms" to "MY", "mt" to "MT", "nl" to "NL", "no" to "NO", "pl" to "PL", "pt" to "BR",
-    "ro" to "RO", "ru" to "RU", "sk" to "SK", "sl" to "SI", "sq" to "AL", "sv" to "SE", "sw" to "KE",
-    "ta" to "IN", "te" to "IN", "th" to "TH", "tl" to "PH", "tr" to "TR", "uk" to "UA", "ur" to "PK",
-    "vi" to "VN", "zh" to "CN"
-)
-
-/** Flag emoji for a language (a globe when no single country fits, e.g. Esperanto). */
-fun flagFor(code: String): String {
-    val country = LANGUAGE_COUNTRY[code] ?: return "🌐"
-    return country.map { String(Character.toChars(0x1F1E6 + (it - 'A'))) }.joinToString("")
 }
 
 class LocalTranslatorEngine(private val context: Context) {
@@ -119,7 +99,7 @@ class LocalTranslatorEngine(private val context: Context) {
         Log.w(TAG, "RemoteModelManager unavailable: ${e.message}")
         null
     }
-    val autoDetectLanguage = SupportedLanguage("auto", "Auto-Detect", "🌐", isAutoDetect = true)
+    val autoDetectLanguage = SupportedLanguage("auto", "Auto-Detect", isAutoDetect = true)
 
     // Auto-Detect, then every language ML Kit can translate (Tamil, Telugu, Bengali, ...).
     // Speech models understand fewer; the spoken-language list only offers those (see ModelHelp).

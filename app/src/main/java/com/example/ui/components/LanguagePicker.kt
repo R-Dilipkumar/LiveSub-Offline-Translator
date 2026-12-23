@@ -48,7 +48,7 @@ fun LanguagePair(
     spokenLanguages: List<SupportedLanguage>,
     subtitleLanguages: List<SupportedLanguage>,
     detectedCode: String?,
-    // Shown next to a spoken language the current model can't hear, e.g. "with Omnilingual"
+    // Shown next to a spoken language the current model can't hear, e.g. "Needs Omnilingual"
     spokenNote: (SupportedLanguage) -> String?,
     onSourceSelected: (SupportedLanguage) -> Unit,
     onTargetSelected: (SupportedLanguage) -> Unit,
@@ -88,10 +88,10 @@ private fun LanguageButton(label: String, value: String, tag: String, modifier: 
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+        color = MaterialTheme.colorScheme.surface,
         modifier = modifier.testTag(tag)
     ) {
-        Row(modifier = Modifier.heightIn(min = 56.dp).padding(start = 12.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(modifier = Modifier.heightIn(min = 56.dp).padding(start = 12.dp, end = 6.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)

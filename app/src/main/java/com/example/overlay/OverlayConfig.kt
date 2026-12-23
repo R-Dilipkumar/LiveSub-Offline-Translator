@@ -12,23 +12,23 @@ enum class OverlayTheme(
     val borderColor: Color
 ) {
     CINEMA_DARK(
-        title = "Cinema Dark",
+        title = "Dark",
         backgroundColor = Color(0xDD0F172A), // Translucent obsidian / deep charcoal
         textColor = Color(0xFFF8FAFC),       // Crisp high-contrast pure white
-        originalTextColor = Color(0xFF94A3B8), // Muted slate gray
+        originalTextColor = Color(0xFFCBD5E1),
         headerColor = Color(0xEB1E293B),
         borderColor = Color(0x3338BDF8)
     ),
     OLED_BLACK(
-        title = "OLED Black",
+        title = "Black",
         backgroundColor = Color(0xF2000000),
         textColor = Color(0xFFFFFFFF),
-        originalTextColor = Color(0xFF9CA3AF),
+        originalTextColor = Color(0xFFD1D5DB),
         headerColor = Color(0xFF111111),
         borderColor = Color(0x33FFFFFF)
     ),
     FROST_CLEAN(
-        title = "Frost Clean",
+        title = "Light",
         backgroundColor = Color(0xDCE2E8F0), // Translucent white with dark text
         textColor = Color(0xFF0F172A),
         originalTextColor = Color(0xFF475569),
@@ -36,10 +36,10 @@ enum class OverlayTheme(
         borderColor = Color(0x4094A3B8)
     ),
     NEON_CYBER(
-        title = "Neon Cyber",
+        title = "Neon",
         backgroundColor = Color(0xDE090D16),
         textColor = Color(0xFF00F5FF),
-        originalTextColor = Color(0xFFF43F5E),
+        originalTextColor = Color(0xFFFF8FA3),
         headerColor = Color(0xEB0F172A),
         borderColor = Color(0x6000F5FF)
     ),
@@ -51,7 +51,11 @@ enum class OverlayTheme(
         originalTextColor = Color(0xFF94A3B8),
         headerColor = Color(0xEB1E293B),
         borderColor = Color(0x3338BDF8)
-    )
+    );
+
+    /** For a control that is switched on. */
+    val activeColor: Color
+        get() = if (this == FROST_CLEAN) Color(0xFF2563EB) else Color(0xFF8AB4FF)
 }
 
 /**

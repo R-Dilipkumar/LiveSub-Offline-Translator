@@ -77,8 +77,10 @@ class ResumableDownloadTest {
     fun aDroppedConnectionContinuesWhereItStopped() = runBlocking {
         serve { exchange, attempt -> exchange.sendFrom(content, "\"v1\"", if (attempt == 1) 100_000 else Int.MAX_VALUE) }
         var last = 0L to 0L
-        download().run { done, total -> last = done to total }
+        var waits = 0
+        download().run(onWaiting = { waits++ }) { done, total -> last = done to total }
         assertArrayEquals(content, part.readBytes())
+        assertEquals("the lost connection is reported once", 1, waits)
         assertEquals(content.size.toLong() to content.size.toLong(), last)
         assertEquals(null, ranges.first())
         assertTrue("second request must ask for the rest, got ${ranges[1]}", ranges[1]!!.startsWith("bytes=") && ranges[1] != "bytes=0-")

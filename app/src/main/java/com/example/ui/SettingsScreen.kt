@@ -1,7 +1,6 @@
 package com.example.ui
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -23,18 +22,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Build
-import androidx.compose.material.icons.filled.GraphicEq
-import androidx.compose.material.icons.filled.RecordVoiceOver
-import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Subtitles
-import androidx.compose.material.icons.filled.TextFields
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -49,7 +40,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -62,6 +52,11 @@ import com.example.audio.NoiseReduction
 import com.example.data.AppSettings
 import kotlinx.coroutines.launch
 import java.util.Locale
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.AlertDialog
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.draw.clip
+import com.example.ui.components.ChoiceChip
 
 /**
  * Settings tab. The main page only has what a user needs to read subtitles comfortably.
@@ -103,7 +98,7 @@ private fun UserSettings(
             .testTag("settings_screen_container"),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        SettingsGroup(icon = Icons.Default.Subtitles, title = "Recognition") {
+        SettingsGroup("Listening") {
             val mode by viewModel.recognitionMode.collectAsStateWithLifecycle()
             val model by viewModel.selectedAsrModel.collectAsStateWithLifecycle()
             val ready by viewModel.readyModelIds.collectAsStateWithLifecycle()
@@ -119,8 +114,8 @@ private fun UserSettings(
 
             ChoiceSetting(
                 title = "Background noise removal",
-                subtitle = "Cleans crowd, street and other background sound out of the audio before speech is recognized. " +
-                    "Strong removes the most, but can blur soft words. Default: Normal" +
+                subtitle = "Takes crowd and street noise out before speech is recognized. " +
+                    "Strong removes the most, but can blur soft words." +
                     when {
                         !viewModel.modelManager.isDenoiserAllowed() -> "\nOff on this phone until the next app update: loading it crashed LiveSub."
                         !viewModel.modelManager.isDenoiserInstalled() -> "\nNot active yet: its small model (0.5 MB) comes with your first speech model or the next Start with internet."
@@ -132,7 +127,7 @@ private fun UserSettings(
             ) { scope.launch { repo.updateNoiseReduction(it) } }
         }
 
-        SettingsGroup(icon = Icons.Default.Subtitles, title = "Subtitles") {
+        SettingsGroup("Subtitles") {
             SliderSetting(
                 title = "Text size",
                 value = settings.fontSizeSp,
@@ -149,12 +144,12 @@ private fun UserSettings(
                 range = 1f..com.example.overlay.MAX_OVERLAY_LINES.toFloat(),
                 steps = com.example.overlay.MAX_OVERLAY_LINES - 2,
                 tag = "slider_max_lines",
-                subtitle = "You can also drag the corner of the floating subtitles: sideways for width, up or down for lines."
+                subtitle = "Or drag the corner of the floating subtitles: sideways for width, up or down for lines."
             ) { scope.launch { repo.updateMaxDisplayLines(kotlin.math.round(it).toInt()) } }
 
             ChoiceSetting(
                 title = "Scroll-back limit",
-                subtitle = "Roll-up style: how many past subtitles you can scroll back to.",
+                subtitle = "How many past subtitles Roll-up keeps.",
                 options = com.example.overlay.ROLL_UP_HISTORY_CHOICES.map { it to "$it" },
                 selected = settings.rollUpHistory,
                 tagPrefix = "chip_roll_up_history_"
@@ -162,7 +157,11 @@ private fun UserSettings(
 
             ChoiceSetting(
                 title = "Subtitle style",
-                subtitle = "Roll-up: lines stack and roll up, scroll back to reread. Movie: whole cards that hold. Live: one line rewritten as words arrive.",
+                subtitle = when (settings.subtitleStyle) {
+                    0 -> "Whole subtitles that stay long enough to read, like in a film."
+                    2 -> "One line, rewritten as words arrive."
+                    else -> "Lines stack and roll up, like live TV. Scroll back to reread."
+                },
                 options = listOf(1 to "Roll-up", 0 to "Movie", 2 to "Live"),
                 selected = settings.subtitleStyle,
                 tagPrefix = "chip_subtitle_style_"
@@ -170,7 +169,7 @@ private fun UserSettings(
 
             ChoiceSetting(
                 title = "Text position",
-                subtitle = "Auto puts right-to-left languages such as Arabic on the right and the rest on the left.",
+                subtitle = "Auto follows the language: Arabic, for example, starts on the right.",
                 options = com.example.overlay.SubtitleAlignment.entries.map { it.code to it.label },
                 selected = settings.subtitleAlignment,
                 tagPrefix = "chip_subtitle_alignment_"
@@ -192,30 +191,26 @@ private fun UserSettings(
             ) { scope.launch { repo.updateOverlayOpacity(it) } }
 
             SwitchSetting(
-                title = "Open subtitles when starting",
-                subtitle = "Show the floating subtitles over other apps as soon as you press Start",
+                title = "Float subtitles on Start",
+                subtitle = "Opens them over your other apps as soon as you press Start.",
                 checked = settings.isAutoOverlayEnabled,
                 tag = "toggle_auto_overlay"
             ) { scope.launch { repo.updateAutoOverlay(it) } }
 
             SwitchSetting(
                 title = "Show original speech",
-                subtitle = "Show what was said above the translation",
+                subtitle = "Shows what was said above the translation.",
                 checked = settings.showOriginalSpeech,
                 tag = "toggle_show_original"
             ) { scope.launch { repo.updateShowOriginalSpeech(it) } }
         }
 
-        ResetButton(text = "Reset to defaults", tag = "reset_settings_button") {
-            scope.launch { repo.resetUserDefaults() }
-        }
-
         Surface(
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(12.dp),
             color = MaterialTheme.colorScheme.surface,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             modifier = Modifier
                 .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
                 .clickable(onClick = onOpenDeveloper)
                 .testTag("open_developer_settings")
         ) {
@@ -223,18 +218,25 @@ private fun UserSettings(
                 modifier = Modifier.padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(Icons.Default.Build, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(modifier = Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text("Developer settings", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                     Text(
-                        "Audio and recognition tuning. The defaults work for most audio.",
+                        "Fine-tuning for sound and speech recognition. Most people never need it.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
             }
+        }
+
+        ResetButton(
+            text = "Reset settings",
+            question = "Reset the settings on this page?",
+            detail = "Text size, style, colours and the rest go back to how they were at first. Models, languages and history stay.",
+            tag = "reset_settings_button"
+        ) {
+            scope.launch { repo.resetUserDefaults() }
         }
 
         Spacer(modifier = Modifier.height(24.dp))
@@ -274,7 +276,7 @@ private fun DeveloperSettings(
             }
         }
 
-        SettingsGroup(icon = Icons.Default.GraphicEq, title = "Audio") {
+        SettingsGroup("Audio") {
             SwitchSetting(
                 title = "Boost quiet voices",
                 subtitle = "Raises soft, breathy or husky speech to a normal level (up to +18 dB). Default: on",
@@ -299,7 +301,7 @@ private fun DeveloperSettings(
             ) { scope.launch { repo.updateNoiseGateThreshold(if (it < 0.001f) 0f else it) } }
         }
 
-        SettingsGroup(icon = Icons.Default.RecordVoiceOver, title = "Recognition and translation") {
+        SettingsGroup("Recognition and translation") {
             SwitchSetting(
                 title = "Translate whole sentences",
                 subtitle = "Hold the pieces of a sentence that is split by a short pause and translate it once it is finished. Better translations, slightly later. Default: on",
@@ -332,7 +334,7 @@ private fun DeveloperSettings(
             ) { scope.launch { repo.updateDebugAudioRecording(it) } }
         }
 
-        SettingsGroup(icon = Icons.Default.RecordVoiceOver, title = "Instant models only") {
+        SettingsGroup("Instant models only") {
             Text(
                 "About-1-second models find pauses by themselves, so these change nothing there.",
                 style = MaterialTheme.typography.bodySmall,
@@ -395,7 +397,7 @@ private fun DeveloperSettings(
 
         }
 
-        SettingsGroup(icon = Icons.Default.TextFields, title = "Subtitle rendering") {
+        SettingsGroup("Subtitle text") {
             SwitchSetting(
                 title = "Text shadow",
                 subtitle = "Keeps text readable over bright video. Default: on",
@@ -413,7 +415,12 @@ private fun DeveloperSettings(
             ) { scope.launch { repo.updateTextShadowRadius(it) } }
         }
 
-        ResetButton(text = "Reset developer settings", tag = "reset_developer_settings_button") {
+        ResetButton(
+            text = "Reset developer settings",
+            question = "Reset the developer settings?",
+            detail = "Everything on this page goes back to its default.",
+            tag = "reset_developer_settings_button"
+        ) {
             scope.launch { repo.resetDeveloperDefaults() }
         }
 
@@ -427,24 +434,18 @@ private fun format1(value: Float) = String.format(Locale.US, "%.1f", value)
 
 @Composable
 private fun SettingsGroup(
-    icon: ImageVector,
     title: String,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            }
-            Spacer(modifier = Modifier.height(8.dp))
-            content()
+    Column {
+        Text(
+            title,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(bottom = 8.dp).semantics { heading() }
+        )
+        Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp), content = content)
         }
     }
 }
@@ -512,12 +513,7 @@ private fun <T> ChoiceSetting(
         Spacer(modifier = Modifier.height(6.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
             options.forEach { (value, label) ->
-                FilterChip(
-                    selected = value == selected,
-                    onClick = { onSelect(value) },
-                    label = { Text(label, maxLines = 1) },
-                    modifier = Modifier.testTag("$tagPrefix$value")
-                )
+                ChoiceChip(label, isSelected = value == selected, modifier = Modifier.testTag("$tagPrefix$value")) { onSelect(value) }
             }
         }
     }
@@ -546,21 +542,24 @@ private fun SwitchSetting(
         Spacer(modifier = Modifier.width(12.dp))
         Switch(checked = checked, onCheckedChange = null)
     }
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
 }
 
 @Composable
-private fun ResetButton(text: String, tag: String, onClick: () -> Unit) {
-    OutlinedButton(
-        onClick = onClick,
-        shape = RoundedCornerShape(12.dp),
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(48.dp)
-            .testTag(tag)
-    ) {
-        Icon(Icons.Default.Restore, contentDescription = null)
-        Spacer(modifier = Modifier.width(8.dp))
-        Text(text)
+private fun ResetButton(text: String, question: String, detail: String, tag: String, onConfirm: () -> Unit) {
+    var isAsking by rememberSaveable { mutableStateOf(false) }
+    TextButton(onClick = { isAsking = true }, modifier = Modifier.testTag(tag)) { Text(text) }
+    if (isAsking) {
+        AlertDialog(
+            onDismissRequest = { isAsking = false },
+            title = { Text(question) },
+            text = { Text(detail) },
+            confirmButton = {
+                TextButton(onClick = {
+                    isAsking = false
+                    onConfirm()
+                }, modifier = Modifier.testTag("confirm_$tag")) { Text("Reset") }
+            },
+            dismissButton = { TextButton(onClick = { isAsking = false }) { Text("Cancel") } }
+        )
     }
 }

@@ -49,8 +49,11 @@ class ResumableDownload(
         call?.cancel()
     }
 
-    /** Blocking; call it off the main thread. Throws [IOException] once retrying doesn't help. */
-    suspend fun run(onProgress: (done: Long, total: Long) -> Unit) {
+    /**
+     * Blocking; call it off the main thread. [onWaiting] is called when the connection was lost
+     * and it waits to try again. Throws [IOException] once retrying doesn't help.
+     */
+    suspend fun run(onWaiting: () -> Unit = {}, onProgress: (done: Long, total: Long) -> Unit) {
         var failures = 0
         while (true) {
             val before = part.length()
@@ -63,6 +66,7 @@ class ResumableDownload(
                 val isPermanent = e.isStorageFull() || (e is HttpStatusException && e.code in 400..499 && e.code != RANGE_REFUSED)
                 if (part.length() > before) failures = 0
                 if (isPermanent || failures >= retryDelaysMs.size) throw e
+                onWaiting()
                 delay(retryDelaysMs[failures])
                 failures++
             }
