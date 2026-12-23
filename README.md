@@ -118,7 +118,7 @@ About-1-second models also download the Silero speech detector (under 1 MB).
 | Apache-2.0 | Multilingual, X-ASR Chinese, Vosk Russian, Vosk Bengali, Omnilingual |
 | CC-BY-SA (Kroko community) | Kroko English, Spanish, French, German |
 | FunASR model license | SenseVoice |
-| Moonshine Community License | Moonshine |
+| Moonshine Community License | Moonshine. The Japanese, Chinese, Spanish, Arabic, Vietnamese, Ukrainian and Korean models are for non-commercial use only |
 | CC-BY-4.0 | Parakeet v3 |
 | MIT | GigaAM v3, Whisper, Silero speech detector, GTCRN noise remover |
 
