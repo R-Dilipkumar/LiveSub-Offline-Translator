@@ -434,6 +434,8 @@ class SpeechRecognizerEngine(
                             offlineRecognizer = phraseRecognizer
                             loadedConfig = wanted
                             loadedModel = resolved.model
+                            phraseAssembler.maxPieces =
+                                if (resolved.model.hasPunctuation) SentenceAssembler.MAX_PIECES else SentenceAssembler.MAX_PIECES_WITHOUT_PUNCTUATION
                             resetUtteranceState()
                             true
                         }

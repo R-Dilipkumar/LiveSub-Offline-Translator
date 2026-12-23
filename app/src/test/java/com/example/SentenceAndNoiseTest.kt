@@ -208,6 +208,16 @@ class SentenceAndNoiseTest {
     }
 
     @Test
+    fun vowelSignsDontUseUpTheRoomOfASentence() {
+        // 170 characters, but only about 110 letters: the last words still belong to it
+        val assembler = SentenceAssembler()
+        val first = "जब घायलों को लड़ाई बंद होने के बाद अस्पताल ले जाया गया तो लगभग चालीस अन्य बचे हुए कैदी यार्ड में रुके और अपनी कोठरियों में लौटने से इनकार करने लगे थे और वे वहीं पर ही खड़े"
+        assertTrue(first.length > 160)
+        assertFalse(assembler.onPiece(first, 1, 0L).isFinal)
+        assertEquals("$first रहे", assembler.onPiece("रहे", 2, 1_000L).text)
+    }
+
+    @Test
     fun aStrayMarkAtTheStartIsNotASentence() {
         assertEquals(listOf("Todėl yra."), SentenceAssembler.splitSentences(". Todėl yra."))
         assertEquals(emptyList<String>(), SentenceAssembler.splitSentences(" . "))
@@ -217,10 +227,10 @@ class SentenceAndNoiseTest {
     @Test
     fun aFullStopAfterAWordThatCannotEndASentenceIsNotBelieved() {
         // From SenseVoice, which closes every piece with a full stop
-        for (piece in listOf("入学することで、企画後に。", "友人とはぐれてしま。", "고대 신왕국 이집트인들은.", "报告警告称。")) {
+        for (piece in listOf("入学することで、企画後に。", "友人とはぐれてしま。", "付近で爆発しま？", "成果を稼げま。", "ありまし。", "村を 3。", "1978年の。", "1970年代後半の。", "NSAとして。", "カーターを補佐し。", "수정이 가능했으며.", "고대 신왕국 이집트인들은.", "报告警告称。")) {
             assertTrue(piece, SentenceAssembler.hasFalseFullStop(piece))
         }
-        for (sentence in listOf("実際に大学に進学しやすくなります。", "待って。", "行きたいけど。", "보여 줍니다.", "是这样的。", "What is it for.", "本当に？", "に")) {
+        for (sentence in listOf("実際に大学に進学しやすくなります。", "待って。", "そのまま。", "お客さま。", "あなたは？", "行きたいけど。", "もう行くの。", "そうなの。", "安いし。", "보여 줍니다.", "是这样的。", "What is it for.", "本当に？", "に")) {
             assertFalse(sentence, SentenceAssembler.hasFalseFullStop(sentence))
         }
     }

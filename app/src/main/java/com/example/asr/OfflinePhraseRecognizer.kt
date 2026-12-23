@@ -508,12 +508,16 @@ class OfflinePhraseRecognizer private constructor(
             return if (CJK.containsMatchIn(tidy)) tidy.replace(SPACE_BETWEEN_CJK, "") else tidy
         }
 
+        // "爆発しま？した。" is one word; "そのまま。したがって" is two sentences
+        private val BREAK_INSIDE_MASU = Regex("(?<=[^まさ]ま)[。？ ]+(?=した(?![がいら])|せん|しょう)")
+
         /** Removes stray spaces and full stops that SenseVoice sometimes puts inside Japanese words. */
         fun tidyJapanese(text: String): String {
             if (!CJK.containsMatchIn(text)) return text
             return tidySpaces(text)
                 .replace(BREAK_BEFORE_MASU, "")
                 .replace(BREAK_INSIDE_GOZAIMASU, "")
+                .replace(BREAK_INSIDE_MASU, "")
         }
 
         /**

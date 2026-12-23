@@ -31,8 +31,10 @@ class SentenceAssembler(
     // "ありがとうございます" became "Thank you here".
     private val pauseMs: Long = 400L,
     private val continuationPauseMs: Long = 900L,
-    private val maxPieces: Int = 4,
-    // Weighted: a CJK character counts as 2
+    // Set higher for a model that writes no punctuation: only a pause ends its sentences, and at
+    // 4 pieces the last words were left behind as a line of their own
+    @Volatile var maxPieces: Int = MAX_PIECES,
+    // Weighted: a CJK character counts as 2, a vowel sign or other mark on a letter as 0
     private val maxLength: Int = 160
 ) {
     data class Sentence(val text: String, val utteranceId: Long, val isFinal: Boolean, val language: String? = null)
@@ -120,6 +122,9 @@ class SentenceAssembler(
         parts.fold("") { acc, part -> SpeechRecognizerEngine.joinFragments(acc, part.text.trim()) }
 
     companion object {
+        const val MAX_PIECES = 4
+        const val MAX_PIECES_WITHOUT_PUNCTUATION = 8
+
         private val SENTENCE_PUNCTUATION = setOf('.', '!', '?', '。', '！', '？', '…', '।', '॥', '۔', '؟', ';', '։', '။')
         private val CLOSING_MARKS = charArrayOf('"', '\'', '」', '』', ')', '）')
 
@@ -218,11 +223,11 @@ class SentenceAssembler(
             return false
         }
 
-        // Words and halves of verbs (しま|った) that can't end a Japanese, Korean or Chinese sentence. Particles that can (って, から,
+        // Words that can't end a Japanese, Korean or Chinese sentence. Particles that can (って, から,
         // けど, 的) are left out.
         private val NEVER_LAST = listOf(
-            "に", "を", "は", "が", "と", "へ", "てしま", "でしま", "まし", "でし", "なかっ",
-            "은", "는", "을", "를", "의", "에", "에서", "에게", "와", "과", "으로", "하고", "이고", "하며", "면서",
+            "に", "を", "は", "が", "と", "へ", "として", "による", "において",
+            "은", "는", "을", "를", "의", "에", "에서", "에게", "와", "과", "으로", "하고", "이고", "며", "면서", "지만", "야만",
             "称", "和", "把", "被", "与", "及", "让", "从", "但", "而", "或", "因为", "所以", "如果", "并且"
         )
 
@@ -232,9 +237,20 @@ class SentenceAssembler(
          */
         fun hasFalseFullStop(text: String): Boolean {
             val core = text.trim()
-            if (!core.endsWith('。') && !core.endsWith('.')) return false
-            return NEVER_LAST.any { core.dropLast(1).endsWith(it) }
+            if (core.isEmpty()) return false
+            val words = core.dropLast(1)
+            if (core.last() in "。？" && HALF_VERB.containsMatchIn(words)) return true
+            if (core.last() !in "。.") return false
+            return NEVER_LAST.any { words.endsWith(it) } || NOUN_OR_STEM_GOES_ON.containsMatchIn(words)
         }
+
+        // の or し right after a kanji, katakana or digit joins it to what follows (1978年の, 補佐し).
+        // After other kana it can end a casual sentence (行くの, 高いし).
+        // Also a number after kana: "村を3。|分ほど".
+        private val NOUN_OR_STEM_GOES_ON = Regex("[\\p{IsHan}\\p{IsKatakana}ー0-9０-９](?:の|し)$|\\p{IsHiragana} ?[0-9０-９]+$")
+
+        // The first half of ました, でした, しまった, なかった ("爆発しま。|した。"), but not まま or さま
+        private val HALF_VERB = Regex("(?:てしま|でしま|まし|でし|なかっ|[\\p{IsHiragana}&&[^まさ]]ま)$")
 
         fun looksUnfinished(text: String): Boolean {
             val core = text.trim().trimEnd(*CLOSING_MARKS)
@@ -248,6 +264,6 @@ class SentenceAssembler(
 
         private fun hasKana(text: String): Boolean = WritingSystem.hasKana(text)
 
-        private fun weightedLength(text: String): Int = text.sumOf { c -> if (c.code >= 0x2E80) 2 else 1 }
+        private fun weightedLength(text: String): Int = text.sumOf { c -> if (WritingSystem.isCombiningMark(c)) 0 else if (c.code >= 0x2E80) 2 else 1 }
     }
 }

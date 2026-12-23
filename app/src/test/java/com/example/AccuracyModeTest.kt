@@ -289,7 +289,11 @@ class AccuracyModeTest {
         assertEquals("ありがとうございます。", OfflinePhraseRecognizer.tidyJapanese("ありがとうござ。います。"))
         assertEquals("どこで乗りますか？", OfflinePhraseRecognizer.tidyJapanese("どこで乗りま すか？"))
         assertEquals("行きました。", OfflinePhraseRecognizer.tidyJapanese("行き。ました。"))
+        assertEquals("付近で爆発しました。", OfflinePhraseRecognizer.tidyJapanese("付近で爆発しま？した。"))
+        assertEquals("分かりません。", OfflinePhraseRecognizer.tidyJapanese("分かりま。せん。"))
         // Real sentence breaks stay
+        assertEquals("そのまま。したがって", OfflinePhraseRecognizer.tidyJapanese("そのまま。したがって"))
+        assertEquals("お姉さま。したいです。", OfflinePhraseRecognizer.tidyJapanese("お姉さま。したいです。"))
         assertEquals("はい。います。", OfflinePhraseRecognizer.tidyJapanese("はい。います。"))
         assertEquals("そうです。ですから", OfflinePhraseRecognizer.tidyJapanese("そうです。ですから"))
         // Spaces between Latin words stay
