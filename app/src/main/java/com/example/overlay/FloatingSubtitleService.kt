@@ -196,7 +196,9 @@ class FloatingSubtitleService : Service() {
         val screenW = displayMetrics.widthPixels
         val screenH = displayMetrics.heightPixels
 
-        params.width = clampWidth(params.width)
+        // From the chosen width, so turning to portrait and back doesn't leave it narrow
+        val chosenDp = _currentSettings.value.widthDp
+        params.width = if (chosenDp > 0) clampWidth(dpToPx(chosenDp)) else clampWidth(params.width)
 
         val viewW = if (view.width > 0) view.width else params.width
         val viewH = if (view.height > 0) view.height else dpToPx(140)

@@ -79,6 +79,15 @@ class SubtitleWindowTest {
     }
 
     @Test
+    fun aWiderWindowFillsItsLinesWithShortSentences() {
+        show(widthDp = 380)
+        settings = settings.copy(lingerTimeSeconds = 0f, showOriginal = false)
+        val said = listOf("Yes.", "I know.", "Come here.", "Look at that!")
+        said.forEachIndexed { index, text -> say(index + 1L, "x$index", text) }
+        compose.onNodeWithText(said.joinToString(" ")).assertIsDisplayed()
+    }
+
+    @Test
     fun captionsInTheSpokenLanguageAreShownOnce() {
         show()
         settings = settings.copy(lingerTimeSeconds = 0f)

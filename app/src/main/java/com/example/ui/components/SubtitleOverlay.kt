@@ -336,7 +336,7 @@ fun SubtitleOverlay(
                     contentDescription = uiText(R.string.overlay_resize),
                     tint = theme.textColor.copy(alpha = 0.7f),
                     modifier = Modifier
-                        .size(14.dp)
+                        .size(18.dp)
                         .graphicsLayer { rotationZ = 90f }
                 )
             }
@@ -515,7 +515,7 @@ private fun SubtitleContent(
             currentPager.submit(subtitle.utteranceId, text, subtitle.isFinal, System.currentTimeMillis())
             pagerVersion++
 
-            rollLines = updateRollLines(rollLines, subtitle.utteranceId, text, subtitle.isFinal, currentRollUpHistory)
+            rollLines = updateRollLines(rollLines, subtitle.utteranceId, text, subtitle.isFinal, currentRollUpHistory, isReadingBack)
 
             if (subtitle.utteranceId >= currentActiveEpoch) currentActiveEpoch = subtitle.utteranceId
             if (subtitle.isFinal) {
@@ -932,7 +932,25 @@ private fun PillButton(text: String, selected: Boolean, tag: String, isChoice: B
 }
 
 /** One sentence in Roll-up style. [id] is the utterance id, so a draft and its final share a line. */
-internal data class RollLine(val id: Long, val text: String, val isFinal: Boolean)
+internal data class RollLine(
+    val id: Long,
+    val text: String,
+    val isFinal: Boolean,
+    // Begins on a new line; the others go on right after the sentence before them
+    val startsBlock: Boolean = true
+)
+
+// Long enough to fill a wide window, short enough to lay out again with every word
+private const val ROLL_BLOCK_CHARS = 400
+
+/** Sentences that are shown as one flowing text, oldest first. */
+internal fun rollBlocks(lines: List<RollLine>): List<List<RollLine>> {
+    val blocks = mutableListOf<MutableList<RollLine>>()
+    for (line in lines) {
+        if (line.startsBlock || blocks.isEmpty()) blocks += mutableListOf(line) else blocks.last() += line
+    }
+    return blocks
+}
 
 /**
  * Applies one translation result to the Roll-up lines (oldest first). A draft or final of the
@@ -945,29 +963,36 @@ internal fun updateRollLines(
     text: String,
     isFinal: Boolean,
     // Past lines kept for scrolling back (the setting); older ones are dropped
-    limit: Int = com.example.overlay.DEFAULT_ROLL_UP_HISTORY
+    limit: Int = com.example.overlay.DEFAULT_ROLL_UP_HISTORY,
+    // Scrolled back: a new sentence begins its own block, so the text being read doesn't move
+    isReadingBack: Boolean = false
 ): List<RollLine> {
     val index = lines.indexOfLast { it.id == utteranceId }
     if (index >= 0) {
         val existing = lines[index]
         if (existing.isFinal && !isFinal) return lines
-        return lines.toMutableList().also { it[index] = RollLine(utteranceId, text, isFinal) }
+        return lines.toMutableList().also { it[index] = existing.copy(text = text, isFinal = isFinal) }
     }
     val newest = lines.lastOrNull()
     // An older utterance that is no longer on the list: too late to show
     if (newest != null && utteranceId in 1 until newest.id) return lines
-    return (lines.filter { it.isFinal } + RollLine(utteranceId, text, isFinal)).takeLast(limit.coerceAtLeast(1))
+    val finished = lines.filter { it.isFinal }
+    val openBlock = rollBlocks(finished).lastOrNull()
+    val startsBlock = isReadingBack || openBlock == null || openBlock.sumOf { it.text.length + 1 } >= ROLL_BLOCK_CHARS
+    return (finished + RollLine(utteranceId, text, isFinal, startsBlock)).takeLast(limit.coerceAtLeast(1))
 }
 
 /**
- * Roll-up subtitles: sentences stack with the newest at the bottom; older lines roll up and fade.
+ * Roll-up subtitles: sentences flow on after each other and fill the window's width, however wide
+ * it is made; the newest is at the bottom, older ones roll up and fade.
  * Scroll up to reread; a uiText(R.string.overlay_live) button (or 8 s without touching) returns to the newest line.
  *
  * Built so scrolling never glitches:
  * - reverseLayout keeps the list anchored to the bottom, so a growing draft pushes older lines
  *   up instead of jumping;
- * - each line has a stable key (its utterance id), so new lines never move the line you are
- *   reading while scrolled back;
+ * - each block has a stable key (its first utterance id), and while you are scrolled back new
+ *   sentences begin a new block, so they never move the line you are reading;
+ * - every sentence has the same weight: bold turning normal would move the words after it;
  * - it only follows new text while you are at the bottom and not touching it.
  */
 @Composable
@@ -981,7 +1006,7 @@ private fun RollUpSubtitles(
     modifier: Modifier = Modifier
 ) {
     val boxHeight = with(LocalDensity.current) { lineHeight.toDp() } * visibleLines
-    val newestFirst = remember(lines) { lines.asReversed() }
+    val newestFirst = remember(lines) { rollBlocks(lines).asReversed() }
     val listState = rememberLazyListState()
     val isDragging by listState.interactionSource.collectIsDraggedAsState()
     var following by remember { mutableStateOf(true) }
@@ -1009,7 +1034,7 @@ private fun RollUpSubtitles(
     }
     // Follow new lines and a growing draft while live. Touching the list turns following off
     // (and a finger always takes over from this scroll), so it never fights the user.
-    val newest = newestFirst.firstOrNull()
+    val newest = lines.lastOrNull()
     LaunchedEffect(newest?.id, newest?.text, following) {
         if (following && newest != null) {
             listState.animateScrollToItem(0)
@@ -1034,19 +1059,20 @@ private fun RollUpSubtitles(
             reverseLayout = true,
             modifier = Modifier.fillMaxWidth().height(boxHeight)
         ) {
-            itemsIndexed(newestFirst, key = { _, line -> line.id }) { index, line ->
-                // Older lines fade a little the further they have rolled up
-                val alpha = when (index) {
-                    0 -> 1f
-                    1 -> 0.85f
-                    else -> 0.75f
+            itemsIndexed(newestFirst, key = { _, block -> block.first().id }) { index, block ->
+                // Everything but the newest sentence is a little fainter
+                val text = remember(block, index, textColor) {
+                    buildAnnotatedString {
+                        block.forEachIndexed { i, line ->
+                            if (i > 0) append(" ")
+                            val isNewest = index == 0 && i == block.lastIndex
+                            withStyle(SpanStyle(color = if (isNewest) textColor else textColor.copy(alpha = 0.78f))) { append(line.text) }
+                        }
+                    }
                 }
                 SubtitleText(
-                    text = AnnotatedString(line.text),
-                    style = lineStyle.copy(
-                        color = textColor.copy(alpha = alpha),
-                        fontWeight = if (index == 0) FontWeight.Bold else FontWeight.Medium
-                    ),
+                    text = text,
+                    style = lineStyle.copy(color = textColor),
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 1.dp)

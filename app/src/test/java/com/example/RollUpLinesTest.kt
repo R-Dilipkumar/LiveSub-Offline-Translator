@@ -3,6 +3,7 @@ package com.example
 import com.example.overlay.SubtitleStyle
 import com.example.overlay.DEFAULT_ROLL_UP_HISTORY
 import com.example.ui.components.RollLine
+import com.example.ui.components.rollBlocks
 import com.example.ui.components.updateRollLines
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -28,6 +29,29 @@ class RollUpLinesTest {
         // A line older than everything on screen is too late to show
         lines = updateRollLines(lines, 2, "Old", isFinal = true)
         assertEquals(2, lines.size)
+    }
+
+    @Test
+    fun shortSentencesFlowTogetherUntilTheBlockIsFull() {
+        var lines = emptyList<RollLine>()
+        for (id in 1L..5L) lines = updateRollLines(lines, id, "Yes, I know.", isFinal = true)
+        assertEquals(1, rollBlocks(lines).size)
+        lines = updateRollLines(lines, 6, "word ".repeat(80).trim(), isFinal = true)
+        lines = updateRollLines(lines, 7, "And then?", isFinal = false)
+        assertEquals(listOf(6, 1), rollBlocks(lines).map { it.size })
+        // A growing draft stays in its block, and dropping old sentences keeps the others in place
+        lines = updateRollLines(lines, 7, "And then what?", isFinal = true)
+        lines = updateRollLines(lines, 8, "Nothing.", isFinal = true, limit = 5)
+        assertEquals(listOf(listOf(4L, 5L, 6L), listOf(7L, 8L)), rollBlocks(lines).map { block -> block.map { it.id } })
+    }
+
+    @Test
+    fun whileReadingBackNewSentencesDontMoveTheText() {
+        var lines = updateRollLines(emptyList(), 1, "Excuse me.", isFinal = true)
+        val read = rollBlocks(lines).last()
+        lines = updateRollLines(lines, 2, "Where is the station?", isFinal = true, isReadingBack = true)
+        assertEquals(read, rollBlocks(lines).first())
+        assertEquals(2, rollBlocks(lines).size)
     }
 
     @Test
