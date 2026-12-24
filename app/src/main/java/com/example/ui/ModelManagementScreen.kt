@@ -172,7 +172,7 @@ fun ModelManagementScreen(
         val (forYou, others) = offered.partition {
             it.id == best?.id || isOnPhone(it) || if (spoken.isAutoDetect) it.spokenCodes.size > 1 else it.understands(spoken.code)
         }
-        val listed = forYou.sortedWith(compareBy({ it.id != best?.id }, { !isOnPhone(it) }))
+        val listed = forYou.sortedWith(compareBy({ it.id != best?.id }, { it.id != chosenModelIds[groupMode] || it.id !in readyModelIds }, { !isOnPhone(it) }))
         val showsOthers = groupMode in groupsShowingAll
         item(key = "group_${groupMode.name}") {
             Column(modifier = Modifier.padding(top = 8.dp)) {
