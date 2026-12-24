@@ -1,20 +1,44 @@
-# LiveSub — Offline Translator
+<h1 align="center">LiveSub: Offline Translator</h1>
 
-**Local, privacy-first live subtitles and translation for other apps on Android. Once its models are downloaded it works offline, and what is said never leaves your phone.**
+<p align="center">
+  <b>Video in a language you don't understand? Get live subtitles on top of it, even offline.</b>
+</p>
 
-Live subtitles for anything playing on your Android phone. LiveSub listens to a video, stream or game (or to people around you, through the microphone), turns the speech into text, translates it, and shows the translation in a floating subtitle box on top of the app you are using.
+<p align="center">
+  LiveSub is a free Android app for live subtitles and translation.<br>
+  It listens to the video, stream or game playing on your phone, and shows what is said in your language.
+</p>
 
-Speech recognition and translation run on the phone. Audio and text are not sent to a server.
+<p align="center">
+  <a href="https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/releases/latest"><img src="https://img.shields.io/github/v/release/R-Dilipkumar/LiveSub-Offline-Translator?label=Download%20APK&amp;color=success&amp;style=for-the-badge" alt="Download APK"></a>
+</p>
 
-[![Download APK](https://img.shields.io/github/v/release/R-Dilipkumar/LiveSub-Offline-Translator?label=Download%20APK&color=success)](https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/releases/latest)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Stars](https://img.shields.io/github/stars/R-Dilipkumar/LiveSub-Offline-Translator?style=social)](https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/stargazers)
-[![Android 10+](https://img.shields.io/badge/Android-10%2B-brightgreen.svg)](https://developer.android.com)
-[![Tests](https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/actions/workflows/android-jvm-tests.yml/badge.svg?branch=main&event=push)](https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/actions/workflows/android-jvm-tests.yml?query=branch%3Amain)
-[![Speech: Sherpa-ONNX](https://img.shields.io/badge/Speech-Sherpa--ONNX-orange.svg)](https://github.com/k2-fsa/sherpa-onnx)
-[![Translation: ML Kit](https://img.shields.io/badge/Translation-Google%20ML%20Kit-blue.svg)](https://developers.google.com/ml-kit/language/translation)
+<p align="center">
+  <img src="docs/images/live-subtitles.webp" width="820" alt="A film playing full screen on a phone. LiveSub's floating box hears the English line and writes the Spanish translation over the film.">
+  <br>
+  <sub><b>The film has no subtitles.</b> LiveSub hears the English and writes the Spanish live, in its own floating box.</sub>
+</p>
 
-<!-- Screenshots: add 2–3 phone screenshots or a short GIF of the overlay here -->
+<p align="center">
+  <img src="docs/images/subtitles-only.webp" width="620" alt="The same film with only LiveSub's English line and Spanish translation showing, controls hidden.">
+  <br>
+  <sub>Double-tap to hide the controls, and only LiveSub's subtitles stay.</sub>
+</p>
+
+<p align="center">
+  <b>Runs on your phone · No account · What is said is never sent to a server</b>
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a>
+  <a href="https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/stargazers"><img src="https://img.shields.io/github/stars/R-Dilipkumar/LiveSub-Offline-Translator?style=social" alt="Stars"></a>
+  <a href="https://developer.android.com"><img src="https://img.shields.io/badge/Android-10%2B-brightgreen.svg" alt="Android 10+"></a>
+  <a href="https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/actions/workflows/android-jvm-tests.yml?query=branch%3Amain"><img src="https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/actions/workflows/android-jvm-tests.yml/badge.svg?branch=main&amp;event=push" alt="Tests"></a>
+</p>
+
+<p align="center">
+  <sub>Film: <a href="https://mango.blender.org">Tears of Steel</a>, (CC) Blender Foundation, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. LiveSub's subtitles added. Recorded on an Android emulator.</sub>
+</p>
 
 ## Why LiveSub
 
