@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -119,7 +120,8 @@ private fun UserSettings(
                 modelName = modelName,
                 isModelInstalled = voskId != null || model.id in ready,
                 onSelect = { viewModel.setRecognitionMode(it) },
-                onOpenModels = onOpenModels
+                onOpenModels = onOpenModels,
+                modifier = Modifier.padding(bottom = 10.dp)
             )
 
             ChoiceSetting(
@@ -255,7 +257,7 @@ private fun UserSettings(
             uiText(R.string.app_version, BuildConfig.VERSION_NAME),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 12.dp).testTag("app_version")
+            modifier = Modifier.testTag("app_version")
         )
 
         Spacer(modifier = Modifier.height(24.dp))
@@ -593,7 +595,7 @@ private fun SwitchSetting(
 @Composable
 private fun ResetButton(text: String, question: String, detail: String, tag: String, onConfirm: () -> Unit) {
     var isAsking by rememberSaveable { mutableStateOf(false) }
-    TextButton(onClick = { isAsking = true }, modifier = Modifier.testTag(tag)) { Text(text) }
+    TextButton(onClick = { isAsking = true }, contentPadding = PaddingValues(vertical = 8.dp), modifier = Modifier.testTag(tag)) { Text(text) }
     if (isAsking) {
         AlertDialog(
             onDismissRequest = { isAsking = false },

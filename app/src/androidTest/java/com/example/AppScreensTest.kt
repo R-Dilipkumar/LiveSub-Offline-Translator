@@ -195,7 +195,25 @@ class AppScreensTest {
         list.performScrollToNode(hasTestTag("lang_pack_en"))
         compose.onNodeWithText("Built in").assertExists()
         compose.onNodeWithTag("delete_lang_en").assertDoesNotExist()
-        list.performScrollToNode(hasTestTag("lang_pack_ur"))
+        // Other packs are behind a button, with a search
+        compose.onNodeWithTag("lang_pack_ur").assertDoesNotExist()
+        list.performScrollToNode(hasTestTag("all_packs_button"))
+        compose.onNodeWithTag("all_packs_button").performClick()
+        list.performScrollToNode(hasTestTag("pack_search"))
+        compose.onNodeWithTag("pack_search").performTextInput("Urd")
+        waitFor("only Urdu is left") { compose.onNodeWithTag("lang_pack_ur").isShown() }
+        compose.onNodeWithTag("lang_pack_en").assertDoesNotExist()
+    }
+
+    @Test
+    fun withAutoDetectOneLanguageModelsAreBehindAButton() {
+        compose.onNodeWithTag("tab_manage_models").performClick()
+        val list = compose.onNodeWithTag("model_management_screen")
+        list.performScrollToNode(hasTestTag("asr_card_omnilingual"))
+        list.performScrollToNode(hasTestTag("other_models_accuracy"))
+        compose.onNodeWithTag("asr_card_moonshine_ar").assertDoesNotExist()
+        compose.onNodeWithTag("other_models_accuracy").performClick()
+        list.performScrollToNode(hasTestTag("asr_card_moonshine_ar"))
     }
 
     @Test

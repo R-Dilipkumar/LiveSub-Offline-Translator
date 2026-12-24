@@ -191,6 +191,10 @@
     <string name="other_models_hide">Скрыть модели для других языков</string>
     <string name="other_models_show_one">Показать модели для других языков (1)</string>
     <string name="other_models_show">Показать модели для других языков (%1$s)</string>
+    <string name="one_language_show">Показать модели для одного языка (%1$s)</string>
+    <string name="one_language_hide">Скрыть модели для одного языка</string>
+    <string name="packs_show_all">Показать все пакеты (%1$s)</string>
+    <string name="packs_show_fewer">Показать меньше пакетов</string>
     <string name="this_vosk_model">эту модель Vosk</string>
     <string name="delete_vosk_text">LiveSub не может скачать её снова. Чтобы пользоваться ей позже, импортируйте ZIP-файл ещё раз.</string>
     <string name="translation_packs">Языковые пакеты</string>

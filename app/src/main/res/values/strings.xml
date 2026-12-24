@@ -191,6 +191,10 @@
     <string name="other_models_hide">Hide models for other languages</string>
     <string name="other_models_show_one">Show 1 model for other languages</string>
     <string name="other_models_show">Show %1$s models for other languages</string>
+    <string name="one_language_show">Show models for one language (%1$s)</string>
+    <string name="one_language_hide">Hide models for one language</string>
+    <string name="packs_show_all">Show all %1$s packs</string>
+    <string name="packs_show_fewer">Show fewer packs</string>
     <string name="this_vosk_model">this Vosk model</string>
     <string name="delete_vosk_text">LiveSub can\'t download it again. To use it later, import its ZIP file again.</string>
     <string name="translation_packs">Translation packs</string>

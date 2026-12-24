@@ -61,6 +61,8 @@ import com.example.i18n.uiLanguageName
 import com.example.translate.SupportedLanguage
 import com.google.mlkit.nl.translate.TranslateLanguage
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.semantics.semantics
@@ -108,14 +110,17 @@ fun ModelManagementScreen(
     val downloadingPacks by viewModel.downloadingPacks.collectAsStateWithLifecycle()
     val packErrors by viewModel.packErrors.collectAsStateWithLifecycle()
     val spoken by viewModel.sourceLanguage.collectAsStateWithLifecycle()
+    val target by viewModel.targetLanguage.collectAsStateWithLifecycle()
     val heardCode by viewModel.heardLanguage.collectAsStateWithLifecycle()
     // With Auto-Detect, the language it last heard
     val bestForCode = if (spoken.isAutoDetect) heardCode else spoken.code
     var groupsShowingAll by rememberSaveable { mutableStateOf(emptySet<RecognitionMode>()) }
+    var showsAllPacks by rememberSaveable { mutableStateOf(false) }
+    var packQuery by rememberSaveable { mutableStateOf("") }
     // Your languages first, then installed packs; the order is fixed while the screen is open,
     // so rows don't jump
     val packLanguages = remember {
-        val chosen = setOf(viewModel.sourceLanguage.value.code, viewModel.targetLanguage.value.code)
+        val chosen = setOfNotNull(viewModel.sourceLanguage.value.code, viewModel.targetLanguage.value.code, viewModel.heardLanguage.value)
         viewModel.subtitleLanguages.sortedWith(compareBy<SupportedLanguage>({ it.code !in chosen }, { it.code !in viewModel.downloadedLanguages.value }).thenBy(UiLocale.collator()) { it.uiName })
     }
     var pendingDelete by remember { mutableStateOf<DeleteRequest?>(null) }
@@ -156,15 +161,18 @@ fun ModelManagementScreen(
             RecognitionMode.SPEED to uiText(R.string.group_speed)
         ).sortedBy { it.first != mode }.forEach { (groupMode, about) ->
         val offered = viewModel.modelManager.modelsFor(groupMode).filter { !it.isRetired || it.id in readyModelIds }
-        // What is on the phone, in use or downloading always shows; the rest only if it hears the language
-        val (forYou, others) = offered.partition {
-            spoken.isAutoDetect || it.understands(spoken.code) || it.id in readyModelIds ||
-                it.id == selectedAsrModel.id || it.id == activeDownloadId || it.id == lastDownloadId || it.id in partialDownloads
-        }
+        fun isOnPhone(model: AsrModelConfig) = model.id in readyModelIds ||
+            model.id == selectedAsrModel.id || model.id == activeDownloadId || model.id == lastDownloadId || model.id in partialDownloads
         val best = bestForCode?.let { code ->
             val inUse = offered.firstOrNull { it.id == chosenModelIds[groupMode] && it.id in readyModelIds }
             bestModelFor(code, inUse, viewModel.modelManager.availableModels, groupMode)
         }
+        // Always shown: the best one and what is on the phone or downloading. Of the rest, only what
+        // hears the chosen language; with Auto-Detect, only what hears more than one.
+        val (forYou, others) = offered.partition {
+            it.id == best?.id || isOnPhone(it) || if (spoken.isAutoDetect) it.spokenCodes.size > 1 else it.understands(spoken.code)
+        }
+        val listed = forYou.sortedWith(compareBy({ it.id != best?.id }, { !isOnPhone(it) }))
         val showsOthers = groupMode in groupsShowingAll
         item(key = "group_${groupMode.name}") {
             Column(modifier = Modifier.padding(top = 8.dp)) {
@@ -187,7 +195,7 @@ fun ModelManagementScreen(
                 }
             }
         }
-        items((if (showsOthers) forYou + others else forYou).sortedBy { it.id != best?.id }, key = { it.id }) { model ->
+        items(if (showsOthers) listed + others else listed, key = { it.id }) { model ->
             val isDownloadingThis = activeDownloadId == model.id
             val isInstalled = model.id in readyModelIds
             val isChosenForItsLatency = chosenModelIds[model.mode] == model.id
@@ -236,6 +244,7 @@ fun ModelManagementScreen(
                 ) {
                     Text(
                         when {
+                            spoken.isAutoDetect -> if (showsOthers) uiText(R.string.one_language_hide) else uiText(R.string.one_language_show, others.size)
                             showsOthers -> uiText(R.string.other_models_hide)
                             others.size == 1 -> uiText(R.string.other_models_show_one)
                             else -> uiText(R.string.other_models_show, others.size)
@@ -265,7 +274,33 @@ fun ModelManagementScreen(
             )
         }
 
-        items(packLanguages, key = { it.code }) { lang ->
+        // Your languages and what is on the phone; the rest behind the button, with a search
+        val ownPacks = packLanguages.filter {
+            it.code == spoken.code || it.code == target.code || it.code == heardCode ||
+                it.code in downloadedLanguages || it.code in downloadingPacks || it.code in packErrors
+        }
+        if (showsAllPacks) {
+            item(key = "pack_search") {
+                OutlinedTextField(
+                    value = packQuery,
+                    onValueChange = { packQuery = it },
+                    placeholder = { Text(uiText(R.string.picker_search)) },
+                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                    singleLine = true,
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth().testTag("pack_search")
+                )
+            }
+        }
+        val query = packQuery.trim()
+        val shownPacks = if (showsAllPacks) packLanguages.filter { it.uiName.contains(query, ignoreCase = true) } else ownPacks
+        if (shownPacks.isEmpty()) {
+            item(key = "pack_none") {
+                Text(uiText(R.string.picker_none, query), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+
+        items(shownPacks, key = { it.code }) { lang ->
             LanguagePackRow(
                 language = lang,
                 isDownloaded = lang.code in downloadedLanguages,
@@ -279,6 +314,15 @@ fun ModelManagementScreen(
                     ) { viewModel.deleteLanguagePack(lang.code) }
                 }
             )
+        }
+        item(key = "all_packs") {
+            TextButton(
+                onClick = {
+                    showsAllPacks = !showsAllPacks
+                    packQuery = ""
+                },
+                modifier = Modifier.testTag("all_packs_button")
+            ) { Text(if (showsAllPacks) uiText(R.string.packs_show_fewer) else uiText(R.string.packs_show_all, packLanguages.size)) }
         }
 
         item { Spacer(modifier = Modifier.height(24.dp)) }
