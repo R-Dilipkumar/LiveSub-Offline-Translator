@@ -1,5 +1,11 @@
 package com.example.ui
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.material3.AlertDialog
+import com.example.BuildConfig
+import com.example.update.AppUpdate
 import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.RepeatMode
@@ -132,6 +138,23 @@ fun MainScreen(
         viewModel.initializeSpeechRecognizer(isAppLaunch = true)
     }
     BackHandler(enabled = selectedTab != TAB_TRANSLATE) { selectedTab = TAB_TRANSLATE }
+
+    val newVersion by viewModel.newVersion.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    newVersion?.let { version ->
+        UpdateDialog(
+            version = version,
+            onDownload = {
+                viewModel.ignoreUpdate()
+                try {
+                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(AppUpdate.downloadUrl(version))))
+                } catch (e: ActivityNotFoundException) {
+                    viewModel.showError(uiText(R.string.update_no_browser))
+                }
+            },
+            onIgnore = { viewModel.ignoreUpdate() }
+        )
+    }
 
     Scaffold(
         // Lets UI tests find elements by their test tag
@@ -299,6 +322,19 @@ private fun TranslateTab(
             }
         }
     }
+}
+
+/** Offers a newer release. Ignoring it hides it until the app is opened again. */
+@Composable
+internal fun UpdateDialog(version: String, onDownload: () -> Unit, onIgnore: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onIgnore,
+        title = { Text(uiText(R.string.update_title)) },
+        text = { Text(uiText(R.string.update_text, version, BuildConfig.VERSION_NAME)) },
+        confirmButton = { TextButton(onClick = onDownload, modifier = Modifier.testTag("update_download")) { Text(uiText(R.string.download)) } },
+        dismissButton = { TextButton(onClick = onIgnore, modifier = Modifier.testTag("update_ignore")) { Text(uiText(R.string.update_ignore)) } },
+        modifier = Modifier.testTag("update_dialog")
+    )
 }
 
 private val COMPACT_HEIGHT = 480.dp

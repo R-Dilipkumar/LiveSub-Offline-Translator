@@ -34,6 +34,10 @@
     <string name="vosk_help_unknown">Ваша модель. Она распознаёт только язык, для которого создана.</string>
     <string name="vosk_help">Ваша модель. Она распознаёт только язык «%1$s».</string>
     <string name="start_subtitles">Запустить субтитры</string>
+    <string name="update_title">Доступно обновление</string>
+    <string name="update_text">Вышла версия LiveSub %1$s. У вас %2$s.</string>
+    <string name="update_ignore">Не сейчас</string>
+    <string name="update_no_browser">Не найден браузер, чтобы скачать обновление.</string>
     <string name="downloading_dots">Загрузка…</string>
     <string name="download_pack">Скачать пакет</string>
     <string name="download_packs">Скачать пакеты (%1$s)</string>
@@ -97,7 +101,7 @@
     <string name="subtitle_style">Стиль субтитров</string>
     <string name="style_movie_text">Фразы появляются целиком и держатся на экране, пока вы их читаете, как в кино.</string>
     <string name="style_live_text">Одна строка, которая обновляется по мере появления слов.</string>
-    <string name="style_roll_up_text">Строки сдвигаются вверх, как в прямом эфире. Прокрутите назад, чтобы перечитать.</string>
+    <string name="style_roll_up_text">Фразы идут друг за другом и поднимаются вверх, как в прямом эфире. В большом окне видно больше текста. Прокрутите назад, чтобы перечитать.</string>
     <string name="style_roll_up">Прокрутка</string>
     <string name="style_movie">Кино</string>
     <string name="style_live">Поток</string>

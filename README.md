@@ -87,10 +87,10 @@ Some apps don't let other apps hear them (Netflix and other protected video, for
 - **Tells you what it heard:** with Auto-Detect, once a few lines in a row are in the same language, LiveSub names it and offers to pick it. It never switches by itself, and it still shows the last heard language after Stop.
 - **Remembers your languages:** the spoken and subtitle languages you pick stay set the next time you open the app.
 - **Floating subtitles** over any app, in three styles:
-  - **Roll-up:** lines stack and roll up; scroll back to reread, and it returns to live by itself.
+  - **Roll-up:** sentences follow each other and roll up, so a bigger window shows more text; scroll back to reread, and it returns to live by itself.
   - **Movie:** whole cards that stay long enough to read.
   - **Live:** one line rewritten as words arrive.
-  Each sentence gets its own line or card. Drag the corner to resize it (sideways for width, up or down for up to 8 lines), choose how many past subtitles you can scroll back to (10–200), and change text size, text position, background (down to none, so only the outlined letters show) and themes. Arabic and other right-to-left languages sit on the right by themselves; Text position can also force Left, Center or Right. Double-tap hides the controls.
+  Drag the corner to resize it (sideways for width, up or down for up to 8 lines); the letters keep their size and the text fills the window. You can also choose how many past subtitles you can scroll back to (10–200), and change text size, text position, background (down to none, so only the outlined letters show) and themes. Arabic and other right-to-left languages sit on the right by themselves; Text position can also force Left, Center or Right. Double-tap hides the controls.
 - **Live feed and history** in the app, saved on the phone. Tap a line to copy it. A deleted line can be brought back with Undo, and clearing all history asks first.
 - **Downloads that survive interruptions:** a dropped connection continues where it stopped, also after closing the app.
 - **App in English or Russian**, by the phone's language or your choice in Settings. This is separate from the spoken and subtitle languages.
@@ -204,11 +204,12 @@ What was said is not written to the system log, and the app logs only warnings a
 | Display over other apps | Show the floating subtitles |
 | Foreground service (media projection, microphone, data sync) | Keep capturing while you use other apps, and finish a model download in the background |
 | Notifications | Show the capture notification and errors |
-| Internet | Download speech models and translation packs |
+| Internet | Download speech models and translation packs, and look for a new version |
 
 ## Privacy
 
 - Audio, transcripts and translations are processed on the phone and are not uploaded.
+- When you open the app, it asks GitHub for the number of the latest version and offers an update if there is one. Nothing about you or what you listen to is sent; like any website, GitHub sees your IP address. Without internet, nothing happens and the app works as usual.
 - The internet is used to download models (HTTPS only) and language packs. The app has no cloud or analytics SDKs of its own.
 - On Android 10 only, Google's translator writes the sentences it translates to the phone's system log, which other apps can't read but a bug report contains. Newer versions let LiveSub switch that off, and it does.
 - Google ML Kit may send anonymous usage statistics to Google, as described in its terms.

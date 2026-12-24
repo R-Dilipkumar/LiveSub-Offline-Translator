@@ -117,6 +117,7 @@ class MainActivity : ComponentActivity() {
         super.onStart()
         AppErrors.isAppVisible = true
         viewModel.refreshStorage()
+        viewModel.checkForUpdate()
     }
 
     override fun onStop() {

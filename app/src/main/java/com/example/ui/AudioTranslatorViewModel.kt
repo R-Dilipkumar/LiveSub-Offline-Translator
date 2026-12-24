@@ -7,6 +7,7 @@ import android.util.Log
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.BuildConfig
 import com.example.AppError
 import com.example.AppErrors
 import com.example.ErrorKind
@@ -31,6 +32,7 @@ import com.example.translate.LocalTranslatorEngine
 import com.example.translate.SubtitleOrderGate
 import com.example.translate.SupportedLanguage
 import com.example.translate.TranslationStatus
+import com.example.update.AppUpdate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -41,6 +43,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+
+private const val UPDATE_CHECK_GAP_MS = 30 * 60 * 1000L
 
 class AudioTranslatorViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -259,6 +263,30 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
     fun cancelModelDownload() = modelManager.cancelDownload()
 
     fun discardPartialDownload(model: AsrModelConfig) = modelManager.discardPartialDownload(model)
+
+    private val _newVersion = MutableStateFlow<String?>(null)
+    /** A newer released version to offer, or null. */
+    val newVersion: StateFlow<String?> = _newVersion.asStateFlow()
+    private var lastUpdateCheck = 0L
+
+    /** Every time the app is opened; coming back after a moment (a permission screen) doesn't count. */
+    fun checkForUpdate() {
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (lastUpdateCheck != 0L && now - lastUpdateCheck < UPDATE_CHECK_GAP_MS) return
+        lastUpdateCheck = now
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                _newVersion.value = AppUpdate.newerThan(BuildConfig.VERSION_NAME)
+            } catch (e: java.io.IOException) {
+                // Offline is normal for this app; asked again the next time it opens
+                Log.i("AudioTranslatorViewModel", "Could not look for an update: ${e.message}")
+            }
+        }
+    }
+
+    fun ignoreUpdate() {
+        _newVersion.value = null
+    }
 
     fun refreshStorage() {
         viewModelScope.launch { modelManager.refreshAvailableStorage() }

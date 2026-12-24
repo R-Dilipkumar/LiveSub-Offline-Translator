@@ -34,6 +34,10 @@
     <string name="vosk_help_unknown">Your own model. It hears only the language it was made for.</string>
     <string name="vosk_help">Your own model. It hears only %1$s.</string>
     <string name="start_subtitles">Start subtitles</string>
+    <string name="update_title">Update available</string>
+    <string name="update_text">LiveSub %1$s is out. You have %2$s.</string>
+    <string name="update_ignore">Ignore</string>
+    <string name="update_no_browser">No browser found to download the update.</string>
     <string name="downloading_dots">Downloading…</string>
     <string name="download_pack">Download pack</string>
     <string name="download_packs">Download %1$s packs</string>
@@ -97,7 +101,7 @@
     <string name="subtitle_style">Subtitle style</string>
     <string name="style_movie_text">Whole subtitles that stay long enough to read, like in a film.</string>
     <string name="style_live_text">One line, rewritten as words arrive.</string>
-    <string name="style_roll_up_text">Lines stack and roll up, like live TV. Scroll back to reread.</string>
+    <string name="style_roll_up_text">Sentences follow each other and roll up, like live TV. A bigger window shows more. Scroll back to reread.</string>
     <string name="style_roll_up">Roll-up</string>
     <string name="style_movie">Movie</string>
     <string name="style_live">Live</string>
