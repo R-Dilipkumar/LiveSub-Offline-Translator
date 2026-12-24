@@ -24,6 +24,9 @@
     <string name="dismiss">Dismiss</string>
     <string name="language_uses_model">Uses %1$s</string>
     <string name="language_needs_model">Needs %1$s</string>
+    <string name="language_better_model">%1$s hears it better</string>
+    <string name="better_model">%1$s hears %2$s better.</string>
+    <string name="get_size">Get (%1$s)</string>
     <string name="vosk_help_unknown">Your own model. It hears only the language it was made for.</string>
     <string name="vosk_help">Your own model. It hears only %1$s.</string>
     <string name="start_subtitles">Start subtitles</string>

@@ -24,6 +24,9 @@
     <string name="dismiss">Закрыть</string>
     <string name="language_uses_model">Распознаёт %1$s</string>
     <string name="language_needs_model">Нужна модель %1$s</string>
+    <string name="language_better_model">%1$s распознаёт лучше</string>
+    <string name="better_model">%1$s лучше распознаёт язык «%2$s».</string>
+    <string name="get_size">Скачать (%1$s)</string>
     <string name="vosk_help_unknown">Ваша модель. Она распознаёт только язык, для которого создана.</string>
     <string name="vosk_help">Ваша модель. Она распознаёт только язык «%1$s».</string>
     <string name="start_subtitles">Запустить субтитры</string>

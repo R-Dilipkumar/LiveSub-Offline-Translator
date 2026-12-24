@@ -146,6 +146,23 @@ class AppScreensTest {
     }
 
     @Test
+    fun aBetterModelIsOfferedForTheChosenLanguage() {
+        val before = models.selectedModel.value
+        try {
+            models.selectModel(models.availableModels.first { it.id == "omnilingual" })
+            pick("source_language_button", "German", "de")
+            waitFor("Parakeet is offered") { compose.onNodeWithTag("better_model_line").isShown() }
+            compose.onNodeWithText("Parakeet v3 (European) hears German better.").assertIsDisplayed()
+            compose.onNodeWithTag("better_model_button").assertIsEnabled()
+            // Only Omnilingual hears Tamil
+            pick("source_language_button", "Tamil", "ta")
+            waitFor("nothing better is offered") { !compose.onNodeWithTag("better_model_line").isShown() }
+        } finally {
+            models.selectModel(before)
+        }
+    }
+
+    @Test
     fun modelsForTheChosenLanguageComeFirst() {
         pick("source_language_button", "Korean", "ko")
         compose.onNodeWithTag("tab_manage_models").performClick()

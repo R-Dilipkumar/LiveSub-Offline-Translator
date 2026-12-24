@@ -91,7 +91,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.AppError
 import com.example.ErrorKind
 import com.example.R
+import com.example.asr.AsrModelConfig
 import com.example.asr.ModelDownloadState
+import com.example.asr.betterModelFor
 import com.example.asr.SpeechValidator
 import com.example.data.TranscriptEntity
 import com.example.i18n.uiName
@@ -341,7 +343,8 @@ private fun Choices(viewModel: AudioTranslatorViewModel, onOpenModels: () -> Uni
         spokenNote = { language ->
             val ownLanguage = if (voskId != null) voskLanguageOf(modelName) else null
             val isHeard = if (voskId != null) ownLanguage == null || ownLanguage.code == language.code else model.understands(language.code)
-            if (language.isAutoDetect || isHeard) null
+            if (language.isAutoDetect || (isHeard && voskId != null)) null
+            else if (isHeard) betterModelFor(language.code, model, viewModel.modelManager.availableModels, installed)?.let { uiText(R.string.language_better_model, it.name) }
             else suggestModelFor(language.code, viewModel.modelManager.availableModels, installed, latency)?.let { if (it.id in installed) uiText(R.string.language_uses_model, it.name) else uiText(R.string.language_needs_model, it.name) }
         },
         onSourceSelected = { viewModel.setSourceLanguage(it) },
@@ -357,6 +360,11 @@ private fun Choices(viewModel: AudioTranslatorViewModel, onOpenModels: () -> Uni
         help = if (voskId != null) voskHelp(modelName) else languageHelp(source, model, languageWaits),
         onChange = onOpenModels
     )
+    if (!isCapturing && !source.isAutoDetect && voskId == null) {
+        betterModelFor(source.code, model, viewModel.modelManager.availableModels, installed)?.let { better ->
+            BetterModelLine(viewModel, better, source.uiName, isInstalled = better.id in installed, isCurrentInstalled = model.id in installed)
+        }
+    }
     Spacer(modifier = Modifier.height(10.dp))
     AudioSourceSelector(isMicMode = isMicMode, enabled = !isCapturing, onSelect = { viewModel.chooseMicrophone(it) })
 }
@@ -527,6 +535,47 @@ private fun SpeechModelLine(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 2.dp)
+            )
+        }
+    }
+}
+
+/** Another model hears the chosen language clearly better. Only an offer: Start works without it. */
+@Composable
+private fun BetterModelLine(
+    viewModel: AudioTranslatorViewModel,
+    better: AsrModelConfig,
+    language: String,
+    isInstalled: Boolean,
+    isCurrentInstalled: Boolean
+) {
+    val activeDownloadId by viewModel.activeDownloadId.collectAsStateWithLifecycle()
+    val downloadState by viewModel.downloadState.collectAsStateWithLifecycle()
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().padding(start = 12.dp, top = 4.dp).testTag("better_model_line")
+    ) {
+        Text(
+            text = uiText(R.string.better_model, better.name, language),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f)
+        )
+        TextButton(
+            enabled = isInstalled || activeDownloadId == null,
+            onClick = {
+                // While the current model works, a download leaves it in use; the button then says Use
+                if (isInstalled || !isCurrentInstalled) viewModel.selectAsrModel(better)
+                if (!isInstalled) viewModel.downloadAsrModel(better)
+            },
+            modifier = Modifier.testTag("better_model_button")
+        ) {
+            Text(
+                when {
+                    isInstalled -> uiText(R.string.use)
+                    activeDownloadId == better.id -> downloadLabel(downloadState)
+                    else -> uiText(R.string.get_size, formatMb(better.totalSizeBytes / BYTES_PER_MB))
+                }
             )
         }
     }

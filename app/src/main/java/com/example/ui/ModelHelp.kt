@@ -4,6 +4,7 @@ import com.example.R
 import com.example.asr.AsrModelConfig
 import com.example.asr.OfflineFamily
 import com.example.asr.RecognitionMode
+import com.example.asr.betterModelFor
 import com.example.i18n.uiLanguageName
 import com.example.i18n.uiName
 import com.example.i18n.uiText
@@ -36,6 +37,7 @@ fun suggestModelFor(code: String, models: List<AsrModelConfig>, installed: Set<S
         .minWithOrNull(
             compareBy({ it.id !in installed }, { it.mode != mode }, { SUGGESTION_ORDER.indexOf(it.id).let { i -> if (i < 0) Int.MAX_VALUE else i } })
         )
+        ?.let { if (it.id in installed) it else betterModelFor(code, it, models, installed) ?: it }
 
 /** What still has to happen before subtitles can work. The Start button offers the fix instead. */
 sealed interface SetupStep {

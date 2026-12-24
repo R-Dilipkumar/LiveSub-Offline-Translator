@@ -5,6 +5,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.example.asr.AsrModelConfig
 import com.example.asr.ModelManager
 import com.example.asr.RecognitionMode
+import com.example.asr.betterModelFor
 import com.example.translate.SupportedLanguage
 import com.example.translate.allTranslatableLanguages
 import com.example.ui.SetupStep
@@ -81,6 +82,47 @@ class LanguageSupportTest {
     @Test
     fun anInstalledModelIsSuggestedBeforeADownload() {
         assertEquals("whisper_base", suggestModelFor("tr", models, setOf("whisper_base"), RecognitionMode.SPEED)?.id)
+    }
+
+    @Test
+    fun aClearlyBetterModelIsSuggestedForTheChosenLanguage() {
+        fun better(code: String, current: String, installed: Set<String> = emptySet()) = betterModelFor(code, model(current), models, installed)?.id
+
+        assertEquals("parakeet_v3", better("de", "omnilingual"))
+        assertNull(better("de", "parakeet_v3"))
+        assertEquals("sensevoice", better("ko", "omnilingual"))
+        // Bulgarian: 5.8% and 6.8% is a tie
+        assertNull(better("bg", "omnilingual"))
+        // Only one model hears Tamil
+        assertNull(better("ta", "omnilingual"))
+        // Kroko hears German better than most, but it is the other latency
+        assertNull(better("de", "kroko_de"))
+        assertEquals("xasr_zh_en", better("zh", "zipformer_multilingual_universal"))
+        // One that is already there comes before a better one that must be downloaded
+        assertEquals("parakeet_v3", better("de", "whisper_base"))
+        assertEquals("omnilingual", better("de", "whisper_base", setOf("omnilingual")))
+    }
+
+    @Test
+    fun aDownloadIsNeverFollowedByABetterSuggestion() {
+        for (code in speakableCodes(models)) for (mode in RecognitionMode.entries) {
+            val first = suggestModelFor(code, models, emptySet(), mode)!!
+            assertNull("$code: ${first.id}", betterModelFor(code, first, models, setOf(first.id)))
+        }
+        assertEquals("omnilingual", suggestModelFor("lv", models, emptySet(), RecognitionMode.ACCURACY)?.id)
+    }
+
+    @Test
+    fun noSuggestionLeadsInACircle() {
+        for (code in speakableCodes(models)) for (start in models.filter { it.understands(code) }) {
+            var current = start
+            val seen = mutableSetOf(start.id)
+            while (true) {
+                val next = betterModelFor(code, current, models, emptySet()) ?: break
+                assertTrue("$code: ${next.id}", next.mode == start.mode && next.understands(code) && !next.isRetired && seen.add(next.id))
+                current = next
+            }
+        }
     }
 
     @Test
