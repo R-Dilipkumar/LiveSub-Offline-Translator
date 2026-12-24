@@ -146,6 +146,33 @@ suspend fun translateWithFallback(
 }
 
 /**
+ * The spoken language Auto-Detect has settled on. One line can be misread, so it takes
+ * [LINES_TO_SETTLE] finished lines in a row in the same language.
+ */
+class SettledLanguage {
+    private var candidate: String? = null
+    private var lines = 0
+
+    /** Counts a finished line in [code]; returns [code] once it is settled, else null. */
+    @Synchronized
+    fun add(code: String): String? {
+        lines = if (code == candidate) lines + 1 else 1
+        candidate = code
+        return code.takeIf { lines >= LINES_TO_SETTLE }
+    }
+
+    @Synchronized
+    fun reset() {
+        candidate = null
+        lines = 0
+    }
+
+    companion object {
+        const val LINES_TO_SETTLE = 3
+    }
+}
+
+/**
  * Picks the source language in auto-detect mode from language-ID candidates
  * (language code to confidence, codes already mapped to translatable languages).
  *

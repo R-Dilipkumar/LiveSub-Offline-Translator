@@ -163,6 +163,20 @@ class AppScreensTest {
     }
 
     @Test
+    fun theHeardLanguageCanBePickedAndHasABestModel() {
+        repeat(3) { translator.translateText("Guten Morgen, wie geht es dir heute? Das Wetter ist wirklich schön.", isFinal = true, utteranceId = 9_000L + it) }
+        waitFor("German is offered") { compose.onNodeWithTag("heard_language_line").isShown() }
+        compose.onNodeWithText("Last heard: German.").assertIsDisplayed()
+        compose.onNodeWithTag("tab_manage_models").performClick()
+        val list = compose.onNodeWithTag("model_management_screen")
+        list.performScrollToNode(hasTestTag("best_for_parakeet_v3"))
+        compose.onNodeWithTag("tab_translate").performClick()
+        compose.onNodeWithTag("heard_language_button").performClick()
+        waitFor("German is chosen") { textOf("source_language_button").contains("German") }
+        compose.onNodeWithTag("heard_language_line").assertDoesNotExist()
+    }
+
+    @Test
     fun modelsForTheChosenLanguageComeFirst() {
         pick("source_language_button", "Korean", "ko")
         compose.onNodeWithTag("tab_manage_models").performClick()

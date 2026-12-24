@@ -64,7 +64,7 @@ Test builds are signed with a debug key, so Android may warn that the developer 
 ## How to use
 
 1. **Pick languages.** On the **Translate** tab, choose the language that is **spoken** (or Auto-Detect) and the language you want to read. Only languages a speech model can really hear are offered as spoken languages.
-2. **Follow the big button.** While something is missing, it offers the next step: getting a speech model that understands your language, then the translation pack (about 30 MB each; English is built in). You can also choose a model yourself in the **Models** tab; it lists the ones for your language first. If another model hears the language you picked clearly better, LiveSub says so under the speech model. For Japanese, Chinese or Korean, **SenseVoice** is the most accurate.
+2. **Follow the big button.** While something is missing, it offers the next step: getting a speech model that understands your language, then the translation pack (about 30 MB each; English is built in). You can also choose a model yourself in the **Models** tab; it lists the ones for your language first. If another model hears the language you picked clearly better, LiveSub says so under the speech model, and the **Models** tab marks the best one for it. For Japanese, Chinese or Korean, **SenseVoice** is the most accurate.
 3. **Choose what to listen to:** **Phone audio** (videos, games, other apps) or **Microphone**.
 4. **Start.** Press **Start subtitles** and allow audio capture when Android asks. The floating subtitles open by themselves (you can turn that off in Settings).
 5. **Use the floating subtitles.** Drag the top bar to move them, drag the corner to resize, and double-tap to hide the controls. The sliders icon sets text size, lines (up to 8), how far back you can scroll, style and theme.
@@ -84,6 +84,7 @@ Some apps don't let other apps hear them (Netflix and other protected video, for
 - **Bring your own Vosk model:** import a Vosk ZIP from the phone for a language the built-in list lacks (see [Speech models](#speech-models)).
 - **Whole-sentence translation:** pieces split by short pauses are joined before translating, so meaning isn't cut in half.
 - **On-device translation** with Google ML Kit into 59 languages, with automatic detection of the spoken language. Speech is understood in 56 of them (see [Languages](#languages)).
+- **Tells you what it heard:** with Auto-Detect, once a few lines in a row are in the same language, LiveSub names it and offers to pick it. It never switches by itself, and it still shows the last heard language after Stop.
 - **Remembers your languages:** the spoken and subtitle languages you pick stay set the next time you open the app.
 - **Floating subtitles** over any app, in three styles:
   - **Roll-up:** lines stack and roll up; scroll back to reread, and it returns to live by itself.

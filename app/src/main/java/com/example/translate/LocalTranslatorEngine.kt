@@ -93,6 +93,7 @@ class LocalTranslatorEngine(private val context: Context) {
         private const val LANGUAGE_PREFS = "translator_languages"
         private const val KEY_SOURCE_LANGUAGE = "source_language"
         private const val KEY_TARGET_LANGUAGE = "target_language"
+        private const val KEY_HEARD_LANGUAGE = "heard_language"
     }
 
     private val TAG = "LocalTranslatorEngine"
@@ -140,6 +141,11 @@ class LocalTranslatorEngine(private val context: Context) {
 
     private val _lastDetectedLanguage = MutableStateFlow<String?>(null)
     val lastDetectedLanguage: StateFlow<String?> = _lastDetectedLanguage.asStateFlow()
+
+    // The language Auto-Detect last settled on, kept between captures and app starts
+    private val settledLanguage = SettledLanguage()
+    private val _heardLanguage = MutableStateFlow(savedLanguage(KEY_HEARD_LANGUAGE, targetAvailableLanguages)?.code)
+    val heardLanguage: StateFlow<String?> = _heardLanguage.asStateFlow()
 
     // Downloaded language codes for individual pack management
     private val _downloadedLanguages = MutableStateFlow<Set<String>>(emptySet())
@@ -254,6 +260,7 @@ class LocalTranslatorEngine(private val context: Context) {
         activeSource = _sourceLanguage.value
         heardLanguages = languages
         languageDetectionGate.reset()
+        settledLanguage.reset()
         _lastDetectedLanguage.value = null
     }
 
@@ -559,6 +566,12 @@ class LocalTranslatorEngine(private val context: Context) {
             return result("$name can't be translated", TranslationStatus.UNSUPPORTED_LANGUAGE, "auto", name)
         }
         _lastDetectedLanguage.value = detectedCode
+        if (srcLang.isAutoDetect && request.isFinal) {
+            settledLanguage.add(detectedCode)?.takeIf { it != _heardLanguage.value }?.let {
+                _heardLanguage.value = it
+                languagePrefs.edit().putString(KEY_HEARD_LANGUAGE, it).apply()
+            }
+        }
 
         val detectedName = languageName(detectedCode)
         val srcCodeForEmission = if (srcLang.isAutoDetect) "auto ($detectedCode)" else detectedCode

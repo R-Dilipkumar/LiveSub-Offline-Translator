@@ -107,6 +107,7 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
     val downloadingPacks: StateFlow<Set<String>> = translatorEngine.downloadingPacks
     val packErrors: StateFlow<Map<String, String>> = translatorEngine.packErrors
     val lastDetectedLanguage: StateFlow<String?> = translatorEngine.lastDetectedLanguage
+    val heardLanguage: StateFlow<String?> = translatorEngine.heardLanguage
 
     // Only languages a speech model can hear. An imported Vosk model may be for any
     // language, unless its name says which.

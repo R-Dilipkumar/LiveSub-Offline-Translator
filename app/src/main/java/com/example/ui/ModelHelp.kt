@@ -39,6 +39,17 @@ fun suggestModelFor(code: String, models: List<AsrModelConfig>, installed: Set<S
         )
         ?.let { if (it.id in installed) it else betterModelFor(code, it, models, installed) ?: it }
 
+/**
+ * The model to mark as best for [code] at latency [mode], or null if none there hears it. The one
+ * the user already has ([inUse]) stays the best unless another is clearly better.
+ */
+fun bestModelFor(code: String, inUse: AsrModelConfig?, models: List<AsrModelConfig>, mode: RecognitionMode): AsrModelConfig? {
+    val start = inUse?.takeIf { it.mode == mode && !it.isRetired && it.understands(code) }
+        ?: suggestModelFor(code, models, emptySet(), mode)?.takeIf { it.mode == mode }
+        ?: return null
+    return betterModelFor(code, start, models, emptySet()) ?: start
+}
+
 /** What still has to happen before subtitles can work. The Start button offers the fix instead. */
 sealed interface SetupStep {
     /** [model] is chosen but not installed. [isRightChoice]: it hears the language the user picked. */

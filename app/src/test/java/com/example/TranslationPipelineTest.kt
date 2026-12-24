@@ -1,6 +1,7 @@
 package com.example
 
 import com.example.translate.LanguageDetectionGate
+import com.example.translate.SettledLanguage
 import com.example.translate.SubtitleOrderGate
 import com.example.translate.TranslationQueue
 import com.example.translate.TranslationRequest
@@ -251,6 +252,16 @@ class TranslationPipelineTest {
     fun confidentDetectionIsUsed() {
         val gate = LanguageDetectionGate()
         assertEquals("ja", gate.resolve(listOf("ja" to 0.92f, "zh" to 0.05f), confidenceThreshold = 0.55f))
+    }
+
+    @Test
+    fun aHeardLanguageSettlesAfterThreeLinesInARow() {
+        val settled = SettledLanguage()
+        assertEquals(listOf(null, null, "de", "de"), List(4) { settled.add("de") })
+        // One odd line starts the count again
+        assertEquals(listOf(null, null, null, "de"), listOf("en", "de", "de", "de").map { settled.add(it) })
+        settled.reset()
+        assertEquals(null, settled.add("de"))
     }
 
     @Test

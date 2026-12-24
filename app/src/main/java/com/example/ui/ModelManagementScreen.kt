@@ -57,6 +57,7 @@ import com.example.asr.RecognitionMode
 import com.example.i18n.UiLocale
 import com.example.i18n.uiName
 import com.example.i18n.uiText
+import com.example.i18n.uiLanguageName
 import com.example.translate.SupportedLanguage
 import com.google.mlkit.nl.translate.TranslateLanguage
 import androidx.compose.material3.FilledTonalButton
@@ -107,6 +108,9 @@ fun ModelManagementScreen(
     val downloadingPacks by viewModel.downloadingPacks.collectAsStateWithLifecycle()
     val packErrors by viewModel.packErrors.collectAsStateWithLifecycle()
     val spoken by viewModel.sourceLanguage.collectAsStateWithLifecycle()
+    val heardCode by viewModel.heardLanguage.collectAsStateWithLifecycle()
+    // With Auto-Detect, the language it last heard
+    val bestForCode = if (spoken.isAutoDetect) heardCode else spoken.code
     var groupsShowingAll by rememberSaveable { mutableStateOf(emptySet<RecognitionMode>()) }
     // Your languages first, then installed packs; the order is fixed while the screen is open,
     // so rows don't jump
@@ -157,6 +161,10 @@ fun ModelManagementScreen(
             spoken.isAutoDetect || it.understands(spoken.code) || it.id in readyModelIds ||
                 it.id == selectedAsrModel.id || it.id == activeDownloadId || it.id == lastDownloadId || it.id in partialDownloads
         }
+        val best = bestForCode?.let { code ->
+            val inUse = offered.firstOrNull { it.id == chosenModelIds[groupMode] && it.id in readyModelIds }
+            bestModelFor(code, inUse, viewModel.modelManager.availableModels, groupMode)
+        }
         val showsOthers = groupMode in groupsShowingAll
         item(key = "group_${groupMode.name}") {
             Column(modifier = Modifier.padding(top = 8.dp)) {
@@ -179,12 +187,13 @@ fun ModelManagementScreen(
                 }
             }
         }
-        items(if (showsOthers) forYou + others else forYou, key = { it.id }) { model ->
+        items((if (showsOthers) forYou + others else forYou).sortedBy { it.id != best?.id }, key = { it.id }) { model ->
             val isDownloadingThis = activeDownloadId == model.id
             val isInstalled = model.id in readyModelIds
             val isChosenForItsLatency = chosenModelIds[model.mode] == model.id
             SpeechModelCard(
                 model = model,
+                bestFor = if (model.id == best?.id && bestForCode != null) uiLanguageName(bestForCode) else null,
                 isInUse = selectedVoskId == null && isInstalled && model.mode == mode && model.id == selectedAsrModel.id,
                 pickedForOtherLatency = if (isInstalled && isChosenForItsLatency && model.mode != mode) latencyLabel(model.mode) else null,
                 switchesLatencyTo = if (model.mode != mode) latencyLabel(model.mode) else null,
@@ -392,6 +401,8 @@ private fun SectionHeader(title: String, subtitle: String) {
 @Composable
 private fun SpeechModelCard(
     model: AsrModelConfig,
+    // Name of the language this is the best model for at its latency, else null
+    bestFor: String?,
     // The model transcribing right now
     isInUse: Boolean,
     // Latency name when this is the model kept for the other latency, else null
@@ -426,6 +437,15 @@ private fun SpeechModelCard(
         Column(modifier = Modifier.padding(start = 14.dp, end = 8.dp, top = 10.dp, bottom = 6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
+                    if (bestFor != null) {
+                        Text(
+                            text = uiText(R.string.best_for, bestFor),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.testTag("best_for_${model.id}")
+                        )
+                    }
                     Text(text = model.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                     ModelLanguages(model)
                 }

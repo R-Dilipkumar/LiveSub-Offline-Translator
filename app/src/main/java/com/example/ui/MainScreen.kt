@@ -315,6 +315,7 @@ private fun Choices(viewModel: AudioTranslatorViewModel, onOpenModels: () -> Uni
     val spokenLanguages by viewModel.spokenLanguages.collectAsStateWithLifecycle()
     val isMicMode by viewModel.isMicMode.collectAsStateWithLifecycle()
     val detectedCode by viewModel.lastDetectedLanguage.collectAsStateWithLifecycle()
+    val heardCode by viewModel.heardLanguage.collectAsStateWithLifecycle()
     val setupStep by viewModel.setupStep.collectAsStateWithLifecycle()
     val model by viewModel.selectedAsrModel.collectAsStateWithLifecycle()
     val modelName by viewModel.selectedSpeechModelName.collectAsStateWithLifecycle()
@@ -352,6 +353,14 @@ private fun Choices(viewModel: AudioTranslatorViewModel, onOpenModels: () -> Uni
         onSwap = { viewModel.swapLanguages() }
     )
     if (onlyLanguages) return
+    // Auto-Detect settled on a language: offer to listen for that one only
+    spokenLanguages.firstOrNull { it.code == heardCode }?.takeIf { source.isAutoDetect && voskId == null && (!isCapturing || detectedCode == heardCode) }?.let { heard ->
+        OfferLine(
+            text = uiText(if (isCapturing) R.string.hearing_language else R.string.last_heard_language, heard.uiName),
+            button = uiText(R.string.pick_language, heard.uiName),
+            tag = "heard_language"
+        ) { viewModel.setSourceLanguage(heard) }
+    }
     Spacer(modifier = Modifier.height(8.dp))
     SpeechModelLine(
         modelName = modelName,
@@ -551,33 +560,36 @@ private fun BetterModelLine(
 ) {
     val activeDownloadId by viewModel.activeDownloadId.collectAsStateWithLifecycle()
     val downloadState by viewModel.downloadState.collectAsStateWithLifecycle()
+    OfferLine(
+        text = uiText(R.string.better_model, better.name, language),
+        button = when {
+            isInstalled -> uiText(R.string.use)
+            activeDownloadId == better.id -> downloadLabel(downloadState)
+            else -> uiText(R.string.get_size, formatMb(better.totalSizeBytes / BYTES_PER_MB))
+        },
+        tag = "better_model",
+        enabled = isInstalled || activeDownloadId == null
+    ) {
+        // While the current model works, a download leaves it in use; the button then says Use
+        if (isInstalled || !isCurrentInstalled) viewModel.selectAsrModel(better)
+        if (!isInstalled) viewModel.downloadAsrModel(better)
+    }
+}
+
+/** A quiet line with one button, for something helpful that isn't needed. */
+@Composable
+private fun OfferLine(text: String, button: String, tag: String, enabled: Boolean = true, onClick: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().padding(start = 12.dp, top = 4.dp).testTag("better_model_line")
+        modifier = Modifier.fillMaxWidth().padding(start = 12.dp, top = 4.dp).testTag("${tag}_line")
     ) {
         Text(
-            text = uiText(R.string.better_model, better.name, language),
+            text = text,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f)
         )
-        TextButton(
-            enabled = isInstalled || activeDownloadId == null,
-            onClick = {
-                // While the current model works, a download leaves it in use; the button then says Use
-                if (isInstalled || !isCurrentInstalled) viewModel.selectAsrModel(better)
-                if (!isInstalled) viewModel.downloadAsrModel(better)
-            },
-            modifier = Modifier.testTag("better_model_button")
-        ) {
-            Text(
-                when {
-                    isInstalled -> uiText(R.string.use)
-                    activeDownloadId == better.id -> downloadLabel(downloadState)
-                    else -> uiText(R.string.get_size, formatMb(better.totalSizeBytes / BYTES_PER_MB))
-                }
-            )
-        }
+        TextButton(onClick = onClick, enabled = enabled, modifier = Modifier.testTag("${tag}_button")) { Text(button) }
     }
 }
 

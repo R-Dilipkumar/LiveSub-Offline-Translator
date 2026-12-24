@@ -9,6 +9,7 @@ import com.example.asr.betterModelFor
 import com.example.translate.SupportedLanguage
 import com.example.translate.allTranslatableLanguages
 import com.example.ui.SetupStep
+import com.example.ui.bestModelFor
 import com.example.ui.languagePairLabel
 import com.example.ui.nextSetupStep
 import com.example.ui.speakableCodes
@@ -110,6 +111,22 @@ class LanguageSupportTest {
             assertNull("$code: ${first.id}", betterModelFor(code, first, models, setOf(first.id)))
         }
         assertEquals("omnilingual", suggestModelFor("lv", models, emptySet(), RecognitionMode.ACCURACY)?.id)
+    }
+
+    @Test
+    fun everyLanguageHasABestModel() {
+        for (code in speakableCodes(models)) {
+            val best = RecognitionMode.entries.mapNotNull { mode -> bestModelFor(code, null, models, mode)?.also { assertEquals(mode, it.mode) } }
+            assertTrue(code, best.isNotEmpty())
+            best.forEach { assertTrue("$code: ${it.id}", it.understands(code) && !it.isRetired && betterModelFor(code, it, models, emptySet()) == null) }
+        }
+        fun best(code: String, inUse: String? = null) = bestModelFor(code, inUse?.let(::model), models, RecognitionMode.ACCURACY)?.id
+        assertEquals("parakeet_v3", best("de"))
+        assertEquals("omnilingual", best("ta"))
+        assertEquals("sensevoice", best("ko", inUse = "omnilingual"))
+        // As good as Moonshine for Ukrainian, so nobody is sent to another download
+        assertEquals("parakeet_v3", best("uk", inUse = "parakeet_v3"))
+        assertNull(bestModelFor("ta", null, models, RecognitionMode.SPEED))
     }
 
     @Test
