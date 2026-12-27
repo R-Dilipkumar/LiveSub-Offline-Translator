@@ -207,6 +207,7 @@ class SpeechLines(scope: CoroutineScope, private val chosenLanguage: () -> Strin
     // ---- Whole-phrase recognizers: finished pieces only ----
 
     fun addPhrase(phrase: OfflinePhraseRecognizer.Phrase, now: Long) {
+        phrase.sentences?.let { return addSentences(it, phrase.language ?: onlyLanguage(), now) }
         if (!phrase.isSpeech) {
             logSpeech(TAG) { "Dropped music/laughter: ${phrase.text}" }
             return
@@ -225,8 +226,7 @@ class SpeechLines(scope: CoroutineScope, private val chosenLanguage: () -> Strin
         // an unfinished last part waits for the rest of its sentence. A sentence is translated
         // from the language most of it was heard in (see SentenceAssembler).
         for (part in SentenceAssembler.splitSentences(piece)) {
-            val id = utteranceId
-            utteranceId = ++newestUtteranceId
+            val id = takeId()
             // Shown and translated right away as a draft, so subtitles show up every few seconds; the
             // whole sentence replaces it once complete (and only that is saved to history)
             val sentence = add(part, id, now, phraseAssembler, phrase.language ?: onlyLanguage())
@@ -234,11 +234,40 @@ class SpeechLines(scope: CoroutineScope, private val chosenLanguage: () -> Strin
         }
     }
 
-    /** A phrase cut at a comma waits briefly for the rest of its sentence. */
-    fun endPhraseAfterPause(now: Long, isSpeaking: Boolean) = endAfterPause(phraseAssembler, now, isSpeaking)
+    /** [heard] includes the waiting sentence, so it takes that one's place. */
+    private fun addSentences(heard: SentenceAudio.Heard, language: String?, now: Long) {
+        var id = phraseAssembler.dropWaiting() ?: takeId()
+        for (text in heard.finished) {
+            val sentence = withoutNoise(text, learn = true) ?: continue
+            sendLine(SentenceAssembler.Sentence(sentence, id, isFinal = true, language = language))
+            id = takeId()
+        }
+        val waiting = withoutNoise(heard.waiting, learn = false)
+        if (waiting != null) phraseAssembler.replaceWaiting(waiting, id, now, language).let { sendDraft(it.text, it.utteranceId, it.language) }
+        _partialTextFlow.value = waiting.orEmpty()
+    }
+
+    private fun withoutNoise(text: String, learn: Boolean): String? =
+        text.takeIf { it.isNotBlank() && SpeechValidator.isGenuineSpeech(it) }?.let { noiseTextFilter.filter(it, learn) }
+
+    private fun takeId(): Long = utteranceId.also { utteranceId = ++newestUtteranceId }
+
+    /** A phrase waits briefly for the rest of its sentence. True if the wait is over. */
+    fun endPhraseAfterPause(now: Long, isSpeaking: Boolean): Boolean {
+        val sentence = phraseAssembler.onTick(now, isSpeaking) ?: return false
+        sendSentencesOf(sentence)
+        _partialTextFlow.value = ""
+        return true
+    }
+
+    /** Text heard as a whole can hold several sentences; each becomes a line of its own. */
+    private fun sendSentencesOf(sentence: SentenceAssembler.Sentence) =
+        SentenceAssembler.splitSentences(sentence.text).forEachIndexed { index, text ->
+            sendLine(sentence.copy(text = text, utteranceId = if (index == 0) sentence.utteranceId else takeId()))
+        }
 
     fun endWaitingPhrase() {
-        phraseAssembler.flush()?.let { sendLine(it) }
+        phraseAssembler.flush()?.let { sendSentencesOf(it) }
         _partialTextFlow.value = ""
     }
 

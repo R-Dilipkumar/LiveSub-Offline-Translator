@@ -1,0 +1,100 @@
+package com.example
+
+import com.example.asr.SentenceAudio
+import com.example.asr.SentenceAudio.Heard
+import com.example.asr.SentenceEndings
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** Pieces heard together with the unfinished sentence before them. One "sample" is a tenth of a second here. */
+class WholeSentenceTest {
+    private val sentence = SentenceAudio(sampleRate = 10)
+
+    /** A piece of [seconds]; the model makes [text] of everything since the last sentence end. */
+    private fun hear(seconds: Int, text: String, afterSilence: Boolean = false): Heard? =
+        sentence.onHeard(sentence.with(FloatArray(seconds * 10), afterSilence), text)
+
+    @Test
+    fun aSentenceWithAPauseInItStaysWhole() {
+        assertEquals(Heard(emptyList(), "Some festivals have special camping areas."), hear(3, "Some festivals have special camping areas."))
+        assertEquals(
+            Heard(emptyList(), "Some festivals have special camping areas for families with young children."),
+            hear(2, "Some festivals have special camping areas for families with young children.")
+        )
+    }
+
+    @Test
+    fun aJapaneseSentenceInThreePiecesIsTranslatedWhole() {
+        hear(3, "日本には約7000の島々があり。")
+        hear(2, "日本には約7000の島々があり、その最大は本州列島で。")
+        val whole = "日本には約7000の島々があり、その最大は本州列島で、世界で7番目に大きい島とされています。"
+        assertEquals(Heard(emptyList(), whole), hear(3, whole))
+    }
+
+    @Test
+    fun aFinishedSentenceLeavesAndItsSoundIsNotHeardAgain() {
+        hear(3, "Nice to see you as well.")
+        assertEquals(Heard(listOf("Nice to see you as well."), "Business has been good?"), hear(2, "Nice to see you as well. Business has been good?"))
+        assertEquals("only the second piece and the new one", 30, sentence.with(FloatArray(10), afterSilence = false).size)
+    }
+
+    @Test
+    fun aSentenceEndInsideAPieceWaitsForAPause() {
+        // The sound can't be cut there without losing a word
+        assertEquals(Heard(emptyList(), "Yes. I will"), hear(3, "Yes. I will"))
+        assertEquals(Heard(emptyList(), "Yes. I will come back later."), hear(2, "Yes. I will come back later."))
+    }
+
+    @Test
+    fun aModelThatLosesWordsIsNotBelieved() {
+        hear(4, "Then he took the lead in singing the songs.")
+        assertNull(hear(2, "Then."))
+        assertEquals("Then he took the lead in singing the songs.", sentence.startNew())
+        assertEquals(Heard(emptyList(), "The next one."), hear(2, "The next one."))
+    }
+
+    @Test
+    fun silenceThatWasNotRecordedIsPutBack() {
+        hear(2, "Hello")
+        assertEquals(20 + 3 + 10, sentence.with(FloatArray(10), afterSilence = true).size)
+    }
+
+    @Test
+    fun missingFullStopsAreFoundAtPauses() {
+        val pause = SentenceAudio.lettersIn("They typically have accurate data that is trustworthy")
+        assertEquals(
+            "They typically have accurate data that is trustworthy. What other websites would be good?",
+            SentenceEndings.withMissingStops("They typically have accurate data that is trustworthy What other websites would be good?", listOf(pause))
+        )
+        assertEquals("確認しないといけません。ブログとかはだめですか？", SentenceEndings.withMissingStops("確認しないといけませんブログとかはだめですか？", listOf(11)))
+        assertEquals("no pause there", "It is trustworthy What", SentenceEndings.withMissingStops("It is trustworthy What", emptyList()))
+    }
+
+    @Test
+    fun aSentenceThatGoesOnIsNotCut() {
+        for ((before, after) in listOf(
+            "The major religion in Moldova is Orthodox" to "Christian",
+            "Hi, this is" to "Bruce",
+            "That is what" to "I think",
+            "Das ist ein" to "Haus",
+            "The camping areas are" to "for families",
+            "お元気でした" to "か？",
+            "行きたいです" to "が、時間がありません",
+            "島々があり" to "その最大は"
+        )) assertFalse("$before | $after", SentenceEndings.isBetween(before, after))
+    }
+
+    @Test
+    fun aNewSentenceOrLanguageIsFound() {
+        for ((before, after) in listOf(
+            "we were looking for" to "Can you be more specific",
+            "それも含みます" to "まず、出所が",
+            "무엇을 도와드릴까요" to "저는 괜찮아요",
+            "알겠습니다" to "감사합니다",
+            "안녕하세요 여러분" to "Hello everyone"
+        )) assertTrue("$before | $after", SentenceEndings.isBetween(before, after))
+    }
+}

@@ -28,6 +28,8 @@ class OfflinePhraseRecognizer private constructor(
     private val recognizer: OfflineRecognizer,
     private val family: OfflineFamily,
     private val context: SpeechContext?,
+    // Null for a model without punctuation: it can't say where a sentence ends
+    private val sentence: SentenceAudio?,
     private val guardFirstRecognition: (() -> Unit) -> Unit
 ) {
     /**
@@ -42,14 +44,17 @@ class OfflinePhraseRecognizer private constructor(
         // How long recognizing it took; longer than durationSec means the model can't keep up
         val decodeSec: Float = 0f,
         // Cut while the speaker kept talking, so its end is not a sentence end
-        val cutMidSpeech: Boolean = false
+        val cutMidSpeech: Boolean = false,
+        // Heard together with the unfinished sentence before it: this replaces that one. Null for
+        // a piece on its own.
+        val sentences: SentenceAudio.Heard? = null
     )
 
-    private class Piece(val samples: FloatArray, val cutMidSpeech: Boolean, val epoch: Int)
+    private class Piece(val samples: FloatArray, val end: PieceEnd, val epoch: Int)
 
     // Sentence-break length and longest piece, learned from this speaker and this model
     private val timing = PieceTiming(initialSpeed = if (family == OfflineFamily.WHISPER) 0.4f else 0.15f)
-    private val cutter = SpeechCutter(vad, timing) { samples, cutMidSpeech -> enqueue(samples, cutMidSpeech) }
+    private val cutter = SpeechCutter(vad, timing) { samples, end -> enqueue(samples, end) }
 
     // Background recognition: pieces waiting, results ready, and pieces not yet finished
     private val waiting = LinkedBlockingDeque<Piece>()
@@ -63,6 +68,10 @@ class OfflinePhraseRecognizer private constructor(
     private var hasRecognized = false
     @Volatile private var closed = false
     @Volatile private var resetContext = false
+    @Volatile private var startNewSentence = false
+    /** False: every piece is a line of its own (the user's setting). */
+    @Volatile var joinsPieces = true
+    private var endedInSilence = false
     private val worker = Thread({ recognizeLoop() }, "PhraseRecognizer").apply {
         isDaemon = true
         start()
@@ -112,6 +121,11 @@ class OfflinePhraseRecognizer private constructor(
         return takeResults()
     }
 
+    /** The waiting sentence was ended by a pause: the next piece doesn't belong to it. */
+    fun endSentence() {
+        startNewSentence = true
+    }
+
     /** Pieces skipped since the last call because the model couldn't keep up. */
     fun takeSkippedCount(): Int = skipped.getAndSet(0)
 
@@ -139,7 +153,7 @@ class OfflinePhraseRecognizer private constructor(
         }
     }
 
-    private fun enqueue(samples: FloatArray, cutMidSpeech: Boolean) {
+    private fun enqueue(samples: FloatArray, end: PieceEnd) {
         // The model is slower than the speech: drop the oldest waiting piece so subtitles stay current
         while (waiting.size >= MAX_WAITING_PIECES) {
             if (waiting.pollFirst() != null) {
@@ -149,7 +163,7 @@ class OfflinePhraseRecognizer private constructor(
             }
         }
         unfinished.incrementAndGet()
-        waiting.addLast(Piece(samples, cutMidSpeech, pieceEpoch.get()))
+        waiting.addLast(Piece(samples, end, pieceEpoch.get()))
     }
 
     private fun recognizeLoop() {
@@ -163,9 +177,14 @@ class OfflinePhraseRecognizer private constructor(
             if (resetContext) {
                 resetContext = false
                 context?.reset()
+                sentence?.startNew()
+            }
+            if (startNewSentence) {
+                startNewSentence = false
+                sentence?.startNew()
             }
             try {
-                decode(piece.samples, piece.cutMidSpeech)?.let { phrase ->
+                recognize(piece)?.let { phrase ->
                     if (piece.epoch == pieceEpoch.get()) {
                         results.add(phrase)
                     } else {
@@ -186,6 +205,31 @@ class OfflinePhraseRecognizer private constructor(
     private fun takeResults(): List<Phrase> = generateSequence { results.poll() }.toList()
 
     /** Runs on the recognizer thread. */
+    private fun recognize(piece: Piece): Phrase? {
+        val cutMidSpeech = piece.end == PieceEnd.MID_SPEECH
+        if (sentence == null || !joinsPieces) return decode(piece.samples, cutMidSpeech)
+        val sound = sentence.with(piece.samples, afterSilence = endedInSilence)
+        endedInSilence = piece.end == PieceEnd.SILENCE
+        val durationSec = piece.samples.size / SAMPLE_RATE.toFloat()
+        decode(sound, cutMidSpeech)?.let { phrase ->
+            sentence.onHeard(sound, phrase.text)?.let { return phrase.copy(durationSec = durationSec, sentences = finishIfLong(it, phrase.decodeSec)) }
+        }
+        // The model lost words it had heard before: keep those, and hear the new piece on its own
+        val before = sentence.startNew()
+        val alone = if (sound.size == piece.samples.size) null else decode(piece.samples, cutMidSpeech)
+        val heard = alone?.let { sentence.onHeard(piece.samples, it.text) }
+        if (before.isEmpty() && heard == null) return null
+        val finished = listOf(before).filter { it.isNotEmpty() } + heard?.finished.orEmpty()
+        return (alone ?: Phrase(before, null, isSpeech = true, durationSec)).copy(sentences = SentenceAudio.Heard(finished, heard?.waiting.orEmpty()))
+    }
+
+    /** A sentence that takes too long to hear again ends here. */
+    private fun finishIfLong(heard: SentenceAudio.Heard, decodeSec: Float): SentenceAudio.Heard {
+        if (sentence?.isFull(LONGEST_SENTENCE_SEC) != true && decodeSec < SLOWEST_DECODE_SEC) return heard
+        sentence?.startNew()
+        return SentenceAudio.Heard(heard.finished + listOf(heard.waiting).filter { it.isNotEmpty() }, "")
+    }
+
     private fun decode(samples: FloatArray, cutMidSpeech: Boolean): Phrase? {
         val started = SystemClock.elapsedRealtime()
         val stream = recognizer.createStream()
@@ -241,6 +285,9 @@ class OfflinePhraseRecognizer private constructor(
         // At Stop, how long to wait for the last pieces; at release, for a piece being recognized
         private const val FLUSH_WAIT_MS = 15_000L
         private const val RELEASE_WAIT_MS = 60_000L
+        // A sentence is heard again with every new piece until it is this long, or takes this long
+        private const val LONGEST_SENTENCE_SEC = 15f
+        private const val SLOWEST_DECODE_SEC = 2f
 
         /**
          * [vad] and [recognizer] now belong to the result, which releases them. [spokenLanguage] is
@@ -257,7 +304,8 @@ class OfflinePhraseRecognizer private constructor(
             val family = model.offlineFamily ?: error("${model.id} is not an Accuracy-mode model")
             val needsContext = family == OfflineFamily.OMNILINGUAL || spokenLanguage in model.contextCodes
             val context = if (needsContext) SpeechContext(SAMPLE_RATE, spokenLanguage?.let { WritingSystem.ofLanguage(it) }) else null
-            return OfflinePhraseRecognizer(vad, recognizer, family, context, guardFirstRecognition)
+            val sentence = if (model.hasPunctuation) SentenceAudio(SAMPLE_RATE) else null
+            return OfflinePhraseRecognizer(vad, recognizer, family, context, sentence, guardFirstRecognition)
         }
     }
 }

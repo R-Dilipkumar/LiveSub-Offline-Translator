@@ -3,6 +3,7 @@ package com.example
 import com.example.asr.AsrUtteranceEvent
 import com.example.asr.ModelCatalog
 import com.example.asr.OfflinePhraseRecognizer
+import com.example.asr.SentenceAudio
 import com.example.asr.SingleCharacter
 import com.example.asr.SpeechLines
 import kotlinx.coroutines.CoroutineScope
@@ -11,6 +12,8 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -189,5 +192,39 @@ class SpeechToLinesTest {
         phrase("はい。", 1_000)
         phrase("はい。", 2_000)
         assertEvents("line 1: はい。", "line 2: はい。")
+    }
+
+    // ---- Heard together with the unfinished sentence ----
+
+    private fun heard(waiting: String, now: Long, vararg finished: String) = lines.addPhrase(
+        OfflinePhraseRecognizer.Phrase(waiting, "en", isSpeech = true, durationSec = 2f, sentences = SentenceAudio.Heard(finished.toList(), waiting)), now
+    )
+
+    @Test
+    fun aSentenceThatGoesOnKeepsItsLine() {
+        useModel("sensevoice")
+        heard("Some festivals have special camping areas.", 1_000)
+        assertFalse("too soon", lines.endPhraseAfterPause(1_300, isSpeaking = false))
+        heard("Some festivals have special camping areas for families with young children.", 1_500)
+        assertTrue(lines.endPhraseAfterPause(2_200, isSpeaking = false))
+        assertEvents(
+            "draft 1 en: Some festivals have special camping areas.",
+            "draft 1 en: Some festivals have special camping areas for families with young children.",
+            "line 1 en: Some festivals have special camping areas for families with young children."
+        )
+    }
+
+    @Test
+    fun finishedSentencesBecomeLinesAndTheRestWaits() {
+        useModel("sensevoice")
+        heard("Nice to see you.", 1_000)
+        heard("Business has been good", 2_000, "Nice to see you.")
+        heard("", 3_000, "Business has been good?")
+        heard("I see. That is good.", 4_000)
+        lines.endWaitingPhrase()
+        assertEvents(
+            "draft 1 en: Nice to see you.", "line 1 en: Nice to see you.", "draft 2 en: Business has been good",
+            "line 2 en: Business has been good?", "draft 4 en: I see. That is good.", "line 4 en: I see.", "line 5 en: That is good."
+        )
     }
 }

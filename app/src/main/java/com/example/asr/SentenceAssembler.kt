@@ -82,6 +82,18 @@ class SentenceAssembler(
         return if (complete) takeSentence() else Sentence(joined, sentenceId, isFinal = false, language = sentenceLanguage())
     }
 
+    /** Replaces what is waiting with [text], the sentence so far. Only a pause ends it. */
+    fun replaceWaiting(text: String, utteranceId: Long, nowMs: Long, language: String?): Sentence {
+        pieces.clear()
+        pieces.add(Piece(text, language))
+        sentenceId = utteranceId
+        lastPieceAtMs = nowMs
+        return Sentence(text, utteranceId, isFinal = false, language = language)
+    }
+
+    /** Forgets the waiting sentence and returns its id, or null if none was waiting. */
+    fun dropWaiting(): Long? = sentenceId.takeIf { pieces.isNotEmpty() }.also { pieces.clear() }
+
     /** The recognizer's live text for the piece in progress, shown after the waiting pieces. */
     fun onDraft(text: String, utteranceId: Long): Sentence {
         if (pieces.isEmpty()) return Sentence(text, utteranceId, isFinal = false)

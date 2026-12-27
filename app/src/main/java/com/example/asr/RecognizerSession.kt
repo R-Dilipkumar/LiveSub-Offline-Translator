@@ -32,6 +32,7 @@ class PhraseSession(
     override fun onCaptureStart() = slowModelWatch.reset()
 
     override fun feed(samples: FloatArray) {
+        recognizer.joinsPieces = lines.joinSentencePieces
         val phrases = recognizer.accept(samples)
         val now = SystemClock.elapsedRealtime()
         phrases.forEach {
@@ -41,7 +42,8 @@ class PhraseSession(
         // Pieces were skipped because the model is slower than the speech
         if (recognizer.takeSkippedCount() > 0) onFallingBehind(true)
         recognizer.takeFailure()?.let(onFailure)
-        lines.endPhraseAfterPause(now, isSpeaking = recognizer.isSpeaking || recognizer.hasPiecesInProgress)
+        val hasEnded = lines.endPhraseAfterPause(now, isSpeaking = recognizer.isSpeaking || recognizer.hasPiecesInProgress)
+        if (hasEnded) recognizer.endSentence()
     }
 
     override fun finish() {
