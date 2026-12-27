@@ -190,7 +190,7 @@ class LocalTranslatorEngine(context: Context, loadSentenceTranslator: suspend ()
                 translateBetween(source, target, request)
             }
         }
-        val translated = if (isSmoothDraft && status.isTranslation) steady.settle(request.utteranceId, answer) ?: return null else answer
+        val translated = if (isSmoothDraft && status.isTranslation) steady.settle(request.utteranceId, request.text, target, answer) ?: return null else answer
         val isKnown = source != null && unsupported == null
         if (request.isFinal) logSpeech(TAG) { "Final [$source] \"${request.text}\" -> \"$translated\" ($status)" }
         return TranslationResult(
@@ -209,8 +209,9 @@ class LocalTranslatorEngine(context: Context, loadSentenceTranslator: suspend ()
         val text = request.text
         if (source == target) return text to TranslationStatus.SAME_LANGUAGE
         // With more lines waiting, the quicker ML Kit catches up
-        if ((request.isFinal || pace == TranslationPace.SMOOTH) && VoxNexusModel.translates(source, target) && !queue.hasWaitingLines) {
-            sentences.translate(text, source, target, prefix = steady.shownOf(request.utteranceId))?.let { return it to statusOf(it) }
+        val isWanted = request.isFinal || (pace == TranslationPace.SMOOTH && sentences.isQuick)
+        if (isWanted && VoxNexusModel.translates(source, target) && !queue.hasWaitingLines) {
+            sentences.translate(text, source, target, prefix = steady.shownOf(request.utteranceId, text, target))?.let { return it to statusOf(it) }
         }
         val needed = packsNeeded(source, target)
         if (!packs.has(needed)) {

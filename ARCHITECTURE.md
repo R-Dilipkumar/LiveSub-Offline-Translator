@@ -11,7 +11,7 @@ LiveSub hears the phone's sound or the microphone, turns speech into text, trans
    - `PhraseSession`: "About 1 second" (`RecognitionMode.ACCURACY`). `SpeechCutter` finds speech and cuts it at pauses, `OfflinePhraseRecognizer` recognizes each piece.
    - `VoskSession`: a model the user imported.
 4. **Make lines** ([asr/SpeechLines.kt](app/src/main/java/com/example/asr/SpeechLines.kt)): joins pieces into sentences, drops noise, and sends drafts and finished lines to `utteranceFlow`.
-5. **Translate** ([service/SpeechPipeline.kt](app/src/main/java/com/example/service/SpeechPipeline.kt)): passes them to `LocalTranslatorEngine.translateText` and saves finished translations to the history. ML Kit translates; a finished line goes to VoxNexus first when it is installed (`SentenceTranslator`), and back to ML Kit when that isn't ready in time.
+5. **Translate** ([service/SpeechPipeline.kt](app/src/main/java/com/example/service/SpeechPipeline.kt)): passes them to `LocalTranslatorEngine.translateText` and saves finished translations to the history. ML Kit translates; a finished line goes to VoxNexus first when it is installed (`SentenceTranslator`), and back to ML Kit when that isn't ready in time. With `TranslationPace.SMOOTH`, `SteadyWords` lets drafts through only as far as two translations in a row agree, and VoxNexus goes on from those words, so nothing that was read changes.
 6. **Show** ([overlay/FloatingSubtitleService.kt](app/src/main/java/com/example/overlay/FloatingSubtitleService.kt)): `feedWindow` gives translations to the floating window (`SubtitleOverlay`). The app's own screen shows them too (`LiveFeed`).
 
 ## The parts
@@ -37,7 +37,7 @@ LiveSub hears the phone's sound or the microphone, turns speech into text, trans
 
 ## The downloadable translator
 
-`VoxNexusModel` ([translate/VoxNexusModel.kt](app/src/main/java/com/example/translate/VoxNexusModel.kt)) is a `DownloadableModel` like the speech models, so it shares their installer, trial and crash guard. `VoxNexusLoader` decides if it may be loaded, and tells the user when it can't. No sherpa-onnx release can run it yet, so `app/src/main/jniLibs/*/libsherpa-onnx-mt.so` holds only that part of the library. `scripts/translator-library/build.sh` builds it from one fixed commit, for the `libonnxruntime.so` that the app already has. If the sherpa-onnx package changes, build it again for the new version, or drop it once a release contains machine translation.
+`VoxNexusModel` ([translate/VoxNexusModel.kt](app/src/main/java/com/example/translate/VoxNexusModel.kt)) is a `DownloadableModel` like the speech models, so it shares their installer, trial and crash guard. `VoxNexusLoader` decides if it may be loaded, and tells the user when it can't. No sherpa-onnx release can run it yet, so `app/src/main/jniLibs/*/libsherpa-onnx-mt.so` holds only that part of the library. `scripts/translator-library/build.sh` builds it from one fixed commit, for the `libonnxruntime.so` that the app already has, with one addition of ours (`target-prefix.patch`): a translation can be made to go on from given words. If the sherpa-onnx package changes, build it again for the new version, or drop it once a release contains machine translation.
 
 ## Updates (GitHub version)
 

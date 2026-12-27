@@ -179,8 +179,9 @@ private fun FeedItem(
     onClick: (() -> Unit)?,
     modifier: Modifier = Modifier
 ) {
-    // Until a translation arrives, or without one, what was said is the subtitle
-    val main = translation.ifBlank { original }
+    // Without a translation, what was said is the subtitle. While one may still come it stays small:
+    // it changes as it is heard, and would be swapped for the translation.
+    val main = if (isLive) translation else translation.ifBlank { original }
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -196,13 +197,15 @@ private fun FeedItem(
                 modifier = Modifier.padding(bottom = 4.dp)
             )
         }
-        Text(
-            text = main,
-            style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content),
-            fontWeight = FontWeight.SemiBold,
-            color = if (isLive) CaptionLive else CaptionText,
-            modifier = Modifier.fillMaxWidth()
-        )
+        if (main.isNotBlank()) {
+            Text(
+                text = main,
+                style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content),
+                fontWeight = FontWeight.SemiBold,
+                color = if (isLive) CaptionLive else CaptionText,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
         if (original.isNotBlank() && original != main) {
             Text(
                 text = original,

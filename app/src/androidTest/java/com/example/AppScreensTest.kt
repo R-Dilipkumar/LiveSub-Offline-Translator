@@ -136,6 +136,10 @@ class AppScreensTest {
         compose.onNodeWithTag("chip_subtitle_style_0").performScrollTo().performClick()
         waitFor("Movie is saved") { saved().subtitleStyle == 0 }
         compose.onNodeWithTag("toggle_show_original").performScrollTo().performClick()
+        compose.onNodeWithTag("chip_pace_FAST").performScrollTo().performClick()
+        compose.onNodeWithText("words can change until the sentence is finished", substring = true).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("chip_pace_SMOOTH").performScrollTo().performClick()
+        compose.onNodeWithText("hardly ever change", substring = true).performScrollTo().assertIsDisplayed()
         waitFor("the switch is saved") { !saved().showOriginalSpeech }
 
         compose.onNodeWithTag("reset_settings_button").performScrollTo().performClick()

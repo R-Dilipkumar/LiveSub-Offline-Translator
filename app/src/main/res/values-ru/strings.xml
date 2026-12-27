@@ -233,7 +233,7 @@
     <string name="translation_pace">Показывать перевод</string>
     <string name="pace_smooth">Плавно</string>
     <string name="pace_fast">Быстро</string>
-    <string name="pace_smooth_text">Целыми предложениями, чтобы уже прочитанные слова не менялись. На несколько секунд позже; длинные предложения начинаются раньше.</string>
+    <string name="pace_smooth_text">Целыми предложениями, поэтому уже прочитанные слова почти никогда не меняются. На несколько секунд позже; длинные предложения начинаются раньше.</string>
     <string name="pace_fast_text">Пока человек ещё говорит. Быстрее всего, но слова могут меняться, пока предложение не закончено.</string>
     <string name="preferred_latency">Задержка субтитров</string>
     <string name="latency_instant_text">Слова появляются по мере произнесения. Быстрее всего, но ошибок распознавания больше.</string>

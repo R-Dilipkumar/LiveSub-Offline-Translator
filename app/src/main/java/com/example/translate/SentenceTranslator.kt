@@ -1,5 +1,6 @@
 package com.example.translate
 
+import android.os.SystemClock
 import android.util.Log
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -35,6 +36,9 @@ class SentenceTranslator(
     @Volatile private var loaded: LoadedTranslator? = null
     @Volatile private var running: Job? = null
     private var unloading: Job? = null
+    /** Fast enough here for drafts too, without making the finished lines wait. */
+    @Volatile var isQuick = true
+        private set
     // After a failed load, only the next Start tries again: a load takes seconds
     @Volatile private var mayLoad = false
 
@@ -70,7 +74,9 @@ class SentenceTranslator(
         }
         running = translation
         unloadWhenUnused()
+        val startedAt = SystemClock.elapsedRealtime()
         return withTimeoutOrNull(timeLimitMs) { translation.await() }?.takeIf { it.isNotBlank() }
+            .also { isQuick = SystemClock.elapsedRealtime() - startedAt <= QUICK_MS }
     }
 
     /** Gives the memory back; the next sentence loads it again if it may. */
@@ -111,5 +117,6 @@ class SentenceTranslator(
         // Usually 0.5 to 0.7 s a line on a POCO X7 Pro; the next line waits this long at most
         const val TIME_LIMIT_MS = 4_000L
         const val KEEP_LOADED_MS = 120_000L
+        const val QUICK_MS = 1_500L
     }
 }

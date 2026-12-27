@@ -104,6 +104,7 @@ class SentenceTranslatorTest {
         answer = { "[$it]" }
         delay(700)
         assertEquals("[After]", sentences.translate("After", "en", "de"))
+        assertTrue(sentences.isQuick)
     }
 
     @Test

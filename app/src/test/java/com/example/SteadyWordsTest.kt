@@ -39,45 +39,66 @@ class SteadyWordsTest {
         assertFalse(steady.isWorthTranslating(1))
         now = 1_600
         assertTrue(steady.isWorthTranslating(1))
-        assertNull(steady.settle(1, "I missed my sister"))
+        assertNull(steady.settle(1, SPEECH, "en", "I missed my sister"))
         now = 2_900
-        assertNull(steady.settle(1, "I missed my sister and"))
-        assertEquals("", steady.shownOf(1))
+        assertNull(steady.settle(1, SPEECH, "en", "I missed my sister and"))
+        assertEquals("", steady.shownOf(1, SPEECH, "en"))
     }
 
     @Test
     fun aLongSentenceShowsOnlyWhatTwoTranslationsAgreeOn() {
         steady.isWorthTranslating(1)
         now = 2_000
-        assertNull(steady.settle(1, "I missed my sister."))
+        assertNull(steady.settle(1, SPEECH, "en", "I missed my sister."))
         now = 4_000
-        assertEquals("I missed my sister", steady.settle(1, "I missed my sister and her friend, but there."))
-        assertNull("nothing new has settled", steady.settle(1, "I missed my sister while along the way"))
-        assertEquals("I missed my sister while along the way", steady.settle(1, "I missed my sister while along the way there were two"))
-        assertEquals("I missed my sister while along the way", steady.shownOf(1))
+        assertEquals("I missed my sister", steady.settle(1, SPEECH, "en", "I missed my sister and her friend, but there."))
+        assertNull("nothing new has settled", steady.settle(1, SPEECH, "en", "I missed my sister while along the way"))
+        assertEquals("I missed my sister while along the way", steady.settle(1, SPEECH, "en", "I missed my sister while along the way there were two"))
+        assertEquals("I missed my sister while along the way", steady.shownOf(1, SPEECH, "en"))
     }
 
     @Test
     fun wordsOnScreenNeverChange() {
         steady.isWorthTranslating(1)
         now = 5_000
-        steady.settle(1, "Japan has about 70 islands")
-        val shown = steady.settle(1, "Japan has about 70 islands and")
+        steady.settle(1, SPEECH, "en", "Japan has about 70 islands")
+        val shown = steady.settle(1, SPEECH, "en", "Japan has about 70 islands and")
         assertEquals("Japan has about 70 islands", shown)
         // Google starts over and puts it in another order: what no longer fits is not shown
-        assertNull(steady.settle(1, "There are about 70 islands in Japan"))
-        assertNull(steady.settle(1, "There are about 70 islands in Japan and"))
-        assertEquals(shown, steady.shownOf(1))
+        assertNull(steady.settle(1, SPEECH, "en", "There are about 70 islands in Japan"))
+        assertNull(steady.settle(1, SPEECH, "en", "There are about 70 islands in Japan and"))
+        assertEquals(shown, steady.shownOf(1, SPEECH, "en"))
         steady.isWorthTranslating(2)
-        assertEquals("the next sentence starts empty", "", steady.shownOf(2))
+        assertEquals("the next sentence starts empty", "", steady.shownOf(2, SPEECH, "en"))
     }
 
     @Test
     fun languagesWithoutSpacesSettleLetterByLetter() {
         steady.isWorthTranslating(1)
         now = 4_000
-        steady.settle(1, "日本には約70の島があります。")
-        assertEquals("日本には約70の島があり、", steady.settle(1, "日本には約70の島があり、その最大は本州です。"))
+        steady.settle(1, SPEECH, "en", "日本には約70の島があります。")
+        assertEquals("日本には約70の島があり、", steady.settle(1, SPEECH, "en", "日本には約70の島があり、その最大は本州です。"))
+    }
+
+    @Test
+    fun aSentenceThatTurnsOutToBeTwoStartsOver() {
+        steady.isWorthTranslating(1)
+        now = 4_000
+        steady.settle(1, "ich ging heim und er rief an", "en", "I went home and he")
+        assertEquals("I went home and he", steady.settle(1, "ich ging heim und er rief an", "en", "I went home and he called"))
+        assertEquals("", steady.shownOf(1, "ich ging heim.", "en"))
+        assertEquals("I went home and he", steady.shownOf(1, "ich ging heim und er rief mich an.", "en"))
+    }
+
+    @Test
+    fun anotherSubtitleLanguageStartsOver() {
+        steady.isWorthTranslating(1)
+        now = 4_000
+        steady.settle(1, SPEECH, "en", "In many cases")
+        steady.settle(1, SPEECH, "en", "In many cases it")
+        assertEquals("", steady.shownOf(1, SPEECH, "de"))
+        assertNull(steady.settle(1, SPEECH, "de", "In vielen Fällen"))
+        assertEquals("In vielen Fällen", steady.settle(1, SPEECH, "de", "In vielen Fällen ist"))
     }
 
     @Test
@@ -145,5 +166,9 @@ class SteadyWordsTest {
         engine.translateText("eins zwei drei", isFinal = true, utteranceId = 1)
         waitUntil { asked.isNotEmpty() }
         assertEquals("eins zwei drei" to "", asked.single())
+    }
+
+    private companion object {
+        const val SPEECH = "the same speech each time"
     }
 }

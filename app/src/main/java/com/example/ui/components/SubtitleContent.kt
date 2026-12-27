@@ -78,7 +78,8 @@ private class ShownSubtitles {
         val spoken = displayableText(subtitle.originalText)
         spoken?.let { original = it }
         val text = displayableText(subtitle.translatedText) ?: return
-        isUntranslated = text == spoken
+        // Of a long sentence only the settled beginning may be here yet
+        isUntranslated = spoken?.startsWith(text) == true
         pager.submit(subtitle.utteranceId, text, subtitle.isFinal, System.currentTimeMillis())
         pagerVersion++
         rollLines = updateRollLines(rollLines, subtitle.utteranceId, text, subtitle.isFinal, rollUpHistory, isReadingBack)

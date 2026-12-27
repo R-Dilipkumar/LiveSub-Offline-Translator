@@ -101,6 +101,7 @@ Some apps don't let other apps hear them (Netflix and other protected video, for
   - **Movie:** whole cards that stay long enough to read.
   - **Live:** one line rewritten as words arrive.
   Drag the corner to resize it (sideways for width, up or down for up to 8 lines); the letters keep their size and the text fills the window. You can also choose how many past subtitles you can scroll back to (10–200), and change text size, text position, background (down to none, so only the outlined letters show) and themes. Arabic and other right-to-left languages sit on the right by themselves; Text position can also force Left, Center or Right. Double-tap hides the controls.
+- **Smooth or fast** (Settings → Show the translation): **Smooth** shows whole sentences, so the words you have read hardly ever change; a long sentence starts with the words that have settled. **Fast** shows the translation while people are still speaking, and its words can change until the sentence is finished.
 - **Live feed and history** in the app, saved on the phone. Tap a line to copy it. A deleted line can be brought back with Undo, and clearing all history asks first.
 - **Downloads that survive interruptions:** a dropped connection continues where it stopped, also after closing the app.
 - **App in English or Russian**, by the phone's language or your choice in Settings. This is separate from the spoken and subtitle languages.

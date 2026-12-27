@@ -67,6 +67,16 @@ class SubtitleWindowTest {
     }
 
     @Test
+    fun captionsInTheSpokenLanguageDontRepeatTheSpeech() {
+        show()
+        settings = settings.copy(lingerTimeSeconds = 0f, showOriginal = true)
+        say(1, "Good morning my friend how are you", "Good morning my", isFinal = false)
+        compose.onNodeWithText("my friend how", substring = true).assertDoesNotExist()
+        say(2, "Guten Morgen", "Good day")
+        compose.onNodeWithText("Guten Morgen").assertIsDisplayed()
+    }
+
+    @Test
     fun wordsComeInOneAfterAnother() {
         show()
         settings = settings.copy(lingerTimeSeconds = 0f, showOriginal = false)
