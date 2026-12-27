@@ -29,18 +29,33 @@ class ResumableDownload(
     private val client: OkHttpClient,
     private val url: String,
     private val part: File,
-    private val retryDelaysMs: List<Long> = listOf(1_000L, 3_000L, 8_000L, 15_000L)
+    private val retryDelaysMs: List<Long> = RETRY_DELAYS_MS
 ) {
     private val etagFile = File(part.path + ETAG_SUFFIX)
+    // Takes the place of etagFile once the whole file is here
+    private val completeFile = File(part.path + COMPLETE_SUFFIX)
     @Volatile private var call: Call? = null
     @Volatile private var cancelled = false
 
     /** Bytes that the next [run] will not have to download again. */
     fun partialBytes(): Long = if (etagFile.exists()) part.length() else 0L
 
+    /** Bytes that are here, also of a finished download that was never installed. */
+    fun bytesHere(): Long = if (completeFile.exists()) part.length() else partialBytes()
+
+    /** The server's name for the version of the file that is here, if it gave one. */
+    fun tagHere(): String? = listOf(completeFile, etagFile).firstOrNull { it.exists() }?.readText()?.ifEmpty { null }
+
+    /** Asks the server for its name for the current version. Blocking. */
+    fun tagOnServer(): String? = client.newCall(Request.Builder().url(url).head().build()).execute().use { response ->
+        if (!response.isSuccessful) throw HttpStatusException(response.code)
+        strongTag(response)
+    }
+
     fun discard() {
         part.delete()
         etagFile.delete()
+        completeFile.delete()
     }
 
     /** Stops a running [run], which then throws [CancellationException]. */
@@ -54,11 +69,13 @@ class ResumableDownload(
      * and it waits to try again. Throws [IOException] once retrying doesn't help.
      */
     suspend fun run(onWaiting: () -> Unit = {}, onProgress: (done: Long, total: Long) -> Unit) {
+        if (completeFile.exists()) return onProgress(part.length(), part.length())
         var failures = 0
         while (true) {
             val before = part.length()
             try {
                 attempt(onProgress)
+                completeFile.writeText(tagHere().orEmpty())
                 etagFile.delete()
                 return
             } catch (e: IOException) {
@@ -110,13 +127,16 @@ class ResumableDownload(
 
     private fun startOver(response: Response) {
         discard()
-        // Weak tags don't promise identical bytes, so such a download can't be continued
-        val etag = response.header("ETag")?.takeUnless { it.startsWith("W/") }
-        if (etag != null) etagFile.writeText(etag)
+        strongTag(response)?.let { etagFile.writeText(it) }
     }
 
+    // Weak tags don't promise identical bytes, so such a download can't be continued
+    private fun strongTag(response: Response): String? = response.header("ETag")?.takeUnless { it.startsWith("W/") }
+
     companion object {
+        val RETRY_DELAYS_MS = listOf(1_000L, 3_000L, 8_000L, 15_000L)
         const val ETAG_SUFFIX = ".etag"
+        const val COMPLETE_SUFFIX = ".complete"
         private const val BUFFER_BYTES = 64 * 1024
         private const val PARTIAL_CONTENT = 206
         private const val RANGE_REFUSED = 416

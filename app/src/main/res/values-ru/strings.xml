@@ -7,6 +7,7 @@
     <string name="action_cancel">Отмена</string>
     <string name="download_running">Загрузка: %1$s</string>
     <string name="download_unpacking">Распаковка: %1$s</string>
+    <string name="download_testing">Проверка: %1$s</string>
     <string name="channel_capture_name">Работа субтитров</string>
     <string name="channel_capture_desc">Показывается, пока LiveSub слушает, с кнопкой остановки</string>
     <string name="channel_error_name">Проблемы</string>
@@ -48,6 +49,7 @@
     <string name="waiting_for_internet">Ожидание интернета…</string>
     <string name="downloading_percent">Загрузка, %1$s%%</string>
     <string name="unpacking_percent">Распаковка, %1$s%%</string>
+    <string name="testing_model">Проверка модели…</string>
     <string name="change_speech_model">Сменить модель речи</string>
     <string name="speech_model_line">Модель речи (%1$s)</string>
     <string name="name_not_downloaded">%1$s (не скачана)</string>
@@ -233,6 +235,7 @@
     <string name="progress_waiting">%1$s из %2$s МБ. Ожидание интернета…</string>
     <string name="progress_mb">%1$s из %2$s МБ</string>
     <string name="progress_unpacking">Распаковка, %1$s%%. Большие модели распаковываются несколько минут.</string>
+    <string name="note_failed_here">Последний файл этой модели не работает на этом телефоне.</string>
     <string name="hide_details">Скрыть подробности</string>
     <string name="show_details">Показать подробности</string>
     <string name="details">Подробнее</string>
@@ -336,6 +339,8 @@
     <string name="vosk_not_a_model">В этом ZIP нет модели Vosk (не найден файл final.mdl).</string>
     <string name="vosk_not_installed">Не удалось установить импортированную модель.</string>
     <string name="vosk_no_storage">Не хватает места, чтобы распаковать эту модель. Освободите место и импортируйте её снова.</string>
+    <string name="vosk_does_not_work">Эта модель не работает с LiveSub на этом телефоне, поэтому она не импортирована.</string>
+    <string name="vosk_not_tested">LiveSub не удалось проверить эту модель, обычно из-за нехватки памяти. Закройте другие приложения и импортируйте её снова.</string>
     <string name="vosk_failed">Не удалось импортировать модель.</string>
     <string name="vosk_failed_reason">Не удалось импортировать модель (%1$s).</string>
     <string name="error_load_title">Не удалось загрузить %1$s</string>
@@ -361,7 +366,7 @@
     <string name="download_error_server">Сервер загрузки ответил ошибкой (%1$s). Попробуйте позже.</string>
     <string name="download_error_lost">Соединение прервалось. %1$s</string>
     <string name="download_error_other">Что-то пошло не так (%1$s). %2$s</string>
-    <string name="error_model_damaged">Модель %1$s не удалось загрузить из-за повреждённых файлов, поэтому она удалена. Скачайте её снова в разделе «Модели».</string>
+    <string name="error_model_damaged">Из-за модели %1$s LiveSub закрылся, поэтому она удалена. Выберите другую в разделе «Модели».</string>
     <string name="error_model_too_big_title">Модель %1$s слишком большая для этого телефона</string>
     <string name="error_model_too_big">Android дважды закрыл LiveSub при загрузке %1$s, обычно из-за нехватки памяти. Выберите модель поменьше в разделе «Модели».</string>
     <string name="error_denoiser_title">Шумоподавление отключено</string>
@@ -371,6 +376,11 @@
     <string name="error_storage">%1$s требует около %2$s МБ свободного места при установке, а на телефоне %3$s МБ. Освободите место и попробуйте снова.</string>
     <string name="error_not_installed_title">Модель не установлена</string>
     <string name="error_not_installed">Скачанные файлы %1$s не подходят этой версии LiveSub. Проверьте, нет ли обновления приложения.</string>
+    <string name="error_model_does_not_work">%1$s не работает на этом телефоне, поэтому модель не установлена. Выберите другую в разделе «Модели».</string>
+    <string name="error_model_changed">Файл %1$s на сервере изменился, и новый здесь не работает, поэтому модель не установлена. Выберите другую в разделе «Модели».</string>
+    <string name="error_model_same_file">На сервере всё ещё тот файл %1$s, который не работает на этом телефоне, поэтому он не скачан снова. Выберите другую модель или попробуйте после обновления.</string>
+    <string name="error_model_not_tested">LiveSub не удалось проверить %1$s, обычно из-за нехватки памяти. Закройте другие приложения и попробуйте снова.</string>
+    <string name="error_model_stopped_working">%1$s не работает с этой версией LiveSub. Выберите другую модель в разделе «Модели». Она будет проверена снова после обновления библиотеки распознавания.</string>
     <string name="error_not_downloaded_title">Модель не скачана</string>
     <string name="auto_detect">Авто</string>
     <string name="language_cantonese">Кантонский</string>

@@ -86,6 +86,7 @@ fun ModelManagementScreen(
     val activeDownloadId by viewModel.activeDownloadId.collectAsStateWithLifecycle()
     val partialDownloads by viewModel.partialDownloads.collectAsStateWithLifecycle()
     val needsDetectorIds by viewModel.needsDetectorIds.collectAsStateWithLifecycle()
+    val failedModelIds by viewModel.failedModelIds.collectAsStateWithLifecycle()
     val selectedAsrModel by viewModel.selectedAsrModel.collectAsStateWithLifecycle()
     val readyModelIds by viewModel.readyModelIds.collectAsStateWithLifecycle()
     val mode by viewModel.recognitionMode.collectAsStateWithLifecycle()
@@ -211,6 +212,7 @@ fun ModelManagementScreen(
                     ?.takeIf { model.id == lastDownloadId && !isDownloadingThis },
                 partialBytes = partialDownloads[model.id] ?: 0L,
                 needsDetector = model.id in needsDetectorIds,
+                hasFailedHere = model.id in failedModelIds,
                 isDownloadingThis = isDownloadingThis,
                 anotherDownloadRunning = activeDownloadId != null && !isDownloadingThis,
                 onSelect = {
@@ -460,6 +462,8 @@ private fun SpeechModelCard(
     partialBytes: Long,
     // Complete, except for the small shared speech detector
     needsDetector: Boolean,
+    // The last file fetched for it didn't work on this phone
+    hasFailedHere: Boolean,
     isDownloadingThis: Boolean,
     anotherDownloadRunning: Boolean,
     onSelect: () -> Unit,
@@ -543,6 +547,7 @@ private fun SpeechModelCard(
             val note = when {
                 isDownloadingThis -> null
                 needsDetector -> uiText(R.string.note_detector)
+                hasFailedHere && !isInstalled -> uiText(R.string.note_failed_here)
                 partialBytes > 0 -> uiText(R.string.note_partial, formatMb(partialBytes / BYTES_PER_MB), size)
                 pickedForOtherLatency != null -> uiText(R.string.note_other_latency, pickedForOtherLatency)
                 switchesLatencyTo != null && isInstalled -> uiText(R.string.note_switches, switchesLatencyTo)
@@ -563,6 +568,8 @@ private fun SpeechModelCard(
                     label = uiText(R.string.progress_unpacking, (downloadState.progress * 100).toInt()),
                     onCancel = onCancel
                 )
+            } else if (isDownloadingThis && downloadState is ModelDownloadState.Testing) {
+                ProgressBlock(progress = 1f, label = uiText(R.string.testing_model), onCancel = onCancel)
             }
 
             if (errorMessage != null) {

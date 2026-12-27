@@ -44,6 +44,7 @@ mlkitTranslate = "17.0.3"
 mlkitLanguageId = "17.0.6"
 commonsCompress = "1.27.1"
 sherpaOnnx = "8.6.10"
+vosk = "0.3.75"
 
 
 [libraries]

@@ -27,6 +27,8 @@ import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.IOException
+import java.security.DigestInputStream
+import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
 
 /** What to tell the user about a failed model download. [canContinue]: part of it was kept. */
@@ -53,20 +55,25 @@ sealed class ModelDownloadState {
         val isWaiting: Boolean = false
     ) : ModelDownloadState()
     data class Extracting(val currentFile: String = "", val progress: Float = 0f) : ModelDownloadState()
+    /** Being tried in the trial process; it is installed only if it works. */
+    object Testing : ModelDownloadState()
     data class Ready(val modelDir: File) : ModelDownloadState()
     data class Error(val errorMsg: String) : ModelDownloadState()
 }
 
-class ModelManager(private val context: Context) {
+class ModelManager(
+    private val context: Context,
+    private val tryOut: suspend (TrialRequest) -> TrialResult = ModelTrial(context)::run,
+    private val httpClient: OkHttpClient = OkHttpClient.Builder()
+        .connectTimeout(30, TimeUnit.SECONDS)
+        .readTimeout(60, TimeUnit.SECONDS)
+        .build(),
+    private val retryDelaysMs: List<Long> = ResumableDownload.RETRY_DELAYS_MS
+) {
 
     val availableModels: List<AsrModelConfig> get() = ModelCatalog.models
 
     private val TAG = "ModelManager"
-
-    private val httpClient = OkHttpClient.Builder()
-        .connectTimeout(30, TimeUnit.SECONDS)
-        .readTimeout(60, TimeUnit.SECONDS)
-        .build()
 
     companion object {
         // Default selection on a fresh install
@@ -112,6 +119,7 @@ class ModelManager(private val context: Context) {
 
     private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
     private val selectionLock = Any()
+    private val trials = TrialRecords(context)
 
     // Speed or Accuracy. Each mode remembers its own selected model.
     private val _mode = MutableStateFlow(
@@ -192,6 +200,10 @@ class ModelManager(private val context: Context) {
 
     private val _availableStorageMb = MutableStateFlow(0L)
     val availableStorageMb: StateFlow<Long> = _availableStorageMb.asStateFlow()
+
+    // Models whose last downloaded file didn't work on this phone
+    private val _failedModelIds = MutableStateFlow<Set<String>>(emptySet())
+    val failedModelIds: StateFlow<Set<String>> = _failedModelIds.asStateFlow()
 
     private val _readyModelIds = MutableStateFlow<Set<String>>(emptySet())
     val readyModelIds: StateFlow<Set<String>> = _readyModelIds.asStateFlow()
@@ -328,6 +340,7 @@ class ModelManager(private val context: Context) {
         val model = availableModels.firstOrNull { it.id == crashedId } ?: return null
         Log.e(TAG, "Loading ${model.id} crashed the app last time; removing its files")
         getModelDirectory(model).deleteRecursively()
+        trials.installedFileFailed(model.id)
         AppErrors.report(context, ErrorKind.ENGINE, uiText(R.string.error_model_removed), damagedModelMessage(model))
         return model
     }
@@ -429,25 +442,27 @@ class ModelManager(private val context: Context) {
         }
         _readyModelIds.value = ready
         _needsDetectorIds.value = availableModels.filter { isOnlyMissingDetector(it) }.map { it.id }.toSet()
+        _failedModelIds.value = availableModels.map { it.id }.filter { trials.hasFailed(it) }.toSet()
         ready
     }
 
     /** Deletes temporary files of downloads that can't be continued. */
     fun cleanupOrphanedTempFiles() {
         val archives = availableModels.map { archiveFile(it).name }.toSet()
+        val notes = listOf(ResumableDownload.ETAG_SUFFIX, ResumableDownload.COMPLETE_SUFFIX)
         getModelsDirectory().listFiles()?.filter { it.isFile }?.forEach { file ->
-            val canContinue = file.name.removeSuffix(ResumableDownload.ETAG_SUFFIX) in archives &&
-                File(file.path.removeSuffix(ResumableDownload.ETAG_SUFFIX) + ResumableDownload.ETAG_SUFFIX).exists()
+            val archive = notes.fold(file.path) { path, note -> path.removeSuffix(note) }
+            val canContinue = File(archive).name in archives && notes.any { File(archive + it).exists() }
             if (!canContinue) file.delete()
         }
     }
 
     private fun archiveFile(model: AsrModelConfig) = File(getModelsDirectory(), model.id + ARCHIVE_SUFFIX)
 
-    private fun archiveDownload(model: AsrModelConfig) = ResumableDownload(httpClient, model.downloadUrl, archiveFile(model))
+    private fun archiveDownload(model: AsrModelConfig) = ResumableDownload(httpClient, model.downloadUrl, archiveFile(model), retryDelaysMs)
 
     private fun refreshPartialDownloads() {
-        _partialDownloads.value = availableModels.associate { it.id to archiveDownload(it).partialBytes() }.filterValues { it > 0 }
+        _partialDownloads.value = availableModels.associate { it.id to archiveDownload(it).bytesHere() }.filterValues { it > 0 }
     }
 
     /** Throws away what is left of an interrupted download of [model]. */
@@ -609,7 +624,7 @@ class ModelManager(private val context: Context) {
     }
 
     private fun sha256Of(file: File): String {
-        val digest = java.security.MessageDigest.getInstance("SHA-256")
+        val digest = MessageDigest.getInstance("SHA-256")
         FileInputStream(file).use { input ->
             val buffer = ByteArray(64 * 1024)
             while (true) {
@@ -618,7 +633,7 @@ class ModelManager(private val context: Context) {
                 digest.update(buffer, 0, read)
             }
         }
-        return digest.digest().joinToString("") { "%02x".format(it) }
+        return digest.digest().toHex()
     }
 
     /**
@@ -676,6 +691,11 @@ class ModelManager(private val context: Context) {
         }
     }
 
+    /** Why the installed [model] must not be loaded, or null if it may. */
+    suspend fun reasonNotToLoad(model: AsrModelConfig): String? = trials.reasonNotToLoad(model.id, model.name) {
+        tryOut(TrialRequest(model.id, getModelDirectory(model), vadModelFile()))
+    }
+
     private suspend fun downloadAndInstall(model: AsrModelConfig) {
         val targetDir = getModelDirectory(model)
         val download = archiveDownload(model)
@@ -691,7 +711,11 @@ class ModelManager(private val context: Context) {
                 return
             }
             requireHttpsUrl(model.downloadUrl)
-            val requiredMb = requiredStorageMb(model, download.partialBytes())
+            if (trials.hasFailed(model.id) && trials.hasFailed(model.id, download.tagOnServer())) {
+                fail(model, uiText(R.string.error_not_installed_title), uiText(R.string.error_model_same_file, model.name))
+                return
+            }
+            val requiredMb = requiredStorageMb(model, download.bytesHere())
             val availableMb = refreshAvailableStorage()
             if (availableMb < requiredMb) {
                 fail(model, uiText(R.string.error_storage_title), uiText(R.string.error_storage, model.name, requiredMb, availableMb))
@@ -722,7 +746,7 @@ class ModelManager(private val context: Context) {
             stagingDir.deleteRecursively()
             stagingDir.mkdirs()
             val job = kotlin.coroutines.coroutineContext
-            try {
+            val sha256 = try {
                 extractTarBz2(archive, stagingDir, model.fileNames, { job.ensureActive() }) { entryName, progress ->
                     _downloadState.value = ModelDownloadState.Extracting(entryName, progress)
                 }
@@ -732,6 +756,8 @@ class ModelManager(private val context: Context) {
                 throw e
             }
             Log.i(TAG, "Unpacked ${model.id} in ${(System.currentTimeMillis() - unpackStartMs) / 1000} s")
+            val isKnownFile = sha256 == model.archiveSha256
+            if (!isKnownFile) Log.w(TAG, "The archive of ${model.id} is not the one that was tested: $sha256")
 
             // Verify, then move the complete model into place in one step
             if (resolveFilesInModelDir(model, stagingDir) == null) {
@@ -739,8 +765,26 @@ class ModelManager(private val context: Context) {
                 fail(model, uiText(R.string.error_not_installed_title), uiText(R.string.error_not_installed, model.name))
                 return
             }
+            _downloadState.value = ModelDownloadState.Testing
+            when (tryOut(TrialRequest(model.id, stagingDir, vadModelFile()))) {
+                TrialResult.WORKS -> trials.passed(model.id)
+                TrialResult.BROKEN -> {
+                    trials.failed(model.id, download.tagHere())
+                    download.discard()
+                    refreshReadyModels()
+                    val message = if (isKnownFile) R.string.error_model_does_not_work else R.string.error_model_changed
+                    fail(model, uiText(R.string.error_not_installed_title), uiText(message, model.name))
+                    return
+                }
+                // The archive stays, so trying again needs no new download
+                TrialResult.NOT_CHECKED -> {
+                    fail(model, uiText(R.string.error_not_installed_title), uiText(R.string.error_model_not_tested, model.name))
+                    return
+                }
+            }
             targetDir.deleteRecursively()
             if (!stagingDir.renameTo(targetDir)) throw IOException("Could not move the unpacked model into place")
+            trials.installed(model.id, download.tagHere())
             download.discard()
             finishInstall(model)
         } catch (e: CancellationException) {
@@ -749,7 +793,7 @@ class ModelManager(private val context: Context) {
             throw e
         } catch (e: Throwable) {
             Log.e(TAG, "Installing ${model.id} failed", e)
-            fail(model, uiText(R.string.error_not_downloaded_title), downloadErrorMessage(e, download.partialBytes() > 0))
+            fail(model, uiText(R.string.error_not_downloaded_title), downloadErrorMessage(e, download.bytesHere() > 0))
         } finally {
             stagingDir.deleteRecursively()
             refreshPartialDownloads()
@@ -781,6 +825,7 @@ class ModelManager(private val context: Context) {
         val dir = getModelDirectory(model)
         val success = if (dir.exists()) dir.deleteRecursively() else true
         archiveDownload(model).discard()
+        trials.forget(model.id)
         refreshPartialDownloads()
         val ready = refreshReadyModels()
         // If this was the model kept for its latency (current or not), keep another installed
@@ -806,23 +851,27 @@ class ModelManager(private val context: Context) {
         require(url.startsWith("https://", ignoreCase = true)) { "Insecure model download URL (HTTPS required): $url" }
     }
 
-    /** Unpacks only the files in [wanted]; archives also hold test audio and bigger variants. */
+    /**
+     * Unpacks only the files in [wanted]; archives also hold test audio and bigger variants.
+     * Returns the SHA-256 of the whole archive.
+     */
     internal fun extractTarBz2(
         archiveFile: File,
         targetDirectory: File,
         wanted: Set<String>,
         checkActive: () -> Unit = {},
         onProgress: (entryName: String, progress: Float) -> Unit = { _, _ -> }
-    ) {
+    ): String {
         val targetRoot = targetDirectory.canonicalPath + File.separator
         val buffer = ByteArray(64 * 1024)
         var currentName = ""
-        val archiveInput = ProgressInputStream(FileInputStream(archiveFile), archiveFile.length(), { percent ->
+        val digest = MessageDigest.getInstance("SHA-256")
+        val archiveInput = ProgressInputStream(DigestInputStream(FileInputStream(archiveFile), digest), archiveFile.length(), { percent ->
             checkActive()
             onProgress(currentName, percent / 100f)
         })
         archiveInput.use { input ->
-            TarArchiveInputStream(BZip2CompressorInputStream(input)).use { tarIn ->
+            TarArchiveInputStream(BZip2CompressorInputStream(input)).let { tarIn ->
                 while (true) {
                     val entry = tarIn.nextEntry ?: break
                     val newFile = File(targetDirectory, entry.name)
@@ -843,6 +892,11 @@ class ModelManager(private val context: Context) {
                     }
                 }
             }
+            // The tar ends before its padding does; the checksum needs every byte
+            while (input.read(buffer) >= 0) checkActive()
         }
+        return digest.digest().toHex()
     }
+
+    private fun ByteArray.toHex() = joinToString("") { "%02x".format(it) }
 }

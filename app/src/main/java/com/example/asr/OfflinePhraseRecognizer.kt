@@ -38,7 +38,8 @@ class OfflinePhraseRecognizer private constructor(
     private val vad: Vad,
     private val recognizer: OfflineRecognizer,
     private val family: OfflineFamily,
-    private val context: SpeechContext?
+    private val context: SpeechContext?,
+    private val guardFirstRecognition: (() -> Unit) -> Unit
 ) {
     /**
      * A recognized piece. [language] is the language the model heard (SenseVoice, Whisper), as a
@@ -90,6 +91,7 @@ class OfflinePhraseRecognizer private constructor(
     private val failure = AtomicReference<Throwable?>(null)
     // Used only on the recognizer thread
     private var failuresInARow = 0
+    private var hasRecognized = false
     @Volatile private var closed = false
     @Volatile private var resetContext = false
     private val worker = Thread({ recognizeLoop() }, "PhraseRecognizer").apply {
@@ -391,7 +393,8 @@ class OfflinePhraseRecognizer private constructor(
         try {
             val lead = context?.lead() ?: FloatArray(0)
             stream.acceptWaveform(if (lead.isEmpty()) samples else lead + samples, SAMPLE_RATE)
-            recognizer.decode(stream)
+            if (hasRecognized) recognizer.decode(stream) else guardFirstRecognition { recognizer.decode(stream) }
+            hasRecognized = true
             val result = recognizer.getResult(stream)
             val raw = if (lead.isEmpty()) result.text else SpeechContext.textAfter(result.tokens, result.timestamps, lead.size / SAMPLE_RATE.toFloat())
             val durationSec = samples.size / SAMPLE_RATE.toFloat()
@@ -507,13 +510,20 @@ class OfflinePhraseRecognizer private constructor(
 
         /**
          * [vad] and [recognizer] now belong to the result, which releases them. [spokenLanguage] is
-         * the chosen one, also for models that can't be locked to it; null = detect.
+         * the chosen one, also for models that can't be locked to it; null = detect. A model can
+         * load and still crash at its first recognition: [guardFirstRecognition] runs that one.
          */
-        fun create(model: AsrModelConfig, vad: Vad, recognizer: OfflineRecognizer, spokenLanguage: String?): OfflinePhraseRecognizer {
+        fun create(
+            model: AsrModelConfig,
+            vad: Vad,
+            recognizer: OfflineRecognizer,
+            spokenLanguage: String?,
+            guardFirstRecognition: (() -> Unit) -> Unit
+        ): OfflinePhraseRecognizer {
             val family = model.offlineFamily ?: error("${model.id} is not an Accuracy-mode model")
             val needsContext = family == OfflineFamily.OMNILINGUAL || spokenLanguage in model.contextCodes
             val context = if (needsContext) SpeechContext(SAMPLE_RATE, spokenLanguage?.let { WritingSystem.ofLanguage(it) }) else null
-            return OfflinePhraseRecognizer(vad, recognizer, family, context)
+            return OfflinePhraseRecognizer(vad, recognizer, family, context, guardFirstRecognition)
         }
 
         /** "<|ja|>", "ja" or "yue" -> a two-letter translator code ("ja", "zh"), or null. */

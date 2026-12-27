@@ -257,6 +257,8 @@ class SpeechRecognizerEngine(
     // how much audio the current stream has had
     private val recentChunks = ArrayDeque<FloatArray>()
     private var streamSamples = 0L
+    // The crash guard also covers the first recognition: a model can load and still crash there
+    private var hasRecognized = false
     // One message per capture is enough: a broken recognizer fails on every chunk
     private var runtimeErrorReported = false
 
@@ -345,6 +347,10 @@ class SpeechRecognizerEngine(
                     return@withLock true
                 }
                 _engineState.value = RecognizerState.Initializing
+                voskModelStore.reasonNotToLoad(selectedVosk)?.let { reason ->
+                    reportEngineError(uiText(R.string.error_load_title, selectedVosk.name), reason)
+                    return@withLock false
+                }
                 return@withLock try {
                     val (loaded, recognizer) = voskModelStore.loadGuarded(selectedVosk.id) {
                         val model = VoskNativeModel(selectedVosk.directory.absolutePath)
@@ -414,6 +420,10 @@ class SpeechRecognizerEngine(
             }
 
             _engineState.value = RecognizerState.Initializing
+            modelManager.reasonNotToLoad(resolved.model)?.let { reason ->
+                reportEngineError(uiText(R.string.error_load_title, resolved.model.name), reason)
+                return@withLock false
+            }
             if (isAccuracyModel) {
                 return@withLock try {
                     val vad = loadNative(ModelManager.VAD_DIR) { RecognizerLoader.speechDetector(resolved.vadFile!!) }
@@ -423,7 +433,10 @@ class SpeechRecognizerEngine(
                         vad.release()
                         throw t
                     }
-                    val phraseRecognizer = OfflinePhraseRecognizer.create(resolved.model, vad, recognizer, wanted.expectedLanguage)
+                    val phraseRecognizer = OfflinePhraseRecognizer.create(
+                        resolved.model, vad, recognizer, wanted.expectedLanguage,
+                        guardFirstRecognition = { recognize -> loadNative(resolved.model.id, recognize) }
+                    )
                     val swapped = synchronized(recognizerLock) {
                         if (captureStartedWithRecognizerLocked()) {
                             false
@@ -531,6 +544,14 @@ class SpeechRecognizerEngine(
         }
     }
 
+    /** Must hold [recognizerLock]. Runs the loaded model's first recognition under the crash guard. */
+    private inline fun <T> guardFirstRecognition(crossinline recognize: () -> T): T {
+        if (hasRecognized) return recognize()
+        hasRecognized = true
+        val model = loadedModel ?: return voskModelStore.loadGuarded(loadedConfig!!.modelId.removePrefix("vosk_")) { recognize() }
+        return loadNative(model.id) { recognize() }
+    }
+
     /** The spoken language to lock [model] to, if it supports locking; null = detect. */
     private fun languageHintFor(model: AsrModelConfig): String? {
         val hint = spokenLanguageHint?.lowercase() ?: return null
@@ -566,6 +587,7 @@ class SpeechRecognizerEngine(
 
     /** Must hold [recognizerLock]. */
     private fun resetUtteranceState() {
+        hasRecognized = false
         slowModelWatch.reset()
         _isFallingBehind.value = false
         _partialTextFlow.value = ""
@@ -625,7 +647,7 @@ class SpeechRecognizerEngine(
 
     private fun processVoskChunk(recognizer: VoskNativeRecognizer, length: Int) {
         val now = SystemClock.elapsedRealtime()
-        if (recognizer.acceptWaveForm(voskPcmChunk, length)) {
+        if (guardFirstRecognition { recognizer.acceptWaveForm(voskPcmChunk, length) }) {
             handleFinishedText(cleanStreamText(JSONObject(recognizer.result).optString("text")), currentUtteranceId, now)
             currentUtteranceId = utteranceEpochCounter.incrementAndGet()
             lastVoskPartial = ""
@@ -702,7 +724,7 @@ class SpeechRecognizerEngine(
             recentChunks.addLast(pcmChunk.copyOf())
         }
         while (recognizer.isReady(stream)) {
-            recognizer.decode(stream)
+            guardFirstRecognition { recognizer.decode(stream) }
         }
 
         val text = cleanStreamText(recognizer.getResult(stream).text)

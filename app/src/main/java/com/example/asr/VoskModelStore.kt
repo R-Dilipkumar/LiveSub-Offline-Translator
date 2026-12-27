@@ -21,7 +21,11 @@ import java.util.zip.ZipInputStream
 
 data class VoskLocalModel(val id: String, val name: String, val directory: File)
 
-class VoskModelStore(private val context: Context) {
+class VoskModelStore(
+    private val context: Context,
+    private val tryOut: suspend (TrialRequest) -> TrialResult = ModelTrial(context)::run
+) {
+    private val trials = TrialRecords(context)
     private val prefs = context.getSharedPreferences("vosk_model_store", Context.MODE_PRIVATE)
     private val root = File(context.filesDir, "vosk_models").apply { mkdirs() }
 
@@ -107,6 +111,11 @@ class VoskModelStore(private val context: Context) {
             val children = staging.listFiles().orEmpty().filterNot { it.name == "__MACOSX" }
             val modelRoot = if (children.size == 1 && children[0].isDirectory) children[0] else staging
             if (!isVoskModel(modelRoot)) throw IOException(uiText(R.string.vosk_not_a_model))
+            when (tryOut(TrialRequest(modelId = null, directory = modelRoot))) {
+                TrialResult.WORKS -> trials.passed(id)
+                TrialResult.BROKEN -> throw IOException(uiText(R.string.vosk_does_not_work))
+                TrialResult.NOT_CHECKED -> throw IOException(uiText(R.string.vosk_not_tested))
+            }
             if (modelRoot == staging) {
                 if (!staging.renameTo(destination)) throw IOException(uiText(R.string.vosk_not_installed))
             } else {
@@ -134,7 +143,13 @@ class VoskModelStore(private val context: Context) {
         }
     }
 
+    /** Why [model] must not be loaded, or null if it may. */
+    suspend fun reasonNotToLoad(model: VoskLocalModel): String? = trials.reasonNotToLoad(model.id, model.name) {
+        tryOut(TrialRequest(modelId = null, directory = model.directory))
+    }
+
     suspend fun delete(id: String) = withContext(Dispatchers.IO) {
+        trials.forget(id)
         File(root, id).deleteRecursively()
         prefs.edit().remove("name_" + id).apply()
         if (_selectedId.value == id) select(null)

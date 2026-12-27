@@ -65,6 +65,7 @@ class DownloadService : Service() {
         val state = modelManager.downloadState.value
         val (title, percent) = when (state) {
             is ModelDownloadState.Extracting -> uiText(R.string.download_unpacking, modelName) to (state.progress * 100).toInt()
+            is ModelDownloadState.Testing -> uiText(R.string.download_testing, modelName) to 100
             is ModelDownloadState.Downloading -> uiText(R.string.download_running, modelName) to (state.progress * 100).toInt()
             else -> uiText(R.string.download_running, modelName) to 0
         }

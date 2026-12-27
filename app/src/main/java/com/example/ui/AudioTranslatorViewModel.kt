@@ -83,6 +83,7 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
     val lastDownloadId: StateFlow<String?> = modelManager.lastDownloadId
     val partialDownloads: StateFlow<Map<String, Long>> = modelManager.partialDownloads
     val needsDetectorIds: StateFlow<Set<String>> = modelManager.needsDetectorIds
+    val failedModelIds: StateFlow<Set<String>> = modelManager.failedModelIds
     val selectedAsrModel: StateFlow<AsrModelConfig> = modelManager.selectedModel
     val chosenAsrModelIds: StateFlow<Map<RecognitionMode, String>> = modelManager.chosenModelIds
     val readyModelIds: StateFlow<Set<String>> = modelManager.readyModelIds

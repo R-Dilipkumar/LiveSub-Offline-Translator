@@ -7,6 +7,7 @@
     <string name="action_cancel">Cancel</string>
     <string name="download_running">Downloading %1$s</string>
     <string name="download_unpacking">Unpacking %1$s</string>
+    <string name="download_testing">Testing %1$s</string>
     <string name="channel_capture_name">Subtitles running</string>
     <string name="channel_capture_desc">Shown while LiveSub listens, with a Stop button</string>
     <string name="channel_error_name">Problems</string>
@@ -48,6 +49,7 @@
     <string name="waiting_for_internet">Waiting for the internet…</string>
     <string name="downloading_percent">Downloading, %1$s%%</string>
     <string name="unpacking_percent">Unpacking, %1$s%%</string>
+    <string name="testing_model">Testing the model…</string>
     <string name="change_speech_model">Change the speech model</string>
     <string name="speech_model_line">Speech model (%1$s)</string>
     <string name="name_not_downloaded">%1$s (not downloaded)</string>
@@ -233,6 +235,7 @@
     <string name="progress_waiting">%1$s of %2$s MB. Waiting for the internet…</string>
     <string name="progress_mb">%1$s of %2$s MB</string>
     <string name="progress_unpacking">Unpacking, %1$s%%. Big models take a few minutes.</string>
+    <string name="note_failed_here">The last file of this model didn\'t work on this phone.</string>
     <string name="hide_details">Hide details</string>
     <string name="show_details">Show details</string>
     <string name="details">Details</string>
@@ -336,6 +339,8 @@
     <string name="vosk_not_a_model">This ZIP is not a Vosk model (no final.mdl found).</string>
     <string name="vosk_not_installed">Could not install the imported model.</string>
     <string name="vosk_no_storage">Not enough storage to unpack this model. Free some space and import it again.</string>
+    <string name="vosk_does_not_work">This model doesn\'t work with LiveSub on this phone, so it wasn\'t imported.</string>
+    <string name="vosk_not_tested">LiveSub couldn\'t test this model, usually because memory ran out. Close other apps and import it again.</string>
     <string name="vosk_failed">The model could not be imported.</string>
     <string name="vosk_failed_reason">The model could not be imported (%1$s).</string>
     <string name="error_load_title">Couldn\'t load %1$s</string>
@@ -361,7 +366,7 @@
     <string name="download_error_server">The download server answered with an error (%1$s). Try again later.</string>
     <string name="download_error_lost">The connection was lost. %1$s</string>
     <string name="download_error_other">Something went wrong (%1$s). %2$s</string>
-    <string name="error_model_damaged">%1$s could not be loaded (its files were damaged), so it was removed. Download it again in Models.</string>
+    <string name="error_model_damaged">%1$s made LiveSub close, so it was removed. Pick another model in Models.</string>
     <string name="error_model_too_big_title">%1$s is too big for this phone</string>
     <string name="error_model_too_big">Android closed LiveSub twice while %1$s was loading, usually because memory ran out. Pick a smaller model in Models.</string>
     <string name="error_denoiser_title">Noise removal turned off</string>
@@ -371,6 +376,11 @@
     <string name="error_storage">%1$s needs about %2$s MB of free space while it installs, and this phone has %3$s MB. Free some space and try again.</string>
     <string name="error_not_installed_title">Model not installed</string>
     <string name="error_not_installed">The downloaded files of %1$s are not what this version of LiveSub expects. Check for an app update.</string>
+    <string name="error_model_does_not_work">%1$s doesn\'t work on this phone, so it wasn\'t installed. Pick another model in Models.</string>
+    <string name="error_model_changed">The file of %1$s on the server has changed, and the new one doesn\'t work here, so it wasn\'t installed. Pick another model in Models.</string>
+    <string name="error_model_same_file">The server still has the file of %1$s that didn\'t work on this phone, so it wasn\'t downloaded again. Pick another model, or try after an update.</string>
+    <string name="error_model_not_tested">LiveSub couldn\'t test %1$s, usually because memory ran out. Close other apps and try again.</string>
+    <string name="error_model_stopped_working">%1$s doesn\'t work with this version of LiveSub. Pick another model in Models. It is tested again after the next update of the speech library.</string>
     <string name="error_not_downloaded_title">Model not downloaded</string>
     <string name="auto_detect">Auto-Detect</string>
     <string name="language_cantonese">Cantonese</string>

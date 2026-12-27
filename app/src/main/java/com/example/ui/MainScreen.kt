@@ -510,6 +510,7 @@ private const val BYTES_PER_MB = 1024L * 1024L
 private fun downloadLabel(state: ModelDownloadState): String = when (state) {
     is ModelDownloadState.Downloading -> if (state.isWaiting) uiText(R.string.waiting_for_internet) else uiText(R.string.downloading_percent, (state.progress * 100).toInt())
     is ModelDownloadState.Extracting -> uiText(R.string.unpacking_percent, (state.progress * 100).toInt())
+    is ModelDownloadState.Testing -> uiText(R.string.testing_model)
     else -> uiText(R.string.downloading_dots)
 }
 
