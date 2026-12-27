@@ -40,7 +40,7 @@
   <sub>Film: <a href="https://mango.blender.org">Tears of Steel</a>, (CC) Blender Foundation, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. LiveSub's subtitles added. Recorded on an Android emulator.</sub>
 </p>
 
-## New in 1.7.0: a major update
+## New in 1.7.0: the biggest leap in translation yet
 
 **Translation quality is greatly improved.** Lines are more meaningful than in any version before.
 
