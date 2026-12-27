@@ -41,9 +41,12 @@ import com.example.R
 import com.example.asr.AsrModelConfig
 import com.example.asr.RecognitionMode
 import com.example.asr.betterModelFor
+import com.example.i18n.uiLanguageName
 import com.example.i18n.uiName
 import com.example.i18n.uiText
+import com.example.translate.MissingPacks
 import com.example.translate.SupportedLanguage
+import com.example.translate.Translator
 import com.example.ui.components.LanguagePair
 
 /** Languages, speech model and audio source, with a notice for whatever needs attention. */
@@ -57,6 +60,7 @@ fun Choices(viewModel: AudioTranslatorViewModel, onOpenModels: () -> Unit, onlyL
     HeardLanguageOffer(viewModel)
     Spacer(modifier = Modifier.height(8.dp))
     ModelChoice(viewModel, onOpenModels)
+    TranslatorLine(viewModel)
     Spacer(modifier = Modifier.height(10.dp))
     AudioSourceSelector(isMicMode = isMicMode, enabled = !isCapturing, onSelect = { viewModel.chooseMicrophone(it) })
 }
@@ -64,15 +68,13 @@ fun Choices(viewModel: AudioTranslatorViewModel, onOpenModels: () -> Unit, onlyL
 @Composable
 private fun Notices(viewModel: AudioTranslatorViewModel, onOpenModels: () -> Unit) {
     val setupStep by viewModel.setupStep.collectAsStateWithLifecycle()
-    val packErrors by viewModel.packErrors.collectAsStateWithLifecycle()
     val source by viewModel.sourceLanguage.collectAsStateWithLifecycle()
     val isCapturing by viewModel.isCapturing.collectAsStateWithLifecycle()
     val isTooSlow by viewModel.isSpeechModelTooSlow.collectAsStateWithLifecycle()
     val model by viewModel.selectedAsrModel.collectAsStateWithLifecycle()
     val modelName by viewModel.selectedSpeechModelName.collectAsStateWithLifecycle()
     setupStep?.let { step ->
-        val packError = (step as? SetupStep.GetPacks)?.languages?.firstNotNullOfOrNull { packErrors[it.code] }
-        SetupNotice(step, source.isAutoDetect, packError)
+        if (step is SetupStep.GetPacks) PacksNotice(viewModel, step.missing, source.isAutoDetect) else ModelNotice(step)
     }
     if (isCapturing && isTooSlow) {
         val hasOtherModel = source.isAutoDetect || viewModel.suggestibleModels.any { it.id != model.id && !it.isRetired && it.understands(source.code) }
@@ -263,12 +265,11 @@ private fun OfferLine(text: String, button: String, tag: String, enabled: Boolea
     }
 }
 
-private const val PACK_MB = 30
-
 /** Says what is missing; the big button below fixes it. */
 @Composable
-private fun SetupNotice(step: SetupStep, isAutoDetect: Boolean, packError: String?) {
+private fun ModelNotice(step: SetupStep) {
     val (title, text) = when (step) {
+        is SetupStep.GetPacks -> return
         is SetupStep.GetModel -> if (step.isRightChoice) {
             uiText(R.string.setup_model_missing, step.model.name) to uiText(R.string.setup_model_missing_text)
         } else {
@@ -276,13 +277,23 @@ private fun SetupNotice(step: SetupStep, isAutoDetect: Boolean, packError: Strin
         }
         is SetupStep.ChangeModel -> uiText(R.string.setup_wrong_model, step.current, step.language.uiName) to
             if (step.isInstalled) uiText(R.string.setup_fix_installed, step.fix.name) else uiText(R.string.setup_fix, step.fix.name)
-        is SetupStep.GetPacks -> {
-            val names = step.languages.joinToString(uiText(R.string.list_and)) { it.uiName }
-            val missing = if (step.languages.size == 1) uiText(R.string.setup_pack_missing, names) else uiText(R.string.setup_packs_missing, names)
-            missing to if (isAutoDetect) uiText(R.string.setup_pack_size_auto, step.languages.size * PACK_MB) else uiText(R.string.setup_pack_size, step.languages.size * PACK_MB)
-        }
     }
-    Notice(title, packError ?: text, if (packError != null) Icons.Default.ErrorOutline else Icons.Default.Download, isProblem = packError != null, tag = "setup_notice")
+    Notice(title, text, Icons.Default.Download, isProblem = false, tag = "setup_notice")
+}
+
+@Composable
+private fun PacksNotice(viewModel: AudioTranslatorViewModel, missing: MissingPacks, isAutoDetect: Boolean) {
+    val names = missing.languages.joinToString(uiText(R.string.list_and), transform = ::uiLanguageName)
+    val title = when {
+        missing.translator == Translator.VOXNEXUS -> uiText(R.string.setup_translator_missing, names, missing.translator.label)
+        missing.languages.size == 1 -> uiText(R.string.setup_pack_missing, names)
+        else -> uiText(R.string.setup_packs_missing, names)
+    }
+    val size = sizeMb(viewModel, missing)
+    val needsMore = isAutoDetect && missing.translator != Translator.VOXNEXUS
+    val error = translationError(viewModel, missing)
+    val text = error ?: if (needsMore) uiText(R.string.setup_pack_size_auto, size) else uiText(R.string.setup_pack_size, size)
+    Notice(title, text, if (error != null) Icons.Default.ErrorOutline else Icons.Default.Download, isProblem = error != null, tag = "setup_notice")
 }
 
 /** The speech model takes longer than the speech itself, so subtitles lag and speech is skipped. */

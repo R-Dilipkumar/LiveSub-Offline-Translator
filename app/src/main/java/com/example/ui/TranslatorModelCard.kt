@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.i18n.uiText
+import com.example.translate.Translator
 import com.example.translate.VoxNexusModel
 
 /** The downloadable translation model. */
@@ -38,7 +39,8 @@ fun TranslatorModelCard(viewModel: AudioTranslatorViewModel, onDelete: (DeleteRe
     val activeDownloadId by viewModel.activeDownloadId.collectAsStateWithLifecycle()
     val lastDownloadId by viewModel.lastDownloadId.collectAsStateWithLifecycle()
     val isDownloading = activeDownloadId == model.id
-    val isInUse = isInstalled && isChosen
+    val preferred by viewModel.translators.preferred.collectAsStateWithLifecycle()
+    val isInUse = isInstalled && isChosen && (preferred == null || preferred == Translator.VOXNEXUS)
     Surface(
         modifier = Modifier.fillMaxWidth().testTag("translator_card"),
         shape = RoundedCornerShape(12.dp),
@@ -59,7 +61,7 @@ fun TranslatorModelCard(viewModel: AudioTranslatorViewModel, onDelete: (DeleteRe
             }
             if (isDownloading) DownloadProgress(viewModel)
             if (lastDownloadId == model.id && !isDownloading) DownloadError(viewModel)
-            TranslatorDetails(viewModel, isInUse, isDownloading)
+            TranslatorDetails(viewModel, isDownloading)
         }
     }
 }
@@ -69,7 +71,7 @@ private fun UseTranslatorButton(viewModel: AudioTranslatorViewModel) {
     val context = LocalContext.current
     OutlinedButton(
         onClick = {
-            viewModel.useTranslator()
+            viewModel.preferTranslator(Translator.VOXNEXUS)
             Toast.makeText(context, uiText(R.string.model_from_next_start, VoxNexusModel.name), Toast.LENGTH_SHORT).show()
         },
         modifier = Modifier.testTag("use_translator")
@@ -90,7 +92,7 @@ private fun TranslatorTitle(modifier: Modifier) {
 }
 
 @Composable
-private fun TranslatorDetails(viewModel: AudioTranslatorViewModel, isInUse: Boolean, isDownloading: Boolean) {
+private fun TranslatorDetails(viewModel: AudioTranslatorViewModel, isDownloading: Boolean) {
     val partialDownloads by viewModel.partialDownloads.collectAsStateWithLifecycle()
     val failedIds by viewModel.failedModelIds.collectAsStateWithLifecycle()
     val links = LocalUriHandler.current
@@ -106,9 +108,6 @@ private fun TranslatorDetails(viewModel: AudioTranslatorViewModel, isInUse: Bool
     }
     Row {
         TextButton(onClick = { links.openUri(VoxNexusModel.LICENSE_URL) }) { Text(uiText(R.string.translator_license)) }
-        if (isInUse) {
-            TextButton(onClick = { viewModel.stopUsingTranslator() }, modifier = Modifier.testTag("stop_translator")) { Text(uiText(R.string.translator_stop)) }
-        }
         if (model.id in partialDownloads && !isDownloading) {
             TextButton(onClick = { viewModel.discardPartialDownload(model) }) { Text(uiText(R.string.discard_download)) }
         }

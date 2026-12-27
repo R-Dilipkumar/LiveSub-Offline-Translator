@@ -6,7 +6,9 @@ import androidx.test.core.app.ApplicationProvider
 import com.example.asr.AsrModelConfig
 import com.example.asr.RecognitionMode
 import com.example.asr.betterModelFor
+import com.example.translate.MissingPacks
 import com.example.translate.SupportedLanguage
+import com.example.translate.Translator
 import com.example.translate.allTranslatableLanguages
 import com.example.ui.SetupStep
 import com.example.ui.bestModelFor
@@ -151,7 +153,7 @@ class LanguageSupportTest {
 
     @Test
     fun startIsOnlyOfferedWhenItCanWork() {
-        fun step(source: SupportedLanguage, modelId: String, installed: Set<String>, ownModel: String? = null, missing: List<SupportedLanguage> = emptyList()) =
+        fun step(source: SupportedLanguage, modelId: String, installed: Set<String>, ownModel: String? = null, missing: MissingPacks? = null) =
             nextSetupStep(source, model(modelId), models, installed, ownModel, missing)
 
         // Nothing installed yet
@@ -163,7 +165,7 @@ class LanguageSupportTest {
         assertFalse(change.isInstalled)
         assertTrue((step(language("ta"), "sensevoice", setOf("sensevoice", "omnilingual")) as SetupStep.ChangeModel).isInstalled)
         // Then the packs
-        val tamil = listOf(language("ta"))
+        val tamil = MissingPacks(Translator.GOOGLE, setOf("ta"))
         assertEquals(SetupStep.GetPacks(tamil), step(language("ta"), "omnilingual", setOf("omnilingual"), missing = tamil))
         assertNull(step(language("ta"), "omnilingual", setOf("omnilingual")))
         assertNull(step(auto, "sensevoice", setOf("sensevoice")))

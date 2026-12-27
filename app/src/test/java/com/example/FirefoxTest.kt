@@ -6,14 +6,12 @@ import com.example.asr.LastExit
 import com.example.asr.LoadCrashGuard
 import com.example.asr.ModelManager
 import com.example.asr.TrialResult
+import com.example.translate.FirefoxCatalog
 import com.example.translate.FirefoxFile
 import com.example.translate.FirefoxModel
-import com.example.translate.FirefoxModels
 import com.example.translate.FirefoxPacks
 import com.example.translate.FirefoxTranslator
 import com.example.translate.LoadedTranslator
-import com.example.translate.VoxNexusModel
-import com.example.translate.allTranslatableLanguages
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -51,8 +49,9 @@ import java.util.zip.GZIPOutputStream
 class FirefoxTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
-    private val contents = mapOf("model" to ByteArray(200_000) { it.toByte() }, "list" to ByteArray(500) { 7 }, "words" to ByteArray(900) { 9 })
-    private val swedish = FirefoxModel("sv", "folder", 1, fileOf("model"), fileOf("list"), fileOf("words"))
+    private val contents = listOf("a", "b", "c", "d").associateWith { name -> ByteArray(100_000) { (it + name[0].code).toByte() } }
+    private val swedish = model("sv-en", "a")
+    private val catalog = FirefoxCatalog(listOf(swedish, model("en-sv", "b"), model("hbs-en", "c"), model("en-hr", "d"), model("en-sr", "a"), model("en-bs", "b"), model("en-az", "b")))
     private var served: (String) -> ByteArray = { gzip(contents.getValue(it)) }
     private var isAllowed = true
     private var changes = 0
@@ -66,24 +65,25 @@ class FirefoxTest {
     @After
     fun tearDown() = ShadowStatFs.reset()
 
-    private fun fileOf(name: String): FirefoxFile {
-        val bytes = contents.getValue(name)
-        return FirefoxFile(name, bytes.size.toLong(), MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) })
+    private fun model(id: String, content: String): FirefoxModel {
+        val bytes = contents.getValue(content)
+        val sha256 = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+        return FirefoxModel(id, "models/$id", downloadBytes = 50_000, listOf("model.$content", "lex.$content", "vocab.$content").map { FirefoxFile(it, bytes.size.toLong(), sha256) })
     }
 
     private fun gzip(bytes: ByteArray) = ByteArrayOutputStream().also { out -> GZIPOutputStream(out).use { it.write(bytes) } }.toByteArray()
 
     private fun packs(): FirefoxPacks {
         val server = Interceptor { chain ->
-            val name = chain.request().url.pathSegments.last().removeSuffix(".gz")
+            val name = chain.request().url.pathSegments.last().removeSuffix(".gz").substringAfter('.')
             Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(200).message("OK")
                 .body(served(name).toResponseBody("application/gzip".toMediaType())).build()
         }
-        return FirefoxPacks(context, scope, listOf(swedish), lazyOf(OkHttpClient.Builder().addInterceptor(server).build()), { isAllowed }) { changes++ }
+        return FirefoxPacks(context, scope, catalog, lazyOf(OkHttpClient.Builder().addInterceptor(server).build()), { isAllowed }) { changes++ }
     }
 
-    private fun FirefoxPacks.downloadAndWait() = runBlocking {
-        download("sv")
+    private fun FirefoxPacks.downloadAndWait(vararg languages: String = arrayOf("sv")) = runBlocking {
+        languages.forEach { download(it) }
         withTimeout(10_000) { downloading.first { it.isEmpty() } }
     }
 
@@ -95,14 +95,16 @@ class FirefoxTest {
         packs.downloadAndWait()
         assertEquals(emptyMap<String, String>(), packs.errors.value)
         assertEquals(setOf("sv"), packs.installed.value)
-        assertTrue(contents.getValue("model").contentEquals(File(packs.directoryOf(swedish), "model").readBytes()))
+        assertEquals(setOf("sv-en", "en-sv"), foldersLeft())
+        assertEquals(0, packs.bytesToDownload("sv"))
+        assertTrue(contents.getValue("a").contentEquals(File(packs.directoryOf(swedish), "model.a").readBytes()))
         assertEquals(1, changes)
         assertEquals(setOf("sv"), packs().installed.value)
     }
 
     @Test
     fun aWrongFileIsNeverInstalled() {
-        served = { name -> gzip(contents.getValue(name).copyOf().apply { if (name == "words") this[3] = 1 }) }
+        served = { name -> gzip(contents.getValue(name).copyOf().apply { this[3] = 1 }) }
         assertNothingInstalled()
     }
 
@@ -155,19 +157,36 @@ class FirefoxTest {
         val packs = packs()
         packs.downloadAndWait()
         var wasThere = false
-        assertTrue(packs.delete("sv") { wasThere = packs.directoryOf(swedish).exists() && packs.modelFor("sv", "en") == null })
+        assertTrue(packs.delete("sv") { wasThere = packs.directoryOf(swedish).exists() && packs.modelsFor("sv", "en") == null })
         assertTrue(wasThere)
         assertFalse(packs.directoryOf(swedish).exists())
     }
 
     @Test
-    fun anEngineThatCrashedIsNotUsed() {
+    fun onePackWorksInBothDirectionsAndThroughEnglish() {
         val packs = packs()
-        packs.downloadAndWait()
-        assertNotNull(packs.modelFor("sv", "en"))
-        assertNull("Only into English", packs.modelFor("sv", "de"))
+        packs.downloadAndWait("sv", "hr")
+        fun ids(source: String, target: String) = packs.modelsFor(source, target)?.map { it.id }
+        assertEquals(listOf("sv-en"), ids("sv", "en"))
+        assertEquals(listOf("en-sv"), ids("en", "sv"))
+        assertEquals(listOf("sv-en", "en-hr"), ids("sv", "hr"))
+        assertNull("not downloaded", ids("sv", "sr"))
+        assertNull("no such model", ids("az", "en"))
+        assertNull(ids("sv", "sv"))
         isAllowed = false
-        assertNull(packs.modelFor("sv", "en"))
+        assertNull("the engine crashed here", ids("sv", "en"))
+    }
+
+    @Test
+    fun aSharedModelStaysWhileAnotherLanguageNeedsIt() = runBlocking {
+        val packs = packs()
+        packs.downloadAndWait("hr", "sr")
+        assertEquals(setOf("hbs-en", "en-hr", "en-sr"), foldersLeft())
+        assertTrue(packs.delete("hr") {})
+        assertEquals(setOf("hbs-en", "en-sr"), foldersLeft())
+        assertEquals(setOf("sr"), packs.installed.value)
+        assertTrue(packs.delete("sr") {})
+        assertEquals(emptySet<String>(), foldersLeft())
     }
 
     @Test
@@ -180,13 +199,18 @@ class FirefoxTest {
     }
 
     @Test
-    fun theListHoldsOnlyLanguagesTheAppCanUse() {
-        val known = allTranslatableLanguages().map { it.code }.toSet()
-        assertEquals(FirefoxModels.all.size, FirefoxModels.all.map { it.language }.toSet().size)
-        for (model in FirefoxModels.all) {
-            assertTrue(model.language, model.language in known)
-            assertFalse(model.language, model.language in VoxNexusModel.languageCodes)
-            assertTrue(model.files.all { it.sha256.length == 64 && it.bytes > 0 && model.urlOf(it).startsWith("https://") })
+    fun everyReleasedModelIsInTheListAndUsed() {
+        val models = FirefoxCatalog.read(context)
+        val full = FirefoxCatalog(models)
+        assertEquals(112, models.size)
+        assertEquals("no model is left out", models.toSet(), full.languages.flatMap { full.modelsOf(it) }.toSet())
+        assertTrue(full.languages.containsAll(setOf("ml", "eu", "ug", "sr", "bs", "az", "hr", "no", "zh", "zh-Hant", "ja", "sv")))
+        assertEquals("both directions for all", emptyList<String>(), full.languages.filter { full.modelsOf(it).size != 2 })
+        assertEquals(listOf("hbs-en", "en-bs"), full.modelsFor("sr", "bs")?.map { it.id })
+        for (model in models) {
+            assertTrue(model.id, model.files.size in 3..4 && model.files.all { it.sha256.length == 64 && it.bytes > 0 && model.urlOf(it).startsWith("https://") })
+            // Every file has its role in the engine's settings
+            assertEquals(model.files.toSet(), setOf(model.model, model.shortlist, model.sourceWords, model.targetWords))
         }
     }
 
@@ -205,36 +229,37 @@ class FirefoxTest {
     }
 
     @Test
-    fun oneLanguageIsLoadedAtATime() = runBlocking {
+    fun onlyTheLanguagesInUseStayLoaded() = runBlocking {
         val translator = translator()
-        assertEquals("[Hej]", translator.translate(swedish, "Hej"))
-        translator.translate(swedish, "Hej")
-        assertEquals(1, loads)
-        translator.translate(swedish.copy(language = "fi"), "Hei")
-        assertEquals(2 to 1, loads to releases)
+        val (intoEnglish, intoSwedish) = catalog.modelsOf("sv")
+        assertEquals("[Hej]", translator.translate(listOf(intoEnglish), "Hej"))
+        assertEquals("one after the other", "[[Hej]]", translator.translate(listOf(intoEnglish, intoSwedish), "Hej"))
+        assertEquals(2 to 0, loads to releases)
+        translator.translate(catalog.modelsOf("hr"), "Bok")
+        assertEquals(4 to 2, loads to releases)
     }
 
     @Test
     fun afterAFailureItIsLeftAloneUntilTheNextStart() = runBlocking {
         val broken = translator(works = false)
-        assertNull(broken.translate(swedish, "Hej"))
-        assertNull(broken.translate(swedish, "Hej"))
+        assertNull(broken.translate(listOf(swedish), "Hej"))
+        assertNull(broken.translate(listOf(swedish), "Hej"))
         assertEquals(1, loads)
         broken.onCaptureStart()
-        broken.translate(swedish, "Hej")
+        broken.translate(listOf(swedish), "Hej")
         assertEquals(2, loads)
         answer = { throw IllegalStateException("broken") }
-        assertNull(translator().translate(swedish, "Hej"))
+        assertNull(translator().translate(listOf(swedish), "Hej"))
         answer = { "" }
-        assertNull("An empty line is no translation", translator().translate(swedish, "Hej"))
+        assertNull("An empty line is no translation", translator().translate(listOf(swedish), "Hej"))
     }
 
     @Test
     fun itsMemoryIsGivenBackWhenUnused() = runBlocking {
         val translator = translator(keepLoadedMs = 50)
-        translator.translate(swedish, "Hej")
+        translator.translate(listOf(swedish), "Hej")
         withTimeout(5_000) { while (releases == 0) delay(10) }
-        assertEquals("[Hej]", translator.translate(swedish, "Hej"))
+        assertEquals("[Hej]", translator.translate(listOf(swedish), "Hej"))
         assertEquals(2, loads)
     }
 }

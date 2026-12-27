@@ -284,7 +284,7 @@ class InstallFailureTest {
         manager.install()
         assertFalse(NEW in manager.suggestibleModels.map { it.id })
         val english = com.example.translate.SupportedLanguage("en", "English")
-        val step = com.example.ui.nextSetupStep(english, manager.model(NEW), manager.suggestibleModels, setOf(IN_USE), null, emptyList())
+        val step = com.example.ui.nextSetupStep(english, manager.model(NEW), manager.suggestibleModels, setOf(IN_USE), null, null)
         assertEquals("the main button leads to Models", com.example.ui.SetupStep.GetModel(manager.model(NEW), isRightChoice = false), step)
     }
 

@@ -26,10 +26,9 @@ object VoxNexusModel : DownloadableModel {
     // The licence asks for its texts to stay with the model
     override val fileNames = setOf(ENCODER, DECODER, WEIGHTS, TOKENIZER, "LICENSE", "NOTICE", "GEMMA_TERMS")
 
-    /** The codes of its languages that LiveSub offers. It also knows Khmer and Burmese, which ML Kit doesn't. */
     val languageCodes = setOf(
-        "ar", "bn", "cs", "de", "en", "es", "fa", "fr", "gu", "he", "hi", "id", "it", "ja", "ko",
-        "mr", "ms", "nl", "pl", "pt", "ru", "ta", "te", "th", "tl", "tr", "uk", "ur", "vi", "zh"
+        "ar", "bn", "cs", "de", "en", "es", "fa", "fr", "gu", "he", "hi", "id", "it", "ja", "km", "ko",
+        "mr", "ms", "my", "nl", "pl", "pt", "ru", "ta", "te", "th", "tl", "tr", "uk", "ur", "vi", "zh"
     )
 
     fun translates(source: String, target: String): Boolean = source != target && source in languageCodes && target in languageCodes

@@ -80,9 +80,9 @@ class LanguageListTest {
 
     @Test
     fun whisperIsNeverLockedToALanguageItDoesNotKnow() {
-        // Irish and Esperanto can be translated by ML Kit but Whisper doesn't know them: locking
+        // Irish, Esperanto and Uyghur can be translated but Whisper doesn't know them: locking
         // it to one could make the native library exit the app (see languageHintFor)
         val unknown = allTranslatableLanguages().map { it.code }.filter { it !in ModelCatalog.WHISPER_LANGUAGE_CODES }
-        assertEquals(setOf("ga", "eo"), unknown.toSet())
+        assertEquals(setOf("ga", "eo", "ug", "zh-Hant"), unknown.toSet())
     }
 }

@@ -19,9 +19,9 @@ class FirefoxLoader(private val context: Context, private val crashGuard: LoadCr
         if (!crashGuard.isFirefoxAllowed()) return null
         return try {
             // The first translation belongs to the guarded part
-            crashGuard.guard(LoadCrashGuard.FIREFOX) { Loaded(configOf(model, directory)).also { it.translate("Hello.", model.language, "en", prefix = "") } }
+            crashGuard.guard(LoadCrashGuard.FIREFOX) { Loaded(configOf(model, directory)).also { it.translate("Hello.", "", "", prefix = "") } }
         } catch (e: RuntimeException) {
-            Log.e(TAG, "Loading Firefox's ${model.language} model failed", e)
+            Log.e(TAG, "Loading Firefox's ${model.id} model failed", e)
             AppErrors.report(context, ErrorKind.ENGINE, uiText(R.string.error_translator_title, FIREFOX), uiText(R.string.error_translator_load, FIREFOX))
             null
         }
@@ -34,8 +34,8 @@ class FirefoxLoader(private val context: Context, private val crashGuard: LoadCr
             models:
               - ${path(model.model.name)}
             vocabs:
-              - ${path(model.vocabulary.name)}
-              - ${path(model.vocabulary.name)}
+              - ${path(model.sourceWords.name)}
+              - ${path(model.targetWords.name)}
             shortlist:
               - ${path(model.shortlist.name)}
               - 1
@@ -49,7 +49,7 @@ class FirefoxLoader(private val context: Context, private val crashGuard: LoadCr
             gemm-precision: int8shiftAlphaAll
             alignment: soft
             check-bytearray: true
-            ssplit-language: "${model.language}"
+            ssplit-language: "${model.id.substringBefore('-').substringBefore('_')}"
         """.trimIndent()
     }
 

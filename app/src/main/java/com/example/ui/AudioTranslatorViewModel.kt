@@ -33,10 +33,13 @@ import com.example.service.CaptureState
 import com.example.service.DownloadService
 import com.example.service.SharedEngines
 import com.example.translate.FirefoxPacks
+import com.example.translate.LanguagePacks
 import com.example.translate.LocalTranslatorEngine
 import com.example.translate.SubtitleOrderGate
 import com.example.translate.SupportedLanguage
 import com.example.translate.TranslationStatus
+import com.example.translate.Translator
+import com.example.translate.TranslatorChoice
 import com.example.translate.VoxNexusModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -137,10 +140,9 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
     val sourceLanguage: StateFlow<SupportedLanguage> = translatorEngine.sourceLanguage
     val targetLanguage: StateFlow<SupportedLanguage> = translatorEngine.targetLanguage
     val subtitleLanguages: List<SupportedLanguage> = translatorEngine.targetAvailableLanguages
-    val downloadedLanguages: StateFlow<Set<String>> = translatorEngine.packs.downloaded
-    val downloadingPacks: StateFlow<Set<String>> = translatorEngine.packs.downloading
-    val packErrors: StateFlow<Map<String, String>> = translatorEngine.packs.errors
+    val googlePacks: LanguagePacks = translatorEngine.packs
     val firefoxPacks: FirefoxPacks = translatorEngine.firefoxPacks
+    val translators: TranslatorChoice = translatorEngine.choice
     val lastDetectedLanguage: StateFlow<String?> = translatorEngine.lastDetectedLanguage
     val heardLanguage: StateFlow<String?> = translatorEngine.heardLanguage
 
@@ -173,7 +175,7 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
         // Nothing is known before the first scan; don't flash "download a model"
         if (!hasScanned) null else nextSetupStep(
             source, selected, modelManager.suggestibleModels, installed, ownModel = voskModelStore.models.value.firstOrNull { it.id == voskId }?.name,
-            missingPacks = subtitleLanguages.filter { it.code in missing }
+            missingPacks = missing
         )
     }.whileShown(null)
 
@@ -274,18 +276,18 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
         viewModelScope.launch { modelManager.storage.refreshAvailableMb() }
     }
 
-    /** From the next Start; until then ML Kit translates everything. */
-    fun useTranslator() = modelManager.choice.setUsesTranslator(true)
-
-    fun stopUsingTranslator() = viewModelScope.launch {
-        modelManager.choice.setUsesTranslator(false)
-        translatorEngine.releaseSentenceTranslator()
+    /** Null: the best one that is there. */
+    fun preferTranslator(translator: Translator?) {
+        // Also after a crash had switched it off
+        if (translator == null || translator == Translator.VOXNEXUS) modelManager.choice.setUsesTranslator(true)
+        translatorEngine.prefer(translator)
     }
 
     fun deleteModel(model: DownloadableModel) {
         viewModelScope.launch {
             // Off first, or the next line would load it again from files that are being deleted
-            if (model == VoxNexusModel) stopUsingTranslator().join()
+            if (model == VoxNexusModel) modelManager.choice.setUsesTranslator(false)
+            if (model == VoxNexusModel) translatorEngine.releaseSentenceTranslator()
             if (!modelManager.deleteModel(model)) AppErrors.show(ErrorKind.STORAGE, uiText(R.string.error_model_delete, model.name))
             withContext(Dispatchers.IO) { speechEngine.onModelDeleted(model.id) }
             // deleteModel may have switched the selection to another installed model
@@ -338,11 +340,9 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
         }
     }
 
-    fun downloadPacks(codes: Collection<String>) = codes.forEach { translatorEngine.packs.download(it) }
-
     fun deleteLanguagePack(langCode: String) = deletePack { translatorEngine.deletePack(langCode) }
 
-    fun deleteFirefoxModel(langCode: String) = deletePack { translatorEngine.deleteFirefoxModel(langCode) }
+    fun deleteFirefoxPack(langCode: String) = deletePack { translatorEngine.deleteFirefoxPack(langCode) }
 
     private fun deletePack(delete: suspend () -> Boolean) {
         viewModelScope.launch {

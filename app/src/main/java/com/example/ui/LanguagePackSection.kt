@@ -34,8 +34,9 @@ import com.example.R
 import com.example.i18n.UiLocale
 import com.example.i18n.uiName
 import com.example.i18n.uiText
-import com.example.translate.FirefoxModel
+import com.example.translate.MissingPacks
 import com.example.translate.SupportedLanguage
+import com.example.translate.Translator
 import com.example.ui.components.SearchField
 import com.google.mlkit.nl.translate.TranslateLanguage
 
@@ -51,9 +52,12 @@ class LanguagePackList(
 
 @Composable
 fun languagePackList(viewModel: AudioTranslatorViewModel): LanguagePackList {
-    val downloaded by viewModel.downloadedLanguages.collectAsStateWithLifecycle()
-    val downloading by viewModel.downloadingPacks.collectAsStateWithLifecycle()
-    val errors by viewModel.packErrors.collectAsStateWithLifecycle()
+    val downloaded by viewModel.googlePacks.downloaded.collectAsStateWithLifecycle()
+    val downloading by viewModel.googlePacks.downloading.collectAsStateWithLifecycle()
+    val errors by viewModel.googlePacks.errors.collectAsStateWithLifecycle()
+    val firefox by viewModel.firefoxPacks.installed.collectAsStateWithLifecycle()
+    val firefoxDownloading by viewModel.firefoxPacks.downloading.collectAsStateWithLifecycle()
+    val firefoxErrors by viewModel.firefoxPacks.errors.collectAsStateWithLifecycle()
     val spoken by viewModel.sourceLanguage.collectAsStateWithLifecycle()
     val target by viewModel.targetLanguage.collectAsStateWithLifecycle()
     val heardCode by viewModel.heardLanguage.collectAsStateWithLifecycle()
@@ -63,11 +67,10 @@ fun languagePackList(viewModel: AudioTranslatorViewModel): LanguagePackList {
     // Your languages first, then installed packs; the order is fixed while the screen is open,
     // so rows don't jump
     val all = remember {
-        viewModel.subtitleLanguages.sortedWith(compareBy<SupportedLanguage>({ it.code !in chosen }, { it.code !in downloaded }).thenBy(UiLocale.collator()) { it.uiName })
+        viewModel.subtitleLanguages.sortedWith(compareBy<SupportedLanguage>({ it.code !in chosen }, { it.code !in downloaded && it.code !in firefox }).thenBy(UiLocale.collator()) { it.uiName })
     }
     // Your languages and what is on the phone; the rest behind the button, with a search
-    val firefox by viewModel.firefoxPacks.installed.collectAsStateWithLifecycle()
-    val own = chosen + downloaded + downloading + errors.keys + firefox
+    val own = chosen + downloaded + downloading + errors.keys + firefox + firefoxDownloading.keys + firefoxErrors.keys
     return LanguagePackList(
         shown = if (showsAll) all.filter { it.uiName.contains(query.trim(), ignoreCase = true) } else all.filter { it.code in own },
         totalCount = all.size,
@@ -100,82 +103,73 @@ fun LazyListScope.languagePacks(viewModel: AudioTranslatorViewModel, packs: Lang
 
 @Composable
 private fun LanguagePackRow(viewModel: AudioTranslatorViewModel, language: SupportedLanguage, onDelete: (DeleteRequest) -> Unit) {
-    val errors by viewModel.packErrors.collectAsStateWithLifecycle()
+    val translators = viewModel.translators
     Column(modifier = Modifier.fillMaxWidth().testTag("lang_pack_${language.code}")) {
-        Row(modifier = Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(language.uiName, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-            PackAction(viewModel, language, onDelete)
+        if (language.code == TranslateLanguage.ENGLISH) {
+            Row(modifier = Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(language.uiName, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                PackState(uiText(R.string.built_in), Modifier.padding(end = 12.dp))
+            }
+        } else {
+            Text(language.uiName, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 10.dp))
+            val withPacks = listOf(Translator.GOOGLE, Translator.FIREFOX).filter { translators.covers(it, source = null, language.code) }
+            withPacks.forEach { PackLine(viewModel, language, it, onDelete) }
+            if (withPacks.isEmpty()) {
+                Text(
+                    uiText(R.string.pack_voxnexus_only), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 4.dp, bottom = 12.dp)
+                )
+            }
         }
-        errors[language.code]?.let {
-            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(bottom = 6.dp))
-        }
-        viewModel.firefoxPacks.offered[language.code]?.let { FirefoxRow(viewModel, language, it, onDelete) }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     }
 }
 
+/** The pack one translator has for [language]. */
 @Composable
-private fun PackAction(viewModel: AudioTranslatorViewModel, language: SupportedLanguage, onDelete: (DeleteRequest) -> Unit) {
-    val downloaded by viewModel.downloadedLanguages.collectAsStateWithLifecycle()
-    val downloading by viewModel.downloadingPacks.collectAsStateWithLifecycle()
-    when {
-        language.code in downloading -> {
-            PackState(uiText(R.string.downloading))
-            CircularProgressIndicator(modifier = Modifier.padding(horizontal = 10.dp).size(22.dp), strokeWidth = 2.dp)
-        }
-        language.code !in downloaded -> TextButton(
-            onClick = { viewModel.downloadPacks(listOf(language.code)) },
-            modifier = Modifier
-                .semantics { contentDescription = uiText(R.string.download_the_pack, language.uiName) }
-                .testTag("download_lang_${language.code}")
-        ) { Text(uiText(R.string.download)) }
-        language.code == TranslateLanguage.ENGLISH -> PackState(uiText(R.string.built_in), Modifier.padding(end = 12.dp))
-        else -> {
-            PackState(uiText(R.string.installed))
-            DeleteIcon(uiText(R.string.delete_pack, language.uiName), tag = "delete_lang_${language.code}") {
-                onDelete(DeleteRequest(uiText(R.string.delete_pack_question, language.uiName), uiText(R.string.delete_pack_text)) { viewModel.deleteLanguagePack(language.code) })
+private fun PackLine(viewModel: AudioTranslatorViewModel, language: SupportedLanguage, translator: Translator, onDelete: (DeleteRequest) -> Unit) {
+    val googlePacks by viewModel.googlePacks.downloaded.collectAsStateWithLifecycle()
+    val firefoxPacks by viewModel.firefoxPacks.installed.collectAsStateWithLifecycle()
+    val isFirefox = translator == Translator.FIREFOX
+    val isInstalled = language.code in (if (isFirefox) firefoxPacks else googlePacks)
+    val pack = MissingPacks(translator, setOf(language.code))
+    val progress = translationDownload(viewModel, pack)
+    val name = uiText(R.string.pack_of, translator.label, language.uiName)
+    val tag = (if (isFirefox) "firefox_" else "lang_") + language.code
+    Row(modifier = Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+        val size = if (isInstalled) null else formatMb(sizeMb(viewModel, pack))
+        Text(
+            if (size == null) translator.label else uiText(R.string.translator_with_state, translator.label, size),
+            style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f)
+        )
+        when {
+            progress != null -> {
+                PackState(progress)
+                CircularProgressIndicator(modifier = Modifier.padding(horizontal = 10.dp).size(22.dp), strokeWidth = 2.dp)
             }
-        }
-    }
-}
-
-/** Firefox's model for this language, under Google's pack. */
-@Composable
-private fun FirefoxRow(viewModel: AudioTranslatorViewModel, language: SupportedLanguage, model: FirefoxModel, onDelete: (DeleteRequest) -> Unit) {
-    val installed by viewModel.firefoxPacks.installed.collectAsStateWithLifecycle()
-    val downloading by viewModel.firefoxPacks.downloading.collectAsStateWithLifecycle()
-    val errors by viewModel.firefoxPacks.errors.collectAsStateWithLifecycle()
-    val name = uiText(R.string.firefox_model, language.uiName)
-    Row(modifier = Modifier.heightIn(min = 48.dp).testTag("firefox_${language.code}"), verticalAlignment = Alignment.CenterVertically) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(uiText(R.string.firefox_title), style = MaterialTheme.typography.bodyMedium)
-            Text(uiText(R.string.firefox_text, model.downloadMb), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        when (language.code) {
-            in downloading -> CircularProgressIndicator(modifier = Modifier.padding(horizontal = 10.dp).size(22.dp), strokeWidth = 2.dp)
-            in installed -> {
+            isInstalled -> {
                 PackState(uiText(R.string.installed))
-                DeleteIcon(uiText(R.string.delete_name, name), tag = "delete_firefox_${language.code}") {
-                    onDelete(DeleteRequest(uiText(R.string.delete_question, name), uiText(R.string.delete_firefox_text)) { viewModel.deleteFirefoxModel(language.code) })
+                DeletePackButton(name, "delete_$tag") {
+                    onDelete(DeleteRequest(uiText(R.string.delete_pack_question, name), uiText(R.string.delete_pack_text)) {
+                        if (isFirefox) viewModel.deleteFirefoxPack(language.code) else viewModel.deleteLanguagePack(language.code)
+                    })
                 }
             }
             else -> TextButton(
-                onClick = { viewModel.firefoxPacks.download(language.code) },
-                modifier = Modifier
-                    .semantics { contentDescription = uiText(R.string.download_name, name, uiText(R.string.size_mb, model.downloadMb)) }
-                    .testTag("download_firefox_${language.code}")
+                onClick = { download(viewModel, pack) },
+                modifier = Modifier.semantics { contentDescription = uiText(R.string.download_the_pack, name) }.testTag("download_$tag")
             ) { Text(uiText(R.string.download)) }
         }
     }
-    errors[language.code]?.let {
+    translationError(viewModel, pack)?.let {
         Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(bottom = 6.dp))
     }
 }
 
 @Composable
-private fun DeleteIcon(description: String, tag: String, onClick: () -> Unit) {
+private fun DeletePackButton(name: String, tag: String, onClick: () -> Unit) {
     IconButton(onClick = onClick, modifier = Modifier.testTag(tag)) {
-        Icon(Icons.Default.DeleteOutline, contentDescription = description, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Icon(Icons.Default.DeleteOutline, contentDescription = uiText(R.string.delete_pack, name), tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

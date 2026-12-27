@@ -57,15 +57,6 @@ class LanguagePacks(private val context: Context, private val scope: CoroutineSc
         }
     }
 
-    /**
-     * Asks ML Kit only the first time: the answer is refreshed on language change, after downloads
-     * and after deletes, not once per translation.
-     */
-    suspend fun has(codes: Set<String>): Boolean {
-        if (!isKnown) refresh()
-        return _downloaded.value.containsAll(codes)
-    }
-
     fun download(langCode: String) {
         // One at a time per pack, also for quick double taps
         if (langCode in _downloading.value) return

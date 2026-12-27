@@ -38,6 +38,8 @@ import com.example.asr.AsrModelConfig
 import com.example.asr.ModelDownloadState
 import com.example.i18n.uiText
 import com.example.ui.components.AudioVisualizer
+import com.example.translate.MissingPacks
+import com.example.translate.Translator
 import kotlinx.coroutines.flow.StateFlow
 
 /** Start or Stop, and the floating window's button. */
@@ -81,22 +83,22 @@ private fun RowScope.NextStepButton(viewModel: AudioTranslatorViewModel, onStart
     val setupStep by viewModel.setupStep.collectAsStateWithLifecycle()
     when (val step = setupStep) {
         null -> BigButton(uiText(R.string.start_subtitles), Icons.Default.PlayArrow, "start_capture_button", onClick = onStart)
-        is SetupStep.GetPacks -> GetPacksButton(viewModel, step.languages.map { it.code })
+        is SetupStep.GetPacks -> GetPacksButton(viewModel, step.missing)
         is SetupStep.ChangeModel -> GetModelButton(viewModel, step.fix, step.isInstalled, isRightChoice = true, onOpenModels)
         is SetupStep.GetModel -> GetModelButton(viewModel, step.model, isInstalled = false, step.isRightChoice, onOpenModels)
     }
 }
 
 @Composable
-private fun RowScope.GetPacksButton(viewModel: AudioTranslatorViewModel, codes: List<String>) {
-    val downloadingPacks by viewModel.downloadingPacks.collectAsStateWithLifecycle()
-    val isDownloading = codes.any { it in downloadingPacks }
+private fun RowScope.GetPacksButton(viewModel: AudioTranslatorViewModel, missing: MissingPacks) {
+    val progress = translationDownload(viewModel, missing)
     val text = when {
-        isDownloading -> uiText(R.string.downloading_dots)
-        codes.size == 1 -> uiText(R.string.download_pack)
-        else -> uiText(R.string.download_packs, codes.size)
+        progress != null -> progress
+        missing.translator == Translator.VOXNEXUS -> uiText(R.string.get_model, missing.translator.label, formatMb(sizeMb(viewModel, missing)))
+        missing.languages.size == 1 -> uiText(R.string.download_pack)
+        else -> uiText(R.string.download_packs, missing.languages.size)
     }
-    BigButton(text, Icons.Default.Download, "setup_button", enabled = !isDownloading) { viewModel.downloadPacks(codes) }
+    BigButton(text, Icons.Default.Download, "setup_button", enabled = progress == null) { download(viewModel, missing) }
 }
 
 /** [isRightChoice]: the model can be fetched right here; otherwise the user picks one on the Models tab. */

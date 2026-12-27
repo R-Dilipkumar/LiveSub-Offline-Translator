@@ -163,11 +163,11 @@ class SentenceTranslatorTest {
     }
 
     @Test
-    fun itsLanguagesAreMlKitCodes() {
-        assertEquals(30, VoxNexusModel.languageCodes.size)
+    fun itsLanguagesAreTheAppsCodes() {
+        assertEquals(32, VoxNexusModel.languageCodes.size)
         assertTrue(allTranslatableLanguages().map { it.code }.containsAll(VoxNexusModel.languageCodes))
         assertTrue(VoxNexusModel.translates("ja", "en"))
-        assertFalse("Swedish is left to ML Kit", VoxNexusModel.translates("sv", "en"))
+        assertFalse("Swedish is left to the others", VoxNexusModel.translates("sv", "en"))
         assertFalse(VoxNexusModel.translates("en", "en"))
     }
 

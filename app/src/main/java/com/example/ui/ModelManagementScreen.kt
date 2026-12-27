@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -16,6 +17,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -25,6 +27,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.asr.RecognitionMode
 import com.example.i18n.uiText
+import com.example.translate.FirefoxCatalog
 import com.example.ui.components.ConfirmDialog
 
 /** What the user is about to delete. */
@@ -58,11 +61,19 @@ fun ModelManagementScreen(
         groups.forEach { speechModels(viewModel, it, onDelete = { request -> pendingDelete = request }) }
         item { VoskModelsCard(viewModel, onDelete = { pendingDelete = it }) }
         item { SectionHeader(uiText(R.string.translation), uiText(R.string.translation_text)) }
+        item(key = "translator_chooser") { TranslatorChooser(viewModel) }
         item(key = "translator_model") { TranslatorModelCard(viewModel, onDelete = { pendingDelete = it }) }
         item { SectionHeader(uiText(R.string.translation_packs), uiText(R.string.translation_packs_text)) }
+        if (viewModel.firefoxPacks.catalog.languages.isNotEmpty()) item { FirefoxCredit() }
         languagePacks(viewModel, packs, onDelete = { pendingDelete = it })
         item { Spacer(modifier = Modifier.height(24.dp)) }
     }
+}
+
+@Composable
+private fun FirefoxCredit() {
+    val links = LocalUriHandler.current
+    TextButton(onClick = { links.openUri(FirefoxCatalog.PROJECT_URL) }) { Text(uiText(R.string.firefox_credit)) }
 }
 
 @Composable

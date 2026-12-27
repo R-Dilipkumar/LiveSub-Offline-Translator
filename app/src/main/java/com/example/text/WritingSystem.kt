@@ -23,10 +23,10 @@ object WritingSystem {
 
     /** The script [code] (a translator language code) is written in. */
     fun ofLanguage(code: String): String = when (code) {
-        "ja", "zh" -> CJK
+        "ja", "zh", "zh-Hant" -> CJK
         "ko" -> "hangul"
-        "ru", "uk", "bg", "be", "mk" -> "cyrillic"
-        "ar", "fa", "ur" -> "arabic"
+        "ru", "uk", "bg", "be", "mk", "sr" -> "cyrillic"
+        "ar", "fa", "ur", "ug" -> "arabic"
         "hi", "mr", "ne" -> "devanagari"
         "bn" -> "bengali"
         "gu" -> "gujarati"
@@ -37,6 +37,9 @@ object WritingSystem {
         "el" -> "greek"
         "he" -> "hebrew"
         "ka" -> "georgian"
+        "ml" -> "malayalam"
+        "km" -> "khmer"
+        "my" -> "myanmar"
         else -> LATIN
     }
 
@@ -121,6 +124,9 @@ object WritingSystem {
             "greek" -> "el"
             "hebrew" -> "he"
             "georgian" -> "ka"
+            "malayalam" -> "ml"
+            "khmer" -> "km"
+            "myanmar" -> "my"
             else -> null
         }
     }

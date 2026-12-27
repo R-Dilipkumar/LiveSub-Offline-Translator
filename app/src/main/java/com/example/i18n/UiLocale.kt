@@ -114,7 +114,9 @@ object UiLocale {
         if (code == "auto") return text(R.string.auto_detect)
         val locale = locale(app)
         if (locale.language != "ru") return english
-        return Locale.forLanguageTag(code).getDisplayLanguage(locale).ifBlank { english }
+        val language = Locale.forLanguageTag(code)
+        val name = if (language.script.isEmpty()) language.getDisplayLanguage(locale) else language.getDisplayName(locale)
+        return name.ifBlank { english }
             .replaceFirstChar { it.titlecase(locale) }
     }
 }

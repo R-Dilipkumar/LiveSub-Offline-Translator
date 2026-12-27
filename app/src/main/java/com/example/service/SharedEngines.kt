@@ -23,7 +23,8 @@ object SharedEngines {
         val speech by lazy { SpeechRecognizerEngine(context, models, voskModels) }
         val translator by lazy {
             LocalTranslatorEngine(
-                context, FirefoxLoader(context, models.crashGuard)::load, models.crashGuard::isFirefoxAllowed, VoxNexusLoader(context, models)::load
+                context, FirefoxLoader(context, models.crashGuard)::load, models.crashGuard::isFirefoxAllowed,
+                isVoxNexusReady = { models.isTranslatorInstalled.value && models.choice.usesTranslator.value }, VoxNexusLoader(context, models)::load
             )
         }
     }

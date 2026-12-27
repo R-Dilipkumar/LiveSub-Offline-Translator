@@ -8,6 +8,7 @@ import com.example.asr.betterModelFor
 import com.example.i18n.uiLanguageName
 import com.example.i18n.uiName
 import com.example.i18n.uiText
+import com.example.translate.MissingPacks
 import com.example.translate.SupportedLanguage
 import com.example.translate.allTranslatableLanguages
 
@@ -56,8 +57,8 @@ sealed interface SetupStep {
     data class GetModel(val model: AsrModelConfig, val isRightChoice: Boolean) : SetupStep
     /** The model in use can't hear [language]; [fix] can, and may already be installed. */
     data class ChangeModel(val language: SupportedLanguage, val current: String, val fix: AsrModelConfig, val isInstalled: Boolean) : SetupStep
-    /** These translation packs are not downloaded. */
-    data class GetPacks(val languages: List<SupportedLanguage>) : SetupStep
+    /** What the translation needs is not downloaded. */
+    data class GetPacks(val missing: MissingPacks) : SetupStep
 }
 
 /**
@@ -70,7 +71,7 @@ fun nextSetupStep(
     models: List<AsrModelConfig>,
     installed: Set<String>,
     ownModel: String?,
-    missingPacks: List<SupportedLanguage>
+    missingPacks: MissingPacks?
 ): SetupStep? {
     if (ownModel != null) {
         val hears = voskLanguageOf(ownModel)
@@ -87,7 +88,7 @@ fun nextSetupStep(
         }
         if (selected.id !in installed) return SetupStep.GetModel(selected, isRightChoice = !source.isAutoDetect && selected in models)
     }
-    return if (missingPacks.isEmpty()) null else SetupStep.GetPacks(missingPacks)
+    return missingPacks?.let { SetupStep.GetPacks(it) }
 }
 
 /** One line explaining what the spoken-language choice does with [model]. */

@@ -10,7 +10,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.Executors
 
-/** Translates with Firefox's models, one language at a time. */
+/** Translates with Firefox's models. Keeps those of the last pair of languages loaded. */
 class FirefoxTranslator(
     private val scope: CoroutineScope,
     private val keepLoadedMs: Long = KEEP_LOADED_MS,
@@ -20,10 +20,9 @@ class FirefoxTranslator(
     // The engine wants every call from the same thread
     private val thread = Executors.newSingleThreadExecutor { Thread(it, "FirefoxTranslator") }.asCoroutineDispatcher()
 
-    // Both only on that thread
-    private var language: String? = null
-    private var loaded: LoadedTranslator? = null
-    // Not tried again before the next Start
+    // Only on that thread
+    private val loaded = LinkedHashMap<String, LoadedTranslator>()
+    // By model. Not tried again before the next Start
     @Volatile private var failed = emptySet<String>()
     private var unloading: Job? = null
 
@@ -31,32 +30,32 @@ class FirefoxTranslator(
         failed = emptySet()
     }
 
-    /** Null when it failed or took too long; ML Kit can do the line then, if its pack is here. */
-    suspend fun translate(model: FirefoxModel, text: String): String? {
-        if (model.language in failed) return null
+    /** One model after the other. Null when it failed or took too long; another translator can do the line then. */
+    suspend fun translate(models: List<FirefoxModel>, text: String): String? {
+        if (models.any { it.id in failed }) return null
         unloadWhenUnused()
-        val translation = scope.async(thread) { translateOrNull(model, text) }
+        val translation = scope.async(thread) { translateOrNull(models, text) }
         return withTimeoutOrNull(TIME_LIMIT_MS) { translation.await() }?.takeIf { it.isNotBlank() }
     }
 
+    private fun translateOrNull(models: List<FirefoxModel>, text: String): String? {
+        unload(except = models.map { it.id })
+        return models.fold(text) { line, model -> translateOrNull(model, line) ?: return null }
+    }
+
     private fun translateOrNull(model: FirefoxModel, text: String): String? = try {
-        if (loaded == null || language != model.language) {
-            unload()
-            loaded = load(model)
-            language = model.language
-        }
-        if (loaded == null) failed = failed + model.language
-        loaded?.translate(text, model.language, "en", prefix = "")
+        val translator = loaded[model.id] ?: load(model)?.also { loaded[model.id] = it }
+        if (translator == null) failed = failed + model.id
+        val (source, target) = model.id.split('-')
+        translator?.translate(text, source, target, prefix = "")
     } catch (e: Exception) {
-        Log.e(TAG, "Firefox's ${model.language} model failed", e)
-        failed = failed + model.language
+        Log.e(TAG, "Firefox's ${model.id} model failed", e)
+        failed = failed + model.id
         null
     }
 
-    private fun unload() {
-        loaded?.release()
-        loaded = null
-        language = null
+    private fun unload(except: Collection<String> = emptyList()) {
+        for (id in loaded.keys - except.toSet()) loaded.remove(id)?.release()
     }
 
     /** Before its files are deleted, or to give the memory back. */
