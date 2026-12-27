@@ -61,11 +61,13 @@ class ModelInstaller(
     private val trials: TrialRecords,
     private val crashGuard: LoadCrashGuard,
     private val tryOut: suspend (TrialRequest) -> TrialResult,
-    private val httpClient: OkHttpClient,
+    lazyHttpClient: Lazy<OkHttpClient>,
     private val retryDelaysMs: List<Long>,
     /** Files were installed, or a file turned out not to work. */
     private val onModelsChanged: suspend (installed: AsrModelConfig?) -> Unit
 ) {
+    private val httpClient by lazyHttpClient
+
     // Of the latest download only (lastDownloadId)
     private val _downloadState = MutableStateFlow<ModelDownloadState>(ModelDownloadState.NotDownloaded)
     val downloadState: StateFlow<ModelDownloadState> = _downloadState.asStateFlow()

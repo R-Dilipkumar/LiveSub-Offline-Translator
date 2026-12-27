@@ -96,7 +96,7 @@ class InstallFailureTest {
 
     /** What happens when the app is opened. */
     private fun openApp() = ModelManager(
-        context, { trials++; trial(it) }, OkHttpClient.Builder().addInterceptor(server).build(), retryDelaysMs = listOf(1L, 1L)
+        context, { trials++; trial(it) }, lazyOf(OkHttpClient.Builder().addInterceptor(server).build()), retryDelaysMs = listOf(1L, 1L)
     ).also { manager -> runBlocking { withTimeout(10_000) { manager.hasScannedModels.first { it } } } }
 
     private fun ModelManager.model(id: String) = ModelCatalog.models.first { it.id == id }

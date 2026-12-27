@@ -18,10 +18,10 @@ import java.util.concurrent.TimeUnit
 class ModelManager(
     context: Context,
     private val tryOut: suspend (TrialRequest) -> TrialResult = ModelTrial(context)::run,
-    httpClient: OkHttpClient = OkHttpClient.Builder()
-        .connectTimeout(30, TimeUnit.SECONDS)
-        .readTimeout(60, TimeUnit.SECONDS)
-        .build(),
+    // Built on first use, off the main thread: it was most of this class's start-up time
+    httpClient: Lazy<OkHttpClient> = lazy {
+        OkHttpClient.Builder().connectTimeout(30, TimeUnit.SECONDS).readTimeout(60, TimeUnit.SECONDS).build()
+    },
     retryDelaysMs: List<Long> = ResumableDownload.RETRY_DELAYS_MS
 ) {
     private val prefs = context.getSharedPreferences("asr_model_prefs", Context.MODE_PRIVATE)
