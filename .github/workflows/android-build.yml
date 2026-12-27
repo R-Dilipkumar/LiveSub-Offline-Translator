@@ -54,3 +54,97 @@ jobs:
           "${ANDROID_HOME:?}/build-tools/36.0.0/apksigner" verify "$apk"
           sha256sum "$apk"
           echo 'Debug APK assembled; archive and signature verified.' >> "$GITHUB_STEP_SUMMARY"
+
+  release-apk:
+    name: Assemble release APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Java 21
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Check Android SDK
+        shell: bash
+        run: |
+          sdk="${ANDROID_HOME:?Android SDK is missing}"
+          if [[ ! -f "$sdk/platforms/android-36.1/android.jar" || ! -x "$sdk/build-tools/36.0.0/aapt2" ]]; then
+            sdkmanager --sdk_root="$sdk" 'platforms;android-36.1' 'build-tools;36.0.0'
+          fi
+
+      # The real signing key is never on GitHub. This one is thrown away: it only proves that a
+      # release build works, so its APK is not kept.
+      - name: Make a throwaway signing key
+        run: |
+          keytool -genkeypair -keystore debug.keystore -storepass android -keypass android \
+            -alias androiddebugkey -keyalg RSA -validity 1 -dname 'CN=Build check'
+
+      - name: Assemble release APKs
+        run: bash ./gradlew --no-daemon --console=plain :app:assembleGithubRelease :app:assemblePlayRelease
+
+      - name: Check that the Google Play version can't install apps
+        shell: bash
+        run: |
+          aapt2="${ANDROID_HOME:?}/build-tools/36.0.0/aapt2"
+          "$aapt2" dump permissions app/build/outputs/apk/github/release/app-github-release.apk | grep -q REQUEST_INSTALL_PACKAGES
+          if "$aapt2" dump permissions app/build/outputs/apk/play/release/app-play-release.apk | grep -q REQUEST_INSTALL_PACKAGES; then
+            echo 'The Google Play version asks for the install permission' >&2
+            exit 1
+          fi
+
+  code-checks:
+    name: Lint, detekt and copied code
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      DETEKT_VERSION: 1.23.8
+      DETEKT_SHA256: 2ce2ff952e150baf28a29cda70a363b0340b3e81a55f43e51ec5edffc3d066c1
+      PMD_VERSION: 7.30.0
+      PMD_SHA256: 14fbf34dbcb51e895e27c33898cd6d7e9d028b1cc22ae23a5e8b100f7538446e
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Java 21
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Check Android SDK
+        shell: bash
+        run: |
+          sdk="${ANDROID_HOME:?Android SDK is missing}"
+          if [[ ! -f "$sdk/platforms/android-36.1/android.jar" || ! -x "$sdk/build-tools/36.0.0/aapt2" ]]; then
+            sdkmanager --sdk_root="$sdk" 'platforms;android-36.1' 'build-tools;36.0.0'
+          fi
+
+      - name: Android lint
+        run: bash ./gradlew --no-daemon --console=plain :app:lintGithubDebug
+
+      - name: detekt
+        shell: bash
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/detekt.jar" "https://github.com/detekt/detekt/releases/download/v$DETEKT_VERSION/detekt-cli-$DETEKT_VERSION-all.jar"
+          echo "$DETEKT_SHA256  $RUNNER_TEMP/detekt.jar" | sha256sum -c
+          java -jar "$RUNNER_TEMP/detekt.jar" --config config/detekt.yml --input app/src/main/java/com/example,app/src/github/java,app/src/play/java
+
+      - name: Copied code
+        shell: bash
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/pmd.zip" "https://github.com/pmd/pmd/releases/download/pmd_releases%2F$PMD_VERSION/pmd-dist-$PMD_VERSION-bin.zip"
+          echo "$PMD_SHA256  $RUNNER_TEMP/pmd.zip" | sha256sum -c
+          unzip -q "$RUNNER_TEMP/pmd.zip" -d "$RUNNER_TEMP"
+          "$RUNNER_TEMP/pmd-bin-$PMD_VERSION/bin/pmd" cpd --minimum-tokens 100 --language kotlin \
+            --dir app/src/main/java/com/example --dir app/src/github/java --dir app/src/play/java

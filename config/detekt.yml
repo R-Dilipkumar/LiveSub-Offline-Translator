@@ -1,0 +1,47 @@
+# What LiveSub checks with detekt (https://detekt.dev). Only these rules run; style is left alone.
+complexity:
+  active: true
+  LongMethod:
+    active: true
+    threshold: 61 # 60 lines are fine
+  LargeClass:
+    active: false
+  CyclomaticComplexMethod:
+    active: false
+empty-blocks:
+  active: true
+  EmptyCatchBlock:
+    active: true
+    # An empty catch needs a name that says why: _ is not enough
+    allowedExceptionNameRegex: 'expected'
+  EmptyFunctionBlock:
+    active: false
+exceptions:
+  active: true
+  PrintStackTrace:
+    active: true
+  SwallowedException:
+    active: false
+  TooGenericExceptionCaught:
+    active: false
+potential-bugs:
+  active: true
+style:
+  active: true
+  UnusedImports:
+    active: true
+  UnusedPrivateMember:
+    active: true
+  UnusedPrivateProperty:
+    active: true
+  UnusedPrivateClass:
+    active: true
+  UnusedParameter:
+    active: true
+  ForbiddenComment:
+    active: true
+    comments:
+      - reason: 'Write what the code needs, not what it once fixed.'
+        value: '\bBUG\b'
+      - reason: 'Do it now or open an issue.'
+        value: '\bTODO\b'
