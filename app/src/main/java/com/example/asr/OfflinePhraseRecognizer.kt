@@ -3,19 +3,11 @@ package com.example.asr
 import android.os.SystemClock
 import android.util.Log
 import com.example.logSpeech
+import com.example.asr.RecognizerLoader.VAD_MIN_SPEECH_SEC
+import com.example.asr.RecognizerLoader.VAD_WINDOW
 import com.example.text.WritingSystem
-import com.k2fsa.sherpa.onnx.FeatureConfig
-import com.k2fsa.sherpa.onnx.OfflineModelConfig
-import com.k2fsa.sherpa.onnx.OfflineMoonshineModelConfig
-import com.k2fsa.sherpa.onnx.OfflineOmnilingualAsrCtcModelConfig
 import com.k2fsa.sherpa.onnx.OfflineRecognizer
-import com.k2fsa.sherpa.onnx.OfflineRecognizerConfig
-import com.k2fsa.sherpa.onnx.OfflineSenseVoiceModelConfig
-import com.k2fsa.sherpa.onnx.OfflineTransducerModelConfig
-import com.k2fsa.sherpa.onnx.OfflineWhisperModelConfig
-import com.k2fsa.sherpa.onnx.SileroVadModelConfig
 import com.k2fsa.sherpa.onnx.Vad
-import com.k2fsa.sherpa.onnx.VadModelConfig
 import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.LinkedBlockingDeque
 import java.util.concurrent.TimeUnit
@@ -440,15 +432,8 @@ class OfflinePhraseRecognizer private constructor(
     companion object {
         private const val TAG = "OfflinePhraseRecognizer"
         private const val SAMPLE_RATE = 16000
-        private const val VAD_WINDOW = 512
         // Shorter than 0.25 s is a click or breath, not a phrase
         private const val MIN_PHRASE_SAMPLES = SAMPLE_RATE / 4
-
-        // Speech detector tuning for subtitles: a pause of 0.5 s ends a phrase (short breaths
-        // inside a sentence don't). Long non-stop speech is cut into pieces by cutLongSpeech.
-        private const val VAD_MIN_SILENCE_SEC = 0.5f
-        private const val VAD_MIN_SPEECH_SEC = 0.25f
-        private const val VAD_MAX_SPEECH_SEC = 8f
 
         // Speech is sent piece by piece. Quiet = below GAP_LEVEL of the speech's usual loudness.
         // A sentence break or the longest piece (both from PieceTiming) ends a piece, once it is
@@ -521,108 +506,11 @@ class OfflinePhraseRecognizer private constructor(
         }
 
         /**
-         * Loads the speech detector and the offline model.
-         * [languageHint] locks SenseVoice/Whisper to one spoken language (two-letter code);
-         * null lets them detect it.
+         * [vad] and [recognizer] now belong to the result, which releases them. [spokenLanguage] is
+         * the chosen one, also for models that can't be locked to it; null = detect.
          */
-        fun create(
-            model: AsrModelConfig,
-            files: ModelManager.ResolvedModelFiles,
-            languageHint: String?,
-            // The chosen spoken language, also for models that can't be locked to it
-            spokenLanguage: String? = null,
-            guardVadLoad: (() -> Vad) -> Vad = { it() },
-            guardModelLoad: (() -> OfflineRecognizer) -> OfflineRecognizer = { it() }
-        ): OfflinePhraseRecognizer {
+        fun create(model: AsrModelConfig, vad: Vad, recognizer: OfflineRecognizer, spokenLanguage: String?): OfflinePhraseRecognizer {
             val family = model.offlineFamily ?: error("${model.id} is not an Accuracy-mode model")
-            val vadFile = files.vadFile ?: error("Speech detector is not installed")
-
-            val vad = guardVadLoad { Vad(
-                config = VadModelConfig(
-                    sileroVadModelConfig = SileroVadModelConfig(
-                        model = vadFile.absolutePath,
-                        threshold = 0.5f,
-                        minSilenceDuration = VAD_MIN_SILENCE_SEC,
-                        minSpeechDuration = VAD_MIN_SPEECH_SEC,
-                        windowSize = VAD_WINDOW,
-                        maxSpeechDuration = VAD_MAX_SPEECH_SEC
-                    ),
-                    sampleRate = SAMPLE_RATE,
-                    numThreads = 1,
-                    provider = "cpu"
-                )
-            ) }
-
-            // Moonshine and Whisper split characters into byte pieces; the safe token list keeps
-            // those from crashing the library (see JniSafeTokens)
-            val tokens = when (family) {
-                OfflineFamily.MOONSHINE, OfflineFamily.WHISPER -> JniSafeTokens.safeTokensFile(files.tokensFile)
-                else -> files.tokensFile
-            }.absolutePath
-            // A phrase is decoded in one go, so more cores finish it sooner (Whisper needs them)
-            val numThreads = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(2, 4)
-            val modelConfig = when (family) {
-                OfflineFamily.SENSE_VOICE -> OfflineModelConfig(
-                    senseVoice = OfflineSenseVoiceModelConfig(
-                        model = files.encoderFile.absolutePath,
-                        language = languageHint?.takeIf { it in model.languageHints } ?: "auto",
-                        // Numbers and punctuation written out properly ("3番線" instead of "さんばんせん")
-                        useInverseTextNormalization = true
-                    ),
-                    tokens = tokens,
-                    numThreads = numThreads
-                )
-                OfflineFamily.WHISPER -> OfflineModelConfig(
-                    whisper = OfflineWhisperModelConfig(
-                        encoder = files.encoderFile.absolutePath,
-                        decoder = files.decoderFile!!.absolutePath,
-                        // Blank = detect the language. Only a language Whisper knows: an unknown
-                        // one can make the native library exit the app
-                        language = languageHint?.takeIf { it in ModelManager.WHISPER_LANGUAGE_CODES }.orEmpty(),
-                        task = "transcribe"
-                    ),
-                    tokens = tokens,
-                    numThreads = numThreads
-                )
-                OfflineFamily.MOONSHINE -> OfflineModelConfig(
-                    moonshine = OfflineMoonshineModelConfig(
-                        encoder = files.encoderFile.absolutePath,
-                        mergedDecoder = files.decoderFile!!.absolutePath
-                    ),
-                    tokens = tokens,
-                    numThreads = numThreads
-                )
-                OfflineFamily.OMNILINGUAL -> OfflineModelConfig(
-                    omnilingual = OfflineOmnilingualAsrCtcModelConfig(model = files.encoderFile.absolutePath),
-                    tokens = tokens,
-                    numThreads = numThreads
-                )
-                OfflineFamily.TRANSDUCER -> OfflineModelConfig(
-                    transducer = OfflineTransducerModelConfig(
-                        encoder = files.encoderFile.absolutePath,
-                        decoder = files.decoderFile!!.absolutePath,
-                        joiner = files.joinerFile!!.absolutePath
-                    ),
-                    tokens = tokens,
-                    numThreads = numThreads,
-                    modelType = model.modelType
-                )
-            }
-
-            val recognizer = try {
-                guardModelLoad {
-                    OfflineRecognizer(
-                        config = OfflineRecognizerConfig(
-                            featConfig = FeatureConfig(sampleRate = SAMPLE_RATE, featureDim = 80),
-                            modelConfig = modelConfig,
-                            decodingMethod = "greedy_search"
-                        )
-                    )
-                }
-            } catch (t: Throwable) {
-                vad.release()
-                throw t
-            }
             val needsContext = family == OfflineFamily.OMNILINGUAL || spokenLanguage in model.contextCodes
             val context = if (needsContext) SpeechContext(SAMPLE_RATE, spokenLanguage?.let { WritingSystem.ofLanguage(it) }) else null
             return OfflinePhraseRecognizer(vad, recognizer, family, context)

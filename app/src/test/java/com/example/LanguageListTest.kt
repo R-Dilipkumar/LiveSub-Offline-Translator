@@ -2,6 +2,7 @@ package com.example
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import com.example.asr.ModelCatalog
 import com.example.asr.ModelManager
 import com.example.asr.OfflinePhraseRecognizer
 import com.example.asr.SlowModelWatch
@@ -82,7 +83,7 @@ class LanguageListTest {
     fun whisperIsNeverLockedToALanguageItDoesNotKnow() {
         // Irish and Esperanto can be translated by ML Kit but Whisper doesn't know them: locking
         // it to one could make the native library exit the app (see languageHintFor)
-        val unknown = allTranslatableLanguages().map { it.code }.filter { it !in ModelManager.WHISPER_LANGUAGE_CODES }
+        val unknown = allTranslatableLanguages().map { it.code }.filter { it !in ModelCatalog.WHISPER_LANGUAGE_CODES }
         assertEquals(setOf("ga", "eo"), unknown.toSet())
     }
 }

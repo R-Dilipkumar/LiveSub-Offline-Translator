@@ -3,6 +3,7 @@ package com.example
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.example.asr.LastExit
+import com.example.asr.ModelCatalog
 import com.example.asr.ModelManager
 import com.example.asr.OfflineFamily
 import com.example.asr.OfflinePhraseRecognizer
@@ -55,7 +56,7 @@ class AccuracyModeTest {
         val manager = ModelManager(context)
         val phraseModels = manager.modelsFor(RecognitionMode.ACCURACY)
         assertTrue(phraseModels.size >= 10)
-        assertTrue(phraseModels.all { it.offlineFamily != null && it.downloadUrl.startsWith(ModelManager.RELEASE_URL) })
+        assertTrue(phraseModels.all { it.offlineFamily != null && it.downloadUrl.startsWith(ModelCatalog.RELEASE_URL) })
         assertEquals(phraseModels.size, phraseModels.map { it.id }.toSet().size)
         // Japanese is covered by SenseVoice (default, can be locked to Japanese) and Moonshine
         val senseVoice = manager.model(ModelManager.DEFAULT_ACCURATE_MODEL_ID)

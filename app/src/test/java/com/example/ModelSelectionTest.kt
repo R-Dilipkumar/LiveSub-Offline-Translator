@@ -2,8 +2,8 @@ package com.example
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import com.example.asr.ModelCatalog
 import com.example.asr.ModelManager
-import com.example.asr.SpeechRecognizerEngine
 import com.example.asr.VoskModelStore
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -56,7 +56,7 @@ class ModelSelectionTest {
         val single = streaming.filter { !it.isMultilingual }
         assertEquals(1, streaming.count { it.isMultilingual })
         assertEquals(single.size, single.map { it.languageCode }.toSet().size)
-        assertTrue(manager.availableModels.all { it.downloadUrl.startsWith(ModelManager.RELEASE_URL) })
+        assertTrue(manager.availableModels.all { it.downloadUrl.startsWith(ModelCatalog.RELEASE_URL) })
     }
 
     @Test
@@ -68,13 +68,12 @@ class ModelSelectionTest {
         )
         val manager = ModelManager(context)
         manager.install("kroko_fr")
-        val engine = SpeechRecognizerEngine(context, manager, VoskModelStore(context))
 
         manager.selectModel(manager.model("kroko_fr"))
-        val loaded = engine.resolveModelForLoad()
+        val loaded = manager.resolveSelectedModelFiles()
 
         assertNotNull(loaded)
-        assertEquals("kroko_fr", loaded!!.modelId)
+        assertEquals("kroko_fr", loaded!!.model.id)
         assertTrue(loaded.encoderFile.canonicalPath.startsWith(manager.getModelDirectory(manager.model("kroko_fr")).canonicalPath))
         assertFalse("Flat folder must be removed", File(context.filesDir, ModelManager.LEGACY_FLAT_DIR).exists())
     }
@@ -96,11 +95,10 @@ class ModelSelectionTest {
     fun selectedModelThatIsNotInstalledDoesNotFallBackToAnotherModel() {
         val manager = ModelManager(context)
         manager.install("kroko_en")
-        val engine = SpeechRecognizerEngine(context, manager, VoskModelStore(context))
 
         manager.selectModel(manager.model("zipformer_ko"))
 
-        assertNull(engine.resolveModelForLoad())
+        assertNull(manager.resolveSelectedModelFiles())
         assertEquals("zipformer_ko", manager.selectedModel.value.id)
     }
 
@@ -109,13 +107,12 @@ class ModelSelectionTest {
         val manager = ModelManager(context)
         manager.install("kroko_en")
         val englishModel = manager.model("kroko_en")
-        val engine = SpeechRecognizerEngine(context, manager, VoskModelStore(context))
         manager.selectModel(englishModel)
-        assertNotNull(engine.resolveModelForLoad())
+        assertNotNull(manager.resolveSelectedModelFiles())
 
         assertTrue(manager.deleteModel(englishModel))
 
-        assertNull(engine.resolveModelForLoad())
+        assertNull(manager.resolveSelectedModelFiles())
         assertFalse(manager.getModelDirectory(englishModel).exists())
     }
 

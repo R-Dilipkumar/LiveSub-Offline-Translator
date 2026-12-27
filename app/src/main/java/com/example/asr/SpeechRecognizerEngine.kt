@@ -11,15 +11,11 @@ import com.example.logSpeech
 import com.example.text.WritingSystem
 import com.k2fsa.sherpa.onnx.EndpointConfig
 import com.k2fsa.sherpa.onnx.EndpointRule
-import com.k2fsa.sherpa.onnx.FeatureConfig
-import com.k2fsa.sherpa.onnx.OnlineModelConfig
 import com.k2fsa.sherpa.onnx.OnlineRecognizer
-import com.k2fsa.sherpa.onnx.OnlineRecognizerConfig
 import com.k2fsa.sherpa.onnx.OnlineStream
 import org.vosk.Model as VoskNativeModel
 import org.vosk.Recognizer as VoskNativeRecognizer
 import org.json.JSONObject
-import com.k2fsa.sherpa.onnx.OnlineTransducerModelConfig
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -37,7 +33,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import java.io.File
 import java.util.concurrent.atomic.AtomicInteger
 
 sealed class AsrUtteranceEvent {
@@ -392,7 +387,8 @@ class SpeechRecognizerEngine(
                 }
             }
 
-            val resolved = resolveModelForLoad()
+            // Exactly the selected model; never another installed one
+            val resolved = modelManager.resolveSelectedModelFiles()
             if (resolved == null) {
                 if (hasRecognizer) release()
                 val modelName = modelManager.selectedModel.value.name
@@ -404,11 +400,11 @@ class SpeechRecognizerEngine(
             val wanted = if (isAccuracyModel) {
                 // Endpoint settings don't apply: the speech detector finds the phrases
                 LoadedConfig(
-                    resolved.modelId, 0f, 0f, 0f, 0f, languageHintFor(resolved.model),
+                    resolved.model.id, 0f, 0f, 0f, 0f, languageHintFor(resolved.model),
                     spokenLanguageHint?.takeIf { resolved.model.offlineFamily == OfflineFamily.OMNILINGUAL || it in resolved.model.contextCodes }
                 )
             } else {
-                LoadedConfig(resolved.modelId, silenceEndpointDelay, maxUtteranceWindow, noSpeechRestartDelay, minSentenceLength)
+                LoadedConfig(resolved.model.id, silenceEndpointDelay, maxUtteranceWindow, noSpeechRestartDelay, minSentenceLength)
             }
             if (hasRecognizer && loadedConfig == wanted) {
                 if (_engineState.value !is RecognizerState.Listening) {
@@ -420,14 +416,14 @@ class SpeechRecognizerEngine(
             _engineState.value = RecognizerState.Initializing
             if (isAccuracyModel) {
                 return@withLock try {
-                    val phraseRecognizer = OfflinePhraseRecognizer.create(
-                        resolved.model,
-                        resolved.files,
-                        wanted.languageHint,
-                        wanted.expectedLanguage,
-                        guardVadLoad = { load -> loadNative(ModelManager.VAD_DIR) { load() } },
-                        guardModelLoad = { load -> loadNative(resolved.modelId) { load() } }
-                    )
+                    val vad = loadNative(ModelManager.VAD_DIR) { RecognizerLoader.speechDetector(resolved.vadFile!!) }
+                    val recognizer = try {
+                        loadNative(resolved.model.id) { RecognizerLoader.wholePhrase(resolved, wanted.languageHint) }
+                    } catch (t: Throwable) {
+                        vad.release()
+                        throw t
+                    }
+                    val phraseRecognizer = OfflinePhraseRecognizer.create(resolved.model, vad, recognizer, wanted.expectedLanguage)
                     val swapped = synchronized(recognizerLock) {
                         if (captureStartedWithRecognizerLocked()) {
                             false
@@ -448,7 +444,7 @@ class SpeechRecognizerEngine(
                         return@withLock true
                     }
                     onEngineReady()
-                    Log.i(TAG, "Accuracy-mode recognizer ready: model=${resolved.modelId} language=${wanted.languageHint ?: "auto"}")
+                    Log.i(TAG, "Accuracy-mode recognizer ready: model=${resolved.model.id} language=${wanted.languageHint ?: "auto"}")
                     true
                 } catch (t: Throwable) {
                     if (t is kotlinx.coroutines.CancellationException) throw t
@@ -457,29 +453,8 @@ class SpeechRecognizerEngine(
                 }
             }
             try {
-                val modelConfig = OnlineModelConfig(
-                    transducer = OnlineTransducerModelConfig(
-                        encoder = resolved.encoderFile.absolutePath,
-                        decoder = resolved.decoderFile!!.absolutePath,
-                        joiner = resolved.joinerFile!!.absolutePath
-                    ),
-                    tokens = resolved.tokensFile.absolutePath,
-                    numThreads = 2,
-                    debug = false,
-                    provider = "cpu",
-                    modelType = resolved.modelType
-                )
-
-                val recognizerConfig = OnlineRecognizerConfig(
-                    featConfig = FeatureConfig(sampleRate = 16000, featureDim = 80),
-                    modelConfig = modelConfig,
-                    endpointConfig = buildEndpointConfig(wanted.silenceEndpointDelay, wanted.maxUtteranceWindow, wanted.noSpeechRestartDelay, wanted.minSentenceLength),
-                    enableEndpoint = true,
-                    decodingMethod = "greedy_search"
-                )
-
-                // OnlineRecognizer(config) with absolute file paths rather than OnlineRecognizer(assetManager, config)
-                val recognizer = loadNative(resolved.modelId) { OnlineRecognizer(config = recognizerConfig) }
+                val endpoints = buildEndpointConfig(wanted.silenceEndpointDelay, wanted.maxUtteranceWindow, wanted.noSpeechRestartDelay, wanted.minSentenceLength)
+                val recognizer = loadNative(resolved.model.id) { RecognizerLoader.streaming(resolved, endpoints) }
                 val stream = recognizer.createStream()
 
                 val swapped = synchronized(recognizerLock) {
@@ -502,7 +477,7 @@ class SpeechRecognizerEngine(
                     return@withLock true
                 }
                 onEngineReady()
-                Log.i(TAG, "Sherpa-ONNX recognizer ready: model=${resolved.modelId} type='${resolved.modelType}' " +
+                Log.i(TAG, "Sherpa-ONNX recognizer ready: model=${resolved.model.id} type='${resolved.model.modelType}' " +
                         "silence=${wanted.silenceEndpointDelay}s maxUtterance=${wanted.maxUtteranceWindow}s " +
                         "restartAfterNoWords=${wanted.noSpeechRestartDelay}s minSentence=${wanted.minSentenceLength}s")
                 true
@@ -556,39 +531,16 @@ class SpeechRecognizerEngine(
         }
     }
 
-    data class LoadedModelFiles(
-        val model: AsrModelConfig,
-        val files: ModelManager.ResolvedModelFiles
-    ) {
-        val modelId: String get() = model.id
-        val modelType: String get() = model.modelType
-        val encoderFile: File get() = files.encoderFile
-        val decoderFile: File? get() = files.decoderFile
-        val joinerFile: File? get() = files.joinerFile
-        val tokensFile: File get() = files.tokensFile
-    }
-
     /** The spoken language to lock [model] to, if it supports locking; null = detect. */
     private fun languageHintFor(model: AsrModelConfig): String? {
         val hint = spokenLanguageHint?.lowercase() ?: return null
         return when {
             // Only a language Whisper knows; otherwise it detects the language itself
-            model.languageHints == ModelManager.WHISPER_ANY_LANGUAGE ->
-                hint.takeIf { it in ModelManager.WHISPER_LANGUAGE_CODES }
+            model.languageHints == ModelCatalog.WHISPER_ANY_LANGUAGE ->
+                hint.takeIf { it in ModelCatalog.WHISPER_LANGUAGE_CODES }
             hint in model.languageHints -> hint
             else -> null
         }
-    }
-
-    /**
-     * Resolves the files to load: exactly the selected model, from its own folder
-     * (models/<model id>/). Returns null if that model is not installed; never falls back
-     * to another model. ModelManager's size checks (> 1MB encoder etc.) guard against
-     * truncated files that would crash the native loader.
-     */
-    internal fun resolveModelForLoad(): LoadedModelFiles? {
-        val resolved = modelManager.resolveSelectedModelFiles() ?: return null
-        return LoadedModelFiles(model = resolved.model, files = resolved)
     }
 
     /**
