@@ -50,9 +50,14 @@ class UpdateViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch {
             UpdateSession.answer.collect { answer ->
                 when (answer) {
-                    is UpdateSession.Answer.Ask -> if (AudioCaptureService.isServiceRunning.value) giveUp(UpdateProblem.SUBTITLES_RUNNING)
-                        else _state.value = UpdateState.Confirming(answer.question)
-                    UpdateSession.Answer.Declined -> giveUp(null)
+                    is UpdateSession.Answer.Ask -> if (AudioCaptureService.isServiceRunning.value) {
+                        giveUp(UpdateProblem.SUBTITLES_RUNNING)
+                        session.abandonAll()
+                    } else {
+                        _state.value = UpdateState.Confirming(answer.question)
+                    }
+                    // Also the answer to a session that was abandoned here, which has its own message
+                    UpdateSession.Answer.Declined -> if (_state.value is UpdateState.Confirming) giveUp(null)
                     is UpdateSession.Answer.Refused -> {
                         Log.e(TAG, "Android refused the update: ${answer.reason}")
                         giveUp(UpdateProblem.FAILED)
