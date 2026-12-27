@@ -8,6 +8,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** A loaded translation model. Used by one thread at a time. */
@@ -27,34 +29,43 @@ class SentenceTranslator(
     /** Loads the model, or returns null when it isn't installed, chosen or allowed. */
     private val load: suspend () -> LoadedTranslator?
 ) {
-    // The native model must never be released while it translates: everything runs one after the other here
-    private val worker = Dispatchers.IO.limitedParallelism(1)
+    // The native model must never be released while it loads or translates
+    private val oneAtATime = Mutex()
     @Volatile private var loaded: LoadedTranslator? = null
     @Volatile private var running: Job? = null
     private var unloading: Job? = null
     // After a failed load, only the next Start tries again: a load takes seconds
-    @Volatile private var mayLoadAgain = false
+    @Volatile private var mayLoad = false
 
-    /** Loads the model in the background, so it is ready for the first sentence. */
-    fun prepare() {
+    /** A capture starts. With [loadNow] the model is ready for its first sentence, else the first one that needs it loads it. */
+    fun onCaptureStart(loadNow: Boolean) {
+        mayLoad = true
+        if (loadNow) loadInBackground()
+    }
+
+    private fun loadInBackground() {
         unloadWhenUnused()
         if (loaded != null || running?.isActive == true) return
-        running = scope.launch(worker) {
-            if (loaded == null) loaded = loadOrNull()
-            mayLoadAgain = loaded != null
+        running = scope.launch(Dispatchers.IO) {
+            oneAtATime.withLock {
+                if (loaded == null) loaded = loadOrNull()
+                mayLoad = loaded != null
+            }
         }
     }
 
     suspend fun translate(text: String, source: String, target: String): String? {
         val translator = loaded
         if (translator == null) {
-            if (mayLoadAgain) prepare()
+            if (mayLoad) loadInBackground()
             return null
         }
         if (running?.isActive == true) return null
-        val translation = scope.async(worker) {
-            // Released in the meantime
-            if (loaded !== translator) null else translateOrNull(translator, text, source, target)
+        val translation = scope.async(Dispatchers.IO) {
+            oneAtATime.withLock {
+                // Released in the meantime
+                if (loaded !== translator) null else translateOrNull(translator, text, source, target)
+            }
         }
         running = translation
         unloadWhenUnused()
@@ -62,9 +73,11 @@ class SentenceTranslator(
     }
 
     /** Gives the memory back; the next sentence loads it again if it may. */
-    fun release(): Job = scope.launch(worker) {
-        loaded?.release()
-        loaded = null
+    fun release(): Job = scope.launch(Dispatchers.IO) {
+        oneAtATime.withLock {
+            loaded?.release()
+            loaded = null
+        }
     }
 
     @Synchronized

@@ -12,6 +12,7 @@ import com.example.translate.LoadedTranslator
 import com.example.translate.SentenceTranslator
 import com.example.translate.VoxNexusModel
 import com.example.translate.allTranslatableLanguages
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -85,7 +86,7 @@ class SentenceTranslatorTest {
         val sentences = translator()
         assertNull("not loaded yet: ML Kit does this line", sentences.translate("Hi", "en", "de"))
         assertEquals("a line alone doesn't load it", 0, loads)
-        sentences.prepare()
+        sentences.onCaptureStart(loadNow = true)
         assertEquals("[Hi]", sentences.untilItAnswers())
         assertEquals(1, loads)
     }
@@ -93,7 +94,7 @@ class SentenceTranslatorTest {
     @Test
     fun aSlowLineIsGivenUpAndTheNextIsNotHeldBack() = runBlocking {
         val sentences = translator(timeLimitMs = 100)
-        sentences.prepare()
+        sentences.onCaptureStart(loadNow = true)
         sentences.untilItAnswers()
         answer = { Thread.sleep(600); "late" }
         assertNull(sentences.translate("Slow", "en", "de"))
@@ -108,7 +109,7 @@ class SentenceTranslatorTest {
     @Test
     fun aFailedOrEmptyTranslationIsLeftToMlKit() = runBlocking {
         val sentences = translator()
-        sentences.prepare()
+        sentences.onCaptureStart(loadNow = true)
         sentences.untilItAnswers()
         answer = { error("not complete") }
         assertNull(sentences.translate("Hi", "en", "de"))
@@ -120,7 +121,7 @@ class SentenceTranslatorTest {
     fun aModelThatDoesNotLoadIsTriedAgainOnlyAtTheNextStart() = runBlocking {
         val sentences = translator { loads++; error("damaged") }
         repeat(2) {
-            sentences.prepare()
+            sentences.onCaptureStart(loadNow = true)
             delay(100)
             repeat(3) { assertNull(sentences.translate("Hi", "en", "de")) }
         }
@@ -130,12 +131,34 @@ class SentenceTranslatorTest {
     @Test
     fun theMemoryIsGivenBackWhenUnusedAndItLoadsAgain() = runBlocking {
         val sentences = translator(keepLoadedMs = 200)
-        sentences.prepare()
+        sentences.onCaptureStart(loadNow = true)
         sentences.untilItAnswers()
         withTimeout(5_000) { while (releases == 0) delay(20) }
         assertNull(sentences.translate("Hi", "en", "de"))
         assertEquals("[Hi]", sentences.untilItAnswers())
         assertEquals(2, loads)
+    }
+
+    @Test
+    fun theFirstLineThatNeedsItLoadsItLater() = runBlocking {
+        val sentences = translator()
+        sentences.onCaptureStart(loadNow = false)
+        assertEquals(0, loads)
+        assertEquals("[Hi]", sentences.untilItAnswers())
+    }
+
+    @Test
+    fun releasingDuringALoadStillFreesIt() = runBlocking {
+        val mayFinish = CompletableDeferred<Unit>()
+        val sentences = translator { loads++; mayFinish.await(); Fake() }
+        sentences.onCaptureStart(loadNow = true)
+        withTimeout(5_000) { while (loads == 0) delay(5) }
+        val released = sentences.release()
+        delay(100)
+        assertFalse("waits for the load", released.isCompleted)
+        mayFinish.complete(Unit)
+        withTimeout(5_000) { released.join() }
+        assertEquals(1, releases)
     }
 
     @Test
@@ -223,5 +246,18 @@ class SentenceTranslatorTest {
         val reopened = openApp()
         assertFalse(reopened.choice.usesTranslator.value)
         assertTrue(reopened.isTranslatorInstalled.value)
+    }
+
+    @Test
+    fun aCrashWhileASpeechModelLoadedTooDeletesNeither() {
+        val manager = openApp()
+        manager.install()
+        manager.crashGuard.begin(VoxNexusModel.id)
+        manager.crashGuard.begin(ModelCatalog.models.first().id)
+        assertNull(manager.crashGuard.removeModelThatCrashed { LastExit.CRASHED })
+        val reopened = openApp()
+        assertTrue(reopened.isTranslatorInstalled.value)
+        assertFalse(reopened.choice.usesTranslator.value)
+        assertFalse(VoxNexusModel.id in reopened.failedModelIds.value)
     }
 }

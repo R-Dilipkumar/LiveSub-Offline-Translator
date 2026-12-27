@@ -69,7 +69,7 @@ private fun UseTranslatorButton(viewModel: AudioTranslatorViewModel) {
     val context = LocalContext.current
     OutlinedButton(
         onClick = {
-            viewModel.setUsesTranslator(true)
+            viewModel.useTranslator()
             Toast.makeText(context, uiText(R.string.model_from_next_start, VoxNexusModel.name), Toast.LENGTH_SHORT).show()
         },
         modifier = Modifier.testTag("use_translator")
@@ -107,7 +107,7 @@ private fun TranslatorDetails(viewModel: AudioTranslatorViewModel, isInUse: Bool
     Row {
         TextButton(onClick = { links.openUri(VoxNexusModel.LICENSE_URL) }) { Text(uiText(R.string.translator_license)) }
         if (isInUse) {
-            TextButton(onClick = { viewModel.setUsesTranslator(false) }, modifier = Modifier.testTag("stop_translator")) { Text(uiText(R.string.translator_stop)) }
+            TextButton(onClick = { viewModel.stopUsingTranslator() }, modifier = Modifier.testTag("stop_translator")) { Text(uiText(R.string.translator_stop)) }
         }
         if (model.id in partialDownloads && !isDownloading) {
             TextButton(onClick = { viewModel.discardPartialDownload(model) }) { Text(uiText(R.string.discard_download)) }

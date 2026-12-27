@@ -125,7 +125,7 @@ class LocalTranslatorEngine(context: Context, loadSentenceTranslator: suspend ()
         detector.reset()
         settledLanguage.reset()
         _lastDetectedLanguage.value = null
-        if (_targetLanguage.value.code in VoxNexusModel.languageCodes) sentences.prepare()
+        sentences.onCaptureStart(loadNow = _targetLanguage.value.code in VoxNexusModel.languageCodes)
     }
 
     /** VoxNexus was switched off or is about to be deleted. Returns once its memory is free. */

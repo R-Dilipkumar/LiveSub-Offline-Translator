@@ -2,6 +2,7 @@ package com.example.asr
 
 import android.content.Context
 import android.net.Uri
+import android.provider.OpenableColumns
 import android.util.Log
 import com.example.R
 import com.example.i18n.uiText
@@ -95,6 +96,12 @@ class VoskModelStore(
     }
 
     fun selected(): VoskLocalModel? = _models.value.firstOrNull { it.id == _selectedId.value }
+
+    /** The name the user sees for the picked file. */
+    suspend fun fileNameOf(uri: Uri): String? = withContext(Dispatchers.IO) {
+        context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+            ?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
+    }
 
     suspend fun importZip(uri: Uri, fileName: String?): Boolean = withContext(Dispatchers.IO) {
         if (_importing.value) return@withContext false

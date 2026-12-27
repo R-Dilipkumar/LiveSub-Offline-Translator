@@ -216,6 +216,10 @@
     <string name="translator_license">Открыть лицензию</string>
     <string name="translator_stop">Не использовать</string>
     <string name="error_translator_too_big">Похоже, модели %1$s не хватает свободной памяти телефона, поэтому она выключена. Вместо неё переводят пакеты Google. Включить её снова можно на странице моделей.</string>
+    <string name="error_translator_title">Модель %1$s сейчас не используется</string>
+    <string name="error_translator_memory">Модели %1$s нужно около %2$d МБ свободной памяти, а на телефоне свободно %3$d МБ, поэтому переводят пакеты Google.</string>
+    <string name="error_translator_load">Не удалось загрузить модель %1$s, поэтому переводят пакеты Google. Если это повторится, удалите её на странице моделей и скачайте снова.</string>
+    <string name="error_translator_off">LiveSub закрылся сам, пока загружалась модель %1$s, поэтому она выключена, а переводят пакеты Google. Включить её снова можно на странице моделей.</string>
     <string name="translation_packs">Языковые пакеты</string>
     <string name="translation_packs_text">От Google, около 30 МБ каждый. Нужны пакеты языка, который слушаете, и языка, на котором читаете. Английский уже встроен.</string>
     <string name="delete_pack_question">Удалить пакет «%1$s»?</string>

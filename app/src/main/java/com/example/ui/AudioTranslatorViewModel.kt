@@ -4,7 +4,6 @@ import android.app.Application
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.provider.OpenableColumns
 import android.util.Log
 import androidx.datastore.preferences.core.Preferences
 import androidx.lifecycle.AndroidViewModel
@@ -106,6 +105,7 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
     val isTranslatorInstalled: StateFlow<Boolean> = modelManager.isTranslatorInstalled
     val usesTranslator: StateFlow<Boolean> = modelManager.choice.usesTranslator
     val availableStorageMb: StateFlow<Long> = modelManager.storage.availableMb
+    /** The models worth suggesting: not those whose file didn't work here. */
     val suggestibleModels: List<AsrModelConfig> get() = modelManager.suggestibleModels
 
     /** Says why noise removal doesn't work (yet), or null when it does. Its model comes with the first download or Start. */
@@ -274,15 +274,18 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
         viewModelScope.launch { modelManager.storage.refreshAvailableMb() }
     }
 
-    /** Takes effect with the next Start; until then ML Kit translates everything. */
-    fun setUsesTranslator(uses: Boolean) {
-        modelManager.choice.setUsesTranslator(uses)
-        if (!uses) viewModelScope.launch { translatorEngine.releaseSentenceTranslator() }
+    /** From the next Start; until then ML Kit translates everything. */
+    fun useTranslator() = modelManager.choice.setUsesTranslator(true)
+
+    fun stopUsingTranslator() = viewModelScope.launch {
+        modelManager.choice.setUsesTranslator(false)
+        translatorEngine.releaseSentenceTranslator()
     }
 
     fun deleteModel(model: DownloadableModel) {
         viewModelScope.launch {
-            if (model == VoxNexusModel) translatorEngine.releaseSentenceTranslator()
+            // Off first, or the next line would load it again from files that are being deleted
+            if (model == VoxNexusModel) stopUsingTranslator().join()
             if (!modelManager.deleteModel(model)) {
                 AppErrors.show(ErrorKind.STORAGE, uiText(R.string.error_model_delete, model.name))
             }
@@ -302,17 +305,14 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
     fun selectAsrModel(model: AsrModelConfig) {
         voskModelStore.select(null)
         modelManager.choice.selectModel(model)
-        // Loaded now if it is installed; during a capture, from the next Start
+        // Load the new selection now if it is installed (no-op during capture; it then
+        // takes effect on the next start).
         initializeSpeechRecognizer()
     }
 
     fun importVoskModel(uri: Uri) {
         viewModelScope.launch {
-            val fileName = withContext(Dispatchers.IO) {
-                context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
-                    ?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
-            }
-            if (voskModelStore.importZip(uri, fileName)) {
+            if (voskModelStore.importZip(uri, voskModelStore.fileNameOf(uri))) {
                 listenForVoskLanguage()
                 initializeSpeechRecognizer()
             }

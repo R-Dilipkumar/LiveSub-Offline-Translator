@@ -57,7 +57,8 @@ class LoadCrashGuard(
 
     /** Removes the model whose load crashed the app last time, if any. Returns it. */
     fun removeModelThatCrashed(lastExit: () -> LastExit = { ProcessExit.last(context) }): DownloadableModel? {
-        val id = takeUnfinishedLoad() ?: return null
+        val unfinished = takeUnfinishedLoads()
+        val id = unfinished.firstOrNull() ?: return null
         val exit = lastExit()
         val crashed = when (exit) {
             LastExit.CRASHED -> true
@@ -72,6 +73,14 @@ class LoadCrashGuard(
             Log.w(TAG, "The app stopped while loading $id ($exit); keeping it")
             return null
         }
+        if (VoxNexusModel.id in unfinished && unfinished.size > 1) {
+            // Either could be the bad one. Without VoxNexus, the next crash points at the other.
+            stopUsingTranslator()
+            AppErrors.report(
+                context, ErrorKind.ENGINE, uiText(R.string.error_translator_title, VoxNexusModel.name), uiText(R.string.error_translator_off, VoxNexusModel.name)
+            )
+            return null
+        }
         Log.e(TAG, "Loading $id crashed the app last time; removing it")
         when (id) {
             HelperModel.DENOISER.folder -> turnOffDenoiser()
@@ -82,14 +91,14 @@ class LoadCrashGuard(
         return null
     }
 
-    private fun takeUnfinishedLoad(): String? {
-        val id = ownKeys.entries.firstOrNull { prefs.getBoolean(it.value, false) }?.key ?: prefs.getString(KEY_LOADING_MODEL_ID, null)
-        if (id != null) {
+    private fun takeUnfinishedLoads(): List<String> {
+        val ids = ownKeys.filterValues { prefs.getBoolean(it, false) }.keys.toList() + listOfNotNull(prefs.getString(KEY_LOADING_MODEL_ID, null))
+        if (ids.isNotEmpty()) {
             val edit = prefs.edit().remove(KEY_LOADING_MODEL_ID)
             ownKeys.values.forEach { edit.remove(it) }
             edit.commit()
         }
-        return id
+        return ids
     }
 
     /** Counts a load that never returned. True from the second time in a row for [id]. */
