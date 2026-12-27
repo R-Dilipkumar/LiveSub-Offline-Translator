@@ -214,8 +214,10 @@
     <string name="packs_show_all">Показать все пакеты (%1$s)</string>
     <string name="packs_show_fewer">Показать меньше пакетов</string>
     <string name="delete_vosk_text">LiveSub не может скачать её снова. Чтобы пользоваться ей позже, импортируйте ZIP-файл ещё раз.</string>
-    <string name="translator_label">Переводчик</string>
-    <string name="about_translator">Переводит законченные предложения лучше, чем пакеты Google ниже. Языков: %1$d. Слова, пока человек говорит, и остальные языки по-прежнему переводят пакеты.</string>
+    <string name="translation">Перевод</string>
+    <string name="translation_text">Переводит на ваш язык текст, который получила модель речи. Тоже прямо на телефоне.</string>
+    <string name="translator_label">Модель перевода</string>
+    <string name="about_translator">Делает из законченных предложений более точные субтитры. Языков: %1$d. Работает вместе с пакетами ниже: они переводят слова, пока человек ещё говорит, и все остальные языки.</string>
     <string name="translator_details">Загрузка: %1$s, при работе занимает около %2$d МБ памяти. Powered by VoxNexus. Лицензия: %3$s, бесплатно для некоммерческого использования.</string>
     <string name="translator_license">Открыть лицензию</string>
     <string name="translator_stop">Не использовать</string>

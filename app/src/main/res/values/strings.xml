@@ -214,8 +214,10 @@
     <string name="packs_show_all">Show all %1$s packs</string>
     <string name="packs_show_fewer">Show fewer packs</string>
     <string name="delete_vosk_text">LiveSub can\'t download it again. To use it later, import its ZIP file again.</string>
-    <string name="translator_label">Translator</string>
-    <string name="about_translator">Translates finished sentences better than the Google packs below, between %1$d languages. The packs still do the words shown while someone speaks, and any other language.</string>
+    <string name="translation">Translation</string>
+    <string name="translation_text">This turns the text from the speech model into your language, also on your phone.</string>
+    <string name="translator_label">Translation model</string>
+    <string name="about_translator">Turns the finished sentences into better subtitles, in %1$d languages. It works together with the packs below, which translate the words while someone is still speaking and all other languages.</string>
     <string name="translator_details">%1$s to download, about %2$d MB of memory while listening. Powered by VoxNexus. License: %3$s, free for non-commercial use.</string>
     <string name="translator_license">Read the license</string>
     <string name="translator_stop">Stop using</string>

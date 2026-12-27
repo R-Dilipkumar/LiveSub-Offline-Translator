@@ -29,7 +29,7 @@ import com.example.R
 import com.example.i18n.uiText
 import com.example.translate.VoxNexusModel
 
-/** The downloadable translator, listed with the speech models. */
+/** The downloadable translation model. */
 @Composable
 fun TranslatorModelCard(viewModel: AudioTranslatorViewModel, onDelete: (DeleteRequest) -> Unit) {
     val model = VoxNexusModel
