@@ -85,7 +85,7 @@ class SentenceAssembler(
     /** The recognizer's live text for the piece in progress, shown after the waiting pieces. */
     fun onDraft(text: String, utteranceId: Long): Sentence {
         if (pieces.isEmpty()) return Sentence(text, utteranceId, isFinal = false)
-        return Sentence(SpeechRecognizerEngine.joinFragments(joinAll(pieces), text), sentenceId, isFinal = false, language = sentenceLanguage())
+        return Sentence(SpeechText.joinFragments(joinAll(pieces), text), sentenceId, isFinal = false, language = sentenceLanguage())
     }
 
     /**
@@ -119,7 +119,7 @@ class SentenceAssembler(
             ?.key
 
     private fun joinAll(parts: List<Piece>): String =
-        parts.fold("") { acc, part -> SpeechRecognizerEngine.joinFragments(acc, part.text.trim()) }
+        parts.fold("") { acc, part -> SpeechText.joinFragments(acc, part.text.trim()) }
 
     companion object {
         const val MAX_PIECES = 4

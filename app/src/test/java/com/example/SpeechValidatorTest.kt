@@ -55,7 +55,7 @@ class SpeechValidatorTest {
 }
 
 class FragmentJoinTest {
-    private fun join(a: String, b: String) = com.example.asr.SpeechRecognizerEngine.joinFragments(a, b)
+    private fun join(a: String, b: String) = com.example.asr.SpeechText.joinFragments(a, b)
 
     @org.junit.Test
     fun japaneseFragmentsJoinWithoutSpace() {

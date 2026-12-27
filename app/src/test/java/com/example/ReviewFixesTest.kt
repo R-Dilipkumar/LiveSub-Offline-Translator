@@ -1,9 +1,9 @@
 package com.example
 
 import com.example.asr.NoiseTextFilter
-import com.example.asr.OfflinePhraseRecognizer.Companion.tidySpaces
-import com.example.asr.SpeechRecognizerEngine.Companion.joinFragments
-import com.example.asr.SpeechRecognizerEngine.Companion.lowerCaseShouting
+import com.example.asr.SpeechText.tidySpaces
+import com.example.asr.SpeechText.joinFragments
+import com.example.asr.SpeechText.lowerCaseShouting
 import com.example.audio.VoiceIsolationProcessor
 import com.example.overlay.SubtitlePager
 import com.example.translate.LanguageDetectionGate

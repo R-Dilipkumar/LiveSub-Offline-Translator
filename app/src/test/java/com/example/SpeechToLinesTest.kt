@@ -1,13 +1,10 @@
 package com.example
 
-import android.content.Context
-import androidx.test.core.app.ApplicationProvider
 import com.example.asr.AsrUtteranceEvent
 import com.example.asr.ModelCatalog
-import com.example.asr.ModelManager
 import com.example.asr.OfflinePhraseRecognizer
-import com.example.asr.SpeechRecognizerEngine
-import com.example.asr.VoskModelStore
+import com.example.asr.SingleCharacter
+import com.example.asr.SpeechLines
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
@@ -21,20 +18,18 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.util.concurrent.CopyOnWriteArrayList
 
-/** What the engine makes of the recognizers' text: which drafts and finished lines, under which ids. */
+/** What SpeechLines makes of the recognizers' text: which drafts and finished lines, under which ids. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class SpeechToLinesTest {
     private val scope = CoroutineScope(Dispatchers.Default)
     private val events = CopyOnWriteArrayList<String>()
-    private lateinit var engine: SpeechRecognizerEngine
+    private val lines = SpeechLines(scope) { null }
 
     @Before
     fun setUp() {
-        val context = ApplicationProvider.getApplicationContext<Context>()
-        engine = SpeechRecognizerEngine(context, ModelManager(context), VoskModelStore(context))
         scope.launch(Dispatchers.Unconfined) {
-            engine.utteranceFlow.collect { event ->
+            lines.utteranceFlow.collect { event ->
                 events += when (event) {
                     is AsrUtteranceEvent.Partial -> "draft ${event.utteranceId}${event.language?.let { " $it" }.orEmpty()}: ${event.text}"
                     is AsrUtteranceEvent.Final -> "line ${event.utteranceId}${event.language?.let { " $it" }.orEmpty()}: ${event.text}"
@@ -46,36 +41,24 @@ class SpeechToLinesTest {
     @After
     fun tearDown() = scope.cancel()
 
-    // ---- The only part that knows the engine's insides ----
+    private fun useModel(id: String) = lines.useModel(ModelCatalog.models.first { it.id == id })
 
-    private fun call(name: String, vararg args: Any?): Any? {
-        val method = SpeechRecognizerEngine::class.java.declaredMethods.first { it.name == name && it.parameterCount == args.size }
-        method.isAccessible = true
-        return method.invoke(engine, *args)
-    }
-
-    private fun currentId() = SpeechRecognizerEngine::class.java.getDeclaredField("currentUtteranceId").apply { isAccessible = true }
-
-    private fun useModel(id: String) =
-        SpeechRecognizerEngine::class.java.getDeclaredField("loadedModel").apply { isAccessible = true }.set(engine, ModelCatalog.models.first { it.id == id })
-
-    private fun draft(text: String, now: Long) = call("showDraft", call("cleanStreamText", text), now)
+    private fun draft(text: String, now: Long) = lines.showDraft(lines.clean(text), now)
 
     /** A streaming recognizer finished a piece; the next one gets a new id. */
     private fun piece(text: String, now: Long) {
-        call("handleFinishedText", call("cleanStreamText", text), currentId().getLong(engine), now)
-        val counter = SpeechRecognizerEngine::class.java.getDeclaredField("utteranceEpochCounter").apply { isAccessible = true }.get(engine)
-        currentId().setLong(engine, (counter as java.util.concurrent.atomic.AtomicLong).incrementAndGet())
+        lines.finishPiece(lines.clean(text), now)
+        lines.startNextPiece()
     }
 
-    private fun quiet(now: Long) = call("endSentenceAfterPause", now, false)
+    private fun quiet(now: Long) = lines.endAfterPause(now, isSpeaking = false)
 
     private fun phrase(text: String, now: Long, language: String? = null, isSpeech: Boolean = true, cut: Boolean = false) =
-        call("handlePhrase", OfflinePhraseRecognizer.Phrase(text, language, isSpeech, 2f, cutMidSpeech = cut), now)
+        lines.addPhrase(OfflinePhraseRecognizer.Phrase(text, language, isSpeech, 2f, cutMidSpeech = cut), now)
 
-    private fun stop() = call("endPendingSentence")
+    private fun stop() = lines.endWaitingSentence()
 
-    private fun shown() = engine.partialTextFlow.value
+    private fun shown() = lines.partialTextFlow.value
 
     private fun assertEvents(vararg expected: String) {
         // Events go through a channel to the flow
@@ -120,9 +103,9 @@ class SpeechToLinesTest {
 
     @Test
     fun aLoneCharacterCanBeDroppedOrKept() {
-        engine.singleCharacterMode = SpeechRecognizerEngine.SINGLE_CHAR_DROP
+        lines.singleCharacterMode = SingleCharacter.DROP
         piece("私", 1_000)
-        engine.singleCharacterMode = SpeechRecognizerEngine.SINGLE_CHAR_KEEP
+        lines.singleCharacterMode = SingleCharacter.KEEP
         piece("私", 2_000)
         quiet(5_000)
         assertEvents("draft 2: 私", "line 2: 私")
@@ -162,7 +145,7 @@ class SpeechToLinesTest {
 
     @Test
     fun withoutJoiningEveryPieceIsALine() {
-        engine.joinSentencePieces = false
+        lines.joinSentencePieces = false
         piece("I think that", 1_000)
         piece("we should go", 1_500)
         assertEvents("line 1: I think that", "line 2: we should go")
@@ -206,7 +189,7 @@ class SpeechToLinesTest {
         phrase("はい。", 1_000)
         phrase("はい。", 2_000)
         assertEvents("line 1: はい。", "line 2: はい。")
-        assertEquals(true, engine.isConfirmedAsrEvent("はい。"))
-        assertEquals(false, engine.isConfirmedAsrEvent("いいえ。"))
+        assertEquals(true, lines.isFinishedLine("はい。"))
+        assertEquals(false, lines.isFinishedLine("いいえ。"))
     }
 }

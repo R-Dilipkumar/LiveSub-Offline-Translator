@@ -72,10 +72,7 @@ class ModelTrialService : Service() {
     }
 
     private fun tryStreaming(files: ResolvedModelFiles, speech: FloatArray) {
-        val endpoints = SpeechRecognizerEngine.buildEndpointConfig(
-            SpeechRecognizerEngine.DEFAULT_SILENCE_ENDPOINT_DELAY, SpeechRecognizerEngine.DEFAULT_MAX_UTTERANCE_WINDOW
-        )
-        val recognizer = RecognizerLoader.streaming(files, endpoints)
+        val recognizer = RecognizerLoader.streaming(files, EndpointSettings().toConfig())
         val stream = recognizer.createStream()
         stream.acceptWaveform(speech, SAMPLE_RATE)
         stream.inputFinished()

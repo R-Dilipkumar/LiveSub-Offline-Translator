@@ -1,8 +1,8 @@
 package com.example
 
+import com.example.asr.SpeechText
 import com.example.asr.NoiseTextFilter
 import com.example.asr.SentenceAssembler
-import com.example.asr.SpeechRecognizerEngine
 import com.example.translate.LanguageDetectionGate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -191,10 +191,10 @@ class SentenceAndNoiseTest {
 
     @Test
     fun piecesJoinedAfterPunctuationKeepTheSpace() {
-        assertEquals("So, I think we should go", SpeechRecognizerEngine.joinFragments("So,", "I think we should go"))
-        assertEquals("그래서, 우리는", SpeechRecognizerEngine.joinFragments("그래서,", "우리는"))
-        assertEquals("日本、東京", SpeechRecognizerEngine.joinFragments("日本、", "東京"))
-        assertEquals("He said (quietly", SpeechRecognizerEngine.joinFragments("He said (", "quietly"))
+        assertEquals("So, I think we should go", SpeechText.joinFragments("So,", "I think we should go"))
+        assertEquals("그래서, 우리는", SpeechText.joinFragments("그래서,", "우리는"))
+        assertEquals("日本、東京", SpeechText.joinFragments("日本、", "東京"))
+        assertEquals("He said (quietly", SpeechText.joinFragments("He said (", "quietly"))
     }
 
     @Test
@@ -204,7 +204,7 @@ class SentenceAndNoiseTest {
         assertTrue(SentenceAssembler.looksComplete("كيف حالك؟"))
         assertEquals(listOf("मैं ठीक हूँ।", "आप कैसे हैं?"), SentenceAssembler.splitSentences("मैं ठीक हूँ। आप कैसे हैं?"))
         assertEquals(listOf("كيف حالك؟", "أنا بخير."), SentenceAssembler.splitSentences("كيف حالك؟ أنا بخير."))
-        assertEquals("मैं ठीक हूँ", SpeechRecognizerEngine.trimCutPieceEnding("मैं ठीक हूँ।"))
+        assertEquals("मैं ठीक हूँ", SpeechText.trimCutPieceEnding("मैं ठीक हूँ।"))
     }
 
     @Test

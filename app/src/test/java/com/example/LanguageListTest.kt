@@ -2,11 +2,10 @@ package com.example
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import com.example.asr.SpeechText
 import com.example.asr.ModelCatalog
 import com.example.asr.ModelManager
-import com.example.asr.OfflinePhraseRecognizer
 import com.example.asr.SlowModelWatch
-import com.example.asr.SpeechRecognizerEngine
 import com.example.translate.allTranslatableLanguages
 import com.example.translate.languageDisplayName
 import com.example.ui.understands
@@ -61,22 +60,22 @@ class LanguageListTest {
     @Test
     fun aPieceCutMidSpeechDoesNotEndTheSentence() {
         // SenseVoice ends every piece with a full stop, even one cut while the speaker kept talking
-        assertEquals("駅は", SpeechRecognizerEngine.trimCutPieceEnding("駅は。"))
-        assertEquals("I think that", SpeechRecognizerEngine.trimCutPieceEnding("I think that. "))
-        assertEquals("Really", SpeechRecognizerEngine.trimCutPieceEnding("Really?!"))
+        assertEquals("駅は", SpeechText.trimCutPieceEnding("駅は。"))
+        assertEquals("I think that", SpeechText.trimCutPieceEnding("I think that. "))
+        assertEquals("Really", SpeechText.trimCutPieceEnding("Really?!"))
         // Commas and other marks inside stay
-        assertEquals("はい、そうです", SpeechRecognizerEngine.trimCutPieceEnding("はい、そうです"))
+        assertEquals("はい、そうです", SpeechText.trimCutPieceEnding("はい、そうです"))
     }
 
     @Test
     fun whisperSoundLabelsAreNotSubtitles() {
         // Seen on the phone with Whisper Base
-        assertEquals("", OfflinePhraseRecognizer.removeSoundLabels("[Music]"))
-        assertEquals("", OfflinePhraseRecognizer.removeSoundLabels("(dramatic music"))
-        assertEquals("", OfflinePhraseRecognizer.removeSoundLabels("*c"))
-        assertEquals("Look at you!", OfflinePhraseRecognizer.removeSoundLabels("*laughs* Look at you!"))
-        assertEquals("I'm done! Alright", OfflinePhraseRecognizer.removeSoundLabels("I'm done! ♪ Alright"))
-        assertEquals("Only my rage remains.", OfflinePhraseRecognizer.removeSoundLabels("Only my rage remains."))
+        assertEquals("", SpeechText.removeSoundLabels("[Music]"))
+        assertEquals("", SpeechText.removeSoundLabels("(dramatic music"))
+        assertEquals("", SpeechText.removeSoundLabels("*c"))
+        assertEquals("Look at you!", SpeechText.removeSoundLabels("*laughs* Look at you!"))
+        assertEquals("I'm done! Alright", SpeechText.removeSoundLabels("I'm done! ♪ Alright"))
+        assertEquals("Only my rage remains.", SpeechText.removeSoundLabels("Only my rage remains."))
     }
 
     @Test

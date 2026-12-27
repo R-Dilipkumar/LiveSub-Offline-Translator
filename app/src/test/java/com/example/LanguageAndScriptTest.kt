@@ -2,8 +2,8 @@ package com.example
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import com.example.asr.SpeechText
 import com.example.asr.SentenceAssembler
-import com.example.asr.SpeechRecognizerEngine
 import com.example.text.WritingSystem
 import com.example.translate.LocalTranslatorEngine
 import org.junit.Assert.assertEquals
@@ -23,7 +23,7 @@ import org.robolectric.annotation.Config
 @Config(sdk = [34])
 class LanguageAndScriptTest {
 
-    private fun join(a: String, b: String) = SpeechRecognizerEngine.joinFragments(a, b)
+    private fun join(a: String, b: String) = SpeechText.joinFragments(a, b)
 
     // ---- Joining pieces ----
 

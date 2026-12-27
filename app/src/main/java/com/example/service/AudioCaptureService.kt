@@ -24,6 +24,7 @@ import com.example.logSpeech
 import com.example.audio.AudioUtils
 import com.example.audio.NoiseReducer
 import com.example.audio.NoiseReduction
+import com.example.asr.EndpointSettings
 import com.example.asr.ModelManager
 import com.example.asr.SpeechRecognizerEngine
 import com.example.asr.SpeechValidator
@@ -179,10 +180,9 @@ class AudioCaptureService : Service() {
             speechEngine: SpeechRecognizerEngine,
             translatorEngine: LocalTranslatorEngine
         ) {
-            speechEngine.silenceEndpointDelay = settings.silenceEndpointDelay
-            speechEngine.maxUtteranceWindow = settings.maxUtteranceWindow
-            speechEngine.noSpeechRestartDelay = settings.noSpeechRestartDelay
-            speechEngine.minSentenceLength = settings.minSentenceLength
+            speechEngine.endpointSettings = EndpointSettings(
+                settings.silenceEndpointDelay, settings.maxUtteranceWindow, settings.noSpeechRestartDelay, settings.minSentenceLength
+            )
             speechEngine.singleCharacterMode = settings.singleCharacterMode
             speechEngine.joinSentencePieces = settings.isSentenceJoiningEnabled
             speechEngine.filterNoiseText = settings.isNoiseTextFilterEnabled

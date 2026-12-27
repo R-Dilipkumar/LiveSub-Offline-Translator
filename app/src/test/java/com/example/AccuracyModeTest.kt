@@ -2,11 +2,11 @@ package com.example
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import com.example.asr.SpeechText
 import com.example.asr.LastExit
 import com.example.asr.ModelCatalog
 import com.example.asr.ModelManager
 import com.example.asr.OfflineFamily
-import com.example.asr.OfflinePhraseRecognizer
 import com.example.asr.RecognitionMode
 import com.example.translate.SupportedLanguage
 import com.example.ui.languageHelp
@@ -287,36 +287,36 @@ class AccuracyModeTest {
     @Test
     fun strayBreaksInsideJapaneseWordsAreRemoved() {
         // Seen on the phone with SenseVoice
-        assertEquals("ありがとうございます。", OfflinePhraseRecognizer.tidyJapanese("ありがとうござ。います。"))
-        assertEquals("どこで乗りますか？", OfflinePhraseRecognizer.tidyJapanese("どこで乗りま すか？"))
-        assertEquals("行きました。", OfflinePhraseRecognizer.tidyJapanese("行き。ました。"))
-        assertEquals("付近で爆発しました。", OfflinePhraseRecognizer.tidyJapanese("付近で爆発しま？した。"))
-        assertEquals("分かりません。", OfflinePhraseRecognizer.tidyJapanese("分かりま。せん。"))
+        assertEquals("ありがとうございます。", SpeechText.tidyJapanese("ありがとうござ。います。"))
+        assertEquals("どこで乗りますか？", SpeechText.tidyJapanese("どこで乗りま すか？"))
+        assertEquals("行きました。", SpeechText.tidyJapanese("行き。ました。"))
+        assertEquals("付近で爆発しました。", SpeechText.tidyJapanese("付近で爆発しま？した。"))
+        assertEquals("分かりません。", SpeechText.tidyJapanese("分かりま。せん。"))
         // Real sentence breaks stay
-        assertEquals("そのまま。したがって", OfflinePhraseRecognizer.tidyJapanese("そのまま。したがって"))
-        assertEquals("お姉さま。したいです。", OfflinePhraseRecognizer.tidyJapanese("お姉さま。したいです。"))
-        assertEquals("はい。います。", OfflinePhraseRecognizer.tidyJapanese("はい。います。"))
-        assertEquals("そうです。ですから", OfflinePhraseRecognizer.tidyJapanese("そうです。ですから"))
+        assertEquals("そのまま。したがって", SpeechText.tidyJapanese("そのまま。したがって"))
+        assertEquals("お姉さま。したいです。", SpeechText.tidyJapanese("お姉さま。したいです。"))
+        assertEquals("はい。います。", SpeechText.tidyJapanese("はい。います。"))
+        assertEquals("そうです。ですから", SpeechText.tidyJapanese("そうです。ですから"))
         // Spaces between Latin words stay
-        assertEquals("Thank you. See you", OfflinePhraseRecognizer.tidyJapanese("Thank you. See you"))
-        assertEquals("駅 station", OfflinePhraseRecognizer.tidyJapanese("駅 station"))
+        assertEquals("Thank you. See you", SpeechText.tidyJapanese("Thank you. See you"))
+        assertEquals("駅 station", SpeechText.tidyJapanese("駅 station"))
     }
 
     @Test
     fun heardLanguageTagsAreNormalized() {
-        assertEquals("ja", OfflinePhraseRecognizer.normalizeLanguageTag("<|ja|>"))
-        assertEquals("en", OfflinePhraseRecognizer.normalizeLanguageTag("en"))
-        assertEquals("zh", OfflinePhraseRecognizer.normalizeLanguageTag("<|yue|>"))
-        assertNull(OfflinePhraseRecognizer.normalizeLanguageTag("<|nospeech|>"))
-        assertNull(OfflinePhraseRecognizer.normalizeLanguageTag(""))
+        assertEquals("ja", SpeechText.normalizeLanguageTag("<|ja|>"))
+        assertEquals("en", SpeechText.normalizeLanguageTag("en"))
+        assertEquals("zh", SpeechText.normalizeLanguageTag("<|yue|>"))
+        assertNull(SpeechText.normalizeLanguageTag("<|nospeech|>"))
+        assertNull(SpeechText.normalizeLanguageTag(""))
     }
 
     @Test
     fun whisperHallucinationsAreRecognized() {
-        assertTrue(OfflinePhraseRecognizer.isWhisperHallucination("ご視聴ありがとうございました"))
-        assertTrue(OfflinePhraseRecognizer.isWhisperHallucination("Thank you for watching!"))
-        assertTrue(OfflinePhraseRecognizer.isWhisperHallucination("♪ ♪ ♪"))
-        assertFalse(OfflinePhraseRecognizer.isWhisperHallucination("駅はどこですか"))
-        assertFalse(OfflinePhraseRecognizer.isWhisperHallucination("Thank you very much for your help today, it meant a lot to all of us."))
+        assertTrue(SpeechText.isWhisperHallucination("ご視聴ありがとうございました"))
+        assertTrue(SpeechText.isWhisperHallucination("Thank you for watching!"))
+        assertTrue(SpeechText.isWhisperHallucination("♪ ♪ ♪"))
+        assertFalse(SpeechText.isWhisperHallucination("駅はどこですか"))
+        assertFalse(SpeechText.isWhisperHallucination("Thank you very much for your help today, it meant a lot to all of us."))
     }
 }
