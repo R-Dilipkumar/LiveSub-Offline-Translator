@@ -126,7 +126,7 @@ private fun SoundLevel(isMicMode: Boolean, level: StateFlow<Float>) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.width(92.dp)
         )
-        AudioVisualizer(isCapturing = true, audioDbFlow = level, modifier = Modifier.weight(1f))
+        AudioVisualizer(level, modifier = Modifier.weight(1f))
     }
 }
 
