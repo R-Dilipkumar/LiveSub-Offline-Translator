@@ -102,16 +102,9 @@ android {
   }
 }
 
-// Some unused dependencies are commented out below instead of being removed.
-// This makes it easy to add them back in the future if needed.
 dependencies {
   implementation(platform(libs.androidx.compose.bom))
-  // implementation(libs.accompanist.permissions)
   implementation(libs.androidx.activity.compose)
-  // implementation(libs.androidx.camera.camera2)
-  // implementation(libs.androidx.camera.core)
-  // implementation(libs.androidx.camera.lifecycle)
-  // implementation(libs.androidx.camera.view)
   implementation(libs.androidx.compose.material.icons.core)
   implementation(libs.androidx.compose.material.icons.extended)
   implementation(libs.androidx.compose.material3)
@@ -123,22 +116,19 @@ dependencies {
   implementation(libs.androidx.lifecycle.runtime.compose)
   implementation(libs.androidx.lifecycle.runtime.ktx)
   implementation(libs.androidx.lifecycle.viewmodel.compose)
-  // implementation(libs.androidx.navigation.compose)
   implementation(libs.androidx.room.ktx)
   implementation(libs.androidx.room.runtime)
-  // implementation(libs.coil.compose)
   implementation(libs.kotlinx.coroutines.android)
   implementation(libs.kotlinx.coroutines.core)
   // Task.await() for ML Kit APIs
   implementation(libs.kotlinx.coroutines.play.services)
   implementation(libs.okhttp)
-  // implementation(libs.play.services.location)
   implementation(libs.mlkit.translate)
   implementation(libs.mlkit.language.id)
   implementation(libs.commons.compress)
   implementation(libs.sherpa.onnx)
-  implementation("net.java.dev.jna:jna:5.18.1@aar")
-  implementation("com.alphacephei:vosk-android:${libs.versions.vosk.get()}@aar")
+  implementation(variantOf(libs.jna) { artifactType("aar") })
+  implementation(variantOf(libs.vosk) { artifactType("aar") })
   testImplementation(libs.androidx.compose.ui.test.junit4)
   testImplementation(libs.androidx.core)
   testImplementation(libs.androidx.junit)
@@ -152,5 +142,5 @@ dependencies {
   androidTestImplementation(libs.androidx.runner)
   debugImplementation(libs.androidx.compose.ui.test.manifest)
   debugImplementation(libs.androidx.compose.ui.tooling)
-  "ksp"(libs.androidx.room.compiler)
+  ksp(libs.androidx.room.compiler)
 }
