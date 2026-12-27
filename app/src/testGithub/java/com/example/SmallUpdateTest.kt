@@ -1,6 +1,7 @@
 package com.example
 
 import com.example.update.BinaryPatch
+import com.example.update.ReleaseChange
 import com.example.update.ReleaseFile
 import com.example.update.ReleaseFiles
 import com.example.update.rebuildApk
@@ -87,6 +88,13 @@ class SmallUpdateTest {
         assertEquals(ReleaseFile("LiveSub-v1.7.0-to-v9.9.9.patch", 900_000, "bb"), files.patchFor("old"))
         assertNull("another build, such as a debug one, gets the full app", files.patchFor("something else"))
         assertEquals(71_000_000L, files.apk.size)
+    }
+
+    @Test
+    fun whatIsNewIsReadWhenTheReleaseNamesIt() {
+        assertEquals(emptyList<ReleaseChange>(), ReleaseFiles.parse(json(999)).changes)
+        val named = json(999).replaceFirst("{", """{"changes": [{"text": "Big", "major": true}, {"text": "Small", "major": false}], """)
+        assertEquals(listOf(ReleaseChange("Big", true), ReleaseChange("Small", false)), ReleaseFiles.parse(named).changes)
     }
 
     @Test

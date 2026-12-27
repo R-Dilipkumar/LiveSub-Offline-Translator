@@ -39,9 +39,13 @@
     <string name="update_text">LiveSub %1$s is out. You have %2$s.</string>
     <string name="update_ignore">Ignore</string>
     <string name="update_no_browser">No browser found to download the update.</string>
-    <string name="update_now">Update</string>
-    <string name="update_size">Download size: %1$s. Your models, settings and history stay.</string>
-    <string name="update_size_full">The full app is %1$s and downloads in your browser.</string>
+    <string name="update_whats_new">What\'s new</string>
+    <string name="update_now_size">Update (%1$s)</string>
+    <string name="update_now_note">Downloads only what changed and installs it from here. The first time, Android asks you to allow LiveSub to install apps.</string>
+    <string name="update_github">Download from GitHub</string>
+    <string name="update_github_size">Download from GitHub (%1$s)</string>
+    <string name="update_github_note">Downloads the whole app in your browser. Open the file when it is done, and it installs over this one.</string>
+    <string name="update_keeps_everything">Your models, settings and history stay, whichever way you choose. Just don\'t uninstall LiveSub first.</string>
     <string name="update_preparing">Preparing the update…</string>
     <string name="update_stop_first">Stop the subtitles first, then update.</string>
     <string name="update_no_storage">Not enough storage for the update. Free some space and try again.</string>

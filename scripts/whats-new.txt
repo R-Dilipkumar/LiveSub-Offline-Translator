@@ -1,0 +1,10 @@
+# Shown in the app's update box, from the version named below. One change per line.
+# "! " in front makes it a major change: big and bold, at the top.
+1.7.0
+! A major update: translation quality is greatly improved!
+! Lines are more meaningful than in any version before.
+! Want even better translations? Get the new VoxNexus model on the Models page.
+Subtitles are calmer: words flow in one by one.
+A damaged model no longer closes the app.
+From now on, most updates are only a few MB.
+The app opens faster.

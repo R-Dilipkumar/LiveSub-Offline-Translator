@@ -26,6 +26,7 @@ RELEASES_WITH_PATCH = 5
 BIG_PATCH_BYTES = 5_000_000
 
 ROOT = Path(__file__).resolve().parent.parent
+WHATS_NEW = ROOT / "scripts" / "whats-new.txt"
 OUT = ROOT / "build" / "release"
 APK = ROOT / "app" / "build" / "outputs" / "apk" / "github" / "release" / "app-github-release.apk"
 
@@ -72,6 +73,17 @@ def check(apk):
     if not re.search(rf"SHA-256 digest: {CERTIFICATE_SHA256}", certificates):
         stop(f"{apk.name} is signed with another key:\n{certificates}")
     return int(code), name
+
+
+def whats_new(version):
+    """The changes for the app's update box; stops if they were not written for [version]."""
+    lines = [line.strip() for line in WHATS_NEW.read_text(encoding="utf-8").splitlines()]
+    lines = [line for line in lines if line and not line.startswith("#")]
+    if not lines or lines[0] != version:
+        stop(f"{WHATS_NEW.name} is for {lines[0] if lines else 'nothing'}, not for {version}")
+    if len(lines) == 1:
+        stop(f"{WHATS_NEW.name} names no changes")
+    return [{"text": line.removeprefix("! "), "major": line.startswith("! ")} for line in lines[1:]]
 
 
 def build():
@@ -138,6 +150,7 @@ def main():
 
     commit = build()
     code, version = check(APK)
+    changes = whats_new(version)
     OUT.mkdir(parents=True, exist_ok=True)
     for left_over in [*OUT.glob("*.patch"), *OUT.glob("*.apk"), *OUT.glob("update.json")]:
         left_over.unlink()
@@ -157,8 +170,9 @@ def main():
         "version": version, "versionCode": code,
         "apk": {"file": apk.name, "size": len(data), "sha256": sha256(data)},
         "patches": patches,
+        "changes": changes,
     }
-    (OUT / "update.json").write_text(json.dumps(release, indent=2) + "\n", encoding="utf-8", newline="\n")
+    (OUT / "update.json").write_text(json.dumps(release, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
     files = " ".join(f"build/release/{name}" for name in [apk.name, "update.json", *(p["file"] for p in patches)])
     print(f"\nTo publish:\ngh release create v{version} {files} --target {commit} --latest --notes-file <file>")

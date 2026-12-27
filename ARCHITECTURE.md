@@ -11,7 +11,7 @@ LiveSub hears the phone's sound or the microphone, turns speech into text, trans
    - `PhraseSession`: "About 1 second" (`RecognitionMode.ACCURACY`). `SpeechCutter` finds speech and cuts it at pauses, `OfflinePhraseRecognizer` recognizes each piece.
    - `VoskSession`: a model the user imported.
 4. **Make lines** ([asr/SpeechLines.kt](app/src/main/java/com/example/asr/SpeechLines.kt)): joins pieces into sentences, drops noise, and sends drafts and finished lines to `utteranceFlow`.
-5. **Translate** ([service/SpeechPipeline.kt](app/src/main/java/com/example/service/SpeechPipeline.kt)): passes them to `LocalTranslatorEngine.translateText` (ML Kit) and saves finished translations to the history.
+5. **Translate** ([service/SpeechPipeline.kt](app/src/main/java/com/example/service/SpeechPipeline.kt)): passes them to `LocalTranslatorEngine.translateText` and saves finished translations to the history. ML Kit translates; a finished line goes to VoxNexus first when it is installed (`SentenceTranslator`), and back to ML Kit when that isn't ready in time.
 6. **Show** ([overlay/FloatingSubtitleService.kt](app/src/main/java/com/example/overlay/FloatingSubtitleService.kt)): `feedWindow` gives translations to the floating window (`SubtitleOverlay`). The app's own screen shows them too (`LiveFeed`).
 
 ## The parts
@@ -35,9 +35,13 @@ LiveSub hears the phone's sound or the microphone, turns speech into text, trans
 - **Install:** `ModelInstaller.downloadAndInstall` downloads and unpacks into a side folder, tries the model, and only then moves it into place.
 - **Broken model:** the native library ends the whole process when a file is bad, and Kotlin can't catch that. So `ModelTrialService` tries each new model in a process of its own: if that dies, the model isn't installed, `TrialRecords` remembers the file and the user sees why. If an installed model ends the app while it loads or recognizes for the first time, `LoadCrashGuard.removeModelThatCrashed` removes it at the next start. (An imported Vosk model is only switched off, and a model that Android closed the app over for memory is kept.) A crash later than that isn't caught.
 
+## The downloadable translator
+
+`VoxNexusModel` ([translate/VoxNexusModel.kt](app/src/main/java/com/example/translate/VoxNexusModel.kt)) is a `DownloadableModel` like the speech models, so it shares their installer, trial and crash guard. `VoxNexusLoader` decides if it may be loaded, and tells the user when it can't. No sherpa-onnx release can run it yet, so `app/src/main/jniLibs/*/libsherpa-onnx-mt.so` holds only that part of the library. `scripts/translator-library/build.sh` builds it from one fixed commit, for the `libonnxruntime.so` that the app already has. If the sherpa-onnx package changes, build it again for the new version, or drop it once a release contains machine translation.
+
 ## Updates (GitHub version)
 
-`scripts/release.py` makes the APK, patches from the last releases and `update.json`. `UpdateViewModel` looks for a newer release, downloads the patch, and `rebuildApk` turns the installed APK into the new one. Its SHA-256 must match before `UpdateSession` hands it to Android, which asks the user. Without a matching patch, or if the patch turns out wrong, the full APK is offered in the browser. After a lost connection the small update can be tried again. Whatever fails, the installed app stays as it is.
+`scripts/release.py` makes the APK, patches from the last releases and `update.json`, with the changes from `scripts/whats-new.txt` for the update box. `UpdateViewModel` looks for a newer release, downloads the patch, and `rebuildApk` turns the installed APK into the new one. Its SHA-256 must match before `UpdateSession` hands it to Android, which asks the user. The box also offers the full APK in the browser; without a matching patch, or if the patch turns out wrong, that is the only button. After a lost connection the small update can be tried again. Whatever fails, the installed app stays as it is.
 
 ## Never change
 

@@ -27,7 +27,13 @@ import java.io.IOException
 /** What the update box shows. */
 sealed interface UpdateState {
     /** [patch] is the small download, or null when only the full app ([fullSize], if known) fits. */
-    data class Offer(val version: String, val patch: ReleaseFile?, val fullSize: Long?, val problem: UpdateProblem? = null) : UpdateState
+    data class Offer(
+        val version: String,
+        val patch: ReleaseFile?,
+        val fullSize: Long?,
+        val changes: List<ReleaseChange> = emptyList(),
+        val problem: UpdateProblem? = null
+    ) : UpdateState
     data class Downloading(val percent: Int) : UpdateState
     object Preparing : UpdateState
     /** Android has the new app: [question] asks the user, null once it is on screen. */
@@ -86,7 +92,7 @@ class UpdateViewModel(application: Application) : AndroidViewModel(application) 
                 val version = AppUpdate.newerThan(BuildConfig.VERSION_NAME) ?: return@launch
                 val files = filesOf(version)
                 release = files
-                offer = UpdateState.Offer(version, files?.patchFor(sha256Of(installedApk)), files?.apk?.size)
+                offer = UpdateState.Offer(version, files?.patchFor(sha256Of(installedApk)), files?.apk?.size, files?.changes.orEmpty())
                 _state.value = offer
             } catch (e: IOException) {
                 // Offline is normal for this app; asked again the next time it opens
