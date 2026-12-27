@@ -128,8 +128,15 @@ private fun SizeRows(settings: OverlaySettings, onSettingsChanged: (OverlaySetti
     Stepper(
         uiText(R.string.overlay_lines), "$lines", tag = "lines", canDecrease = lines > 1, canIncrease = lines < MAX_OVERLAY_LINES
     ) { step -> onSettingsChanged(settings.copy(maxSubtitleLines = lines + step)) }
-    // Roll-up is the only style that scrolls
+    // Roll-up is the only style that scrolls and grows
     if (settings.style == SubtitleStyle.ROLL_UP) {
+        PanelRow(label = uiText(R.string.window_grows)) {
+            Switch(
+                checked = settings.growsWithText,
+                onCheckedChange = { onSettingsChanged(settings.copy(growsWithText = it)) },
+                modifier = Modifier.semantics { contentDescription = uiText(R.string.window_grows) }.testTag("toggle_overlay_grows")
+            )
+        }
         val choices = ROLL_UP_HISTORY_CHOICES
         val index = choices.indexOfFirst { it >= settings.rollUpHistory }.takeIf { it >= 0 } ?: choices.lastIndex
         Stepper(

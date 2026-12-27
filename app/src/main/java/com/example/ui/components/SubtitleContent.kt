@@ -145,6 +145,7 @@ fun SubtitleContent(
     isListening: Boolean,
     settings: OverlaySettings,
     onTextGone: (Boolean) -> Unit,
+    roomBelowPx: () -> Int,
     modifier: Modifier = Modifier
 ) {
     val shown = remember { ShownSubtitles() }
@@ -169,7 +170,11 @@ fun SubtitleContent(
     val canFade = shown.hasSubtitles && !settings.isPaused
     val isFadedOut by remember { derivedStateOf { fade.alpha.value == 0f } }
     val isGone = canFade && isFadedOut
-    LaunchedEffect(isGone) { onTextGone(isGone) }
+    val growth = remember { WindowGrowth(roomBelowPx) }
+    LaunchedEffect(isGone) {
+        onTextGone(isGone)
+        if (isGone) growth.reset()
+    }
 
     Column(
         modifier = modifier
@@ -186,17 +191,17 @@ fun SubtitleContent(
                 uiText(if (isListening) R.string.overlay_listening else R.string.overlay_press_start),
                 style.copy(color = style.color.copy(alpha = 0.8f), fontWeight = FontWeight.Medium), lineCount
             )
-            else -> TranslatedText(shown, fade, pager, settings.style, style, lineCount)
+            else -> TranslatedText(shown, fade, pager, settings.style, style, lineCount, growth.takeIf { settings.growsWithText })
         }
     }
 }
 
 @Composable
-private fun TranslatedText(shown: ShownSubtitles, fade: LingerFade, pager: SubtitlePager, subtitleStyle: SubtitleStyle, style: TextStyle, lineCount: Int) {
+private fun TranslatedText(shown: ShownSubtitles, fade: LingerFade, pager: SubtitlePager, subtitleStyle: SubtitleStyle, style: TextStyle, lineCount: Int, growth: WindowGrowth?) {
     val modifier = Modifier.testTag("floating_translated_subtitle_text")
     when (subtitleStyle) {
         SubtitleStyle.ROLL_UP -> RollUpSubtitles(
-            revealWordByWord(shown.rollLines, onNewWords = { fade.readableUntil = it }), lineCount, style,
+            revealWordByWord(shown.rollLines, onNewWords = { fade.readableUntil = it }), shown.rollLines, lineCount, style, growth,
             onReadingBack = { fade.isReadingBack = it }, modifier = modifier
         )
         SubtitleStyle.MOVIE -> MovieSubtitleText(
@@ -254,7 +259,7 @@ private fun translationStyle(settings: OverlaySettings): TextStyle {
         textAlign = settings.alignment.textAlign(),
         textDirection = TextDirection.Content,
         // Every line gets the same height, so the box fits a whole number of lines
-        lineHeight = (settings.fontSizeSp * 1.30f).sp,
+        lineHeight = (settings.fontSizeSp * LINE_SPACING).sp,
         lineHeightStyle = LineHeightStyle(alignment = LineHeightStyle.Alignment.Center, trim = LineHeightStyle.Trim.None)
     )
 }

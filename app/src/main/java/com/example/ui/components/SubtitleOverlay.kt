@@ -73,6 +73,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 
 private const val DOUBLE_TAP_HINT_AFTER_HIDE_MS = 3_000L
+/** Height of a subtitle line, in letter sizes. */
+internal const val LINE_SPACING = 1.42f
 
 /**
  * The floating subtitle window drawn over other apps by FloatingSubtitleService.
@@ -99,7 +101,9 @@ fun SubtitleOverlay(
     onResizeWidth: (dx: Float) -> Unit,
     onResizeEnd: () -> Unit,
     onControlsVisibilityChanged: (visible: Boolean, controlsHeightPx: Int) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    // How far the window can get longer before it reaches the bottom of the screen
+    roomBelowPx: () -> Int = { Int.MAX_VALUE }
 ) {
     var controlsVisible by remember { mutableStateOf(true) }
     var showSettings by remember { mutableStateOf(false) }
@@ -135,8 +139,9 @@ fun SubtitleOverlay(
             }
             SubtitleContent(
                 subtitles, partialText, isListening, settings,
-                onTextGone = { isTextGone = it },
-                modifier = Modifier.padding(start = 14.dp, end = 14.dp, top = if (controlsVisible) 4.dp else 10.dp, bottom = 10.dp)
+                onTextGone = { isTextGone = it }, roomBelowPx = roomBelowPx,
+                // At the bottom there is room for the double-tap hint, which used to lie on the last line
+                modifier = Modifier.padding(start = 18.dp, end = 18.dp, top = if (controlsVisible) 6.dp else 12.dp, bottom = 16.dp)
             )
             AnimatedVisibility(visible = controlsVisible && showSettings) {
                 OverlaySettingsPanel(settings = settings, onSettingsChanged = onSettingsChanged)
@@ -212,7 +217,7 @@ private fun BoxScope.ResizeGrip(settings: OverlaySettings, onSettingsChanged: (O
     val currentOnResizeWidth by rememberUpdatedState(onResizeWidth)
     val currentOnResizeEnd by rememberUpdatedState(onResizeEnd)
     // Dragging this far up or down is one line less or more
-    val lineStepPx = with(LocalDensity.current) { (settings.fontSizeSp * 1.3f).sp.toPx() } * 0.8f
+    val lineStepPx = with(LocalDensity.current) { (settings.fontSizeSp * LINE_SPACING).sp.toPx() } * 0.8f
     Box(
         modifier = Modifier
             // Always the right corner: the window grows to the right, also on phones set

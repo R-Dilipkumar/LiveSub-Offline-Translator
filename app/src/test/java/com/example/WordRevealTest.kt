@@ -61,6 +61,8 @@ class WordRevealTest {
         val start = RevealPoint(0, 0)
         assertEquals(33f, msPerLetter(short, start), 0.01f)
         val total = msPerLetter(long, start) * long.single().text.length
-        assertTrue("took $total ms", total <= 1_501f)
+        assertTrue("took $total ms", total <= 5_001f)
+        // More speech while it still comes in: the rest goes faster
+        assertTrue(msPerLetter(long + line(2, "word ".repeat(40).trim()), start) < msPerLetter(long, start))
     }
 }

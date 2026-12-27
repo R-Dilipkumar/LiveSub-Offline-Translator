@@ -134,7 +134,8 @@ class FloatingSubtitleService : Service() {
             onResizeWidth = { dx -> window.resizeBy(dx.toInt()) },
             onResizeEnd = ::saveWidth,
             // Keep the subtitles at the same place on screen when the top bar hides or returns
-            onControlsVisibilityChanged = { visible, heightPx -> window.moveBy(0, if (visible) -heightPx else heightPx) }
+            onControlsVisibilityChanged = { visible, heightPx -> window.moveBy(0, if (visible) -heightPx else heightPx) },
+            roomBelowPx = window::roomBelowPx
         )
     }
 

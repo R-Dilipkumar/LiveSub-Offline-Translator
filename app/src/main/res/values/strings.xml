@@ -110,6 +110,8 @@
     <string name="text_size">Text size</string>
     <string name="lines_shown">Lines shown</string>
     <string name="lines_shown_text">Or drag the corner of the floating subtitles: sideways for width, up or down for lines.</string>
+    <string name="window_grows">Grow with the text</string>
+    <string name="window_grows_text">The window gets longer at the bottom when a sentence needs more lines, so the lines you are reading stay where they are. For the Roll-up style.</string>
     <string name="scroll_back_limit">Scroll-back limit</string>
     <string name="scroll_back_limit_text">How many past subtitles Roll-up keeps.</string>
     <string name="subtitle_style">Subtitle style</string>

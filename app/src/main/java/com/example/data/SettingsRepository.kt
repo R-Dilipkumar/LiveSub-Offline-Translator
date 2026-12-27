@@ -72,6 +72,7 @@ data class AppSettings(
     val overlayOpacity: Float = 0.9f, // 0.20 to 1.00
     val fontSizeSp: Float = 18.0f, // 12 to 26
     val maxDisplayLines: Int = 2, // 1 to MAX_OVERLAY_LINES
+    val isWindowGrowing: Boolean = true, // longer at the bottom while a sentence needs more lines
     // Roll-up style: past subtitles kept to scroll back to
     val rollUpHistory: Int = DEFAULT_ROLL_UP_HISTORY,
     val showOriginalSpeech: Boolean = true,
@@ -107,6 +108,7 @@ object SettingKeys {
     val OPACITY = floatPreferencesKey("pref_opacity")
     val FONT_SIZE = floatPreferencesKey("pref_font_size")
     val MAX_LINES = intPreferencesKey("pref_max_lines")
+    val WINDOW_GROWS = booleanPreferencesKey("pref_window_grows")
     val SHOW_ORIGINAL = booleanPreferencesKey("pref_show_original")
     // Older on/off setting (movie vs live); only read to carry a saved choice over
     val MOVIE_STYLE = booleanPreferencesKey("pref_movie_subtitle_style")
@@ -169,6 +171,7 @@ class SettingsRepository(context: Context) {
             fontSizeSp = preferences[SettingKeys.FONT_SIZE] ?: d.fontSizeSp,
             maxDisplayLines = (preferences[SettingKeys.MAX_LINES] ?: d.maxDisplayLines)
                 .coerceIn(1, MAX_OVERLAY_LINES),
+            isWindowGrowing = preferences[SettingKeys.WINDOW_GROWS] ?: d.isWindowGrowing,
             rollUpHistory = (preferences[SettingKeys.ROLL_UP_HISTORY] ?: d.rollUpHistory)
                 .coerceIn(ROLL_UP_HISTORY_CHOICES.first(), ROLL_UP_HISTORY_CHOICES.last()),
             showOriginalSpeech = preferences[SettingKeys.SHOW_ORIGINAL] ?: d.showOriginalSpeech,
@@ -215,6 +218,7 @@ class SettingsRepository(context: Context) {
                 SettingKeys.OPACITY,
                 SettingKeys.FONT_SIZE,
                 SettingKeys.MAX_LINES,
+                SettingKeys.WINDOW_GROWS,
                 SettingKeys.SHOW_ORIGINAL,
                 SettingKeys.MOVIE_STYLE,
                 SettingKeys.SUBTITLE_STYLE,

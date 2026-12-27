@@ -109,6 +109,12 @@ class OverlayWindow(private val context: Context, private val owner: OverlayLife
         applyLayout()
     }
 
+    /** How far the window can get longer without being pushed up. */
+    fun roomBelowPx(): Int {
+        val height = view?.height ?: return 0
+        return (context.resources.displayMetrics.heightPixels - px(24) - params.y - height).coerceAtLeast(0)
+    }
+
     /** After a drag, a window released close to a side edge sticks to it. */
     fun snapToEdges() {
         val minX = px(SIDE_MARGIN_DP)

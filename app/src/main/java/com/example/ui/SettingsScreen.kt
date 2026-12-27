@@ -174,6 +174,13 @@ private fun SubtitleSettings(settings: AppSettings, viewModel: AudioTranslatorVi
             subtitle = uiText(R.string.lines_shown_text)
         ) { viewModel.changeSetting(SettingKeys.MAX_LINES, round(it).toInt()) }
 
+        SwitchSetting(
+            title = uiText(R.string.window_grows),
+            subtitle = uiText(R.string.window_grows_text),
+            checked = settings.isWindowGrowing,
+            tag = "toggle_window_grows"
+        ) { viewModel.changeSetting(SettingKeys.WINDOW_GROWS, it) }
+
         SubtitleStyleSettings(settings, viewModel)
 
         SliderSetting(

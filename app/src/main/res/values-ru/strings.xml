@@ -110,6 +110,8 @@
     <string name="text_size">Размер текста</string>
     <string name="lines_shown">Количество строк</string>
     <string name="lines_shown_text">Или потяните за угол плавающих субтитров: вбок для ширины, вверх или вниз для числа строк.</string>
+    <string name="window_grows">Расти вместе с текстом</string>
+    <string name="window_grows_text">Окно удлиняется вниз, когда предложению нужно больше строк, поэтому строки, которые вы читаете, остаются на месте. Для стиля с прокруткой.</string>
     <string name="scroll_back_limit">Глубина прокрутки</string>
     <string name="scroll_back_limit_text">Сколько прошлых субтитров хранит стиль «Прокрутка».</string>
     <string name="subtitle_style">Стиль субтитров</string>

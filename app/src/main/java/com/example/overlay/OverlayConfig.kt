@@ -106,6 +106,8 @@ data class OverlaySettings(
     val isPaused: Boolean = false,
     val isLocked: Boolean = false,
     val maxSubtitleLines: Int = 2, // 1 to MAX_OVERLAY_LINES visible lines
+    // Roll-up style: longer at the bottom while a sentence needs more lines
+    val growsWithText: Boolean = true,
     val lingerTimeSeconds: Float = 3.5f, // 1.0s to 10.0s, or 0f for 'Keep on Screen'
     val isTextOutlineShadowEnabled: Boolean = true,
     val textShadowRadius: Float = 3.0f,
@@ -123,6 +125,7 @@ data class OverlaySettings(
         fontSizeSp = saved.fontSizeSp,
         opacity = saved.overlayOpacity,
         maxSubtitleLines = saved.maxDisplayLines,
+        growsWithText = saved.isWindowGrowing,
         showOriginal = saved.showOriginalSpeech,
         lingerTimeSeconds = saved.subtitleLingerTimeSeconds,
         isTextOutlineShadowEnabled = saved.isTextOutlineShadowEnabled,
@@ -140,6 +143,7 @@ data class OverlaySettings(
         preferences[SettingKeys.FONT_SIZE] = fontSizeSp
         preferences[SettingKeys.OPACITY] = opacity
         preferences[SettingKeys.MAX_LINES] = maxSubtitleLines
+        preferences[SettingKeys.WINDOW_GROWS] = growsWithText
         preferences[SettingKeys.SHOW_ORIGINAL] = showOriginal
         preferences[SettingKeys.LINGER_TIME] = lingerTimeSeconds
         preferences[SettingKeys.TEXT_OUTLINE_SHADOW] = isTextOutlineShadowEnabled

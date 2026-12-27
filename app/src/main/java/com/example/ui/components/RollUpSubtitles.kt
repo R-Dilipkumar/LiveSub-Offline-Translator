@@ -41,21 +41,27 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.i18n.uiText
 import com.example.overlay.DEFAULT_ROLL_UP_HISTORY
 import kotlinx.coroutines.delay
+import kotlin.math.roundToInt
 
 // Long enough to fill a wide window, short enough to lay out again with every word
 private const val ROLL_BLOCK_CHARS = 400
@@ -120,13 +126,17 @@ fun updateRollLines(
  * - each block has a stable key (its first utterance id), and while you are scrolled back new
  *   sentences begin a new block, so they never move the line you are reading;
  * - every sentence has the same weight: bold turning normal would move the words after it;
- * - it only follows new text while you are at the bottom and not touching it.
+ * - it only follows new text while you are at the bottom and not touching it;
+ * - with [growth] the window takes in new lines at the bottom, and nothing moves up.
  */
 @Composable
 fun RollUpSubtitles(
     lines: List<RollLine>,
+    // The same with the words that are still to come
+    allLines: List<RollLine>,
     visibleLines: Int,
     style: TextStyle,
+    growth: WindowGrowth?,
     onReadingBack: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -135,8 +145,28 @@ fun RollUpSubtitles(
     val following = rememberFollowing(listState, newestFirst.firstOrNull()?.first()?.id, onReadingBack)
     val glide = remember { Glide() }
     LaunchedEffect(glide.moves) { glide.finish() }
-    Box(modifier = modifier.fillMaxWidth().height(heightOf(visibleLines, style)).clipToBounds()) {
-        LazyColumn(state = listState, reverseLayout = true, modifier = Modifier.fillMaxSize().graphicsLayer { translationY = glide.remainingPx }) {
+    val measurer = rememberTextMeasurer()
+    // As drawn, in whole pixels: from the style it is a fraction off, and each new line moved the text
+    val linePx = remember(measurer, style) { measurer.measure("A", style).size.height.toFloat() }
+    if (growth != null) GetReadyForSentence(allLines, glide, growth, style, linePx, measurer)
+    val extraLines = growth?.extraLines ?: 0
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(with(LocalDensity.current) { (linePx * (visibleLines + extraLines)).toDp() })
+            .onSizeChanged { glide.width = it.width }
+            .layout { box, constraints ->
+                val shorterBy = growth?.onLaidOut(extraLines) ?: 0
+                if (shorterBy > 0) glide.moveUp(shorterBy * linePx)
+                val placed = box.measure(constraints)
+                layout(placed.width, placed.height) { placed.place(0, 0) }
+            }
+            .clipToBounds()
+    ) {
+        LazyColumn(
+            state = listState, reverseLayout = true,
+            modifier = Modifier.fillMaxSize().graphicsLayer { translationY = glide.remainingPx + (growth?.pendingLines ?: 0) * linePx }
+        ) {
             itemsIndexed(newestFirst, key = { _, block -> block.first().id }) { index, block ->
                 val text = remember(block, index, style.color) { blockText(block, hasNewest = index == 0, style.color) }
                 SubtitleText(
@@ -145,7 +175,7 @@ fun RollUpSubtitles(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 1.dp)
-                        .then(if (index == 0) Modifier.onSizeChanged { glide.onNewestBlock(block.first().id, it.height, following.value && !listState.isScrollInProgress) } else Modifier)
+                        .then(if (index == 0) Modifier.onSizeChanged { glide.onNewestBlock(block.first().id, it.height, following.value && !listState.isScrollInProgress, growth, linePx) } else Modifier)
                 )
             }
         }
@@ -163,19 +193,40 @@ private class Glide {
         private set
     var moves by mutableIntStateOf(0)
         private set
+    var width = 0
 
     /** Called while the frame is laid out, before it is drawn, so the jump is never seen. */
-    fun onNewestBlock(id: Long, newHeight: Int, isFollowing: Boolean) {
-        val grownBy = if (id == newestBlock) newHeight - height else newHeight
-        if (isFollowing && newestBlock != 0L && grownBy != 0) {
-            remainingPx += grownBy
-            moves++
-        }
+    fun onNewestBlock(id: Long, newHeight: Int, isFollowing: Boolean, growth: WindowGrowth?, linePx: Float) {
+        val grownBy = (if (id == newestBlock) newHeight - height else newHeight).toFloat()
+        val isFirst = newestBlock == 0L
         newestBlock = id
         height = newHeight
+        if (!isFollowing || isFirst || grownBy == 0f) return
+        val newLines = (grownBy / linePx).roundToInt()
+        val taken = if (growth == null || newLines <= 0) 0 else newLines - growth.grow(newLines, linePx)
+        if (taken < newLines || newLines <= 0) moveUp(grownBy - taken * linePx)
     }
 
+    fun moveUp(px: Float) {
+        remainingPx += px
+        moves++
+    }
+
+    /** Lines that the newest block still gets when it is [fullHeight] high. */
+    fun linesToCome(id: Long, fullHeight: Int, linePx: Float): Int = ((fullHeight - if (id == newestBlock) height else 0) / linePx).roundToInt()
+
     suspend fun finish() = animate(remainingPx, 0f, animationSpec = tween(durationMillis = 250)) { value, _ -> remainingPx = value }
+}
+
+/** Looks at a whole new sentence before its first word is shown. */
+@Composable
+private fun GetReadyForSentence(allLines: List<RollLine>, glide: Glide, growth: WindowGrowth, style: TextStyle, linePx: Float, measurer: TextMeasurer) {
+    LaunchedEffect(allLines) {
+        val block = rollBlocks(allLines).lastOrNull() ?: return@LaunchedEffect
+        if (glide.width == 0) return@LaunchedEffect
+        val height = measurer.measure(blockText(block, hasNewest = true, style.color), style, constraints = Constraints(maxWidth = glide.width)).size.height
+        growth.prepareFor(glide.linesToCome(block.first().id, height, linePx), linePx)
+    }
 }
 
 /** Everything but the newest sentence is a little fainter. */

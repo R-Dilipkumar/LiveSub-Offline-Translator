@@ -12,8 +12,9 @@ import kotlinx.coroutines.delay
 
 // 30 letters a second: ahead of reading (15 to 20), so it never holds the reader up
 private const val MS_PER_LETTER = 33f
-// However much arrives at once, its last word is there after this long
-private const val LONGEST_REVEAL_MS = 1_500f
+// However much arrives at once, its last word is there after this long. A whole sentence of 190
+// letters in 1.5 s ran through a 4-line window before its first line could be read.
+private const val LONGEST_REVEAL_MS = 5_000f
 // About 15 letters a second
 private const val READING_MS_PER_LETTER = 66L
 

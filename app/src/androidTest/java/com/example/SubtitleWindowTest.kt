@@ -66,6 +66,37 @@ class SubtitleWindowTest {
         compose.waitUntil(timeoutMillis = 3_000) { compose.onAllNodesWithText(translation, substring = true).fetchSemanticsNodes().isNotEmpty() }
     }
 
+    /** Where the text begins and how high the window is, every 50 ms while a long sentence comes in. */
+    private fun watchALongSentence(): List<Pair<Int, Int>> {
+        settings = settings.copy(lingerTimeSeconds = 0f, showOriginal = false, maxSubtitleLines = 2)
+        show()
+        say(1, "x", "Good morning my friend.")
+        compose.mainClock.autoAdvance = false
+        compose.runOnUiThread { assertTrue(subtitles.tryEmit(OverlaySubtitle("y", "I missed my sister and her friend, but along the way there were two people in wheelchairs, as well as people who pushed them", true, 2))) }
+        return List(120) {
+            compose.mainClock.advanceTimeBy(50)
+            val text = compose.onNodeWithText("Good morning my friend", substring = true).fetchSemanticsNode().positionInRoot.y.toInt()
+            text to compose.onNodeWithTag("floating_subtitle_window").fetchSemanticsNode().size.height
+        }
+    }
+
+    @Test
+    fun theWindowGrowsAndTheLinesBeingReadStayWhereTheyAre() {
+        val steps = watchALongSentence()
+        val first = steps.first().first
+        assertTrue("the text moved: ${steps.map { it.first }.distinct()}", steps.all { it.first == first })
+        assertTrue("it got longer: ${steps.map { it.second }.distinct()}", steps.last().second > steps.first().second)
+        assertTrue("and never shorter meanwhile", steps.zipWithNext().all { (a, b) -> b.second >= a.second })
+    }
+
+    @Test
+    fun withoutGrowingTheWindowKeepsItsSize() {
+        settings = settings.copy(growsWithText = false)
+        val steps = watchALongSentence()
+        assertEquals(1, steps.map { it.second }.distinct().size)
+        assertTrue("the lines roll up instead", steps.last().first < steps.first().first)
+    }
+
     @Test
     fun captionsInTheSpokenLanguageDontRepeatTheSpeech() {
         show()
