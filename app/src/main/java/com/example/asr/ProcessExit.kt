@@ -21,13 +21,15 @@ enum class LastExit {
 object ProcessExit {
     private const val TAG = "ProcessExit"
 
-    fun last(context: Context): LastExit {
+    /** Of [processName] only: a model that ends its trial process says nothing about the app itself. */
+    fun last(context: Context, processName: String = context.packageName, since: Long = 0L): LastExit {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return LastExit.UNKNOWN
         return try {
             val activityManager = context.getSystemService(ActivityManager::class.java) ?: return LastExit.UNKNOWN
-            val exit = activityManager.getHistoricalProcessExitReasons(context.packageName, 0, 1).firstOrNull()
+            val exit = activityManager.getHistoricalProcessExitReasons(context.packageName, 0, 0)
+                .firstOrNull { it.processName == processName && it.timestamp >= since }
                 ?: return LastExit.UNKNOWN
-            Log.i(TAG, "Last exit: reason ${exit.reason} (${exit.description})")
+            Log.i(TAG, "Last exit of $processName: reason ${exit.reason} (${exit.description})")
             fromReason(exit.reason)
         } catch (e: Exception) {
             Log.w(TAG, "Could not read why the app last stopped: ${e.message}")

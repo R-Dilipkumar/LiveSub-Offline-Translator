@@ -61,6 +61,12 @@
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 
+        <!-- Tries a new speech model in its own process: a bad one ends that process, not the app -->
+        <service
+            android:name=".asr.ModelTrialService"
+            android:exported="false"
+            android:process=":modeltrial" />
+
         <!-- Quick Settings Tile -->
         <service
             android:name=".service.LiveSubTileService"
