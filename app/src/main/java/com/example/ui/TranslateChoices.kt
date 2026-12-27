@@ -39,13 +39,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.asr.AsrModelConfig
-import com.example.asr.RecognitionMode
 import com.example.asr.betterModelFor
 import com.example.i18n.uiLanguageName
 import com.example.i18n.uiName
 import com.example.i18n.uiText
 import com.example.translate.MissingPacks
-import com.example.translate.SupportedLanguage
 import com.example.translate.Translator
 import com.example.ui.components.LanguagePair
 
