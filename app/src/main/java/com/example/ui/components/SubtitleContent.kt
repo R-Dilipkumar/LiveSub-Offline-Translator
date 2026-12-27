@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -165,7 +166,8 @@ fun SubtitleContent(
 
     // "Listening", "Paused" and "Press Start" say what is going on, so they don't fade
     val canFade = shown.hasSubtitles && !settings.isPaused
-    val isGone = canFade && fade.alpha.value == 0f
+    val isFadedOut by remember { derivedStateOf { fade.alpha.value == 0f } }
+    val isGone = canFade && isFadedOut
     LaunchedEffect(isGone) { onTextGone(isGone) }
 
     Column(
