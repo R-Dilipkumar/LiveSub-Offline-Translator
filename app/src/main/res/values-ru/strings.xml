@@ -232,6 +232,11 @@
     <string name="translation_packs_text">От Google, около 30 МБ каждый. Нужны пакеты языка, который слушаете, и языка, на котором читаете. Английский уже встроен.</string>
     <string name="delete_pack_question">Удалить пакет «%1$s»?</string>
     <string name="delete_pack_text">Перевод с этим языком будет недоступен, пока вы не скачаете пакет снова (около 30 МБ).</string>
+    <string name="firefox_title">Firefox, лучше для перевода на английский</string>
+    <string name="firefox_text">%1$d МБ. Работает вместо пакета Google, когда субтитры на английском.</string>
+    <string name="firefox_model">Firefox: %1$s</string>
+    <string name="delete_firefox_text">Этот язык снова будет переводить пакет Google, если он у вас есть.</string>
+    <string name="error_firefox">LiveSub закрылся сам, пока загружался перевод Firefox, поэтому на этом телефоне он выключен, а переводят пакеты Google.</string>
     <string name="translation_pace">Показывать перевод</string>
     <string name="pace_smooth">Плавно</string>
     <string name="pace_fast">Быстро</string>

@@ -14,3 +14,6 @@
 -dontwarn com.google.mlkit.nl.translate.**
 # ML Kit creates its registrars by reflection; without their constructors nothing translates
 -keep class * implements com.google.firebase.components.ComponentRegistrar { public <init>(); }
+
+# Firefox's translation engine finds its calls by this name
+-keep class io.github.yinvoker.foxlet.NativeBridge { *; }

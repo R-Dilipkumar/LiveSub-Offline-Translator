@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import java.io.File
 
 data class TranslationResult(
     val originalText: String,
@@ -32,15 +33,23 @@ data class TranslationResult(
 )
 
 /**
- * Translates recognized speech on the phone, between the chosen languages: with ML Kit, and
- * sentences with VoxNexus when it is installed ([loadSentenceTranslator]).
+ * Translates recognized speech on the phone, between the chosen languages: with ML Kit, sentences
+ * with VoxNexus when it is installed ([loadSentenceTranslator]), and some languages into English with
+ * Firefox's models when those are ([loadFirefox]).
  */
-class LocalTranslatorEngine(context: Context, loadSentenceTranslator: suspend () -> LoadedTranslator? = { null }) {
+class LocalTranslatorEngine(
+    context: Context,
+    loadFirefox: (FirefoxModel, File) -> LoadedTranslator? = { _, _ -> null },
+    isFirefoxAllowed: () -> Boolean = { true },
+    loadSentenceTranslator: suspend () -> LoadedTranslator? = { null }
+) {
     private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
     private val sentences = SentenceTranslator(scope, load = loadSentenceTranslator)
     private val translators = TranslatorCache()
     val packs = LanguagePacks(context, scope, onChanged = ::checkPacks)
-    private val detector = SourceLanguageDetector(packs)
+    val firefoxPacks = FirefoxPacks(context, scope, isEngineAllowed = isFirefoxAllowed, onChanged = ::checkPacks)
+    private val firefox = FirefoxTranslator(scope) { model -> loadFirefox(model, firefoxPacks.directoryOf(model)) }
+    private val detector = SourceLanguageDetector(packs, firefoxPacks)
     var confidenceThreshold: Float by detector::confidenceThreshold
     /** From the next draft on. */
     @Volatile var pace = TranslationPace.SMOOTH
@@ -129,11 +138,14 @@ class LocalTranslatorEngine(context: Context, loadSentenceTranslator: suspend ()
         detector.reset()
         settledLanguage.reset()
         _lastDetectedLanguage.value = null
+        firefox.onCaptureStart()
         sentences.onCaptureStart(loadNow = _targetLanguage.value.code in VoxNexusModel.languageCodes)
     }
 
     /** VoxNexus was switched off or is about to be deleted. Returns once its memory is free. */
     suspend fun releaseSentenceTranslator() = sentences.release().join()
+
+    suspend fun deleteFirefoxModel(language: String): Boolean = firefoxPacks.delete(language) { firefox.release().join() }
 
     /**
      * Updates [missingPacks] for the chosen languages. With Auto-Detect only the subtitle side is
@@ -145,9 +157,13 @@ class LocalTranslatorEngine(context: Context, loadSentenceTranslator: suspend ()
         if (!packs.isKnown) return
         val source = _sourceLanguage.value
         val target = _targetLanguage.value.code
-        val needed = if (source.isAutoDetect) setOf(target, TranslateLanguage.ENGLISH) else packsNeeded(source.code, target)
+        val needed = when {
+            source.isAutoDetect -> setOf(target, TranslateLanguage.ENGLISH)
+            firefoxPacks.modelFor(source.code, target) != null -> emptySet()
+            else -> packsNeeded(source.code, target)
+        }
         _missingPacks.value = needed - packs.downloaded.value
-        if (_missingPacks.value.isEmpty() && !source.isAutoDetect && source.code != target) {
+        if (needed.isNotEmpty() && _missingPacks.value.isEmpty() && !source.isAutoDetect) {
             scope.launch { translators.warmUp(source.code, target) }
         }
     }
@@ -208,6 +224,11 @@ class LocalTranslatorEngine(context: Context, loadSentenceTranslator: suspend ()
     private suspend fun translateBetween(source: String, target: String, request: TranslationRequest): Pair<String, TranslationStatus> {
         val text = request.text
         if (source == target) return text to TranslationStatus.SAME_LANGUAGE
+        firefoxPacks.modelFor(source, target)?.let { model ->
+            val translated = firefox.translate(model, text) ?: return@let
+            _missingPacks.value = emptySet()
+            return translated to statusOf(translated)
+        }
         // With more lines waiting, the quicker ML Kit catches up
         val isWanted = request.isFinal || (pace == TranslationPace.SMOOTH && sentences.isQuick)
         if (isWanted && VoxNexusModel.translates(source, target) && !queue.hasWaitingLines) {

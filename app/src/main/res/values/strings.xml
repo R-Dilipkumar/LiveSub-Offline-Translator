@@ -232,6 +232,11 @@
     <string name="translation_packs_text">From Google, about 30 MB each. You need the language you listen to and the one you read. English is built in.</string>
     <string name="delete_pack_question">Delete the %1$s pack?</string>
     <string name="delete_pack_text">Lines in this language can\'t be translated until you download it again (about 30 MB).</string>
+    <string name="firefox_title">Firefox, better into English</string>
+    <string name="firefox_text">%1$d MB. Used instead of Google\'s pack when the subtitles are English.</string>
+    <string name="firefox_model">Firefox %1$s</string>
+    <string name="delete_firefox_text">Google\'s pack translates this language again, if you have it.</string>
+    <string name="error_firefox">LiveSub closed by itself while Firefox\'s translation was loading, so it is switched off on this phone and Google\'s packs translate instead.</string>
     <string name="translation_pace">Show the translation</string>
     <string name="pace_smooth">Smooth</string>
     <string name="pace_fast">Fast</string>

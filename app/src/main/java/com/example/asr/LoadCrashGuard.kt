@@ -55,6 +55,9 @@ class LoadCrashGuard(
     /** False after the noise remover crashed the app on load, until the app is updated. */
     fun isDenoiserAllowed(): Boolean = prefs.getInt(KEY_DENOISER_CRASHED_VERSION, -1) != BuildConfig.VERSION_CODE
 
+    /** False after Firefox's translation engine crashed the app, until the app is updated. */
+    fun isFirefoxAllowed(): Boolean = prefs.getInt(KEY_FIREFOX_CRASHED_VERSION, -1) != BuildConfig.VERSION_CODE
+
     /** Removes the model whose load crashed the app last time, if any. Returns it. */
     fun removeModelThatCrashed(lastExit: () -> LastExit = { ProcessExit.last(context) }): DownloadableModel? {
         val unfinished = takeUnfinishedLoads()
@@ -84,6 +87,7 @@ class LoadCrashGuard(
         Log.e(TAG, "Loading $id crashed the app last time; removing it")
         when (id) {
             HelperModel.DENOISER.folder -> turnOffDenoiser()
+            FIREFOX -> turnOffFirefox()
             // A checked copy is downloaded again
             HelperModel.DETECTOR.folder -> storage.fileOf(HelperModel.DETECTOR).delete()
             else -> return ModelCatalog.downloadable.firstOrNull { it.id == id }?.also { remove(it, isProvenBad = exit == LastExit.CRASHED) }
@@ -128,6 +132,12 @@ class LoadCrashGuard(
         AppErrors.report(context, ErrorKind.ENGINE, uiText(R.string.error_denoiser_title), uiText(R.string.error_denoiser))
     }
 
+    /** Its files match their checksums too: the engine itself doesn't work on this phone. */
+    private fun turnOffFirefox() {
+        prefs.edit().putInt(KEY_FIREFOX_CRASHED_VERSION, BuildConfig.VERSION_CODE).commit()
+        AppErrors.report(context, ErrorKind.ENGINE, uiText(R.string.error_translator_title, "Firefox"), uiText(R.string.error_firefox))
+    }
+
     private fun remove(model: DownloadableModel, isProvenBad: Boolean) {
         // Out of sight at once; removeRetiredFiles deletes it off the main thread
         val directory = storage.directoryOf(model)
@@ -137,18 +147,22 @@ class LoadCrashGuard(
         AppErrors.report(context, ErrorKind.ENGINE, uiText(R.string.error_model_removed), uiText(R.string.error_model_damaged, model.name))
     }
 
-    private companion object {
-        const val TAG = "ModelManager"
+    companion object {
+        /** Id of Firefox's translation engine. */
+        const val FIREFOX = "firefox"
+        private const val TAG = "ModelManager"
         // Set while native code loads a model; still set on the next start means that load crashed the app
-        const val KEY_LOADING_MODEL_ID = "loading_model_id"
+        private const val KEY_LOADING_MODEL_ID = "loading_model_id"
         // These can load at the same time as a speech model, so each has a key of its own
-        const val KEY_LOADING_DENOISER = "loading_denoiser"
-        const val KEY_LOADING_TRANSLATOR = "loading_translator"
-        val ownKeys = mapOf(HelperModel.DENOISER.folder to KEY_LOADING_DENOISER, VoxNexusModel.id to KEY_LOADING_TRANSLATOR)
+        private const val KEY_LOADING_DENOISER = "loading_denoiser"
+        private const val KEY_LOADING_TRANSLATOR = "loading_translator"
+        private const val KEY_LOADING_FIREFOX = "loading_firefox"
+        private val ownKeys = mapOf(HelperModel.DENOISER.folder to KEY_LOADING_DENOISER, VoxNexusModel.id to KEY_LOADING_TRANSLATOR, FIREFOX to KEY_LOADING_FIREFOX)
+        private const val KEY_FIREFOX_CRASHED_VERSION = "firefox_crashed_version"
         // App version whose noise remover crashed on load; it stays off until the app is updated
-        const val KEY_DENOISER_CRASHED_VERSION = "denoiser_crashed_version"
-        const val KEY_LOAD_STRIKES = "load_strikes"
+        private const val KEY_DENOISER_CRASHED_VERSION = "denoiser_crashed_version"
+        private const val KEY_LOAD_STRIKES = "load_strikes"
         // A model Android killed the app over, twice, while loading it (usually too big for memory)
-        const val KEY_NO_AUTO_LOAD_ID = "no_auto_load_id"
+        private const val KEY_NO_AUTO_LOAD_ID = "no_auto_load_id"
     }
 }

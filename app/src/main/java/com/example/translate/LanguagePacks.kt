@@ -85,7 +85,7 @@ class LanguagePacks(private val context: Context, private val scope: CoroutineSc
         val error = when {
             modelManager == null -> uiText(R.string.pack_error_unavailable)
             // Asked first: without internet ML Kit just waits, for minutes
-            !hasInternet() -> uiText(R.string.pack_error_offline)
+            !context.hasInternet() -> uiText(R.string.pack_error_offline)
             context.filesDir.usableSpace < MIN_FREE_BYTES -> uiText(R.string.pack_error_storage)
             else -> fetch(modelManager, langCode)
         }
@@ -110,7 +110,7 @@ class LanguagePacks(private val context: Context, private val scope: CoroutineSc
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            return if (hasInternet()) uiText(R.string.pack_error_server, e.localizedMessage) else uiText(R.string.pack_error_lost)
+            return if (context.hasInternet()) uiText(R.string.pack_error_server, e.localizedMessage) else uiText(R.string.pack_error_lost)
         }
         onChanged()
         return null
@@ -130,15 +130,15 @@ class LanguagePacks(private val context: Context, private val scope: CoroutineSc
         return true
     }
 
-    private fun hasInternet(): Boolean {
-        val connectivity = context.getSystemService(ConnectivityManager::class.java) ?: return true
-        val network = connectivity.activeNetwork ?: return false
-        return connectivity.getNetworkCapabilities(network)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
-    }
-
     private companion object {
         const val TAG = "LocalTranslatorEngine"
         const val MIN_FREE_BYTES = 80L * 1024 * 1024
         const val DOWNLOAD_TIMEOUT_MS = 240_000L
     }
+}
+
+internal fun Context.hasInternet(): Boolean {
+    val connectivity = getSystemService(ConnectivityManager::class.java) ?: return true
+    val network = connectivity.activeNetwork ?: return false
+    return connectivity.getNetworkCapabilities(network)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
 }

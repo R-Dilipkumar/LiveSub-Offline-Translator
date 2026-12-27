@@ -11,7 +11,7 @@ import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** Auto-Detect: which language a line is in. */
-class SourceLanguageDetector(private val packs: LanguagePacks) {
+class SourceLanguageDetector(private val packs: LanguagePacks, private val firefox: FirefoxPacks) {
     /** Least confidence for a language guessed from the text to replace the one before. */
     @Volatile var confidenceThreshold: Float = 0.55f
 
@@ -38,7 +38,7 @@ class SourceLanguageDetector(private val packs: LanguagePacks) {
             // Written in another shared script (Latin text heard as Korean): the text decides
             ?: return fromText(text, target)
         if (checked != heardCode) logSpeech(TAG) { "Heard $heardCode, but the text is written in $checked: \"$text\"" }
-        if (checked == target || checked in packs.downloaded.value) gate.remember(checked)
+        if (isUsable(checked, target)) gate.remember(checked)
         return checked
     }
 
@@ -52,9 +52,11 @@ class SourceLanguageDetector(private val packs: LanguagePacks) {
     private suspend fun fromText(text: String, target: String): String? {
         val candidates = candidatesFor(text)
         if (!packs.isKnown) packs.refresh()
-        val downloaded = packs.downloaded.value
-        return gate.resolveAmong(candidates, confidenceThreshold, text) { it == target || it in downloaded }
+        return gate.resolveAmong(candidates, confidenceThreshold, text) { isUsable(it, target) }
     }
+
+    private fun isUsable(code: String, target: String) =
+        code == target || code in packs.downloaded.value || firefox.modelFor(code, target) != null
 
     private suspend fun candidatesFor(text: String): List<Pair<String, Float>> {
         val identified = try {

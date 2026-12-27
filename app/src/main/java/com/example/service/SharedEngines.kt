@@ -21,7 +21,11 @@ object SharedEngines {
         val models by lazy { ModelManager(context) }
         val voskModels by lazy { VoskModelStore(context) }
         val speech by lazy { SpeechRecognizerEngine(context, models, voskModels) }
-        val translator by lazy { LocalTranslatorEngine(context, VoxNexusLoader(context, models)::load) }
+        val translator by lazy {
+            LocalTranslatorEngine(
+                context, FirefoxLoader(context, models.crashGuard)::load, models.crashGuard::isFirefoxAllowed, VoxNexusLoader(context, models)::load
+            )
+        }
     }
 
     // @Volatile: the tile and the app can ask for them at the same time

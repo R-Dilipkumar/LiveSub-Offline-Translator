@@ -32,6 +32,7 @@ import com.example.service.CaptureSource
 import com.example.service.CaptureState
 import com.example.service.DownloadService
 import com.example.service.SharedEngines
+import com.example.translate.FirefoxPacks
 import com.example.translate.LocalTranslatorEngine
 import com.example.translate.SubtitleOrderGate
 import com.example.translate.SupportedLanguage
@@ -139,6 +140,7 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
     val downloadedLanguages: StateFlow<Set<String>> = translatorEngine.packs.downloaded
     val downloadingPacks: StateFlow<Set<String>> = translatorEngine.packs.downloading
     val packErrors: StateFlow<Map<String, String>> = translatorEngine.packs.errors
+    val firefoxPacks: FirefoxPacks = translatorEngine.firefoxPacks
     val lastDetectedLanguage: StateFlow<String?> = translatorEngine.lastDetectedLanguage
     val heardLanguage: StateFlow<String?> = translatorEngine.heardLanguage
 
@@ -207,9 +209,7 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
                     TranslationStatus.UNSUPPORTED_LANGUAGE -> if (result.isFinal) {
                         AppErrors.show(ErrorKind.TRANSLATION, uiText(R.string.error_unsupported, result.detectedSourceLanguage))
                     }
-                    TranslationStatus.FAILED -> if (result.isFinal) {
-                        AppErrors.show(ErrorKind.TRANSLATION, uiText(R.string.error_line_late))
-                    }
+                    TranslationStatus.FAILED -> if (result.isFinal) AppErrors.show(ErrorKind.TRANSLATION, uiText(R.string.error_line_late))
                     else -> Unit
                 }
             }
@@ -286,9 +286,7 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
         viewModelScope.launch {
             // Off first, or the next line would load it again from files that are being deleted
             if (model == VoxNexusModel) stopUsingTranslator().join()
-            if (!modelManager.deleteModel(model)) {
-                AppErrors.show(ErrorKind.STORAGE, uiText(R.string.error_model_delete, model.name))
-            }
+            if (!modelManager.deleteModel(model)) AppErrors.show(ErrorKind.STORAGE, uiText(R.string.error_model_delete, model.name))
             withContext(Dispatchers.IO) { speechEngine.onModelDeleted(model.id) }
             // deleteModel may have switched the selection to another installed model
             initializeSpeechRecognizer()
@@ -342,11 +340,13 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
 
     fun downloadPacks(codes: Collection<String>) = codes.forEach { translatorEngine.packs.download(it) }
 
-    fun deleteLanguagePack(langCode: String) {
+    fun deleteLanguagePack(langCode: String) = deletePack { translatorEngine.deletePack(langCode) }
+
+    fun deleteFirefoxModel(langCode: String) = deletePack { translatorEngine.deleteFirefoxModel(langCode) }
+
+    private fun deletePack(delete: suspend () -> Boolean) {
         viewModelScope.launch {
-            if (!translatorEngine.deletePack(langCode)) {
-                AppErrors.show(ErrorKind.STORAGE, uiText(R.string.error_pack_delete))
-            }
+            if (!delete()) AppErrors.show(ErrorKind.STORAGE, uiText(R.string.error_pack_delete))
             modelManager.storage.refreshAvailableMb()
         }
     }
