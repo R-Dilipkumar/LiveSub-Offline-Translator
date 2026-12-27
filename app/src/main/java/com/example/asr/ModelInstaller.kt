@@ -10,12 +10,14 @@ import com.example.sha256Of
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
@@ -164,9 +166,12 @@ class ModelInstaller(
                 tryBeforeInstall(model, download, staging, isKnownFile)
                 moveIntoPlace(model, download, staging)
             }
-            onModelsChanged(model)
-            _downloadState.value = ModelDownloadState.Ready(storage.directoryOf(model))
-            storage.refreshAvailableMb()
+            // Installed now: a Cancel from here on is too late, and must not leave the lists behind
+            withContext(NonCancellable) {
+                onModelsChanged(model)
+                _downloadState.value = ModelDownloadState.Ready(storage.directoryOf(model))
+                storage.refreshAvailableMb()
+            }
         } catch (e: CancellationException) {
             download.discard()
             _downloadState.value = ModelDownloadState.NotDownloaded
@@ -281,6 +286,7 @@ class ModelInstaller(
      * download never looks installed. Blocking; throws on failure. The noise remover isn't
      * needed for subtitles, so a time limit keeps a bad connection from holding up Start.
      */
+    @Synchronized // the start-up scan and a download can need the same one
     fun ensureInstalled(helper: HelperModel) {
         if (storage.isInstalled(helper)) return
         if (helper == HelperModel.DENOISER && !crashGuard.isDenoiserAllowed()) return
