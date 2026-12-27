@@ -109,7 +109,9 @@ class LoadCrashGuard(
     }
 
     private fun remove(model: AsrModelConfig, isProvenBad: Boolean) {
-        storage.directoryOf(model).deleteRecursively()
+        // Out of sight at once; removeRetiredFiles deletes it off the main thread
+        val directory = storage.directoryOf(model)
+        if (!directory.renameTo(storage.stagingDirectoryOf(model))) directory.deleteRecursively()
         // For an unknown reason it may be fetched again: the file is not proven bad
         if (isProvenBad) trials.installedFileFailed(model.id) else trials.forget(model.id)
         AppErrors.report(context, ErrorKind.ENGINE, uiText(R.string.error_model_removed), uiText(R.string.error_model_damaged, model.name))

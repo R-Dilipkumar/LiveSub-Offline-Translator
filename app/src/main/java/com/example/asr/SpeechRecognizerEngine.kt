@@ -17,8 +17,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import org.vosk.Model as VoskNativeModel
-import org.vosk.Recognizer as VoskNativeRecognizer
 import java.util.concurrent.atomic.AtomicInteger
 
 /** Loads the selected speech model and feeds it audio. What it hears comes out of [utteranceFlow]. */
@@ -150,18 +148,7 @@ class SpeechRecognizerEngine(
     private suspend fun loadVosk(selected: VoskLocalModel): Boolean {
         val config = LoadedConfig(VOSK_PREFIX + selected.id)
         return load(config, model = null, selected.name, R.string.error_load_vosk, { voskModelStore.reasonNotToLoad(selected) }) {
-            val (model, recognizer) = voskModelStore.loadGuarded(selected.id) {
-                val model = VoskNativeModel(selected.directory.absolutePath)
-                try {
-                    model to VoskNativeRecognizer(model, 16000.0f).apply {
-                        setWords(false)
-                        setMaxAlternatives(0)
-                    }
-                } catch (t: Throwable) {
-                    model.close()
-                    throw t
-                }
-            }
+            val (model, recognizer) = voskModelStore.loadGuarded(selected.id) { RecognizerLoader.vosk(selected.directory) }
             VoskSession(model, recognizer, lines, guardFirstRecognition = { recognize -> voskModelStore.loadGuarded(selected.id, recognize) })
         }
     }
@@ -305,8 +292,9 @@ class SpeechRecognizerEngine(
         reportEngineError(uiText(R.string.error_recognition_title), uiText(R.string.error_recognition, cause.localizedMessage), cause)
     }
 
-    private companion object {
-        const val TAG = "SpeechRecognizerEngine"
+    companion object {
+        private const val TAG = "SpeechRecognizerEngine"
+        /** Before the id of an imported model, to tell it from the catalog's. */
         const val VOSK_PREFIX = "vosk_"
     }
 }

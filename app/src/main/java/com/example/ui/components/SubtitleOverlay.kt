@@ -43,6 +43,7 @@ import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.graphicsLayer
@@ -149,13 +150,14 @@ fun SubtitleOverlay(
 /** The box turns faint once its text has faded, and stays as a mark of where the window is. */
 @Composable
 private fun Modifier.windowBackground(settings: OverlaySettings, controlsVisible: Boolean, isFaint: Boolean): Modifier {
-    val strength by animateFloatAsState(if (isFaint) 0.35f else 1f, animationSpec = tween(durationMillis = 400), label = "box_strength")
+    val strength = animateFloatAsState(if (isFaint) 0.35f else 1f, animationSpec = tween(durationMillis = 400), label = "box_strength")
     val theme = settings.theme
     val shape = RoundedCornerShape(if (controlsVisible) 18.dp else 14.dp)
     return fillMaxWidth()
         .padding(4.dp)
         .clip(shape)
-        .background(theme.backgroundColor.copy(alpha = settings.opacity.coerceIn(OVERLAY_BACKGROUND_OPACITY_RANGE) * strength))
+        // Read while drawing, so the fade doesn't recompose the window
+        .drawBehind { drawRect(theme.backgroundColor.copy(alpha = settings.opacity.coerceIn(OVERLAY_BACKGROUND_OPACITY_RANGE) * strength.value)) }
         .then(if (controlsVisible) Modifier.border(1.dp, theme.borderColor.copy(alpha = 0.5f), shape) else Modifier)
 }
 

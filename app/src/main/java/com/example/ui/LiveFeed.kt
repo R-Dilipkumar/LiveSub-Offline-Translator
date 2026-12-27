@@ -131,6 +131,7 @@ private fun SilenceHint(text: String) {
 private fun FeedLines(feed: List<TranscriptEntity>, status: FeedStatus, liveSpeech: String?, liveTranslation: String) {
     val context = LocalContext.current
     val timeFormat = remember { DateFormat.getTimeFormat(context) }
+    val headings = remember(feed, timeFormat) { feed.map { feedHeading(it, timeFormat) } }
     val listState = rememberLazyListState()
     // Keep the newest line in view. By its id: the size stops changing at 100 lines.
     LaunchedEffect(feed.lastOrNull()?.id, liveSpeech, liveTranslation, status) {
@@ -140,12 +141,12 @@ private fun FeedLines(feed: List<TranscriptEntity>, status: FeedStatus, liveSpee
     }
     LazyColumn(state = listState, modifier = Modifier.fillMaxSize().testTag("live_history_feed")) {
         itemsIndexed(items = feed, key = { _, item -> item.id }) { index, item ->
-            val heading = feedHeading(item, timeFormat)
+            val heading = headings[index]
             FeedItem(
                 original = item.originalText,
                 translation = item.translatedText,
                 // Lines of the same minute and languages share one heading
-                heading = heading.takeIf { index == 0 || it != feedHeading(feed[index - 1], timeFormat) },
+                heading = heading.takeIf { index == 0 || it != headings[index - 1] },
                 isLive = false,
                 onClick = { copyTranscript(context, item) },
                 modifier = Modifier.testTag("transcript_history_item_${item.id}")

@@ -57,12 +57,7 @@ class LiveSubTileService : TileService() {
             }
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                val pendingIntent = PendingIntent.getActivity(
-                    this,
-                    0,
-                    trampolineIntent,
-                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-                )
+                val pendingIntent = PendingIntent.getActivity(this, 0, trampolineIntent, NotificationHelper.INTENT_FLAGS)
                 startActivityAndCollapse(pendingIntent)
             } else {
                 @Suppress("DEPRECATION", "StartActivityAndCollapseDeprecated")

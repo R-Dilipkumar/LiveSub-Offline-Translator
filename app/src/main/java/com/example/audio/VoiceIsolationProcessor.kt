@@ -1,9 +1,9 @@
 package com.example.audio
 
+import com.example.audio.AudioUtils.rms
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
-import kotlin.math.sqrt
 
 /**
  * Direct Form I IIR Biquad Filter (2nd-order Butterworth high-pass / low-pass).
@@ -128,12 +128,6 @@ class VoiceIsolationProcessor(
         if (gateOpenSamplesLeft > 0) return
         gateOpenSamplesLeft = 0
         for (i in samples.indices) samples[i] *= closedGateGain
-    }
-
-    private fun rms(samples: FloatArray): Float {
-        var sum = 0.0
-        for (sample in samples) sum += (sample * sample).toDouble()
-        return sqrt(sum / samples.size).toFloat()
     }
 
     private companion object {

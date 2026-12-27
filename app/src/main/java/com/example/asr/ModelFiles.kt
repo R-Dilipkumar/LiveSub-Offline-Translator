@@ -58,28 +58,8 @@ private fun findOnnxByKeyword(dir: File, keyword: String): File? {
         .firstOrNull()
 }
 
-private fun findFileInDir(dir: File, fileName: String): File? {
-    val target = File(dir, fileName)
-    if (target.exists()) return target
-    dir.listFiles()?.forEach { file ->
-        if (file.isDirectory) {
-            val found = findFileInDir(file, fileName)
-            if (found != null) return found
-        } else if (file.name == fileName) {
-            return file
-        }
-    }
-    return null
-}
+private fun findFileInDir(dir: File, fileName: String): File? =
+    File(dir, fileName).takeIf { it.exists() } ?: dir.walkTopDown().firstOrNull { it.isFile && it.name == fileName }
 
-private fun findFileByKeyword(dir: File, keyword: String): File? {
-    dir.listFiles()?.forEach { file ->
-        if (file.isDirectory) {
-            val found = findFileByKeyword(file, keyword)
-            if (found != null) return found
-        } else if (file.name.contains(keyword, ignoreCase = true)) {
-            return file
-        }
-    }
-    return null
-}
+private fun findFileByKeyword(dir: File, keyword: String): File? =
+    dir.walkTopDown().firstOrNull { it.isFile && it.name.contains(keyword, ignoreCase = true) }

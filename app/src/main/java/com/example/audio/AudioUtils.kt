@@ -22,6 +22,12 @@ object AudioUtils {
         }
     }
 
+    fun rms(samples: FloatArray): Float {
+        var sum = 0.0
+        for (sample in samples) sum += sample * sample
+        return sqrt(sum / samples.size).toFloat()
+    }
+
     /**
      * Calculates the Root Mean Square (RMS) in decibels (0 to 100 dB normalized scale)
      * from a float PCM buffer for live visualizer meters.

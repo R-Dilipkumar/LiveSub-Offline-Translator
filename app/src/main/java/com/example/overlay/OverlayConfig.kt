@@ -3,7 +3,10 @@ package com.example.overlay
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
+import androidx.datastore.preferences.core.MutablePreferences
 import com.example.R
+import com.example.data.AppSettings
+import com.example.data.SettingKeys
 
 enum class OverlayTheme(
     @param:StringRes val titleRes: Int,
@@ -116,7 +119,7 @@ data class OverlaySettings(
     val alignment: SubtitleAlignment = SubtitleAlignment.AUTO
 ) {
     /** These settings with everything the user saved applied; pause and lock stay as they are. */
-    fun with(saved: com.example.data.AppSettings): OverlaySettings = copy(
+    fun with(saved: AppSettings): OverlaySettings = copy(
         fontSizeSp = saved.fontSizeSp,
         opacity = saved.overlayOpacity,
         maxSubtitleLines = saved.maxDisplayLines,
@@ -130,4 +133,19 @@ data class OverlaySettings(
         alignment = SubtitleAlignment.fromCode(saved.subtitleAlignment),
         theme = OverlayTheme.entries.firstOrNull { it.name == saved.overlayTheme } ?: OverlayTheme.CINEMA_DARK
     )
+
+    /** The other half of [with]: what the window's own settings panel can change. */
+    fun saveTo(preferences: MutablePreferences) {
+        preferences[SettingKeys.OVERLAY_THEME] = theme.name
+        preferences[SettingKeys.FONT_SIZE] = fontSizeSp
+        preferences[SettingKeys.OPACITY] = opacity
+        preferences[SettingKeys.MAX_LINES] = maxSubtitleLines
+        preferences[SettingKeys.SHOW_ORIGINAL] = showOriginal
+        preferences[SettingKeys.LINGER_TIME] = lingerTimeSeconds
+        preferences[SettingKeys.TEXT_OUTLINE_SHADOW] = isTextOutlineShadowEnabled
+        preferences[SettingKeys.TEXT_SHADOW_RADIUS] = textShadowRadius
+        preferences[SettingKeys.SUBTITLE_STYLE] = style.code
+        preferences[SettingKeys.ROLL_UP_HISTORY] = rollUpHistory
+        preferences[SettingKeys.SUBTITLE_ALIGNMENT] = alignment.code
+    }
 }

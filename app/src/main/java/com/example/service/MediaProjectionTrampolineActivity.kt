@@ -18,8 +18,10 @@ import com.example.data.SettingsRepository
 import com.example.i18n.uiText
 import com.example.overlay.FloatingSubtitleService
 import com.example.overlay.hasOverlayPermission
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * The system prompt for capturing this phone's audio. Android 14+ would offer "one app" first,
@@ -71,13 +73,14 @@ class MediaProjectionTrampolineActivity : ComponentActivity() {
             openAppInstead(uiText(R.string.toast_need_permission))
             return
         }
-        // Same check as Start in the app: without a model it would only fail after the prompt
-        val modelManager = SharedEngines.models(this)
-        if (SharedEngines.voskModels(this).selected() == null && !modelManager.isSelectedModelReady()) {
-            openAppInstead(uiText(R.string.toast_need_model))
-            return
+        lifecycleScope.launch {
+            // Same check as Start in the app: without a model it would only fail after the prompt
+            val hasModel = withContext(Dispatchers.IO) { SharedEngines.voskModels(applicationContext).selected() != null || SharedEngines.models(applicationContext).isSelectedModelReady() }
+            if (hasModel) askForCapture() else openAppInstead(uiText(R.string.toast_need_model))
         }
+    }
 
+    private fun askForCapture() {
         try {
             mediaProjectionLauncher.launch(getSystemService(MediaProjectionManager::class.java).wholePhoneCaptureIntent())
         } catch (e: Exception) {

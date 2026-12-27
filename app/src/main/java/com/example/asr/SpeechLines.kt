@@ -16,9 +16,9 @@ import java.util.Locale
 sealed class AsrUtteranceEvent {
     // language: the language a whole-phrase model heard (null for streaming models), so drafts
     // are translated from the right language too, not guessed from the text
-    data class Partial(val text: String, val utteranceId: Long = 0L, val timestamp: Long = System.currentTimeMillis(), val language: String? = null) : AsrUtteranceEvent()
+    data class Partial(val text: String, val utteranceId: Long, val language: String? = null) : AsrUtteranceEvent()
     // language: two-letter code of the language the model heard (Accuracy mode), or null
-    data class Final(val text: String, val utteranceId: Long = 0L, val timestamp: Long = System.currentTimeMillis(), val language: String? = null) : AsrUtteranceEvent()
+    data class Final(val text: String, val utteranceId: Long, val language: String? = null) : AsrUtteranceEvent()
 }
 
 /** What to do with a finished line of a single character. */

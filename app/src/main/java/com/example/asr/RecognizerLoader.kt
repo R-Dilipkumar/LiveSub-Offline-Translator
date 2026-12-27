@@ -17,6 +17,8 @@ import com.k2fsa.sherpa.onnx.OnlineTransducerModelConfig
 import com.k2fsa.sherpa.onnx.SileroVadModelConfig
 import com.k2fsa.sherpa.onnx.Vad
 import com.k2fsa.sherpa.onnx.VadModelConfig
+import org.vosk.Model as VoskNativeModel
+import org.vosk.Recognizer as VoskNativeRecognizer
 import java.io.File
 
 /**
@@ -50,6 +52,19 @@ object RecognizerLoader {
             provider = "cpu"
         )
     )
+
+    fun vosk(directory: File): Pair<VoskNativeModel, VoskNativeRecognizer> {
+        val model = VoskNativeModel(directory.absolutePath)
+        try {
+            return model to VoskNativeRecognizer(model, SAMPLE_RATE.toFloat()).apply {
+                setWords(false)
+                setMaxAlternatives(0)
+            }
+        } catch (t: Throwable) {
+            model.close()
+            throw t
+        }
+    }
 
     fun streaming(files: ResolvedModelFiles, endpoints: EndpointConfig) = OnlineRecognizer(
         // Absolute file paths, so no asset manager

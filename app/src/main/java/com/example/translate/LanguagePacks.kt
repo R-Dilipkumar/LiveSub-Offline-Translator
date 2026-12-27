@@ -8,7 +8,6 @@ import com.example.AppErrors
 import com.example.R
 import com.example.i18n.uiLanguageName
 import com.example.i18n.uiText
-import com.example.service.NotificationHelper
 import com.google.mlkit.common.model.DownloadConditions
 import com.google.mlkit.common.model.RemoteModelManager
 import com.google.mlkit.nl.translate.TranslateRemoteModel
@@ -93,9 +92,7 @@ class LanguagePacks(private val context: Context, private val scope: CoroutineSc
         if (error == null) return
         Log.e(TAG, "Download failed for $langCode: $error")
         _errors.update { it + (langCode to error) }
-        if (!AppErrors.isAppVisible) {
-            NotificationHelper.showErrorNotification(context, uiText(R.string.pack_error_title, uiLanguageName(langCode)), error)
-        }
+        AppErrors.notifyIfHidden(context, uiText(R.string.pack_error_title, uiLanguageName(langCode)), error)
     }
 
     /** Returns why it failed, or null once the pack is installed. */

@@ -15,27 +15,24 @@ import com.example.translate.LocalTranslatorEngine
  */
 @SuppressLint("StaticFieldLeak") // they hold the application context, which lives as long as the process
 object SharedEngines {
+    private class Engines(context: Context) {
+        val models by lazy { ModelManager(context) }
+        val voskModels by lazy { VoskModelStore(context) }
+        val speech by lazy { SpeechRecognizerEngine(context, models, voskModels) }
+        val translator by lazy { LocalTranslatorEngine(context) }
+    }
+
     // @Volatile: the tile and the app can ask for them at the same time
-    @Volatile private var modelManager: ModelManager? = null
-    @Volatile private var voskModelStore: VoskModelStore? = null
-    @Volatile private var speechEngine: SpeechRecognizerEngine? = null
-    @Volatile private var translatorEngine: LocalTranslatorEngine? = null
+    @Volatile private var engines: Engines? = null
 
-    fun models(context: Context): ModelManager = modelManager ?: synchronized(this) {
-        modelManager ?: ModelManager(context.applicationContext).also { modelManager = it }
+    private fun engines(context: Context): Engines = engines ?: synchronized(this) {
+        engines ?: Engines(context.applicationContext).also { engines = it }
     }
 
-    fun voskModels(context: Context): VoskModelStore = voskModelStore ?: synchronized(this) {
-        voskModelStore ?: VoskModelStore(context.applicationContext).also { voskModelStore = it }
-    }
-
-    fun speech(context: Context): SpeechRecognizerEngine = speechEngine ?: synchronized(this) {
-        speechEngine ?: SpeechRecognizerEngine(context.applicationContext, models(context), voskModels(context)).also { speechEngine = it }
-    }
-
-    fun translator(context: Context): LocalTranslatorEngine = translatorEngine ?: synchronized(this) {
-        translatorEngine ?: LocalTranslatorEngine(context.applicationContext).also { translatorEngine = it }
-    }
+    fun models(context: Context): ModelManager = engines(context).models
+    fun voskModels(context: Context): VoskModelStore = engines(context).voskModels
+    fun speech(context: Context): SpeechRecognizerEngine = engines(context).speech
+    fun translator(context: Context): LocalTranslatorEngine = engines(context).translator
 
     /** Passes the saved recognition settings to the engines. A loaded model uses them from the next Start. */
     fun applySettings(context: Context, settings: AppSettings) {

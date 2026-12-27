@@ -28,6 +28,11 @@ object AppErrors {
 
     fun report(context: Context, kind: ErrorKind, title: String, message: String) {
         show(kind, message)
+        notifyIfHidden(context, title, message)
+    }
+
+    /** For a problem that the app shows at its own place instead of in the banner. */
+    fun notifyIfHidden(context: Context, title: String, message: String) {
         if (!isAppVisible) NotificationHelper.showErrorNotification(context.applicationContext, title, message)
     }
 

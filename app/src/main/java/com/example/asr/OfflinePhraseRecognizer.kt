@@ -8,7 +8,6 @@ import com.k2fsa.sherpa.onnx.OfflineRecognizer
 import com.k2fsa.sherpa.onnx.Vad
 import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.LinkedBlockingDeque
-import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 
@@ -156,10 +155,10 @@ class OfflinePhraseRecognizer private constructor(
     private fun recognizeLoop() {
         while (!closed) {
             val piece = try {
-                waiting.pollFirst(200, TimeUnit.MILLISECONDS)
+                waiting.take()
             } catch (_: InterruptedException) {
-                null
-            } ?: continue
+                continue // release() sets closed first
+            }
             val started = SystemClock.elapsedRealtime()
             if (resetContext) {
                 resetContext = false

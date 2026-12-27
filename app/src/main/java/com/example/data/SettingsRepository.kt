@@ -186,19 +186,7 @@ class SettingsRepository(context: Context) {
      * Saves everything the floating window's own settings panel can change, in one write. One
      * write means one settingsFlow emission, so no half-saved state flows back into the window.
      */
-    suspend fun updateOverlaySettings(settings: OverlaySettings) = save {
-        it[SettingKeys.OVERLAY_THEME] = settings.theme.name
-        it[SettingKeys.FONT_SIZE] = settings.fontSizeSp
-        it[SettingKeys.OPACITY] = settings.opacity
-        it[SettingKeys.MAX_LINES] = settings.maxSubtitleLines
-        it[SettingKeys.SHOW_ORIGINAL] = settings.showOriginal
-        it[SettingKeys.LINGER_TIME] = settings.lingerTimeSeconds
-        it[SettingKeys.TEXT_OUTLINE_SHADOW] = settings.isTextOutlineShadowEnabled
-        it[SettingKeys.TEXT_SHADOW_RADIUS] = settings.textShadowRadius
-        it[SettingKeys.SUBTITLE_STYLE] = settings.style.code
-        it[SettingKeys.ROLL_UP_HISTORY] = settings.rollUpHistory
-        it[SettingKeys.SUBTITLE_ALIGNMENT] = settings.alignment.code
-    }
+    suspend fun updateOverlaySettings(settings: OverlaySettings) = save(settings::saveTo)
 
     /**
      * Older versions saved audio settings that cut quiet speech (a noise gate and a 3.5 kHz

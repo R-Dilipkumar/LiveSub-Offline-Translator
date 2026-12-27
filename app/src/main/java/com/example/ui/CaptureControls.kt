@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -18,6 +17,7 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.Subtitles
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalIconToggleButton
 import androidx.compose.material3.Icon
@@ -55,7 +55,10 @@ fun Controls(
     Column(modifier = Modifier.padding(top = 10.dp, bottom = 12.dp)) {
         if (isCapturing) SoundLevel(isMicMode, viewModel.audioLevelDb)
         Row(verticalAlignment = Alignment.CenterVertically) {
-            if (isCapturing) StopButton(onClick = { viewModel.stopCapture() })
+            if (isCapturing) {
+                val red = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                BigButton(uiText(R.string.stop), Icons.Default.Stop, "stop_capture_button", colors = red) { viewModel.stopCapture() }
+            }
             else NextStepButton(viewModel, onStart = { onRequestCapturePermission(isMicMode) }, onOpenModels)
             Spacer(modifier = Modifier.width(10.dp))
             FloatingWindowButton(isOverlayActive) { if (isOverlayActive) viewModel.stopFloatingOverlay() else onRequestOverlayPermission() }
@@ -77,7 +80,7 @@ fun Controls(
 private fun RowScope.NextStepButton(viewModel: AudioTranslatorViewModel, onStart: () -> Unit, onOpenModels: () -> Unit) {
     val setupStep by viewModel.setupStep.collectAsStateWithLifecycle()
     when (val step = setupStep) {
-        null -> StartButton(uiText(R.string.start_subtitles), Icons.Default.PlayArrow, "start_capture_button", onClick = onStart)
+        null -> BigButton(uiText(R.string.start_subtitles), Icons.Default.PlayArrow, "start_capture_button", onClick = onStart)
         is SetupStep.GetPacks -> GetPacksButton(viewModel, step.languages.map { it.code })
         is SetupStep.ChangeModel -> GetModelButton(viewModel, step.fix, step.isInstalled, isRightChoice = true, onOpenModels)
         is SetupStep.GetModel -> GetModelButton(viewModel, step.model, isInstalled = false, step.isRightChoice, onOpenModels)
@@ -93,7 +96,7 @@ private fun RowScope.GetPacksButton(viewModel: AudioTranslatorViewModel, codes: 
         codes.size == 1 -> uiText(R.string.download_pack)
         else -> uiText(R.string.download_packs, codes.size)
     }
-    StartButton(text, Icons.Default.Download, "setup_button", enabled = !isDownloading) { viewModel.downloadPacks(codes) }
+    BigButton(text, Icons.Default.Download, "setup_button", enabled = !isDownloading) { viewModel.downloadPacks(codes) }
 }
 
 /** [isRightChoice]: the model can be fetched right here; otherwise the user picks one on the Models tab. */
@@ -103,13 +106,13 @@ private fun RowScope.GetModelButton(viewModel: AudioTranslatorViewModel, model: 
     val downloadState by viewModel.downloadState.collectAsStateWithLifecycle()
     val partialDownloads by viewModel.partialDownloads.collectAsStateWithLifecycle()
     when {
-        activeDownloadId != null -> StartButton(downloadLabel(downloadState), Icons.Default.Download, "setup_button", onClick = onOpenModels)
-        isInstalled -> StartButton(uiText(R.string.use_model, model.name), Icons.Default.GraphicEq, "setup_button") { viewModel.selectAsrModel(model) }
-        !isRightChoice -> StartButton(uiText(R.string.choose_speech_model), Icons.Default.Download, "setup_button", onClick = onOpenModels)
+        activeDownloadId != null -> BigButton(downloadLabel(downloadState), Icons.Default.Download, "setup_button", onClick = onOpenModels)
+        isInstalled -> BigButton(uiText(R.string.use_model, model.name), Icons.Default.GraphicEq, "setup_button") { viewModel.selectAsrModel(model) }
+        !isRightChoice -> BigButton(uiText(R.string.choose_speech_model), Icons.Default.Download, "setup_button", onClick = onOpenModels)
         else -> {
             val size = formatSize(model.totalSizeBytes)
             val text = partialDownloads[model.id]?.let { uiText(R.string.continue_download, formatSize(it), size) } ?: uiText(R.string.get_model, model.name, size)
-            StartButton(text, Icons.Default.Download, "setup_button") {
+            BigButton(text, Icons.Default.Download, "setup_button") {
                 viewModel.selectAsrModel(model)
                 viewModel.downloadAsrModel(model)
             }
@@ -127,20 +130,6 @@ private fun SoundLevel(isMicMode: Boolean, level: StateFlow<Float>) {
             modifier = Modifier.width(92.dp)
         )
         AudioVisualizer(level, modifier = Modifier.weight(1f))
-    }
-}
-
-@Composable
-private fun RowScope.StopButton(onClick: () -> Unit) {
-    Button(
-        onClick = onClick,
-        shape = RoundedCornerShape(28.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
-        modifier = Modifier.weight(1f).height(56.dp).testTag("stop_capture_button")
-    ) {
-        Icon(Icons.Default.Stop, contentDescription = null)
-        Spacer(modifier = Modifier.width(8.dp))
-        Text(uiText(R.string.stop), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -163,16 +152,18 @@ fun downloadLabel(state: ModelDownloadState): String = when (state) {
 }
 
 @Composable
-private fun RowScope.StartButton(
+private fun RowScope.BigButton(
     text: String,
     icon: ImageVector,
     tag: String,
     enabled: Boolean = true,
+    colors: ButtonColors = ButtonDefaults.buttonColors(),
     onClick: () -> Unit
 ) {
     Button(
         onClick = onClick,
         enabled = enabled,
+        colors = colors,
         shape = RoundedCornerShape(28.dp),
         modifier = Modifier.weight(1f).heightIn(min = 56.dp).testTag(tag)
     ) {

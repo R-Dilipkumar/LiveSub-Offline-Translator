@@ -180,7 +180,7 @@ class MainActivity : ComponentActivity() {
         false
     }
 
-    private fun checkAndRequestPermissions(isMic: Boolean = false, overlayAlreadyAsked: Boolean = false) {
+    private fun checkAndRequestPermissions(isMic: Boolean, overlayAlreadyAsked: Boolean = false) {
         if (!overlayAlreadyAsked && !refusedOverlay && viewModel.appSettings.value.isAutoOverlayEnabled && !hasOverlayPermission(this)) {
             pendingCaptureAfterOverlay = isMic
             requestFloatingOverlay()

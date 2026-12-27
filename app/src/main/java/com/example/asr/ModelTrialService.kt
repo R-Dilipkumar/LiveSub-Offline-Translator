@@ -14,8 +14,6 @@ import com.example.R
 import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
-import org.vosk.Model as VoskNativeModel
-import org.vosk.Recognizer as VoskNativeRecognizer
 
 /**
  * The other side of [ModelTrial], in the process ":modeltrial". It may be ended by the speech
@@ -91,7 +89,7 @@ class ModelTrialService : Service() {
     }
 
     private fun tryVosk(directory: File, pcm: ByteArray) {
-        val recognizer = VoskNativeRecognizer(VoskNativeModel(directory.absolutePath), SAMPLE_RATE.toFloat())
+        val (_, recognizer) = RecognizerLoader.vosk(directory)
         recognizer.acceptWaveForm(pcm, pcm.size)
         recognizer.finalResult
     }

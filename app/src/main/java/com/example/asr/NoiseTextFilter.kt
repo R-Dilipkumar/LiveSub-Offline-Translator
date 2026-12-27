@@ -83,6 +83,8 @@ class NoiseTextFilter(
         private const val LATIN = WritingSystem.LATIN
         // Text in any other script is always kept
         private val KNOWN_SCRIPTS = setOf(LATIN, WritingSystem.CJK, "hangul", "cyrillic", "arabic", "thai")
+        private val BETWEEN_WORDS = Regex("[^\\p{L}\\p{N}]+")
+        private val SPACES = Regex("\\s+")
         private const val CHINESE_FILLERS = "嗯啊哦呃唔哈嘿呀吧噢喔欸诶哎唉嘛呢了啦"
         // Japanese hesitation sounds (えー, あー); ん is left out so うん ("yeah") is kept
         private const val JAPANESE_FILLERS = "えあうおーっ"
@@ -98,7 +100,7 @@ class NoiseTextFilter(
             if (letters.all { it in CHINESE_FILLERS || it in JAPANESE_FILLERS } &&
                 (letters.length == 1 || letters.any { it == 'ー' || it == 'っ' })
             ) return true
-            val words = text.lowercase().split(Regex("[^\\p{L}\\p{N}]+")).filter { it.isNotEmpty() }
+            val words = text.lowercase().split(BETWEEN_WORDS).filter { it.isNotEmpty() }
             return words.isNotEmpty() && words.all { it in LATIN_FILLERS }
         }
 
@@ -135,7 +137,7 @@ class NoiseTextFilter(
             if (cjk == 0) return text
             val latin = letters.count { scriptOfChar(it) == LATIN }
             if (latin * 5 < letters.length * 3) return text // not mostly Latin: leave it to the other rules
-            val cleaned = text.filterNot { isCjk(it) }.replace(Regex("\\s+"), " ").trim()
+            val cleaned = text.filterNot { isCjk(it) }.replace(SPACES, " ").trim()
             return cleaned.ifEmpty { null }
         }
 

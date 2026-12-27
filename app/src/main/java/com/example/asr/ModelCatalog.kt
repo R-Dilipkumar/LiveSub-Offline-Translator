@@ -44,15 +44,13 @@ data class AsrModelConfig(
     val joinerFilename: String,
     val tokensFilename: String = "tokens.txt",
     val encoderWeightsFilename: String = "",
-    val isMultilingual: Boolean = false,
     // Output includes punctuation and capital letters (better subtitles and translation)
     val hasPunctuation: Boolean = false,
     val license: String = "Apache-2.0",
     // Sherpa-ONNX transducer type. Empty means sherpa-onnx reads the "model_type" entry from the
     // encoder's ONNX metadata, which every model here carries.
     val modelType: String = "",
-    val mode: RecognitionMode = RecognitionMode.SPEED,
-    // Set for Accuracy-mode models
+    // Set for Accuracy-mode models only
     val offlineFamily: OfflineFamily? = null,
     // Spoken-language codes the model can be locked to (SenseVoice, Whisper); empty if it can't
     val languageHints: List<String> = emptyList(),
@@ -69,6 +67,9 @@ data class AsrModelConfig(
     // The model writes only capital letters, which read badly and translate badly
     val writesUpperCase: Boolean = false
 ) {
+    val mode: RecognitionMode get() = if (offlineFamily == null) RecognitionMode.SPEED else RecognitionMode.ACCURACY
+    val isMultilingual: Boolean get() = languageCode == "multi"
+
     /** Languages it recognizes, for display. */
     val languages: List<String>
         get() = spokenCodes.map { uiLanguageName(it) } + if (offlineFamily == OfflineFamily.SENSE_VOICE) listOf(uiText(R.string.language_cantonese)) else emptyList()
@@ -118,7 +119,6 @@ object ModelCatalog {
             encoderFilename = "encoder-epoch-75-avg-11-chunk-16-left-128.int8.onnx",
             decoderFilename = "decoder-epoch-75-avg-11-chunk-16-left-128.onnx",
             joinerFilename = "joiner-epoch-75-avg-11-chunk-16-left-128.int8.onnx",
-            isMultilingual = true,
             writesUpperCase = true
         ),
         kroko("en", "English", 57_267_600L, "c8676e5ff9ac2a85296e53ee0fd4d5fb1db6770e7a7647166eeafe349ade6834", 70),
@@ -205,10 +205,8 @@ object ModelCatalog {
             encoderFilename = "model.int8.onnx",
             decoderFilename = "",
             joinerFilename = "",
-            isMultilingual = true,
             hasPunctuation = true,
             license = "FunASR model license",
-            mode = RecognitionMode.ACCURACY,
             offlineFamily = OfflineFamily.SENSE_VOICE,
             languageHints = listOf("ja", "zh", "en", "ko")
         ),
@@ -244,11 +242,9 @@ object ModelCatalog {
             encoderWeightsFilename = "encoder.int8.weights",
             decoderFilename = "decoder.int8.onnx",
             joinerFilename = "joiner.int8.onnx",
-            isMultilingual = true,
             hasPunctuation = true,
             license = "CC-BY-4.0",
             modelType = "nemo_transducer",
-            mode = RecognitionMode.ACCURACY,
             offlineFamily = OfflineFamily.TRANSDUCER
         ),
         AsrModelConfig(
@@ -267,7 +263,6 @@ object ModelCatalog {
             hasPunctuation = true,
             license = "MIT",
             modelType = "nemo_transducer",
-            mode = RecognitionMode.ACCURACY,
             offlineFamily = OfflineFamily.TRANSDUCER
         ),
         AsrModelConfig(
@@ -288,8 +283,6 @@ object ModelCatalog {
             encoderFilename = "model.int8.onnx",
             decoderFilename = "",
             joinerFilename = "",
-            isMultilingual = true,
-            mode = RecognitionMode.ACCURACY,
             offlineFamily = OfflineFamily.OMNILINGUAL
         ),
         AsrModelConfig(
@@ -308,10 +301,8 @@ object ModelCatalog {
             decoderFilename = "base-decoder.int8.onnx",
             joinerFilename = "",
             tokensFilename = "base-tokens.txt",
-            isMultilingual = true,
             hasPunctuation = true,
             license = "MIT",
-            mode = RecognitionMode.ACCURACY,
             offlineFamily = OfflineFamily.WHISPER,
             languageHints = WHISPER_ANY_LANGUAGE
         ),
@@ -331,16 +322,13 @@ object ModelCatalog {
             decoderFilename = "small-decoder.int8.onnx",
             joinerFilename = "",
             tokensFilename = "small-tokens.txt",
-            isMultilingual = true,
             hasPunctuation = true,
             license = "MIT",
-            mode = RecognitionMode.ACCURACY,
             offlineFamily = OfflineFamily.WHISPER,
             languageHints = WHISPER_ANY_LANGUAGE
         )
     )
 
-    /** Useful Moonshine v2 (2026) single-language models: same file layout for every language. */
     fun modelsFor(mode: RecognitionMode): List<AsrModelConfig> = models.filter { it.mode == mode }
 
     private fun kroko(code: String, language: String, sizeBytes: Long, sha256: String, memoryMb: Int) = AsrModelConfig(
@@ -361,6 +349,7 @@ object ModelCatalog {
         replayTailSec = STREAM_REPLAY_SEC
     )
 
+    /** Useful Moonshine v2 (2026) single-language models: same file layout for every language. */
     private fun moonshine(code: String, language: String, archiveBytes: Long, archiveSha256: String, memoryMb: Int, size: String = "base") = AsrModelConfig(
         id = "moonshine_$code",
         name = "Moonshine ($language)",
@@ -376,7 +365,6 @@ object ModelCatalog {
         joinerFilename = "",
         hasPunctuation = true,
         license = "Moonshine Community License",
-        mode = RecognitionMode.ACCURACY,
         offlineFamily = OfflineFamily.MOONSHINE
     )
 }

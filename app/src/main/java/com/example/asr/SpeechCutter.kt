@@ -1,11 +1,11 @@
 package com.example.asr
 
+import com.example.audio.AudioUtils.rms
 import android.util.Log
 import com.example.asr.RecognizerLoader.VAD_MIN_SPEECH_SEC
 import com.example.asr.RecognizerLoader.VAD_WINDOW
 import com.k2fsa.sherpa.onnx.Vad
 import kotlin.math.round
-import kotlin.math.sqrt
 
 /**
  * Finds speech with the Silero speech detector and cuts it into pieces for a whole-phrase model.
@@ -223,12 +223,6 @@ class SpeechCutter(
 
     /** Whole detector windows covering [seconds], at least one. */
     private fun windowsFor(seconds: Float): Int = maxOf(1, round(seconds / WINDOW_SEC).toInt())
-
-    private fun rms(samples: FloatArray): Float {
-        var sum = 0.0
-        for (sample in samples) sum += sample * sample
-        return sqrt(sum / samples.size).toFloat()
-    }
 
     companion object {
         private const val TAG = "OfflinePhraseRecognizer"

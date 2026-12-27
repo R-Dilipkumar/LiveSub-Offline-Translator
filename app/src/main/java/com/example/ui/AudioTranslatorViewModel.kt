@@ -325,7 +325,7 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
     fun deleteVoskModel(modelId: String) {
         viewModelScope.launch {
             voskModelStore.delete(modelId)
-            withContext(Dispatchers.IO) { speechEngine.onModelDeleted("vosk_$modelId") }
+            withContext(Dispatchers.IO) { speechEngine.onModelDeleted(SpeechRecognizerEngine.VOSK_PREFIX + modelId) }
             initializeSpeechRecognizer()
             modelManager.storage.refreshAvailableMb()
         }
