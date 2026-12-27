@@ -1,11 +1,10 @@
 package com.example.ui
 
-import com.example.asr.ModelCatalog
 import android.app.Application
 import android.content.Context
 import android.content.Intent
 import android.util.Log
-import androidx.core.content.ContextCompat
+import androidx.datastore.preferences.core.Preferences
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.AppError
@@ -13,11 +12,11 @@ import com.example.AppErrors
 import com.example.ErrorKind
 import com.example.R
 import com.example.asr.AsrModelConfig
+import com.example.asr.ModelCatalog
 import com.example.asr.ModelDownloadState
 import com.example.asr.ModelManager
 import com.example.asr.RecognitionMode
 import com.example.asr.SpeechRecognizerEngine
-import com.example.asr.SpeechValidator
 import com.example.asr.VoskModelStore
 import com.example.data.AppDatabase
 import com.example.data.AppSettings
@@ -27,7 +26,9 @@ import com.example.i18n.uiText
 import com.example.overlay.FloatingSubtitleService
 import com.example.service.AudioCaptureService
 import com.example.service.CaptureSource
+import com.example.service.CaptureState
 import com.example.service.DownloadService
+import com.example.service.SharedEngines
 import com.example.translate.LocalTranslatorEngine
 import com.example.translate.SubtitleOrderGate
 import com.example.translate.SupportedLanguage
@@ -46,32 +47,44 @@ import kotlinx.coroutines.withContext
 class AudioTranslatorViewModel(application: Application) : AndroidViewModel(application) {
 
     private val context: Context get() = getApplication()
-    val modelManager: ModelManager = AudioCaptureService.getModelManager(context)
-    val voskModelStore: VoskModelStore = AudioCaptureService.getVoskModelStore(context)
-    private val speechEngine: SpeechRecognizerEngine = AudioCaptureService.getSpeechEngine(context)
-    private val translatorEngine: LocalTranslatorEngine = AudioCaptureService.getTranslatorEngine(context)
+    val modelManager: ModelManager = SharedEngines.models(context)
+    val voskModelStore: VoskModelStore = SharedEngines.voskModels(context)
+    private val speechEngine: SpeechRecognizerEngine = SharedEngines.speech(context)
+    private val translatorEngine: LocalTranslatorEngine = SharedEngines.translator(context)
     private val transcriptDao = AppDatabase.getInstance(context).transcriptDao()
-    val settingsRepository = SettingsRepository(context)
+    private val settingsRepository = SettingsRepository(context)
 
     private fun <T> kotlinx.coroutines.flow.Flow<T>.whileShown(initial: T): StateFlow<T> =
         stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), initial)
 
     val appSettings: StateFlow<AppSettings> = settingsRepository.settingsFlow.whileShown(AppSettings())
 
+    fun <T> changeSetting(key: Preferences.Key<T>, value: T) {
+        viewModelScope.launch { settingsRepository.set(key, value) }
+    }
+
+    fun resetUserSettings() {
+        viewModelScope.launch { settingsRepository.resetUserDefaults() }
+    }
+
+    fun resetDeveloperSettings() {
+        viewModelScope.launch { settingsRepository.resetDeveloperDefaults() }
+    }
+
     // ---- Capture ----
 
-    val isCapturing: StateFlow<Boolean> = AudioCaptureService.isServiceRunning
-    val isPreparing: StateFlow<Boolean> = AudioCaptureService.isPreparing
-    val hearsNothing: StateFlow<Boolean> = AudioCaptureService.hearsNothing
-    val audioLevelDb: StateFlow<Float> = AudioCaptureService.liveAudioDb
+    val isCapturing: StateFlow<Boolean> = CaptureState.isRunning
+    val isPreparing: StateFlow<Boolean> = CaptureState.isPreparing
+    val hearsNothing: StateFlow<Boolean> = CaptureState.hearsNothing
+    val audioLevelDb: StateFlow<Float> = CaptureState.levelDb
 
     private val _wantsMicrophone = MutableStateFlow(false)
 
     // What is really being recorded comes from the service: it outlives this screen, and the
     // Quick Settings tile can start it too
-    val isMicMode: StateFlow<Boolean> = combine(AudioCaptureService.captureSource, _wantsMicrophone) { running, wanted ->
+    val isMicMode: StateFlow<Boolean> = combine(CaptureState.source, _wantsMicrophone) { running, wanted ->
         if (running != null) running == CaptureSource.MICROPHONE else wanted
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, AudioCaptureService.captureSource.value == CaptureSource.MICROPHONE)
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, CaptureState.source.value == CaptureSource.MICROPHONE)
 
     // ---- Speech models ----
 
@@ -158,26 +171,18 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
     // after the final of the same utterance.
     private val subtitleOrderGate = SubtitleOrderGate()
 
-    // Persisted transcript history from Room (strictly validated to prevent non-speech status items)
-    val transcriptHistory: StateFlow<List<TranscriptEntity>> = transcriptDao.getAllTranscripts()
-        .map { list ->
-            list.filter { item ->
-                SpeechValidator.isGenuineSpeech(item.originalText) &&
-                SpeechValidator.isGenuineSpeech(item.translatedText)
-            }
-        }
-        .whileShown(emptyList())
+    val transcriptHistory: StateFlow<List<TranscriptEntity>> = transcriptDao.getAllTranscripts().whileShown(emptyList())
 
     init {
         viewModelScope.launch { settingsRepository.applyTunedDefaultsOnce() }
 
         // Recognized speech is shown from speechEngine.partialTextFlow and translated by the
-        // capture service's process-wide pipeline (AudioCaptureService.ensurePipeline).
+        // process-wide SpeechPipeline.
         // Only real translations are shown as translated text; the reason a line has none is
         // shown as an error or setup step instead.
         viewModelScope.launch {
             translatorEngine.translationFlow.collect { result ->
-                if (!SpeechValidator.isGenuineSpeech(result.originalText) || !subtitleOrderGate.accept(result)) return@collect
+                if (!subtitleOrderGate.accept(result)) return@collect
                 _liveDraftTranslation.value = if (result.status.isTranslation && !result.isFinal) result.translatedText else ""
                 when (result.status) {
                     TranslationStatus.TRANSLATED, TranslationStatus.SAME_LANGUAGE -> AppErrors.clear(ErrorKind.TRANSLATION)
@@ -194,7 +199,7 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
 
         // Loads the recognizer with the right pause settings before the first Start
         viewModelScope.launch {
-            settingsRepository.settingsFlow.collect { AudioCaptureService.applyRecognitionSettings(it, speechEngine, translatorEngine) }
+            settingsRepository.settingsFlow.collect { SharedEngines.applySettings(context, it) }
         }
 
         // A language no model can hear (saved by an older version, or picked for a Vosk model
@@ -227,26 +232,11 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
         if (!isCapturing.value) _wantsMicrophone.value = enabled
     }
 
-    fun startInternalCapture(resultCode: Int, data: Intent) {
-        ContextCompat.startForegroundService(context, Intent(context, AudioCaptureService::class.java).apply {
-            action = AudioCaptureService.ACTION_START_INTERNAL_CAPTURE
-            putExtra(AudioCaptureService.EXTRA_RESULT_CODE, resultCode)
-            putExtra(AudioCaptureService.EXTRA_RESULT_DATA, data)
-        })
-    }
+    fun startPhoneAudioCapture(resultCode: Int, permission: Intent) = AudioCaptureService.startPhoneAudio(context, resultCode, permission)
 
-    fun startMicCapture() {
-        ContextCompat.startForegroundService(context, Intent(context, AudioCaptureService::class.java).apply {
-            action = AudioCaptureService.ACTION_START_MIC_CAPTURE
-        })
-    }
+    fun startMicCapture() = AudioCaptureService.startMicrophone(context)
 
-    fun stopCapture() {
-        // A plain start: a stop never calls startForeground(), so startForegroundService() would
-        // crash the app if the service was not already in the foreground (e.g. a second tap).
-        // The service also closes the window that Start opened.
-        context.startService(Intent(context, AudioCaptureService::class.java).setAction(AudioCaptureService.ACTION_STOP_CAPTURE))
-    }
+    fun stopCapture() = AudioCaptureService.stop(context)
 
     fun downloadAsrModel(model: AsrModelConfig) {
         val job = modelManager.installer.downloadInBackground(model) ?: return
@@ -372,13 +362,9 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
 
     fun restoreHistoryItem(item: TranscriptEntity) = changeHistory { transcriptDao.insert(item) }
 
-    fun startFloatingOverlay() {
-        context.startService(Intent(context, FloatingSubtitleService::class.java).setAction(FloatingSubtitleService.ACTION_START_OVERLAY))
-    }
+    fun startFloatingOverlay() = FloatingSubtitleService.open(context)
 
-    fun stopFloatingOverlay() {
-        context.startService(Intent(context, FloatingSubtitleService::class.java).setAction(FloatingSubtitleService.ACTION_STOP_OVERLAY))
-    }
+    fun stopFloatingOverlay() = FloatingSubtitleService.close(context)
 
     fun dismissError() = AppErrors.dismiss()
 

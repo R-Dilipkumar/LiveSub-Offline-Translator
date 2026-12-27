@@ -16,7 +16,12 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.example.AppErrors
 import com.example.ErrorKind
 import com.example.R
+import com.example.audio.NoiseReduction
 import com.example.i18n.uiText
+import com.example.overlay.DEFAULT_ROLL_UP_HISTORY
+import com.example.overlay.MAX_OVERLAY_LINES
+import com.example.overlay.OverlaySettings
+import com.example.overlay.ROLL_UP_HISTORY_CHOICES
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
@@ -58,7 +63,7 @@ data class AppSettings(
 
     // ---- User: recognition ----
     // NoiseReduction code: 0 off, 1 normal (some original audio mixed back in), 2 strong
-    val noiseReduction: Int = com.example.audio.NoiseReduction.DEFAULT.code,
+    val noiseReduction: Int = NoiseReduction.DEFAULT.code,
 
     // ---- User: subtitles ----
     val subtitleLingerTimeSeconds: Float = 4.0f, // 1 to 10 s, or 0 for "until the next sentence"
@@ -66,7 +71,7 @@ data class AppSettings(
     val fontSizeSp: Float = 18.0f, // 12 to 26
     val maxDisplayLines: Int = 2, // 1 to MAX_OVERLAY_LINES
     // Roll-up style: past subtitles kept to scroll back to
-    val rollUpHistory: Int = com.example.overlay.DEFAULT_ROLL_UP_HISTORY,
+    val rollUpHistory: Int = DEFAULT_ROLL_UP_HISTORY,
     val showOriginalSpeech: Boolean = true,
     val subtitleStyle: Int = 1, // SubtitleStyle code: 0 movie cards, 1 roll-up, 2 live
     val subtitleAlignment: Int = 0,
@@ -79,6 +84,40 @@ data class AppSettings(
     val textShadowRadius: Float = 4.0f
 )
 
+/** The saved settings by name. The names in quotes must never change: they are on people's phones. */
+object SettingKeys {
+    val VOICE_ISOLATION = booleanPreferencesKey("pref_voice_isolation")
+    val NOISE_GATE = floatPreferencesKey("pref_noise_gate")
+    val QUIET_BOOST = booleanPreferencesKey("pref_quiet_voice_boost")
+    val NOISE_REDUCTION = intPreferencesKey("pref_noise_reduction")
+    val NO_SPEECH_RESTART = floatPreferencesKey("pref_no_speech_restart")
+    val MIN_SENTENCE = floatPreferencesKey("pref_min_sentence_length")
+    val SINGLE_CHAR_MODE = intPreferencesKey("pref_single_char_mode")
+    val SENTENCE_JOINING = booleanPreferencesKey("pref_sentence_joining")
+    val NOISE_TEXT_FILTER = booleanPreferencesKey("pref_noise_text_filter")
+    val DEBUG_RECORD = booleanPreferencesKey("pref_debug_record_audio")
+    val SETTINGS_VERSION = intPreferencesKey("pref_settings_version")
+    val ENDPOINT_DELAY = floatPreferencesKey("pref_endpoint_delay")
+    val MAX_UTTERANCE = floatPreferencesKey("pref_max_utterance")
+    val LANG_CONFIDENCE = floatPreferencesKey("pref_lang_confidence")
+    val ANTI_FREEZE = booleanPreferencesKey("pref_anti_freeze")
+    val LINGER_TIME = floatPreferencesKey("pref_linger_time")
+    val OPACITY = floatPreferencesKey("pref_opacity")
+    val FONT_SIZE = floatPreferencesKey("pref_font_size")
+    val MAX_LINES = intPreferencesKey("pref_max_lines")
+    val SHOW_ORIGINAL = booleanPreferencesKey("pref_show_original")
+    // Older on/off setting (movie vs live); only read to carry a saved choice over
+    val MOVIE_STYLE = booleanPreferencesKey("pref_movie_subtitle_style")
+    val SUBTITLE_STYLE = intPreferencesKey("pref_subtitle_style")
+    val AUTO_OVERLAY = booleanPreferencesKey("pref_auto_overlay")
+    val OVERLAY_WIDTH = intPreferencesKey("pref_overlay_width_dp")
+    val ROLL_UP_HISTORY = intPreferencesKey("pref_roll_up_history")
+    val TEXT_OUTLINE_SHADOW = booleanPreferencesKey("pref_text_outline_shadow")
+    val TEXT_SHADOW_RADIUS = floatPreferencesKey("pref_text_shadow_radius")
+    val SUBTITLE_ALIGNMENT = intPreferencesKey("pref_subtitle_alignment")
+    val OVERLAY_THEME = stringPreferencesKey("pref_overlay_theme")
+}
+
 class SettingsRepository(context: Context) {
 
     // Hold the application context so a repository created from a Service or Activity never keeps it alive
@@ -86,39 +125,6 @@ class SettingsRepository(context: Context) {
 
     companion object {
         private const val SETTINGS_VERSION = 3
-    }
-
-    private object PreferencesKeys {
-        val KEY_VOICE_ISOLATION = booleanPreferencesKey("pref_voice_isolation")
-        val KEY_NOISE_GATE = floatPreferencesKey("pref_noise_gate")
-        val KEY_QUIET_BOOST = booleanPreferencesKey("pref_quiet_voice_boost")
-        val KEY_NOISE_REDUCTION = intPreferencesKey("pref_noise_reduction")
-        val KEY_NO_SPEECH_RESTART = floatPreferencesKey("pref_no_speech_restart")
-        val KEY_MIN_SENTENCE = floatPreferencesKey("pref_min_sentence_length")
-        val KEY_SINGLE_CHAR_MODE = intPreferencesKey("pref_single_char_mode")
-        val KEY_SENTENCE_JOINING = booleanPreferencesKey("pref_sentence_joining")
-        val KEY_NOISE_TEXT_FILTER = booleanPreferencesKey("pref_noise_text_filter")
-        val KEY_DEBUG_RECORD = booleanPreferencesKey("pref_debug_record_audio")
-        val KEY_SETTINGS_VERSION = intPreferencesKey("pref_settings_version")
-        val KEY_ENDPOINT_DELAY = floatPreferencesKey("pref_endpoint_delay")
-        val KEY_MAX_UTTERANCE = floatPreferencesKey("pref_max_utterance")
-        val KEY_LANG_CONFIDENCE = floatPreferencesKey("pref_lang_confidence")
-        val KEY_ANTI_FREEZE = booleanPreferencesKey("pref_anti_freeze")
-        val KEY_LINGER_TIME = floatPreferencesKey("pref_linger_time")
-        val KEY_OPACITY = floatPreferencesKey("pref_opacity")
-        val KEY_FONT_SIZE = floatPreferencesKey("pref_font_size")
-        val KEY_MAX_LINES = intPreferencesKey("pref_max_lines")
-        val KEY_SHOW_ORIGINAL = booleanPreferencesKey("pref_show_original")
-        // Older on/off setting (movie vs live); only read to carry a saved choice over
-        val KEY_MOVIE_STYLE = booleanPreferencesKey("pref_movie_subtitle_style")
-        val KEY_SUBTITLE_STYLE = intPreferencesKey("pref_subtitle_style")
-        val KEY_AUTO_OVERLAY = booleanPreferencesKey("pref_auto_overlay")
-        val KEY_OVERLAY_WIDTH = intPreferencesKey("pref_overlay_width_dp")
-        val KEY_ROLL_UP_HISTORY = intPreferencesKey("pref_roll_up_history")
-        val KEY_TEXT_OUTLINE_SHADOW = booleanPreferencesKey("pref_text_outline_shadow")
-        val KEY_TEXT_SHADOW_RADIUS = floatPreferencesKey("pref_text_shadow_radius")
-        val KEY_SUBTITLE_ALIGNMENT = intPreferencesKey("pref_subtitle_alignment")
-        val KEY_OVERLAY_THEME = stringPreferencesKey("pref_overlay_theme")
     }
 
     private val storedPreferences: Flow<Preferences> = appContext.dataStore.data.catch { error ->
@@ -140,174 +146,58 @@ class SettingsRepository(context: Context) {
     val settingsFlow: Flow<AppSettings> = storedPreferences.map { preferences ->
         val d = AppSettings()
         AppSettings(
-            isVoiceIsolationEnabled = preferences[PreferencesKeys.KEY_VOICE_ISOLATION] ?: d.isVoiceIsolationEnabled,
-            isQuietVoiceBoostEnabled = preferences[PreferencesKeys.KEY_QUIET_BOOST] ?: d.isQuietVoiceBoostEnabled,
-            noiseGateThreshold = preferences[PreferencesKeys.KEY_NOISE_GATE] ?: d.noiseGateThreshold,
-            silenceEndpointDelay = preferences[PreferencesKeys.KEY_ENDPOINT_DELAY] ?: d.silenceEndpointDelay,
-            maxUtteranceWindow = preferences[PreferencesKeys.KEY_MAX_UTTERANCE] ?: d.maxUtteranceWindow,
-            noSpeechRestartDelay = preferences[PreferencesKeys.KEY_NO_SPEECH_RESTART] ?: d.noSpeechRestartDelay,
-            minSentenceLength = preferences[PreferencesKeys.KEY_MIN_SENTENCE] ?: d.minSentenceLength,
-            singleCharacterMode = preferences[PreferencesKeys.KEY_SINGLE_CHAR_MODE] ?: d.singleCharacterMode,
-            isSentenceJoiningEnabled = preferences[PreferencesKeys.KEY_SENTENCE_JOINING] ?: d.isSentenceJoiningEnabled,
-            isNoiseTextFilterEnabled = preferences[PreferencesKeys.KEY_NOISE_TEXT_FILTER] ?: d.isNoiseTextFilterEnabled,
-            languageIdConfidence = preferences[PreferencesKeys.KEY_LANG_CONFIDENCE] ?: d.languageIdConfidence,
-            isAntiFreezeWatchdogEnabled = preferences[PreferencesKeys.KEY_ANTI_FREEZE] ?: d.isAntiFreezeWatchdogEnabled,
-            isDebugAudioRecordingEnabled = preferences[PreferencesKeys.KEY_DEBUG_RECORD] ?: d.isDebugAudioRecordingEnabled,
-            noiseReduction = preferences[PreferencesKeys.KEY_NOISE_REDUCTION] ?: d.noiseReduction,
-            subtitleLingerTimeSeconds = preferences[PreferencesKeys.KEY_LINGER_TIME] ?: d.subtitleLingerTimeSeconds,
-            overlayOpacity = preferences[PreferencesKeys.KEY_OPACITY] ?: d.overlayOpacity,
-            fontSizeSp = preferences[PreferencesKeys.KEY_FONT_SIZE] ?: d.fontSizeSp,
-            maxDisplayLines = (preferences[PreferencesKeys.KEY_MAX_LINES] ?: d.maxDisplayLines)
-                .coerceIn(1, com.example.overlay.MAX_OVERLAY_LINES),
-            rollUpHistory = (preferences[PreferencesKeys.KEY_ROLL_UP_HISTORY] ?: d.rollUpHistory)
-                .coerceIn(com.example.overlay.ROLL_UP_HISTORY_CHOICES.first(), com.example.overlay.ROLL_UP_HISTORY_CHOICES.last()),
-            showOriginalSpeech = preferences[PreferencesKeys.KEY_SHOW_ORIGINAL] ?: d.showOriginalSpeech,
-            subtitleStyle = preferences[PreferencesKeys.KEY_SUBTITLE_STYLE]
-                ?: preferences[PreferencesKeys.KEY_MOVIE_STYLE]?.let { movie -> if (movie) 0 else 2 }
+            isVoiceIsolationEnabled = preferences[SettingKeys.VOICE_ISOLATION] ?: d.isVoiceIsolationEnabled,
+            isQuietVoiceBoostEnabled = preferences[SettingKeys.QUIET_BOOST] ?: d.isQuietVoiceBoostEnabled,
+            noiseGateThreshold = preferences[SettingKeys.NOISE_GATE] ?: d.noiseGateThreshold,
+            silenceEndpointDelay = preferences[SettingKeys.ENDPOINT_DELAY] ?: d.silenceEndpointDelay,
+            maxUtteranceWindow = preferences[SettingKeys.MAX_UTTERANCE] ?: d.maxUtteranceWindow,
+            noSpeechRestartDelay = preferences[SettingKeys.NO_SPEECH_RESTART] ?: d.noSpeechRestartDelay,
+            minSentenceLength = preferences[SettingKeys.MIN_SENTENCE] ?: d.minSentenceLength,
+            singleCharacterMode = preferences[SettingKeys.SINGLE_CHAR_MODE] ?: d.singleCharacterMode,
+            isSentenceJoiningEnabled = preferences[SettingKeys.SENTENCE_JOINING] ?: d.isSentenceJoiningEnabled,
+            isNoiseTextFilterEnabled = preferences[SettingKeys.NOISE_TEXT_FILTER] ?: d.isNoiseTextFilterEnabled,
+            languageIdConfidence = preferences[SettingKeys.LANG_CONFIDENCE] ?: d.languageIdConfidence,
+            isAntiFreezeWatchdogEnabled = preferences[SettingKeys.ANTI_FREEZE] ?: d.isAntiFreezeWatchdogEnabled,
+            isDebugAudioRecordingEnabled = preferences[SettingKeys.DEBUG_RECORD] ?: d.isDebugAudioRecordingEnabled,
+            noiseReduction = preferences[SettingKeys.NOISE_REDUCTION] ?: d.noiseReduction,
+            subtitleLingerTimeSeconds = preferences[SettingKeys.LINGER_TIME] ?: d.subtitleLingerTimeSeconds,
+            overlayOpacity = preferences[SettingKeys.OPACITY] ?: d.overlayOpacity,
+            fontSizeSp = preferences[SettingKeys.FONT_SIZE] ?: d.fontSizeSp,
+            maxDisplayLines = (preferences[SettingKeys.MAX_LINES] ?: d.maxDisplayLines)
+                .coerceIn(1, MAX_OVERLAY_LINES),
+            rollUpHistory = (preferences[SettingKeys.ROLL_UP_HISTORY] ?: d.rollUpHistory)
+                .coerceIn(ROLL_UP_HISTORY_CHOICES.first(), ROLL_UP_HISTORY_CHOICES.last()),
+            showOriginalSpeech = preferences[SettingKeys.SHOW_ORIGINAL] ?: d.showOriginalSpeech,
+            subtitleStyle = preferences[SettingKeys.SUBTITLE_STYLE]
+                ?: preferences[SettingKeys.MOVIE_STYLE]?.let { movie -> if (movie) 0 else 2 }
                 ?: d.subtitleStyle,
-            subtitleAlignment = preferences[PreferencesKeys.KEY_SUBTITLE_ALIGNMENT] ?: d.subtitleAlignment,
-            overlayTheme = preferences[PreferencesKeys.KEY_OVERLAY_THEME] ?: d.overlayTheme,
-            isAutoOverlayEnabled = preferences[PreferencesKeys.KEY_AUTO_OVERLAY] ?: d.isAutoOverlayEnabled,
-            overlayWidthDp = preferences[PreferencesKeys.KEY_OVERLAY_WIDTH] ?: d.overlayWidthDp,
-            isTextOutlineShadowEnabled = preferences[PreferencesKeys.KEY_TEXT_OUTLINE_SHADOW] ?: d.isTextOutlineShadowEnabled,
-            textShadowRadius = preferences[PreferencesKeys.KEY_TEXT_SHADOW_RADIUS] ?: d.textShadowRadius
+            subtitleAlignment = preferences[SettingKeys.SUBTITLE_ALIGNMENT] ?: d.subtitleAlignment,
+            overlayTheme = preferences[SettingKeys.OVERLAY_THEME] ?: d.overlayTheme,
+            isAutoOverlayEnabled = preferences[SettingKeys.AUTO_OVERLAY] ?: d.isAutoOverlayEnabled,
+            overlayWidthDp = preferences[SettingKeys.OVERLAY_WIDTH] ?: d.overlayWidthDp,
+            isTextOutlineShadowEnabled = preferences[SettingKeys.TEXT_OUTLINE_SHADOW] ?: d.isTextOutlineShadowEnabled,
+            textShadowRadius = preferences[SettingKeys.TEXT_SHADOW_RADIUS] ?: d.textShadowRadius
         )
     }
 
-    suspend fun updateVoiceIsolation(enabled: Boolean) {
-        save { it[PreferencesKeys.KEY_VOICE_ISOLATION] = enabled }
-    }
-
-    suspend fun updateQuietVoiceBoost(enabled: Boolean) {
-        save { it[PreferencesKeys.KEY_QUIET_BOOST] = enabled }
-    }
-
-    suspend fun updateNoiseReduction(code: Int) {
-        save { it[PreferencesKeys.KEY_NOISE_REDUCTION] = code }
-    }
-
-    suspend fun updateDebugAudioRecording(enabled: Boolean) {
-        save { it[PreferencesKeys.KEY_DEBUG_RECORD] = enabled }
-    }
-
-    suspend fun updateNoSpeechRestartDelay(seconds: Float) {
-        save { it[PreferencesKeys.KEY_NO_SPEECH_RESTART] = seconds }
-    }
-
-    suspend fun updateMinSentenceLength(seconds: Float) {
-        save { it[PreferencesKeys.KEY_MIN_SENTENCE] = seconds }
-    }
-
-    suspend fun updateSingleCharacterMode(mode: Int) {
-        save { it[PreferencesKeys.KEY_SINGLE_CHAR_MODE] = mode }
-    }
-
-    suspend fun updateSentenceJoining(enabled: Boolean) {
-        save { it[PreferencesKeys.KEY_SENTENCE_JOINING] = enabled }
-    }
-
-    suspend fun updateNoiseTextFilter(enabled: Boolean) {
-        save { it[PreferencesKeys.KEY_NOISE_TEXT_FILTER] = enabled }
-    }
-
-    suspend fun updateNoiseGateThreshold(threshold: Float) {
-        save { it[PreferencesKeys.KEY_NOISE_GATE] = threshold }
-    }
-
-    suspend fun updateSilenceEndpointDelay(delay: Float) {
-        save { it[PreferencesKeys.KEY_ENDPOINT_DELAY] = delay }
-    }
-
-    suspend fun updateMaxUtteranceWindow(window: Float) {
-        save { it[PreferencesKeys.KEY_MAX_UTTERANCE] = window }
-    }
-
-    suspend fun updateLanguageIdConfidence(confidence: Float) {
-        save { it[PreferencesKeys.KEY_LANG_CONFIDENCE] = confidence }
-    }
-
-    suspend fun updateAntiFreezeWatchdog(enabled: Boolean) {
-        save { it[PreferencesKeys.KEY_ANTI_FREEZE] = enabled }
-    }
-
-    suspend fun updateSubtitleLingerTime(seconds: Float) {
-        save { it[PreferencesKeys.KEY_LINGER_TIME] = seconds }
-    }
-
-    suspend fun updateOverlayOpacity(opacity: Float) {
-        save { it[PreferencesKeys.KEY_OPACITY] = opacity }
-    }
-
-    suspend fun updateFontSize(sizeSp: Float) {
-        save { it[PreferencesKeys.KEY_FONT_SIZE] = sizeSp }
-    }
-
-    suspend fun updateMaxDisplayLines(lines: Int) {
-        save { it[PreferencesKeys.KEY_MAX_LINES] = lines }
-    }
-
-    suspend fun updateShowOriginalSpeech(show: Boolean) {
-        save { it[PreferencesKeys.KEY_SHOW_ORIGINAL] = show }
-    }
-
-    suspend fun updateTextOutlineShadow(enabled: Boolean) {
-        save { it[PreferencesKeys.KEY_TEXT_OUTLINE_SHADOW] = enabled }
-    }
-
-    suspend fun updateTextShadowRadius(radius: Float) {
-        save { it[PreferencesKeys.KEY_TEXT_SHADOW_RADIUS] = radius }
-    }
-
-    suspend fun updateSubtitleStyle(styleCode: Int) {
-        save { it[PreferencesKeys.KEY_SUBTITLE_STYLE] = styleCode }
-    }
-
-    suspend fun updateSubtitleAlignment(alignmentCode: Int) {
-        save { it[PreferencesKeys.KEY_SUBTITLE_ALIGNMENT] = alignmentCode }
-    }
+    suspend fun <T> set(key: Preferences.Key<T>, value: T) = save { it[key] = value }
 
     /**
      * Saves everything the floating window's own settings panel can change, in one write. One
      * write means one settingsFlow emission, so no half-saved state flows back into the window.
      */
-    suspend fun updateOverlaySettings(
-        fontSizeSp: Float,
-        opacity: Float,
-        maxLines: Int,
-        showOriginal: Boolean,
-        lingerSeconds: Float,
-        textShadow: Boolean,
-        textShadowRadius: Float,
-        styleCode: Int,
-        rollUpHistory: Int,
-        alignmentCode: Int,
-        themeName: String
-    ) {
-        save {
-            it[PreferencesKeys.KEY_OVERLAY_THEME] = themeName
-            it[PreferencesKeys.KEY_FONT_SIZE] = fontSizeSp
-            it[PreferencesKeys.KEY_OPACITY] = opacity
-            it[PreferencesKeys.KEY_MAX_LINES] = maxLines
-            it[PreferencesKeys.KEY_SHOW_ORIGINAL] = showOriginal
-            it[PreferencesKeys.KEY_LINGER_TIME] = lingerSeconds
-            it[PreferencesKeys.KEY_TEXT_OUTLINE_SHADOW] = textShadow
-            it[PreferencesKeys.KEY_TEXT_SHADOW_RADIUS] = textShadowRadius
-            it[PreferencesKeys.KEY_SUBTITLE_STYLE] = styleCode
-            it[PreferencesKeys.KEY_ROLL_UP_HISTORY] = rollUpHistory
-            it[PreferencesKeys.KEY_SUBTITLE_ALIGNMENT] = alignmentCode
-        }
-    }
-
-    suspend fun updateRollUpHistory(count: Int) {
-        save { it[PreferencesKeys.KEY_ROLL_UP_HISTORY] = count }
-    }
-
-    suspend fun updateAutoOverlay(enabled: Boolean) {
-        save { it[PreferencesKeys.KEY_AUTO_OVERLAY] = enabled }
-    }
-
-    suspend fun updateOverlayWidth(widthDp: Int) {
-        save { it[PreferencesKeys.KEY_OVERLAY_WIDTH] = widthDp }
+    suspend fun updateOverlaySettings(settings: OverlaySettings) = save {
+        it[SettingKeys.OVERLAY_THEME] = settings.theme.name
+        it[SettingKeys.FONT_SIZE] = settings.fontSizeSp
+        it[SettingKeys.OPACITY] = settings.opacity
+        it[SettingKeys.MAX_LINES] = settings.maxSubtitleLines
+        it[SettingKeys.SHOW_ORIGINAL] = settings.showOriginal
+        it[SettingKeys.LINGER_TIME] = settings.lingerTimeSeconds
+        it[SettingKeys.TEXT_OUTLINE_SHADOW] = settings.isTextOutlineShadowEnabled
+        it[SettingKeys.TEXT_SHADOW_RADIUS] = settings.textShadowRadius
+        it[SettingKeys.SUBTITLE_STYLE] = settings.style.code
+        it[SettingKeys.ROLL_UP_HISTORY] = settings.rollUpHistory
+        it[SettingKeys.SUBTITLE_ALIGNMENT] = settings.alignment.code
     }
 
     /**
@@ -315,11 +205,11 @@ class SettingsRepository(context: Context) {
      * filter). Resets the developer settings once so existing installs get the tuned defaults.
      */
     suspend fun applyTunedDefaultsOnce() {
-        val alreadyApplied = storedPreferences.first()[PreferencesKeys.KEY_SETTINGS_VERSION] ?: 0
+        val alreadyApplied = storedPreferences.first()[SettingKeys.SETTINGS_VERSION] ?: 0
         if (alreadyApplied >= SETTINGS_VERSION) return
         save { preferences ->
             removeDeveloperSettings(preferences)
-            preferences[PreferencesKeys.KEY_SETTINGS_VERSION] = SETTINGS_VERSION
+            preferences[SettingKeys.SETTINGS_VERSION] = SETTINGS_VERSION
         }
     }
 
@@ -327,19 +217,19 @@ class SettingsRepository(context: Context) {
     suspend fun resetUserDefaults() {
         save { preferences ->
             listOf(
-                PreferencesKeys.KEY_NOISE_REDUCTION,
-                PreferencesKeys.KEY_LINGER_TIME,
-                PreferencesKeys.KEY_OPACITY,
-                PreferencesKeys.KEY_FONT_SIZE,
-                PreferencesKeys.KEY_MAX_LINES,
-                PreferencesKeys.KEY_SHOW_ORIGINAL,
-                PreferencesKeys.KEY_MOVIE_STYLE,
-                PreferencesKeys.KEY_SUBTITLE_STYLE,
-                PreferencesKeys.KEY_AUTO_OVERLAY,
-                PreferencesKeys.KEY_OVERLAY_WIDTH,
-                PreferencesKeys.KEY_ROLL_UP_HISTORY,
-                PreferencesKeys.KEY_SUBTITLE_ALIGNMENT,
-                PreferencesKeys.KEY_OVERLAY_THEME
+                SettingKeys.NOISE_REDUCTION,
+                SettingKeys.LINGER_TIME,
+                SettingKeys.OPACITY,
+                SettingKeys.FONT_SIZE,
+                SettingKeys.MAX_LINES,
+                SettingKeys.SHOW_ORIGINAL,
+                SettingKeys.MOVIE_STYLE,
+                SettingKeys.SUBTITLE_STYLE,
+                SettingKeys.AUTO_OVERLAY,
+                SettingKeys.OVERLAY_WIDTH,
+                SettingKeys.ROLL_UP_HISTORY,
+                SettingKeys.SUBTITLE_ALIGNMENT,
+                SettingKeys.OVERLAY_THEME
             ).forEach { preferences.remove(it) }
         }
     }
@@ -349,21 +239,21 @@ class SettingsRepository(context: Context) {
 
     private fun removeDeveloperSettings(preferences: MutablePreferences) {
         listOf(
-            PreferencesKeys.KEY_VOICE_ISOLATION,
-            PreferencesKeys.KEY_QUIET_BOOST,
-            PreferencesKeys.KEY_NOISE_GATE,
-            PreferencesKeys.KEY_ENDPOINT_DELAY,
-            PreferencesKeys.KEY_MAX_UTTERANCE,
-            PreferencesKeys.KEY_NO_SPEECH_RESTART,
-            PreferencesKeys.KEY_MIN_SENTENCE,
-            PreferencesKeys.KEY_SINGLE_CHAR_MODE,
-            PreferencesKeys.KEY_SENTENCE_JOINING,
-            PreferencesKeys.KEY_NOISE_TEXT_FILTER,
-            PreferencesKeys.KEY_LANG_CONFIDENCE,
-            PreferencesKeys.KEY_ANTI_FREEZE,
-            PreferencesKeys.KEY_DEBUG_RECORD,
-            PreferencesKeys.KEY_TEXT_OUTLINE_SHADOW,
-            PreferencesKeys.KEY_TEXT_SHADOW_RADIUS
+            SettingKeys.VOICE_ISOLATION,
+            SettingKeys.QUIET_BOOST,
+            SettingKeys.NOISE_GATE,
+            SettingKeys.ENDPOINT_DELAY,
+            SettingKeys.MAX_UTTERANCE,
+            SettingKeys.NO_SPEECH_RESTART,
+            SettingKeys.MIN_SENTENCE,
+            SettingKeys.SINGLE_CHAR_MODE,
+            SettingKeys.SENTENCE_JOINING,
+            SettingKeys.NOISE_TEXT_FILTER,
+            SettingKeys.LANG_CONFIDENCE,
+            SettingKeys.ANTI_FREEZE,
+            SettingKeys.DEBUG_RECORD,
+            SettingKeys.TEXT_OUTLINE_SHADOW,
+            SettingKeys.TEXT_SHADOW_RADIUS
         ).forEach { preferences.remove(it) }
     }
 }

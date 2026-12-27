@@ -24,7 +24,7 @@ class LiveSubTileService : TileService() {
         super.onStartListening()
         listeningJob?.cancel()
         listeningJob = serviceScope.launch {
-            AudioCaptureService.isServiceRunning.collect { showState(it) }
+            CaptureState.isRunning.collect { showState(it) }
         }
     }
 
@@ -43,20 +43,11 @@ class LiveSubTileService : TileService() {
     @android.annotation.SuppressLint("StartActivityAndCollapseDeprecated")
     override fun onClick() {
         super.onClick()
-        val isRunning = AudioCaptureService.isServiceRunning.value
+        val isRunning = CaptureState.isRunning.value
 
         if (isRunning) {
-            // Stop active capture and dismiss floating overlay
-            val stopIntent = Intent(this, AudioCaptureService::class.java).apply {
-                action = AudioCaptureService.ACTION_STOP_CAPTURE
-            }
-            startService(stopIntent)
-
-            val stopOverlayIntent = Intent(this, FloatingSubtitleService::class.java).apply {
-                action = FloatingSubtitleService.ACTION_STOP_OVERLAY
-            }
-            startService(stopOverlayIntent)
-
+            AudioCaptureService.stop(this)
+            FloatingSubtitleService.close(this)
             showState(isRunning = false)
         } else {
             // Android 14+ requires an Activity to request MediaProjection token.

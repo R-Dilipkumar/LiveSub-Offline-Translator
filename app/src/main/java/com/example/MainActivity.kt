@@ -2,7 +2,6 @@ package com.example
 
 import android.Manifest
 import android.app.Activity
-import android.app.AppOpsManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -10,7 +9,6 @@ import android.media.projection.MediaProjectionManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.os.Process
 import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -21,6 +19,7 @@ import androidx.activity.viewModels
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import com.example.i18n.uiText
+import com.example.overlay.hasOverlayPermission
 import com.example.service.wholePhoneCaptureIntent
 import com.example.ui.AudioTranslatorViewModel
 import com.example.ui.MainScreen
@@ -40,7 +39,7 @@ class MainActivity : ComponentActivity() {
         if (result.resultCode == Activity.RESULT_OK && result.data != null) {
             // Window first: if the capture fails right away, the service can close it again
             openOverlayIfEnabled()
-            viewModel.startInternalCapture(result.resultCode, result.data!!)
+            viewModel.startPhoneAudioCapture(result.resultCode, result.data!!)
         } else {
             viewModel.showError(uiText(R.string.error_prompt_closed))
         }
@@ -76,7 +75,7 @@ class MainActivity : ComponentActivity() {
     private val overlayPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) {
-        if (hasOverlayPermission()) {
+        if (hasOverlayPermission(this)) {
             onOverlayAllowed()
         } else {
             if (pendingCaptureAfterOverlay != null) {
@@ -135,16 +134,6 @@ class MainActivity : ComponentActivity() {
         pendingCaptureAfterOverlay?.let { outState.putBoolean(STATE_PENDING_CAPTURE_AFTER_OVERLAY, it) }
     }
 
-    private fun hasOverlayPermission(): Boolean {
-        if (Settings.canDrawOverlays(this)) return true
-        val appOps = getSystemService(AppOpsManager::class.java) ?: return false
-        return appOps.unsafeCheckOpNoThrow(
-            AppOpsManager.OPSTR_SYSTEM_ALERT_WINDOW,
-            Process.myUid(),
-            packageName
-        ) == AppOpsManager.MODE_ALLOWED
-    }
-
     private fun onOverlayAllowed() {
         viewModel.dismissError()
         if (pendingCaptureAfterOverlay != null) {
@@ -162,13 +151,13 @@ class MainActivity : ComponentActivity() {
 
     /** Opens the floating subtitles together with capture, unless turned off in Settings. */
     private fun openOverlayIfEnabled() {
-        if (viewModel.appSettings.value.isAutoOverlayEnabled && hasOverlayPermission()) {
+        if (viewModel.appSettings.value.isAutoOverlayEnabled && hasOverlayPermission(this)) {
             viewModel.startFloatingOverlay()
         }
     }
 
     private fun requestFloatingOverlay() {
-        if (hasOverlayPermission()) {
+        if (hasOverlayPermission(this)) {
             onOverlayAllowed()
             return
         }
@@ -176,7 +165,7 @@ class MainActivity : ComponentActivity() {
         overlayCheckJob = lifecycleScope.launch {
             repeat(4) {
                 delay(250)
-                if (hasOverlayPermission()) {
+                if (hasOverlayPermission(this@MainActivity)) {
                     onOverlayAllowed()
                     return@launch
                 }
@@ -200,7 +189,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun checkAndRequestPermissions(isMic: Boolean = false, overlayAlreadyAsked: Boolean = false) {
-        if (!overlayAlreadyAsked && !refusedOverlay && viewModel.appSettings.value.isAutoOverlayEnabled && !hasOverlayPermission()) {
+        if (!overlayAlreadyAsked && !refusedOverlay && viewModel.appSettings.value.isAutoOverlayEnabled && !hasOverlayPermission(this)) {
             pendingCaptureAfterOverlay = isMic
             requestFloatingOverlay()
             return

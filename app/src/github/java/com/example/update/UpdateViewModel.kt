@@ -1,5 +1,6 @@
 package com.example.update
 
+import com.example.service.CaptureState
 import com.example.sha256Of
 import android.app.Application
 import android.os.SystemClock
@@ -53,7 +54,7 @@ class UpdateViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch {
             UpdateSession.answer.collect { answer ->
                 when (answer) {
-                    is UpdateSession.Answer.Ask -> if (offer == null || AudioCaptureService.isServiceRunning.value) {
+                    is UpdateSession.Answer.Ask -> if (offer == null || CaptureState.isRunning.value) {
                         // Cancelled, or subtitles were started, while Android was looking at the app
                         giveUp(UpdateProblem.SUBTITLES_RUNNING)
                         session.abandonAll()
@@ -107,7 +108,7 @@ class UpdateViewModel(application: Application) : AndroidViewModel(application) 
         val files = release ?: return
         val patch = offer?.patch ?: return
         if (work?.isActive == true) return
-        if (AudioCaptureService.isServiceRunning.value) return giveUp(UpdateProblem.SUBTITLES_RUNNING)
+        if (CaptureState.isRunning.value) return giveUp(UpdateProblem.SUBTITLES_RUNNING)
         if (folder.absoluteFile.parentFile!!.usableSpace < files.apk.size + patch.size + SPARE_BYTES) return giveUp(UpdateProblem.NO_STORAGE)
         _state.value = UpdateState.Downloading(0)
         work = viewModelScope.launch(Dispatchers.IO) {
@@ -122,7 +123,7 @@ class UpdateViewModel(application: Application) : AndroidViewModel(application) 
                 if (sha256Of(file) != patch.sha256) throw IOException("The patch is not the released one")
                 ensureActive()
                 _state.value = UpdateState.Preparing
-                val isHandedOver = session.install(files.apk.size, mayInstall = { isActive && !AudioCaptureService.isServiceRunning.value }) { output ->
+                val isHandedOver = session.install(files.apk.size, mayInstall = { isActive && !CaptureState.isRunning.value }) { output ->
                     rebuildApk(installedApk, file, files.apk, output)
                 }
                 if (!isHandedOver) giveUp(UpdateProblem.SUBTITLES_RUNNING)

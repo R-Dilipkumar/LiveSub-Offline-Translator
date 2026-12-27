@@ -19,6 +19,7 @@ import com.example.R
 import com.example.data.SettingsRepository
 import com.example.i18n.uiText
 import com.example.overlay.FloatingSubtitleService
+import com.example.overlay.hasOverlayPermission
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -43,30 +44,15 @@ class MediaProjectionTrampolineActivity : ComponentActivity() {
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
         if (result.resultCode == Activity.RESULT_OK && result.data != null) {
-            // Start internal capture foreground service with granted MediaProjection token
-            val captureIntent = Intent(this, AudioCaptureService::class.java).apply {
-                action = AudioCaptureService.ACTION_START_INTERNAL_CAPTURE
-                putExtra(AudioCaptureService.EXTRA_RESULT_CODE, result.resultCode)
-                putExtra(AudioCaptureService.EXTRA_RESULT_DATA, result.data)
-            }
             lifecycleScope.launch {
                 // Same as Start in the app: open the floating window only if "Open subtitles
                 // when starting" is on (and drawing over apps is allowed)
-                val openWindow = try {
-                    SettingsRepository(this@MediaProjectionTrampolineActivity).settingsFlow.first().isAutoOverlayEnabled
-                } catch (e: Exception) {
-                    true
-                }
+                val activity = this@MediaProjectionTrampolineActivity
+                val mayFloat = hasOverlayPermission(activity)
                 // Window first: if the capture fails right away, the service can close it again
-                val mayFloat = android.provider.Settings.canDrawOverlays(this@MediaProjectionTrampolineActivity)
-                if (openWindow && mayFloat) {
-                    val overlayIntent = Intent(this@MediaProjectionTrampolineActivity, FloatingSubtitleService::class.java).apply {
-                        action = FloatingSubtitleService.ACTION_START_OVERLAY
-                    }
-                    startService(overlayIntent)
-                }
-                ContextCompat.startForegroundService(this@MediaProjectionTrampolineActivity, captureIntent)
-                Toast.makeText(this@MediaProjectionTrampolineActivity,
+                if (mayFloat && SettingsRepository(activity).settingsFlow.first().isAutoOverlayEnabled) FloatingSubtitleService.open(activity)
+                AudioCaptureService.startPhoneAudio(activity, result.resultCode, result.data)
+                Toast.makeText(activity,
                     if (mayFloat) uiText(R.string.toast_on) else uiText(R.string.toast_on_inside),
                     if (mayFloat) Toast.LENGTH_SHORT else Toast.LENGTH_LONG).show()
                 finish()
@@ -88,8 +74,8 @@ class MediaProjectionTrampolineActivity : ComponentActivity() {
             return
         }
         // Same check as Start in the app: without a model it would only fail after the prompt
-        val modelManager = AudioCaptureService.getModelManager(this)
-        if (AudioCaptureService.getVoskModelStore(this).selected() == null && !modelManager.isSelectedModelReady()) {
+        val modelManager = SharedEngines.models(this)
+        if (SharedEngines.voskModels(this).selected() == null && !modelManager.isSelectedModelReady()) {
             openAppInstead(uiText(R.string.toast_need_model))
             return
         }

@@ -35,7 +35,7 @@ class DownloadService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val modelManager = AudioCaptureService.getModelManager(this)
+        val modelManager = SharedEngines.models(this)
         startForeground(
             NotificationHelper.NOTIFICATION_DOWNLOAD_ID, buildNotification(modelManager),
             ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC

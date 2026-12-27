@@ -1,5 +1,6 @@
 package com.example
 
+import com.example.service.SharedEngines
 import com.example.asr.ModelCatalog
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -40,8 +41,8 @@ class AppScreensTest {
     @get:Rule val rules: RuleChain = RuleChain.outerRule(EmulatorOnly()).around(compose)
 
     private val context get() = InstrumentationRegistry.getInstrumentation().targetContext
-    private val translator get() = AudioCaptureService.getTranslatorEngine(context)
-    private val models get() = AudioCaptureService.getModelManager(context)
+    private val translator get() = SharedEngines.translator(context)
+    private val models get() = SharedEngines.models(context)
     private val history get() = AppDatabase.getInstance(context).transcriptDao()
     private val settings get() = SettingsRepository(context)
 

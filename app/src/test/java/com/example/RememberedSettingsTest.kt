@@ -3,6 +3,7 @@ package com.example
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.example.data.AppSettings
+import com.example.data.SettingKeys
 import com.example.data.SettingsRepository
 import com.example.overlay.SubtitleAlignment
 import com.example.translate.LocalTranslatorEngine
@@ -54,9 +55,9 @@ class RememberedSettingsTest {
     fun subtitlePositionStartsOnAutoAndIsSaved() = runBlocking {
         assertEquals(SubtitleAlignment.AUTO, SubtitleAlignment.fromCode(AppSettings().subtitleAlignment))
         val repo = SettingsRepository(context)
-        repo.updateSubtitleAlignment(SubtitleAlignment.CENTER.code)
+        repo.set(SettingKeys.SUBTITLE_ALIGNMENT, SubtitleAlignment.CENTER.code)
         assertEquals(SubtitleAlignment.CENTER, SubtitleAlignment.fromCode(repo.settingsFlow.first().subtitleAlignment))
-        repo.updateSubtitleAlignment(SubtitleAlignment.RIGHT.code)
+        repo.set(SettingKeys.SUBTITLE_ALIGNMENT, SubtitleAlignment.RIGHT.code)
         assertEquals(SubtitleAlignment.RIGHT, SubtitleAlignment.fromCode(repo.settingsFlow.first().subtitleAlignment))
     }
 

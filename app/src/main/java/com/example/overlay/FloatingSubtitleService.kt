@@ -1,43 +1,27 @@
 package com.example.overlay
 
-import android.app.AppOpsManager
-import android.util.Log
 import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
-import android.graphics.PixelFormat
-import android.os.Build
 import android.os.IBinder
-import android.os.Process
-import android.provider.Settings
-import android.view.Gravity
-import android.view.View
-import android.view.WindowManager
+import android.util.Log
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.platform.ComposeView
-import androidx.compose.ui.platform.ViewCompositionStrategy
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleOwner
-import androidx.lifecycle.LifecycleRegistry
-import androidx.lifecycle.ViewModelStore
-import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.setViewTreeLifecycleOwner
-import androidx.lifecycle.setViewTreeViewModelStoreOwner
-import androidx.savedstate.SavedStateRegistry
-import androidx.savedstate.SavedStateRegistryController
-import androidx.savedstate.SavedStateRegistryOwner
-import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.example.AppErrors
 import com.example.ErrorKind
 import com.example.R
-import com.example.asr.SpeechValidator
+import com.example.asr.RecognitionMode
+import com.example.data.SettingKeys
 import com.example.data.SettingsRepository
 import com.example.i18n.InAppLanguage
 import com.example.i18n.uiText
 import com.example.service.AudioCaptureService
+import com.example.service.CaptureState
+import com.example.service.SharedEngines
 import com.example.translate.SubtitleOrderGate
+import com.example.translate.TranslationResult
 import com.example.ui.components.SubtitleOverlay
 import com.example.ui.theme.MyApplicationTheme
 import kotlinx.coroutines.CoroutineScope
@@ -47,489 +31,196 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
+import java.io.IOException
 
-/**
- * Custom LifecycleOwner, ViewModelStoreOwner, and SavedStateRegistryOwner
- * required for hosting Jetpack ComposeView inside a Service WindowManager floating window.
- */
-class OverlayLifecycleOwner : LifecycleOwner, ViewModelStoreOwner, SavedStateRegistryOwner {
-    private val lifecycleRegistry = LifecycleRegistry(this)
-    private val store = ViewModelStore()
-    private val savedStateRegistryController = SavedStateRegistryController.create(this)
-
-    override val lifecycle: Lifecycle get() = lifecycleRegistry
-    override val viewModelStore: ViewModelStore get() = store
-    override val savedStateRegistry: SavedStateRegistry get() = savedStateRegistryController.savedStateRegistry
-
-    fun onCreate() {
-        savedStateRegistryController.performRestore(null)
-        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_CREATE)
-        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_START)
-        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
-    }
-
-    fun onDestroy() {
-        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_PAUSE)
-        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_STOP)
-        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_DESTROY)
-        store.clear()
-    }
-}
-
+/** Shows the subtitles in a window over other apps. */
 class FloatingSubtitleService : Service() {
-
-    private var windowManager: WindowManager? = null
-    private var overlayRootView: View? = null
-    private var layoutParams: WindowManager.LayoutParams? = null
-    private var overlayLifecycleOwner: OverlayLifecycleOwner? = null
-
-    // Service-level coroutine scope tied to service lifecycle, NOT main Activity
     private val serviceScope = CoroutineScope(Dispatchers.Main.immediate + SupervisorJob())
-    private var translationCollectJob: Job? = null
-    private var partialCollectJob: Job? = null
-    // BUG 13 FIX: Track the settings observer job so it can be cancelled before re-launching,
-    // preventing multiple settings collectors from accumulating on each showOverlay() call.
-    private var settingsCollectJob: Job? = null
-    private var modeCollectJob: Job? = null
+    private val settingsRepository by lazy { SettingsRepository(applicationContext) }
+    private val lifecycleOwner = OverlayLifecycleOwner()
+    private val window by lazy { OverlayWindow(this, lifecycleOwner) }
     private var openJob: Job? = null
+    // Everything that feeds the open window
+    private var windowJob: Job? = null
 
     // Only results for the same or a newer utterance are shown, and a partial never
     // replaces the final of the same utterance (late partial translations are ignored).
     private val subtitleOrderGate = SubtitleOrderGate()
-
     private val subtitleEvents = Channel<OverlaySubtitle>(capacity = 64, onBufferOverflow = BufferOverflow.DROP_OLDEST)
-
-    private val _floatingPartialText = MutableStateFlow("")
-    val floatingPartialText: StateFlow<String> = _floatingPartialText.asStateFlow()
-
-    companion object {
-        private const val TAG = "FloatingSubtitleService"
-        const val ACTION_START_OVERLAY = "com.example.action.START_OVERLAY"
-        const val ACTION_STOP_OVERLAY = "com.example.action.STOP_OVERLAY"
-
-        // Narrowest the window can be resized to
-        // Fits the four buttons, the status and the grip
-        private const val MIN_WINDOW_WIDTH_DP = 224
-
-        private val _isOverlayActive = MutableStateFlow(false)
-        val isOverlayActive: StateFlow<Boolean> = _isOverlayActive.asStateFlow()
-
-        private val _currentSettings = MutableStateFlow(OverlaySettings())
-        val currentSettings: StateFlow<OverlaySettings> = _currentSettings.asStateFlow()
-
-        fun updateSettings(newSettings: OverlaySettings) {
-            _currentSettings.value = newSettings
-        }
-
-        // Settings saves outlive the window, so a change made just before closing is still saved
-        private val settingsSaveScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
-        private var settingsSaveJob: Job? = null
-        private const val SETTINGS_SAVE_DELAY_MS = 300L
-    }
+    private val partialText = MutableStateFlow("")
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onCreate() {
         super.onCreate()
-        windowManager = getSystemService(Context.WINDOW_SERVICE) as WindowManager
-        // BUG 5 FIX: Initialize the OverlayLifecycleOwner once at service creation rather than
-        // recreating it on every showOverlay() call. This preserves Compose remembered state and
-        // ViewModelStore across overlay hide/show cycles (e.g., user toggles overlay).
-        overlayLifecycleOwner = OverlayLifecycleOwner().also { it.onCreate() }
+        lifecycleOwner.onCreate()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        when (intent?.action) {
-            ACTION_START_OVERLAY -> {
-                if (!hasOverlayPermission()) {
-                    AppErrors.show(ErrorKind.PERMISSION, uiText(R.string.error_overlay_permission))
-                    stopSelf(startId)
-                    return START_NOT_STICKY
-                }
+        openJob?.cancel()
+        if (intent?.action != ACTION_START_OVERLAY) {
+            closeWindow()
+            stopSelf()
+        } else if (!hasOverlayPermission(this)) {
+            AppErrors.show(ErrorKind.PERMISSION, uiText(R.string.error_overlay_permission))
+            stopSelf(startId)
+        } else {
+            openJob = serviceScope.launch {
                 // The saved size and look first, so the window doesn't open with the defaults
-                openJob?.cancel()
-                openJob = serviceScope.launch {
-                    val saved = SettingsRepository(this@FloatingSubtitleService).settingsFlow.first()
-                    _currentSettings.value = _currentSettings.value.with(saved)
-                    showOverlay()
-                }
-            }
-            else -> {
-                openJob?.cancel()
-                removeOverlay()
-                stopSelf()
+                _currentSettings.value = _currentSettings.value.with(settingsRepository.settingsFlow.first())
+                openWindow()
             }
         }
-
         return START_NOT_STICKY
-    }
-
-    private fun hasOverlayPermission(): Boolean {
-        if (Settings.canDrawOverlays(this)) return true
-        val appOps = getSystemService(AppOpsManager::class.java) ?: return false
-        return appOps.unsafeCheckOpNoThrow(
-            AppOpsManager.OPSTR_SYSTEM_ALERT_WINDOW,
-            Process.myUid(),
-            packageName
-        ) == AppOpsManager.MODE_ALLOWED
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-        recalculateAndClampOverlayBounds()
+        window.onScreenChanged(_currentSettings.value.widthDp)
     }
 
-    private fun recalculateAndClampOverlayBounds() {
-        val params = layoutParams ?: return
-        val wm = windowManager ?: return
-        val view = overlayRootView ?: return
-
-        val displayMetrics = resources.displayMetrics
-        val screenW = displayMetrics.widthPixels
-        val screenH = displayMetrics.heightPixels
-
-        // From the chosen width, so turning to portrait and back doesn't leave it narrow
-        val chosenDp = _currentSettings.value.widthDp
-        params.width = if (chosenDp > 0) clampWidth(dpToPx(chosenDp)) else clampWidth(params.width)
-
-        val viewW = if (view.width > 0) view.width else params.width
-        val viewH = if (view.height > 0) view.height else dpToPx(140)
-
-        val minX = dpToPx(6)
-        val maxX = (screenW - viewW - dpToPx(6)).coerceAtLeast(minX)
-        val minY = dpToPx(32)
-        val maxY = (screenH - viewH - dpToPx(56)).coerceAtLeast(minY)
-
-        params.x = params.x.coerceIn(minX, maxX)
-        params.y = params.y.coerceIn(minY, maxY)
-
+    private fun openWindow() {
+        if (window.isOpen) return
+        _currentSettings.value = _currentSettings.value.copy(isPaused = false)
         try {
-            wm.updateViewLayout(view, params)
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
-    }
-
-    private fun showOverlay() {
-        if (overlayRootView != null) return
-        if (_currentSettings.value.isPaused) _currentSettings.value = _currentSettings.value.copy(isPaused = false)
-
-        val wm = windowManager ?: return
-
-        val layoutFlag = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
-        } else {
-            @Suppress("DEPRECATION")
-            WindowManager.LayoutParams.TYPE_PHONE
-        }
-
-        val savedWidthDp = _currentSettings.value.widthDp
-        val initialWidth = if (savedWidthDp > 0) clampWidth(dpToPx(savedWidthDp)) else defaultWindowWidth()
-
-        val params = WindowManager.LayoutParams(
-            initialWidth,
-            WindowManager.LayoutParams.WRAP_CONTENT,
-            layoutFlag,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
-                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
-            PixelFormat.TRANSLUCENT
-        ).apply {
-            gravity = Gravity.TOP or Gravity.START
-            x = dpToPx(12)
-            y = dpToPx(120)
-        }
-        layoutParams = params
-
-        // BUG 5 FIX: Use the service-level overlayLifecycleOwner created in onCreate().
-        // The owner is initialized once and reused across show/hide cycles to preserve
-        // Compose remembered state and ViewModelStore.
-        val lifecycleOwner = overlayLifecycleOwner ?: return
-
-        val composeView = ComposeView(this).apply {
-            // Tapjacking guard: ignore touches while another window obscures the overlay
-            filterTouchesWhenObscured = true
-            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindowOrReleasedFromPool)
-        }
-
-        composeView.setViewTreeLifecycleOwner(lifecycleOwner)
-        composeView.setViewTreeViewModelStoreOwner(lifecycleOwner)
-        composeView.setViewTreeSavedStateRegistryOwner(lifecycleOwner)
-
-        val subtitleFlow = subtitleEvents.receiveAsFlow()
-        composeView.setContent { MyApplicationTheme { InAppLanguage {
-            val partialText by floatingPartialText.collectAsStateWithLifecycle()
-            val settings by currentSettings.collectAsStateWithLifecycle()
-            val isListening by AudioCaptureService.isServiceRunning.collectAsStateWithLifecycle()
-
-            SubtitleOverlay(
-                subtitles = subtitleFlow,
-                partialText = partialText,
-                isListening = isListening,
-                settings = settings,
-                onSettingsChanged = { newSettings ->
-                    updateSettings(newSettings)
-                    // A slider calls this on every drag frame: save once, shortly after the last
-                    // change, in a single write. Saving every frame queued many writes whose older
-                    // values flowed back into the window and made the slider jump back.
-                    settingsSaveJob?.cancel()
-                    settingsSaveJob = settingsSaveScope.launch {
-                        delay(SETTINGS_SAVE_DELAY_MS)
-                        try {
-                            SettingsRepository(applicationContext).updateOverlaySettings(
-                                fontSizeSp = newSettings.fontSizeSp,
-                                opacity = newSettings.opacity,
-                                maxLines = newSettings.maxSubtitleLines,
-                                showOriginal = newSettings.showOriginal,
-                                lingerSeconds = newSettings.lingerTimeSeconds,
-                                textShadow = newSettings.isTextOutlineShadowEnabled,
-                                textShadowRadius = newSettings.textShadowRadius,
-                                styleCode = newSettings.style.code,
-                                rollUpHistory = newSettings.rollUpHistory,
-                                alignmentCode = newSettings.alignment.code,
-                                themeName = newSettings.theme.name
-                            )
-                        } catch (e: java.io.IOException) {
-                            Log.w(TAG, "Could not save the window's settings", e)
-                        }
-                    }
-                },
-                onClose = {
-                    val stopCaptureIntent = Intent(this@FloatingSubtitleService, AudioCaptureService::class.java).apply {
-                        action = AudioCaptureService.ACTION_STOP_CAPTURE
-                    }
-                    startService(stopCaptureIntent)
-                    removeOverlay()
-                    stopSelf()
-                },
-                onMove = { dx, dy -> moveWindowBy(dx.toInt(), dy.toInt()) },
-                onMoveEnd = { snapWindowToEdges() },
-                onResizeWidth = { dx -> resizeWindowBy(dx.toInt()) },
-                onResizeEnd = { saveWindowWidth() },
-                onControlsVisibilityChanged = { visible, controlsHeightPx ->
-                    // Keep the subtitles at the same place on screen when the top bar hides or returns
-                    moveWindowBy(0, if (visible) -controlsHeightPx else controlsHeightPx)
-                }
-            )
-        } } }
-
-        overlayRootView = composeView
-        // More lines make the window taller, which could push it past the bottom of the screen:
-        // nudge it back on screen whenever its height changes (moveWindowBy keeps it in bounds)
-        composeView.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
-            if (bottom - top != oldBottom - oldTop) moveWindowBy(0, 0)
-        }
-
-        try {
-            wm.addView(composeView, params)
-            _isOverlayActive.value = true
-            startObservingTranscripts()
+            window.open(_currentSettings.value.widthDp) { MyApplicationTheme { InAppLanguage { Subtitles() } } }
         } catch (e: Exception) {
             // Some phones refuse the window although the permission is on
             Log.e(TAG, "Could not open the subtitle window", e)
             AppErrors.report(this, ErrorKind.PERMISSION, uiText(R.string.error_overlay_title), uiText(R.string.error_overlay_blocked))
-            overlayRootView = null
             stopSelf()
+            return
         }
+        _isOverlayActive.value = true
+        windowJob?.cancel()
+        windowJob = serviceScope.launch { feedWindow() }
+    }
+
+    private fun closeWindow() {
+        windowJob?.cancel()
+        window.close()
+        _isOverlayActive.value = false
+    }
+
+    private val subtitleFlow = subtitleEvents.receiveAsFlow()
+
+    @Composable
+    private fun Subtitles() {
+        val partial by partialText.collectAsStateWithLifecycle()
+        val settings by _currentSettings.collectAsStateWithLifecycle()
+        val isListening by CaptureState.isRunning.collectAsStateWithLifecycle()
+        SubtitleOverlay(
+            subtitles = subtitleFlow,
+            partialText = partial,
+            isListening = isListening,
+            settings = settings,
+            onSettingsChanged = ::changeSettings,
+            onClose = {
+                AudioCaptureService.stop(this)
+                closeWindow()
+                stopSelf()
+            },
+            onMove = { dx, dy -> window.moveBy(dx.toInt(), dy.toInt()) },
+            onMoveEnd = window::snapToEdges,
+            onResizeWidth = { dx -> window.resizeBy(dx.toInt()) },
+            onResizeEnd = ::saveWidth,
+            // Keep the subtitles at the same place on screen when the top bar hides or returns
+            onControlsVisibilityChanged = { visible, heightPx -> window.moveBy(0, if (visible) -heightPx else heightPx) }
+        )
     }
 
     /**
-     * Actively observes transcription and translation streams in serviceScope.
-     * Tied to FloatingSubtitleService lifecycle so updates continue seamlessly
-     * when the main activity is in the background.
-     *
-     * Throttles/debounces updates (minimum 80ms interval) to prevent rapid micro-recompositions
-     * and eliminate overlay jitter & window thrashing.
+     * A slider calls this on every drag frame: it is saved once, shortly after the last change.
+     * Saving every frame queued many writes whose older values flowed back into the window and
+     * made the slider jump back.
      */
-    private fun startObservingTranscripts() {
-        val translator = AudioCaptureService.getTranslatorEngine(this)
-        val speech = AudioCaptureService.getSpeechEngine(this)
-
-        settingsCollectJob?.cancel()
-        settingsCollectJob = serviceScope.launch {
-            SettingsRepository(this@FloatingSubtitleService).settingsFlow.collect { saved ->
-                _currentSettings.value = _currentSettings.value.with(saved)
-                // Apply a saved width (e.g. on first show), unless the user is resizing right now
-                if (!isResizing && saved.overlayWidthDp > 0) setWindowWidth(dpToPx(saved.overlayWidthDp))
-            }
-        }
-
-        modeCollectJob?.cancel()
-        modeCollectJob = serviceScope.launch {
-            // An imported Vosk model writes word by word, whatever latency is set
-            combine(
-                AudioCaptureService.getModelManager(this@FloatingSubtitleService).choice.mode,
-                AudioCaptureService.getVoskModelStore(this@FloatingSubtitleService).selectedId
-            ) { mode, voskId -> voskId == null && mode == com.example.asr.RecognitionMode.ACCURACY }.collect { isWholePhrase ->
-                _currentSettings.value = _currentSettings.value.copy(isAccuracyMode = isWholePhrase)
-            }
-        }
-
-        // Immediately hydrate initial values from translator engine if available
-        // Status results (pack missing, detecting language, failed) are not subtitles
-        translator.latestTranslation.value?.takeIf {
-            AudioCaptureService.isServiceRunning.value &&
-                it.status.isTranslation &&
-                SpeechValidator.isGenuineSpeech(it.translatedText) &&
-                subtitleOrderGate.accept(it)
-        }?.let { initial ->
-            val original = if (SpeechValidator.isGenuineSpeech(initial.originalText) && speech.isConfirmedAsrEvent(initial.originalText)) {
-                initial.originalText
-            } else {
-                ""
-            }
-            subtitleEvents.trySend(OverlaySubtitle(original, initial.translatedText, initial.isFinal, initial.utteranceId))
-        }
-
-        // Direct State Emission: Synchronize _floatingTranslatedText and _floatingOriginalText immediately
-        // on Dispatchers.Main.immediate without artificial throttling or delay pauses.
-        // Pure speech validation ensures status strings never pollute display states.
-        translationCollectJob?.cancel()
-        translationCollectJob = serviceScope.launch(Dispatchers.Main.immediate) {
-            translator.translationFlow.collect { result ->
-                // Status messages (pack missing, detecting language, failed) are for the app, not subtitles
-                if (!_currentSettings.value.isPaused &&
-                    result.status.isTranslation &&
-                    SpeechValidator.isGenuineSpeech(result.originalText) &&
-                    SpeechValidator.isGenuineSpeech(result.translatedText) &&
-                    subtitleOrderGate.accept(result)
-                ) {
-                    subtitleEvents.trySend(OverlaySubtitle(result.originalText, result.translatedText, result.isFinal, result.utteranceId))
-                }
-            }
-        }
-
-        partialCollectJob?.cancel()
-        partialCollectJob = serviceScope.launch(Dispatchers.Main.immediate) {
-            speech.partialTextFlow.collect { partial ->
-                if (!_currentSettings.value.isPaused) {
-                    _floatingPartialText.value = if (SpeechValidator.isGenuineSpeech(partial)) partial else ""
-                }
+    private fun changeSettings(settings: OverlaySettings) {
+        _currentSettings.value = settings
+        val repository = settingsRepository
+        settingsSaveJob?.cancel()
+        settingsSaveJob = settingsSaveScope.launch {
+            delay(SETTINGS_SAVE_DELAY_MS)
+            try {
+                repository.updateOverlaySettings(settings)
+            } catch (e: IOException) {
+                Log.w(TAG, "Could not save the window's settings", e)
             }
         }
     }
 
-    private fun removeOverlay() {
-        try {
-            overlayRootView?.let { view ->
-                windowManager?.removeView(view)
-            }
-        } catch (e: Exception) {
-            e.printStackTrace()
-        } finally {
-            // BUG 5 FIX: Do NOT destroy the lifecycle owner here — it is now service-scoped.
-            // Destroying it on removeOverlay would wipe the ViewModelStore, resetting all
-            // Compose remembered state the next time showOverlay() is called.
-            overlayRootView = null
-            _isOverlayActive.value = false
-        }
-    }
-
-    // ---- Window position and size ----
-
-    private var isResizing = false
-
-    private fun defaultWindowWidth(): Int =
-        (resources.displayMetrics.widthPixels * 0.92f).toInt().coerceAtMost(dpToPx(440))
-
-    private fun clampWidth(widthPx: Int): Int {
-        val maxW = resources.displayMetrics.widthPixels - dpToPx(8)
-        return widthPx.coerceIn(dpToPx(MIN_WINDOW_WIDTH_DP).coerceAtMost(maxW), maxW)
-    }
-
-    /** Moves the window, keeping it fully on screen. */
-    private fun moveWindowBy(dx: Int, dy: Int) {
-        val p = layoutParams ?: return
-        val w = windowManager ?: return
-        val root = overlayRootView ?: return
-        val metrics = resources.displayMetrics
-        val viewW = root.width.takeIf { it > 0 } ?: p.width
-        val viewH = root.height.takeIf { it > 0 } ?: dpToPx(120)
-        val minX = dpToPx(4)
-        val maxX = (metrics.widthPixels - viewW - dpToPx(4)).coerceAtLeast(minX)
-        val minY = dpToPx(24)
-        val maxY = (metrics.heightPixels - viewH - dpToPx(24)).coerceAtLeast(minY)
-        p.x = (p.x + dx).coerceIn(minX, maxX)
-        p.y = (p.y + dy).coerceIn(minY, maxY)
-        try {
-            w.updateViewLayout(root, p)
-        } catch (_: Exception) {}
-    }
-
-    /** After a drag, a window released close to a side edge sticks to it. */
-    private fun snapWindowToEdges() {
-        val p = layoutParams ?: return
-        val w = windowManager ?: return
-        val root = overlayRootView ?: return
-        val viewW = root.width.takeIf { it > 0 } ?: p.width
-        val minX = dpToPx(4)
-        val maxX = (resources.displayMetrics.widthPixels - viewW - dpToPx(4)).coerceAtLeast(minX)
-        val snapMargin = dpToPx(24)
-        p.x = when {
-            p.x < minX + snapMargin -> minX
-            p.x > maxX - snapMargin -> maxX
-            else -> p.x
-        }
-        try {
-            w.updateViewLayout(root, p)
-        } catch (_: Exception) {}
-    }
-
-    /** Resizing from the bottom-right corner: the left edge stays, the width follows the finger. */
-    private fun resizeWindowBy(dx: Int) {
-        val p = layoutParams ?: return
-        isResizing = true
-        val screenW = resources.displayMetrics.widthPixels
-        val maxForPosition = screenW - p.x - dpToPx(4)
-        setWindowWidth((p.width + dx).coerceAtMost(maxForPosition))
-    }
-
-    private fun setWindowWidth(widthPx: Int) {
-        val p = layoutParams ?: return
-        val w = windowManager ?: return
-        val root = overlayRootView ?: return
-        val newWidth = clampWidth(widthPx)
-        if (newWidth == p.width) return
-        p.width = newWidth
-        // Keep the right edge on screen
-        val maxX = (resources.displayMetrics.widthPixels - newWidth - dpToPx(4)).coerceAtLeast(dpToPx(4))
-        if (p.x > maxX) p.x = maxX
-        try {
-            w.updateViewLayout(root, p)
-        } catch (_: Exception) {}
-    }
-
-    private fun saveWindowWidth() {
-        isResizing = false
-        val widthPx = layoutParams?.width ?: return
-        val widthDp = (widthPx / resources.displayMetrics.density).toInt()
+    private fun saveWidth() {
+        val widthDp = window.endResize()
         _currentSettings.value = _currentSettings.value.copy(widthDp = widthDp)
-        serviceScope.launch { SettingsRepository(this@FloatingSubtitleService).updateOverlayWidth(widthDp) }
+        serviceScope.launch { settingsRepository.set(SettingKeys.OVERLAY_WIDTH, widthDp) }
     }
 
-    private fun dpToPx(dp: Int): Int {
-        val density = resources.displayMetrics.density
-        return (dp * density).toInt()
+    /** Runs while the window is open: brings it the settings, the subtitles and the live text. */
+    private suspend fun feedWindow(): Unit = coroutineScope {
+        launch {
+            settingsRepository.settingsFlow.collect { saved ->
+                _currentSettings.value = _currentSettings.value.with(saved)
+                // Not while the user is resizing right now
+                if (!window.isResizing && saved.overlayWidthDp > 0) window.setWidthDp(saved.overlayWidthDp)
+            }
+        }
+        launch {
+            // An imported Vosk model writes word by word, whatever latency is set
+            val context = this@FloatingSubtitleService
+            combine(SharedEngines.models(context).choice.mode, SharedEngines.voskModels(context).selectedId) { mode, voskId ->
+                voskId == null && mode == RecognitionMode.ACCURACY
+            }.collect { _currentSettings.value = _currentSettings.value.copy(isAccuracyMode = it) }
+        }
+        launch {
+            SharedEngines.speech(this@FloatingSubtitleService).partialTextFlow.collect { if (!_currentSettings.value.isPaused) partialText.value = it }
+        }
+        val translator = SharedEngines.translator(this@FloatingSubtitleService)
+        translator.latestTranslation.value?.takeIf { CaptureState.isRunning.value }?.let(::showSubtitle)
+        translator.translationFlow.collect { if (!_currentSettings.value.isPaused) showSubtitle(it) }
+    }
+
+    /** Status results (pack missing, detecting language, failed) are for the app, not subtitles. */
+    private fun showSubtitle(result: TranslationResult) {
+        if (!result.status.isTranslation || !subtitleOrderGate.accept(result)) return
+        subtitleEvents.trySend(OverlaySubtitle(result.originalText, result.translatedText, result.isFinal, result.utteranceId))
     }
 
     override fun onDestroy() {
-        translationCollectJob?.cancel()
-        partialCollectJob?.cancel()
-        settingsCollectJob?.cancel()
-        modeCollectJob?.cancel()
+        closeWindow()
         serviceScope.cancel()
-        removeOverlay()
-        // BUG 5 FIX: Destroy the service-level lifecycle owner only when the service truly stops.
-        overlayLifecycleOwner?.onDestroy()
-        overlayLifecycleOwner = null
+        lifecycleOwner.onDestroy()
         super.onDestroy()
+    }
+
+    companion object {
+        private const val TAG = "FloatingSubtitleService"
+        private const val ACTION_START_OVERLAY = "com.example.action.START_OVERLAY"
+        private const val ACTION_STOP_OVERLAY = "com.example.action.STOP_OVERLAY"
+
+        private val _isOverlayActive = MutableStateFlow(false)
+        val isOverlayActive: StateFlow<Boolean> = _isOverlayActive.asStateFlow()
+
+        private val _currentSettings = MutableStateFlow(OverlaySettings())
+
+        // Settings saves outlive the window, so a change made just before closing is still saved
+        private val settingsSaveScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+        private var settingsSaveJob: Job? = null
+        private const val SETTINGS_SAVE_DELAY_MS = 300L
+
+        fun open(context: Context) = send(context, ACTION_START_OVERLAY)
+
+        fun close(context: Context) = send(context, ACTION_STOP_OVERLAY)
+
+        private fun send(context: Context, action: String) {
+            context.startService(Intent(context, FloatingSubtitleService::class.java).setAction(action))
+        }
     }
 }

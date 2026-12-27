@@ -8,6 +8,10 @@ import androidx.test.core.app.ApplicationProvider
 import com.example.asr.ModelManager
 import com.example.asr.RecognitionMode
 import com.example.data.SettingsRepository
+import com.example.overlay.OverlaySettings
+import com.example.overlay.OverlayTheme
+import com.example.overlay.SubtitleAlignment
+import com.example.overlay.SubtitleStyle
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -93,17 +97,19 @@ class AuditFixesTest {
     fun overlaySettingsAreSavedTogether() = runBlocking {
         val repo = SettingsRepository(context)
         repo.updateOverlaySettings(
-            fontSizeSp = 23f,
-            opacity = 0.42f,
-            maxLines = 3,
-            showOriginal = false,
-            lingerSeconds = 6f,
-            textShadow = false,
-            textShadowRadius = 2.5f,
-            styleCode = 0,
-            rollUpHistory = 100,
-            alignmentCode = 3,
-            themeName = "OLED_BLACK"
+            OverlaySettings(
+                fontSizeSp = 23f,
+                opacity = 0.42f,
+                maxSubtitleLines = 3,
+                showOriginal = false,
+                lingerTimeSeconds = 6f,
+                isTextOutlineShadowEnabled = false,
+                textShadowRadius = 2.5f,
+                style = SubtitleStyle.fromCode(0),
+                rollUpHistory = 100,
+                alignment = SubtitleAlignment.fromCode(3),
+                theme = OverlayTheme.OLED_BLACK
+            )
         )
         val saved = repo.settingsFlow.first()
         assertEquals(23f, saved.fontSizeSp, 0.001f)
