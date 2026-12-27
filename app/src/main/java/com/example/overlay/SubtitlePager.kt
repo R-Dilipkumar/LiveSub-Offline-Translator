@@ -159,17 +159,9 @@ class SubtitlePager(
     }
 
     private fun readingHoldMs(card: String): Long =
-        (readingWeight(card) * msPerChar).coerceIn(minHoldMs, maxHoldMs)
-
-    private fun readingWeight(text: String): Long {
-        var weight = 0L
-        for (c in text) weight += if (SubtitleLayout.isCjkLetter(c)) CJK_CHAR_WEIGHT else 1L
-        return weight
-    }
+        (SubtitleLayout.readingWeight(card) * msPerChar).coerceIn(minHoldMs, maxHoldMs)
 
     companion object {
-        // A Chinese or Japanese character carries about as much as three Latin letters
-        private const val CJK_CHAR_WEIGHT = 3L
         // A full card stays at least this long before flipping
         private const val SETTLE_MS = 700L
     }
@@ -191,6 +183,11 @@ data class SubtitleFrame(
 
 /** Splits text into word-sized pieces and packs them into cards that fit the subtitle box. */
 object SubtitleLayout {
+    // A Chinese or Japanese character carries about as much as three Latin letters
+    private const val CJK_CHAR_WEIGHT = 3L
+
+    /** How much there is to read, in Latin letters. */
+    fun readingWeight(text: String): Long = text.sumOf { if (isCjkLetter(it)) CJK_CHAR_WEIGHT else 1L }
 
     /**
      * Breaks text into tokens that keep their trailing spaces, so joining them restores the text.

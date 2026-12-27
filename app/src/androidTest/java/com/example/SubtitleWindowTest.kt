@@ -62,7 +62,22 @@ class SubtitleWindowTest {
     private fun say(id: Long, original: String, translation: String, isFinal: Boolean = true) {
         compose.waitForIdle()
         assertTrue(subtitles.tryEmit(OverlaySubtitle(original, translation, isFinal, id)))
-        compose.waitForIdle()
+        // Roll-up lets the words in one by one
+        compose.waitUntil(timeoutMillis = 3_000) { compose.onAllNodesWithText(translation, substring = true).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test
+    fun wordsComeInOneAfterAnother() {
+        show()
+        settings = settings.copy(lingerTimeSeconds = 0f, showOriginal = false)
+        say(1, "x", "Good morning.")
+        compose.mainClock.autoAdvance = false
+        compose.runOnUiThread { assertTrue(subtitles.tryEmit(OverlaySubtitle("y", "How are you today my friend", true, 2))) }
+        compose.mainClock.advanceTimeBy(250)
+        compose.onNodeWithText("Good morning. How").assertExists()
+        compose.onNodeWithText("friend", substring = true).assertDoesNotExist()
+        compose.mainClock.advanceTimeBy(1_500)
+        compose.onNodeWithText("Good morning. How are you today my friend").assertExists()
     }
 
     @Test

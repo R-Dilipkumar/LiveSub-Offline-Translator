@@ -1,7 +1,6 @@
 package com.example.ui.components
 
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -24,10 +23,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -38,6 +40,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.AnnotatedString
@@ -112,7 +116,7 @@ fun updateRollLines(
  *
  * Built so scrolling never glitches:
  * - reverseLayout keeps the list anchored to the bottom, so a growing draft pushes older lines
- *   up instead of jumping;
+ *   up, and Glide turns each such jump into a short move;
  * - each block has a stable key (its first utterance id), and while you are scrolled back new
  *   sentences begin a new block, so they never move the line you are reading;
  * - every sentence has the same weight: bold turning normal would move the words after it;
@@ -128,9 +132,11 @@ fun RollUpSubtitles(
 ) {
     val newestFirst = remember(lines) { rollBlocks(lines).asReversed() }
     val listState = rememberLazyListState()
-    val following = rememberFollowing(listState, lines.lastOrNull(), onReadingBack)
+    val following = rememberFollowing(listState, newestFirst.firstOrNull()?.first()?.id, onReadingBack)
+    val glide = remember { Glide() }
+    LaunchedEffect(glide.moves) { glide.finish() }
     Box(modifier = modifier.fillMaxWidth().height(heightOf(visibleLines, style)).clipToBounds()) {
-        LazyColumn(state = listState, reverseLayout = true, modifier = Modifier.fillMaxSize()) {
+        LazyColumn(state = listState, reverseLayout = true, modifier = Modifier.fillMaxSize().graphicsLayer { translationY = glide.remainingPx }) {
             itemsIndexed(newestFirst, key = { _, block -> block.first().id }) { index, block ->
                 val text = remember(block, index, style.color) { blockText(block, hasNewest = index == 0, style.color) }
                 SubtitleText(
@@ -139,17 +145,37 @@ fun RollUpSubtitles(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 1.dp)
-                        .animateItem(
-                            fadeInSpec = tween(durationMillis = 220),
-                            placementSpec = spring(stiffness = Spring.StiffnessMediumLow),
-                            fadeOutSpec = tween(durationMillis = 150)
-                        )
+                        .then(if (index == 0) Modifier.onSizeChanged { glide.onNewestBlock(block.first().id, it.height, following.value && !listState.isScrollInProgress) } else Modifier)
                 )
             }
         }
         // Scrolled back: one tap returns to the newest line
         if (!following.value) LiveButton(onClick = { following.value = true }, modifier = Modifier.align(Alignment.BottomEnd))
     }
+}
+
+/** A new line at the bottom moves the lines above it up smoothly instead of all at once. */
+@Stable
+private class Glide {
+    private var newestBlock = 0L
+    private var height = 0
+    var remainingPx by mutableFloatStateOf(0f)
+        private set
+    var moves by mutableIntStateOf(0)
+        private set
+
+    /** Called while the frame is laid out, before it is drawn, so the jump is never seen. */
+    fun onNewestBlock(id: Long, newHeight: Int, isFollowing: Boolean) {
+        val grownBy = if (id == newestBlock) newHeight - height else newHeight
+        if (isFollowing && newestBlock != 0L && grownBy != 0) {
+            remainingPx += grownBy
+            moves++
+        }
+        newestBlock = id
+        height = newHeight
+    }
+
+    suspend fun finish() = animate(remainingPx, 0f, animationSpec = tween(durationMillis = 250)) { value, _ -> remainingPx = value }
 }
 
 /** Everything but the newest sentence is a little fainter. */
@@ -163,7 +189,7 @@ private fun blockText(block: List<RollLine>, hasNewest: Boolean, color: Color): 
 
 /** True while the list follows the newest line; touching it stops that, reaching the bottom resumes it. */
 @Composable
-private fun rememberFollowing(listState: LazyListState, newest: RollLine?, onReadingBack: (Boolean) -> Unit): MutableState<Boolean> {
+private fun rememberFollowing(listState: LazyListState, newestBlock: Long?, onReadingBack: (Boolean) -> Unit): MutableState<Boolean> {
     val isDragging by listState.interactionSource.collectIsDraggedAsState()
     val state = remember { mutableStateOf(true) }
     var following by state
@@ -187,10 +213,13 @@ private fun rememberFollowing(listState: LazyListState, newest: RollLine?, onRea
             following = true
         }
     }
-    // Follow new lines and a growing draft while live. Touching the list turns following off
-    // (and a finger always takes over from this scroll), so it never fights the user.
-    LaunchedEffect(newest?.id, newest?.text, following) {
-        if (following && newest != null) listState.animateScrollToItem(0)
+    // Touching the list turns following off (and a finger always takes over from this scroll),
+    // so it never fights the user
+    LaunchedEffect(following) { if (following) listState.animateScrollToItem(0) }
+    // Otherwise the list would stay at the block before; Glide does the moving
+    DisposableEffect(newestBlock) {
+        if (following) listState.requestScrollToItem(0)
+        onDispose { }
     }
     return state
 }

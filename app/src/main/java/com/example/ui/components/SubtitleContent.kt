@@ -194,7 +194,10 @@ fun SubtitleContent(
 private fun TranslatedText(shown: ShownSubtitles, fade: LingerFade, pager: SubtitlePager, subtitleStyle: SubtitleStyle, style: TextStyle, lineCount: Int) {
     val modifier = Modifier.testTag("floating_translated_subtitle_text")
     when (subtitleStyle) {
-        SubtitleStyle.ROLL_UP -> RollUpSubtitles(shown.rollLines, lineCount, style, onReadingBack = { fade.isReadingBack = it }, modifier = modifier)
+        SubtitleStyle.ROLL_UP -> RollUpSubtitles(
+            revealWordByWord(shown.rollLines, onNewWords = { fade.readableUntil = it }), lineCount, style,
+            onReadingBack = { fade.isReadingBack = it }, modifier = modifier
+        )
         SubtitleStyle.MOVIE -> MovieSubtitleText(
             pager, shown.pagerVersion, lineCount, style,
             onCardShown = { until ->
