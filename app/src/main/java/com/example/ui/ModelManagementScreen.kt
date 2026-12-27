@@ -64,8 +64,8 @@ fun ModelManagementScreen(
         item(key = "translator_chooser") { TranslatorChooser(viewModel) }
         item(key = "translator_model") { TranslatorModelCard(viewModel, onDelete = { pendingDelete = it }) }
         item { SectionHeader(uiText(R.string.translation_packs), uiText(R.string.translation_packs_text)) }
-        if (viewModel.firefoxPacks.catalog.languages.isNotEmpty()) item { FirefoxCredit() }
         languagePacks(viewModel, packs, onDelete = { pendingDelete = it })
+        if (viewModel.firefoxPacks.catalog.languages.isNotEmpty()) item { FirefoxCredit() }
         item { Spacer(modifier = Modifier.height(24.dp)) }
     }
 }
