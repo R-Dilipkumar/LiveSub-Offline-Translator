@@ -90,7 +90,7 @@ fun OverlaySettingsPanel(
             )
         }
         Column {
-            Text(uiText(R.string.background), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+            Text(uiText(R.string.background), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
             Slider(
                 value = settings.opacity.coerceIn(OVERLAY_BACKGROUND_OPACITY_RANGE),
                 onValueChange = { onSettingsChanged(settings.copy(opacity = it)) },
@@ -114,6 +114,7 @@ private fun SizeRows(settings: OverlaySettings, onSettingsChanged: (OverlaySetti
             Text(
                 text = "${settings.fontSizeSp.toInt()}",
                 style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurface,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.width(36.dp)
@@ -204,6 +205,7 @@ private fun Stepper(label: String, value: String, tag: String, canDecrease: Bool
             Text(
                 text = value,
                 style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurface,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.widthIn(min = 36.dp).padding(horizontal = 6.dp).testTag("${tag}_value")
