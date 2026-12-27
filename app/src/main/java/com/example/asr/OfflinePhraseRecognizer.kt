@@ -214,20 +214,19 @@ class OfflinePhraseRecognizer private constructor(
         decode(sound, cutMidSpeech)?.let { phrase ->
             sentence.onHeard(sound, phrase.text)?.let { return phrase.copy(durationSec = durationSec, sentences = finishIfLong(it, phrase.decodeSec)) }
         }
-        // The model lost words it had heard before: keep those, and hear the new piece on its own
-        val before = sentence.startNew()
-        val alone = if (sound.size == piece.samples.size) null else decode(piece.samples, cutMidSpeech)
-        val heard = alone?.let { sentence.onHeard(piece.samples, it.text) }
-        if (before.isEmpty() && heard == null) return null
-        val finished = listOf(before).filter { it.isNotEmpty() } + heard?.finished.orEmpty()
-        return (alone ?: Phrase(before, null, isSpeech = true, durationSec)).copy(sentences = SentenceAudio.Heard(finished, heard?.waiting.orEmpty()))
+        if (sound.size == piece.samples.size) return null
+        // The words heard before are gone: keep those as text, and hear the new piece on its own
+        sentence.forgetSound()
+        val alone = decode(piece.samples, cutMidSpeech) ?: return null
+        return sentence.onHeard(piece.samples, alone.text)?.let { alone.copy(sentences = it) }
     }
 
-    /** A sentence that takes too long to hear again ends here. */
+    /** Hearing a long sentence again with every piece would take too long. */
     private fun finishIfLong(heard: SentenceAudio.Heard, decodeSec: Float): SentenceAudio.Heard {
-        if (sentence?.isFull(LONGEST_SENTENCE_SEC) != true && decodeSec < SLOWEST_DECODE_SEC) return heard
-        sentence?.startNew()
-        return SentenceAudio.Heard(heard.finished + listOf(heard.waiting).filter { it.isNotEmpty() }, "")
+        val audio = sentence ?: return heard
+        if (audio.isTooLongToRead) return SentenceAudio.Heard(heard.finished + audio.startNew(), "")
+        if (audio.isFull(LONGEST_SENTENCE_SEC) || decodeSec > SLOWEST_DECODE_SEC) audio.forgetSound()
+        return heard
     }
 
     private fun decode(samples: FloatArray, cutMidSpeech: Boolean): Phrase? {
@@ -285,7 +284,8 @@ class OfflinePhraseRecognizer private constructor(
         // At Stop, how long to wait for the last pieces; at release, for a piece being recognized
         private const val FLUSH_WAIT_MS = 15_000L
         private const val RELEASE_WAIT_MS = 60_000L
-        // A sentence is heard again with every new piece until it is this long, or takes this long
+        // The sound of a sentence is heard again with every new piece until it is this long, or
+        // takes this long
         private const val LONGEST_SENTENCE_SEC = 15f
         private const val SLOWEST_DECODE_SEC = 2f
 

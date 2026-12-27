@@ -52,8 +52,40 @@ class WholeSentenceTest {
     fun aModelThatLosesWordsIsNotBelieved() {
         hear(4, "Then he took the lead in singing the songs.")
         assertNull(hear(2, "Then."))
-        assertEquals("Then he took the lead in singing the songs.", sentence.startNew())
-        assertEquals(Heard(emptyList(), "The next one."), hear(2, "The next one."))
+        sentence.forgetSound()
+        assertEquals(Heard(emptyList(), "Then he took the lead in singing the songs with his friends."), hear(2, "with his friends."))
+    }
+
+    @Test
+    fun aModelThatChangesTheLanguageIsNotBelieved() {
+        val spanish = "La gastronomía de Mallorca, como la de otras regiones similares del Mediterráneo, se basa en el pan."
+        hear(4, "La gastronomía de Mallorca como la de otras regiones similares.")
+        assertNull(hear(3, "The gastronomy of Mallorca, as the other similar regions of the Mediterranean, is based on bread."))
+        assertEquals(Heard(emptyList(), spanish), hear(3, spanish))
+        assertEquals(Heard(listOf(spanish), "Es rica."), hear(2, "$spanish Es rica."))
+        assertEquals("compared with the new sentence only", Heard(emptyList(), "Es rica y sana."), hear(1, "Es rica y sana."))
+    }
+
+    @Test
+    fun aSentenceTooLongToHearAgainStaysOneSentence() {
+        hear(6, "Japanese cuisine features an array of.")
+        sentence.forgetSound()
+        assertEquals("the new piece alone", 20, sentence.with(FloatArray(20), afterSilence = false).size)
+        assertEquals(
+            Heard(emptyList(), "Japanese cuisine features an array of simply seasoned dishes."),
+            hear(2, "simply seasoned dishes.")
+        )
+        assertEquals(
+            Heard(listOf("Japanese cuisine features an array of simply seasoned dishes."), "Sugar is one of them."),
+            hear(2, "simply seasoned dishes. Sugar is one of them.")
+        )
+    }
+
+    @Test
+    fun aSentenceThatEndedWhereItsSoundWasDroppedIsClosed() {
+        hear(6, "この企業は有名で、質の良い報告を発行しています。")
+        sentence.forgetSound()
+        assertEquals(Heard(listOf("この企業は有名で、質の良い報告を発行しています。"), "無料でないこともあります。"), hear(2, "無料でないこともあります。"))
     }
 
     @Test
@@ -80,6 +112,8 @@ class WholeSentenceTest {
             "Hi, this is" to "Bruce",
             "That is what" to "I think",
             "Das ist ein" to "Haus",
+            "regiones similares del" to "Mediterráneo",
+            "the predominant flavorings, the" to "Japanese favor",
             "The camping areas are" to "for families",
             "お元気でした" to "か？",
             "行きたいです" to "が、時間がありません",

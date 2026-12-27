@@ -1,5 +1,6 @@
 package com.example.asr
 
+import com.example.text.WritingSystem
 import kotlin.math.abs
 
 /**
@@ -21,6 +22,10 @@ class SentenceAudio(private val sampleRate: Int) {
 
     private var audio = FloatArray(0)
     private var waiting = ""
+    // The start of a sentence that got too long to hear again: only its text is kept
+    private var beginning = ""
+    // The model's text for [audio] so far
+    private var heardBefore = ""
     // Where the pieces so far ended, and how many letters had been said by then
     private val pauses = mutableListOf<Pause>()
 
@@ -34,13 +39,15 @@ class SentenceAudio(private val sampleRate: Int) {
     }
 
     /**
-     * What the model made of [heard], the sound that [with] returned. Null if it lost words it
-     * had heard before: long or unclear sound can make a model skip half of it.
+     * What the model made of [heard], the sound that [with] returned. Null if the words it had
+     * heard before are gone: with longer sound a model can skip half of it, and Parakeet sometimes
+     * goes on in English ("The gastronomy of Mallorca" for "La gastronomía de Mallorca").
      */
     fun onHeard(heard: FloatArray, text: String): Heard? {
         val whole = SentenceEndings.withMissingStops(text, pauses.map { it.letters })
         val letters = lettersIn(whole)
-        if (letters < (pauses.lastOrNull()?.letters ?: 0) * MIN_KEPT) return null
+        if (pauses.isNotEmpty() && !stillSays(heardBefore, whole)) return null
+        heardBefore = whole
         audio = heard
         pauses += Pause(heard.size, letters)
         val sentences = SentenceAssembler.splitSentences(whole)
@@ -52,8 +59,46 @@ class SentenceAudio(private val sampleRate: Int) {
             done = count
         }
         end?.let { startAfter(it) }
-        waiting = sentences.drop(done).fold("") { all, next -> SpeechText.joinFragments(all, next) }
-        return Heard(sentences.take(done), waiting)
+        return withBeginning(sentences.take(done), sentences.drop(done).fold("") { all, next -> SpeechText.joinFragments(all, next) })
+    }
+
+    private fun withBeginning(finished: List<String>, rest: String): Heard {
+        val next = finished.firstOrNull() ?: rest
+        val endsBefore = beginning.isNotEmpty() && SentenceEndings.isBetween(beginning, next)
+        val whole = when {
+            endsBefore -> listOf(SentenceEndings.closed(beginning)) + finished
+            finished.isEmpty() -> finished
+            else -> listOf(SpeechText.joinFragments(beginning, next)) + finished.drop(1)
+        }
+        waiting = if (whole.isEmpty()) SpeechText.joinFragments(beginning, rest) else rest
+        if (whole.isNotEmpty()) beginning = ""
+        return Heard(whole, waiting)
+    }
+
+    /** The sentence got too long to hear again with every piece: its text stays, its sound goes. */
+    fun forgetSound() {
+        val text = SpeechText.trimCutPieceEnding(waiting)
+        startNew()
+        beginning = text
+        waiting = text
+    }
+
+    val isTooLongToRead: Boolean get() = waiting.length > MAX_CHARACTERS
+
+    /** True if at least half the words of [before] are still in [now]. */
+    private fun stillSays(before: String, now: String): Boolean {
+        val words = wordsIn(before)
+        // The first word or two are often misheard until more follows
+        if (words.size < FEWEST_WORDS_TO_JUDGE) return true
+        val left = wordsIn(now).groupingBy { it }.eachCount().toMutableMap()
+        val kept = words.count { word -> (left[word] ?: 0).also { if (it > 0) left[word] = it - 1 } > 0 }
+        return kept * 2 >= words.size
+    }
+
+    /** Pairs of letters in Japanese and Chinese, which don't write spaces. */
+    private fun wordsIn(text: String): List<String> {
+        val plain = text.lowercase().filter { it == ' ' || WritingSystem.isWordChar(it) }
+        return if (plain.any(WritingSystem::isUnspaced)) plain.filter { it != ' ' }.windowed(2) else plain.split(' ').filter { it.isNotEmpty() }
     }
 
     private fun pauseNear(letters: Int): Pause? =
@@ -64,18 +109,28 @@ class SentenceAudio(private val sampleRate: Int) {
         val later = pauses.filter { it.atSample > pause.atSample }.map { Pause(it.atSample - pause.atSample, maxOf(0, it.letters - pause.letters)) }
         pauses.clear()
         pauses += later
+        heardBefore = heardBefore.dropLetters(pause.letters)
     }
 
     /** Starts a new sentence and returns the text of the one that was waiting. */
     fun startNew(): String = waiting.also {
         audio = FloatArray(0)
         waiting = ""
+        beginning = ""
+        heardBefore = ""
         pauses.clear()
+    }
+
+    private fun String.dropLetters(count: Int): String {
+        var letters = 0
+        return dropWhile { letters < count && (!it.isLetterOrDigit() || ++letters <= count) }
     }
 
     companion object {
         private const val SILENCE_SEC = 0.3f
-        private const val MIN_KEPT = 0.7f
+        // Someone who never ends a sentence still gets a new line now and then
+        private const val MAX_CHARACTERS = 300
+        private const val FEWEST_WORDS_TO_JUDGE = 4
         // The same words can be heard with a few letters more or less
         private const val NEAR_LETTERS = 4
 

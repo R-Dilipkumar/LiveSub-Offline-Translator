@@ -17,6 +17,11 @@ object SentenceEndings {
     // German writes every noun with a capital, so there it says nothing about sentences
     private val GERMAN = Regex("(?:^| )(?:der|die|das|den|dem|und|ist|nicht|ein|eine|ich|sie|wir|zu|mit)(?: |$)", RegexOption.IGNORE_CASE)
 
+    // No sentence ends on these: a name follows ("off the | Eastern coast")
+    private val NEVER_LAST = setOf(
+        "the", "and", "our", "his", "her", "its", "los", "las", "del", "una", "por", "con", "que", "les", "des", "une", "par", "sur", "dos", "das", "uma", "com", "gli", "della", "для", "что", "как"
+    )
+
     private val MARKS = charArrayOf(',', '、', '，', ' ')
 
     /** True if a sentence ends between [before] and [after], which were said with a pause between them. */
@@ -30,7 +35,7 @@ object SentenceEndings {
         // A capital starts a sentence, unless it is a name ("Orthodox Christian") or "I"
         val lastWord = said.substringAfterLast(' ')
         val nextWord = next.substringBefore(' ')
-        return next.first().isUpperCase() && !GERMAN.containsMatchIn(said) && !lastWord.first().isUpperCase() && lastWord.length > SHORTEST_LAST_WORD && nextWord.substringBefore('\'') != "I" && nextWord.drop(1).none { it.isUpperCase() }
+        return next.first().isUpperCase() && !GERMAN.containsMatchIn(said) && !lastWord.first().isUpperCase() && lastWord.length > SHORTEST_LAST_WORD && lastWord !in NEVER_LAST && nextWord.substringBefore('\'') != "I" && nextWord.drop(1).none { it.isUpperCase() }
     }
 
     // One sentence is translated from one language, so another writing system starts a new one
@@ -43,10 +48,15 @@ object SentenceEndings {
         for (pause in pauses.sortedDescending()) {
             val at = wordStartsNear(text, pause).firstOrNull { isBetween(text.substring(0, it), text.substring(it)) } ?: continue
             val said = text.substring(0, at).trimEnd(*MARKS)
-            if (said.last().isLetterOrDigit()) out.replace(said.length, at, if (WritingSystem.isUnspaced(said.last())) "。" else ". ")
+            if (said.last().isLetterOrDigit()) out.replace(said.length, at, stopAfter(said).let { if (it == '.') ". " else "$it" })
         }
         return out.toString()
     }
+
+    /** [sentence] with a full stop at its end. */
+    fun closed(sentence: String): String = sentence.trimEnd(*MARKS).let { if (it.last().isLetterOrDigit()) it + stopAfter(it) else it }
+
+    private fun stopAfter(said: String): Char = if (WritingSystem.isUnspaced(said.last())) '。' else '.'
 
     /** Where a new word may begin close to [letters] letters into [text], nearest first. */
     private fun wordStartsNear(text: String, letters: Int): List<Int> {
