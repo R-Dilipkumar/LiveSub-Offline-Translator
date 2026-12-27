@@ -57,6 +57,12 @@
 
 Testing is underway, and support for more languages is being added.
 
+## A note from the developer
+
+Hey everyone! I just found some new translation models, so I'm trying them out. To be clear, I didn't build any of these models: LiveSub runs on open models that other people made and shared. If time allows, I may build one of my own someday, because I'd love to add my native language too.
+
+If something doesn't work, feel free to [drop an issue](https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/issues). I read them, and I'll try to fix things and make LiveSub better for everyone. See you guys!
+
 ## New in 1.7.0: the biggest leap in translation yet
 
 **Translation quality is greatly improved.** Lines are more meaningful than in any version before.
