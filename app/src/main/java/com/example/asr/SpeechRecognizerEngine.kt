@@ -238,17 +238,17 @@ class SpeechRecognizerEngine(
 
     /** False if a capture started on the old model meanwhile: [new] is released, the old one stays. */
     private fun swapIn(new: Loaded): Boolean {
-        synchronized(recognizerLock) {
-            if (loaded == null || !isCapturing) {
-                loaded?.session?.release()
+        val old = synchronized(recognizerLock) {
+            if (loaded != null && isCapturing) return@synchronized new
+            loaded.also {
                 loaded = new
                 lines.useModel(new.model)
                 _isFallingBehind.value = false
-                return true
             }
         }
-        new.session.release()
-        return false
+        // Outside the lock: a busy model can take up to a minute to let go
+        old?.session?.release()
+        return old !== new
     }
 
     /** The spoken language to lock [model] to, if it supports locking; null = detect. */
@@ -281,12 +281,14 @@ class SpeechRecognizerEngine(
     }
 
     private fun release() {
-        synchronized(recognizerLock) {
-            loaded?.session?.release()
-            loaded = null
-            lines.useModel(null)
-            _isFallingBehind.value = false
+        val old = synchronized(recognizerLock) {
+            loaded.also {
+                loaded = null
+                lines.useModel(null)
+                _isFallingBehind.value = false
+            }
         }
+        old?.session?.release()
     }
 
     // ---- Errors ----
