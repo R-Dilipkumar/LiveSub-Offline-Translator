@@ -50,11 +50,11 @@ class OfflinePhraseRecognizer private constructor(
         val sentences: SentenceAudio.Heard? = null
     )
 
-    private class Piece(val samples: FloatArray, val end: PieceEnd, val epoch: Int)
+    private class Piece(val samples: FloatArray, val cutMidSpeech: Boolean, val samplesSkipped: Long, val epoch: Int)
 
     // Sentence-break length and longest piece, learned from this speaker and this model
     private val timing = PieceTiming(initialSpeed = if (family == OfflineFamily.WHISPER) 0.4f else 0.15f)
-    private val cutter = SpeechCutter(vad, timing) { samples, end -> enqueue(samples, end) }
+    private val cutter = SpeechCutter(vad, timing, ::enqueue)
 
     // Background recognition: pieces waiting, results ready, and pieces not yet finished
     private val waiting = LinkedBlockingDeque<Piece>()
@@ -71,7 +71,6 @@ class OfflinePhraseRecognizer private constructor(
     @Volatile private var startNewSentence = false
     /** False: every piece is a line of its own (the user's setting). */
     @Volatile var joinsPieces = true
-    private var endedInSilence = false
     private val worker = Thread({ recognizeLoop() }, "PhraseRecognizer").apply {
         isDaemon = true
         start()
@@ -116,6 +115,8 @@ class OfflinePhraseRecognizer private constructor(
             }
             Log.w(TAG, "Recognizer still busy ${FLUSH_WAIT_MS} ms after Stop: dropped $droppedWaiting waiting piece(s) and the one in progress")
         }
+        // Not before: the last pieces still belong to the sentence
+        endSentence()
         skipped.set(0)
         if (interrupted) Thread.currentThread().interrupt()
         return takeResults()
@@ -153,7 +154,7 @@ class OfflinePhraseRecognizer private constructor(
         }
     }
 
-    private fun enqueue(samples: FloatArray, end: PieceEnd) {
+    private fun enqueue(samples: FloatArray, cutMidSpeech: Boolean, samplesSkipped: Long) {
         // The model is slower than the speech: drop the oldest waiting piece so subtitles stay current
         while (waiting.size >= MAX_WAITING_PIECES) {
             if (waiting.pollFirst() != null) {
@@ -163,7 +164,7 @@ class OfflinePhraseRecognizer private constructor(
             }
         }
         unfinished.incrementAndGet()
-        waiting.addLast(Piece(samples, end, pieceEpoch.get()))
+        waiting.addLast(Piece(samples, cutMidSpeech, samplesSkipped, pieceEpoch.get()))
     }
 
     private fun recognizeLoop() {
@@ -173,11 +174,9 @@ class OfflinePhraseRecognizer private constructor(
             } catch (_: InterruptedException) {
                 continue // release() sets closed first
             }
-            val started = SystemClock.elapsedRealtime()
             if (resetContext) {
                 resetContext = false
                 context?.reset()
-                sentence?.startNew()
             }
             if (startNewSentence) {
                 startNewSentence = false
@@ -195,8 +194,6 @@ class OfflinePhraseRecognizer private constructor(
                 // Nothing may escape this thread: an uncaught exception would crash the app
                 Log.e(TAG, "Recognizing a piece failed", t)
             } finally {
-                // Every piece counts toward the model's speed, also ones with no words in them
-                timing.recordDecode(piece.samples.size / SAMPLE_RATE.toFloat(), (SystemClock.elapsedRealtime() - started) / 1000f)
                 unfinished.decrementAndGet()
             }
         }
@@ -206,34 +203,39 @@ class OfflinePhraseRecognizer private constructor(
 
     /** Runs on the recognizer thread. */
     private fun recognize(piece: Piece): Phrase? {
-        val cutMidSpeech = piece.end == PieceEnd.MID_SPEECH
-        if (sentence == null || !joinsPieces) return decode(piece.samples, cutMidSpeech)
-        val sound = sentence.with(piece.samples, afterSilence = endedInSilence)
-        endedInSilence = piece.end == PieceEnd.SILENCE
-        val durationSec = piece.samples.size / SAMPLE_RATE.toFloat()
-        decode(sound, cutMidSpeech)?.let { phrase ->
-            sentence.onHeard(sound, phrase.text)?.let { return phrase.copy(durationSec = durationSec, sentences = finishIfLong(it, phrase.decodeSec)) }
+        if (sentence == null || !joinsPieces) return decode(piece.samples, piece)
+        val sound = sentence.with(piece.samples, piece.samplesSkipped)
+        val isFirst = sound.size == piece.samples.size
+        val phrase = decode(sound, piece)
+        if (phrase != null) {
+            // Music or an invented line: the sentence before it stays as it was
+            if (!phrase.isSpeech) return phrase.takeIf { isFirst }
+            sentence.onHeard(sound, phrase.text)?.let { return phrase.copy(sentences = checked(it, phrase.decodeSec)) }
         }
-        if (sound.size == piece.samples.size) return null
+        if (isFirst) return null
         // The words heard before are gone: keep those as text, and hear the new piece on its own
         sentence.forgetSound()
-        val alone = decode(piece.samples, cutMidSpeech) ?: return null
-        return sentence.onHeard(piece.samples, alone.text)?.let { alone.copy(sentences = it) }
+        val alone = decode(piece.samples, piece)?.takeIf { it.isSpeech } ?: return null
+        return sentence.onHeard(piece.samples, alone.text)?.let { alone.copy(sentences = checked(it, alone.decodeSec)) }
     }
 
-    /** Hearing a long sentence again with every piece would take too long. */
-    private fun finishIfLong(heard: SentenceAudio.Heard, decodeSec: Float): SentenceAudio.Heard {
+    private fun checked(heard: SentenceAudio.Heard, decodeSec: Float): SentenceAudio.Heard {
         val audio = sentence ?: return heard
-        if (audio.isTooLongToRead) return SentenceAudio.Heard(heard.finished + audio.startNew(), "")
-        if (audio.isFull(LONGEST_SENTENCE_SEC) || decodeSec > SLOWEST_DECODE_SEC) audio.forgetSound()
-        return heard
+        val finished = if (family == OfflineFamily.WHISPER) heard.finished.filterNot(SpeechText::isWhisperHallucination) else heard.finished
+        if (audio.isTooLongToRead) return SentenceAudio.Heard(finished + audio.startNew(), "")
+        // Hearing it again with the next piece would take too long, or the model is already behind
+        if (audio.isFull(LONGEST_SENTENCE_SEC) || decodeSec > SLOWEST_DECODE_SEC || waiting.isNotEmpty()) audio.forgetSound()
+        return SentenceAudio.Heard(finished, heard.waiting)
     }
 
-    private fun decode(samples: FloatArray, cutMidSpeech: Boolean): Phrase? {
+    /** [samples]: [piece], or the whole sentence so far with [piece] at its end. */
+    private fun decode(samples: FloatArray, piece: Piece): Phrase? {
+        val cutMidSpeech = piece.cutMidSpeech
         val started = SystemClock.elapsedRealtime()
         val stream = recognizer.createStream()
         try {
-            val lead = context?.lead() ?: FloatArray(0)
+            // A sentence heard again already has its own speech in front
+            val lead = if (samples.size == piece.samples.size) context?.lead() ?: FloatArray(0) else FloatArray(0)
             stream.acceptWaveform(if (lead.isEmpty()) samples else lead + samples, SAMPLE_RATE)
             if (hasRecognized) recognizer.decode(stream) else guardFirstRecognition { recognizer.decode(stream) }
             hasRecognized = true
@@ -254,7 +256,7 @@ class OfflinePhraseRecognizer private constructor(
                 "lang=$language event=${result.event}, ${text.length} characters)")
             logSpeech(TAG) { "Phrase text: $text" }
             failuresInARow = 0
-            context?.onRecognized(samples, text)
+            context?.onRecognized(piece.samples, text)
             if (text.isEmpty() || context?.isMisread(text) == true) return null
             return Phrase(text, language, isSpeech, durationSec, elapsedMs / 1000f, cutMidSpeech)
         } catch (t: Throwable) {
@@ -263,6 +265,8 @@ class OfflinePhraseRecognizer private constructor(
             return null
         } finally {
             stream.release()
+            // Everything heard counts toward the model's speed, also sound with no words in it
+            timing.recordDecode(samples.size / SAMPLE_RATE.toFloat(), (SystemClock.elapsedRealtime() - started) / 1000f)
         }
     }
 

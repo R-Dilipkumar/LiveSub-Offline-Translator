@@ -204,9 +204,11 @@ class SpeechToLinesTest {
     fun aSentenceThatGoesOnKeepsItsLine() {
         useModel("sensevoice")
         heard("Some festivals have special camping areas.", 1_000)
-        assertFalse("too soon", lines.endPhraseAfterPause(1_300, isSpeaking = false))
+        lines.endPhraseAfterPause(1_300, isSpeaking = false)
+        assertTrue("too soon", lines.isPhraseWaiting)
         heard("Some festivals have special camping areas for families with young children.", 1_500)
-        assertTrue(lines.endPhraseAfterPause(2_200, isSpeaking = false))
+        lines.endPhraseAfterPause(2_200, isSpeaking = false)
+        assertFalse(lines.isPhraseWaiting)
         assertEvents(
             "draft 1 en: Some festivals have special camping areas.",
             "draft 1 en: Some festivals have special camping areas for families with young children.",

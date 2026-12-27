@@ -45,8 +45,9 @@ object SentenceEndings {
     /** [text] with the full stops that are missing at [pauses] (how many letters were said before each). */
     fun withMissingStops(text: String, pauses: List<Int>): String {
         val out = StringBuilder(text)
-        for (pause in pauses.sortedDescending()) {
-            val at = wordStartsNear(text, pause).firstOrNull { isBetween(text.substring(0, it), text.substring(it)) } ?: continue
+        // Two pauses close together can point at the same place
+        val ends = pauses.mapNotNull { pause -> wordStartsNear(text, pause).firstOrNull { isBetween(text.substring(0, it), text.substring(it)) } }
+        for (at in ends.distinct().sortedDescending()) {
             val said = text.substring(0, at).trimEnd(*MARKS)
             if (said.last().isLetterOrDigit()) out.replace(said.length, at, stopAfter(said).let { if (it == '.') ". " else "$it" })
         }

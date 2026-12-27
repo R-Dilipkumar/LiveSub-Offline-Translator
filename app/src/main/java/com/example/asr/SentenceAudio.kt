@@ -32,9 +32,9 @@ class SentenceAudio(private val sampleRate: Int) {
     /** True once the sentence is too long to hear again with every piece. */
     fun isFull(maxSec: Float): Boolean = audio.size > maxSec * sampleRate
 
-    /** The sentence so far with [piece] after it. [afterSilence]: the silence before it wasn't recorded. */
-    fun with(piece: FloatArray, afterSilence: Boolean): FloatArray {
-        val silence = if (afterSilence && audio.isNotEmpty()) (SILENCE_SEC * sampleRate).toInt() else 0
+    /** The sentence so far with [piece] after it, and between them the silence that was left out (shortened). */
+    fun with(piece: FloatArray, samplesSkipped: Long): FloatArray {
+        val silence = if (audio.isEmpty()) 0 else minOf(samplesSkipped, (LONGEST_SILENCE_SEC * sampleRate).toLong()).toInt()
         return audio.copyOf(audio.size + silence + piece.size).also { piece.copyInto(it, audio.size + silence) }
     }
 
@@ -127,7 +127,7 @@ class SentenceAudio(private val sampleRate: Int) {
     }
 
     companion object {
-        private const val SILENCE_SEC = 0.3f
+        private const val LONGEST_SILENCE_SEC = 0.3f
         // Someone who never ends a sentence still gets a new line now and then
         private const val MAX_CHARACTERS = 300
         private const val FEWEST_WORDS_TO_JUDGE = 4

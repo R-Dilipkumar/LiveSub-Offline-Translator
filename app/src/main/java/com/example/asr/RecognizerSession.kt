@@ -42,8 +42,9 @@ class PhraseSession(
         // Pieces were skipped because the model is slower than the speech
         if (recognizer.takeSkippedCount() > 0) onFallingBehind(true)
         recognizer.takeFailure()?.let(onFailure)
-        val hasEnded = lines.endPhraseAfterPause(now, isSpeaking = recognizer.isSpeaking || recognizer.hasPiecesInProgress)
-        if (hasEnded) recognizer.endSentence()
+        val isSpeaking = recognizer.isSpeaking || recognizer.hasPiecesInProgress
+        lines.endPhraseAfterPause(now, isSpeaking)
+        if (!isSpeaking && !lines.isPhraseWaiting) recognizer.endSentence()
     }
 
     override fun finish() {

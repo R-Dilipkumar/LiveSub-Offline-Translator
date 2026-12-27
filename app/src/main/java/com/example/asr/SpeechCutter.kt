@@ -7,16 +7,6 @@ import com.example.asr.RecognizerLoader.VAD_WINDOW
 import com.k2fsa.sherpa.onnx.Vad
 import kotlin.math.round
 
-/** What the speaker did where a piece was cut. */
-enum class PieceEnd {
-    /** Kept talking: the piece's end is not a sentence end. */
-    MID_SPEECH,
-    /** A gap longer than their gaps between words: a sentence end, a comma or a breath. */
-    SHORT_PAUSE,
-    /** Went quiet. */
-    SILENCE
-}
-
 /**
  * Finds speech with the Silero speech detector and cuts it into pieces for a whole-phrase model.
  *
@@ -33,7 +23,11 @@ enum class PieceEnd {
 class SpeechCutter(
     private val vad: Vad,
     private val timing: PieceTiming,
-    private val onPiece: (samples: FloatArray, end: PieceEnd) -> Unit
+    /**
+     * cutMidSpeech: the speaker kept talking, so the piece's end is not a sentence end.
+     * samplesSkipped: the silence between the piece before and this one, which is in neither.
+     */
+    private val onPiece: (samples: FloatArray, cutMidSpeech: Boolean, samplesSkipped: Long) -> Unit
 ) {
     private val window = FloatArray(VAD_WINDOW)
     private var windowFill = 0
@@ -49,6 +43,7 @@ class SpeechCutter(
     private var pieceStart = -1L
     private var lastCut = -1L
     private var speechLevel = 0f
+    private var sentUpTo = -1L
     // The quiet gap going on now (in windows, and where it began), and the longest gap between
     // words in this piece so far (its middle), for when the piece must be cut without a break
     private var quietRun = 0
@@ -86,6 +81,7 @@ class SpeechCutter(
         // The detector counts samples from zero again after a reset
         samplesFedToVad = 0L
         lastCut = -1L
+        sentUpTo = -1L
         endPiece()
         // The next capture may be another video, speaker or language
         timing.resetRhythm()
@@ -130,7 +126,7 @@ class SpeechCutter(
             // No sentence break for as long as this model keeps up with: cut between words,
             // never inside one
             val atWordGap = bestGapRun >= WORD_GAP_WINDOWS
-            cutAt(if (atWordGap) bestGapMiddle else now, PieceEnd.MID_SPEECH,
+            cutAt(if (atWordGap) bestGapMiddle else now, cutMidSpeech = true,
                 reason = if (atWordGap) "longest word gap" else "no gap found")
         }
     }
@@ -155,15 +151,15 @@ class SpeechCutter(
         }
         if (quietRun < windowsFor(timing.sentenceBreakSec)) return false
         // A sentence break: keep the model's punctuation
-        cutAt(gapMiddle, PieceEnd.SHORT_PAUSE, reason = "sentence break")
+        cutAt(gapMiddle, cutMidSpeech = false, reason = "sentence break")
         return true
     }
 
-    private fun cutAt(position: Long, end: PieceEnd, reason: String) {
+    private fun cutAt(position: Long, cutMidSpeech: Boolean, reason: String) {
         Log.d(TAG, "Cut a ${"%.1f".format((position - pieceStart) / SAMPLE_RATE.toFloat())} s piece at $reason " +
             "(break ${"%.2f".format(timing.sentenceBreakSec)} s, longest piece ${"%.1f".format(timing.maxPieceSec)} s, " +
             "speed ${"%.2f".format(timing.speed)})")
-        send(copyRecent(pieceStart, position), end)
+        send(pieceStart, copyRecent(pieceStart, position), cutMidSpeech)
         lastCut = position
         pieceStart = position
         bestGapRun = 0
@@ -183,9 +179,9 @@ class SpeechCutter(
                     val rest = segment.samples.copyOfRange((lastCut - start).toInt(), segment.samples.size)
                     // Often just the pause after a sentence break: Whisper invents text for silence
                     val isPause = rest.size < SOFT_SPEECH_SEC * SAMPLE_RATE && speechLevel > 0f && rms(rest) < speechLevel * GAP_LEVEL
-                    if (!isPause) send(rest, PieceEnd.SILENCE)
+                    if (!isPause) send(lastCut, rest, cutMidSpeech = false)
                 }
-                else -> send(withLeadIn(segment.start, segment.samples), PieceEnd.SILENCE)
+                else -> withLeadIn(segment.start, segment.samples).let { send(end - it.size, it, cutMidSpeech = false) }
             }
             // Everything up to here has been sent. In non-stop speech the detector splits it
             // every few seconds with almost no gap; without this, the next piece's lead-in
@@ -203,8 +199,10 @@ class SpeechCutter(
         bestGapMiddle = -1L
     }
 
-    private fun send(samples: FloatArray, end: PieceEnd) {
-        if (samples.size >= MIN_PIECE_SAMPLES) onPiece(samples, end)
+    private fun send(start: Long, samples: FloatArray, cutMidSpeech: Boolean) {
+        if (samples.size < MIN_PIECE_SAMPLES) return
+        onPiece(samples, cutMidSpeech, if (sentUpTo < 0) 0L else maxOf(0L, start - sentUpTo))
+        sentUpTo = start + samples.size
     }
 
     private fun remember(samples: FloatArray) {

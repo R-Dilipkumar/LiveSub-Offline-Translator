@@ -247,17 +247,19 @@ class SpeechLines(scope: CoroutineScope, private val chosenLanguage: () -> Strin
         _partialTextFlow.value = waiting.orEmpty()
     }
 
+    /** False also when the waiting text was dropped as noise. */
+    val isPhraseWaiting: Boolean get() = phraseAssembler.pendingText().isNotEmpty()
+
     private fun withoutNoise(text: String, learn: Boolean): String? =
         text.takeIf { it.isNotBlank() && SpeechValidator.isGenuineSpeech(it) }?.let { noiseTextFilter.filter(it, learn) }
 
     private fun takeId(): Long = utteranceId.also { utteranceId = ++newestUtteranceId }
 
-    /** A phrase waits briefly for the rest of its sentence. True if the wait is over. */
-    fun endPhraseAfterPause(now: Long, isSpeaking: Boolean): Boolean {
-        val sentence = phraseAssembler.onTick(now, isSpeaking) ?: return false
+    /** A phrase waits briefly for the rest of its sentence. */
+    fun endPhraseAfterPause(now: Long, isSpeaking: Boolean) {
+        val sentence = phraseAssembler.onTick(now, isSpeaking) ?: return
         sendSentencesOf(sentence)
         _partialTextFlow.value = ""
-        return true
     }
 
     /** Text heard as a whole can hold several sentences; each becomes a line of its own. */

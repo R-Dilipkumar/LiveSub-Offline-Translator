@@ -14,8 +14,8 @@ class WholeSentenceTest {
     private val sentence = SentenceAudio(sampleRate = 10)
 
     /** A piece of [seconds]; the model makes [text] of everything since the last sentence end. */
-    private fun hear(seconds: Int, text: String, afterSilence: Boolean = false): Heard? =
-        sentence.onHeard(sentence.with(FloatArray(seconds * 10), afterSilence), text)
+    private fun hear(seconds: Int, text: String, samplesSkipped: Long = 0): Heard? =
+        sentence.onHeard(sentence.with(FloatArray(seconds * 10), samplesSkipped), text)
 
     @Test
     fun aSentenceWithAPauseInItStaysWhole() {
@@ -38,7 +38,7 @@ class WholeSentenceTest {
     fun aFinishedSentenceLeavesAndItsSoundIsNotHeardAgain() {
         hear(3, "Nice to see you as well.")
         assertEquals(Heard(listOf("Nice to see you as well."), "Business has been good?"), hear(2, "Nice to see you as well. Business has been good?"))
-        assertEquals("only the second piece and the new one", 30, sentence.with(FloatArray(10), afterSilence = false).size)
+        assertEquals("only the second piece and the new one", 30, sentence.with(FloatArray(10), samplesSkipped = 0).size)
     }
 
     @Test
@@ -70,7 +70,7 @@ class WholeSentenceTest {
     fun aSentenceTooLongToHearAgainStaysOneSentence() {
         hear(6, "Japanese cuisine features an array of.")
         sentence.forgetSound()
-        assertEquals("the new piece alone", 20, sentence.with(FloatArray(20), afterSilence = false).size)
+        assertEquals("the new piece alone", 20, sentence.with(FloatArray(20), samplesSkipped = 0).size)
         assertEquals(
             Heard(emptyList(), "Japanese cuisine features an array of simply seasoned dishes."),
             hear(2, "simply seasoned dishes.")
@@ -89,9 +89,11 @@ class WholeSentenceTest {
     }
 
     @Test
-    fun silenceThatWasNotRecordedIsPutBack() {
+    fun onlySilenceThatWasLeftOutIsPutBack() {
+        assertEquals("nothing before it", 20, sentence.with(FloatArray(20), samplesSkipped = 50).size)
         hear(2, "Hello")
-        assertEquals(20 + 3 + 10, sentence.with(FloatArray(10), afterSilence = true).size)
+        assertEquals("a long pause is shortened", 20 + 3 + 10, sentence.with(FloatArray(10), samplesSkipped = 50).size)
+        assertEquals("the speaker went on", 20 + 10, sentence.with(FloatArray(10), samplesSkipped = 0).size)
     }
 
     @Test
@@ -102,6 +104,7 @@ class WholeSentenceTest {
             SentenceEndings.withMissingStops("They typically have accurate data that is trustworthy What other websites would be good?", listOf(pause))
         )
         assertEquals("確認しないといけません。ブログとかはだめですか？", SentenceEndings.withMissingStops("確認しないといけませんブログとかはだめですか？", listOf(11)))
+        assertEquals("two pauses, one end", "してみます。ブログ", SentenceEndings.withMissingStops("してみますブログ", listOf(4, 5, 6)))
         assertEquals("no pause there", "It is trustworthy What", SentenceEndings.withMissingStops("It is trustworthy What", emptyList()))
     }
 
