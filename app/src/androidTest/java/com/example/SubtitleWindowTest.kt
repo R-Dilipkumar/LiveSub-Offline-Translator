@@ -90,6 +90,22 @@ class SubtitleWindowTest {
     }
 
     @Test
+    fun theTopLineNeverBlinksWhileTheWindowGrows() {
+        settings = settings.copy(lingerTimeSeconds = 0f, showOriginal = false, maxSubtitleLines = 2)
+        show()
+        say(1, "x", "Good morning my friend, it is so good to see you here again.")
+        compose.mainClock.autoAdvance = false
+        compose.runOnUiThread { assertTrue(subtitles.tryEmit(OverlaySubtitle("y", "I missed my sister and her friend along the way", true, 2))) }
+        val inkPerFrame = List(150) {
+            compose.mainClock.advanceTimeByFrame()
+            val image = compose.onNodeWithTag("floating_translated_subtitle_text").captureToImage()
+            val pixels = image.toPixelMap(height = 40)
+            (0 until pixels.height).sumOf { y -> (0 until pixels.width).count { x -> pixels[x, y].luminance() > 0.4f } }
+        }
+        assertTrue("a frame without the top line: ${inkPerFrame.distinct()}", inkPerFrame.min() > inkPerFrame.max() / 2)
+    }
+
+    @Test
     fun anEmptyWindowIsFilledBeforeItGrows() {
         settings = settings.copy(lingerTimeSeconds = 0f, showOriginal = false, maxSubtitleLines = 4)
         show()

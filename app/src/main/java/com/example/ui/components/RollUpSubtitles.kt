@@ -7,8 +7,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -66,6 +66,9 @@ import kotlin.math.roundToInt
 
 // Long enough to fill a wide window, short enough to lay out again with every word
 private const val ROLL_BLOCK_CHARS = 400
+
+// As far as the text can move at once
+private const val LINES_ABOVE = 8
 private const val ROLL_UP_RESYNC_MS = 8_000L
 
 /** One sentence in Roll-up style. [id] is the utterance id, so a draft and its final share a line. */
@@ -167,7 +170,8 @@ fun RollUpSubtitles(
             state = listState, reverseLayout = true,
             // Growing: the first lines fill the empty box from the top, and don't move when more come
             verticalArrangement = if (growth != null) Arrangement.Top else Arrangement.Bottom,
-            modifier = Modifier.fillMaxSize().graphicsLayer { translationY = glide.remainingPx + (growth?.pendingLines ?: 0) * linePx }
+            contentPadding = PaddingValues(top = heightOf(LINES_ABOVE, style)),
+            modifier = Modifier.reachingUp(LINES_ABOVE * linePx).graphicsLayer { translationY = glide.remainingPx + (growth?.pendingLines ?: 0) * linePx }
         ) {
             itemsIndexed(newestFirst, key = { _, block -> block.first().id }) { index, block ->
                 val text = remember(block, index, style.color) { blockText(block, hasNewest = index == 0, style.color) }
@@ -222,6 +226,16 @@ private class Glide {
     fun linesToCome(id: Long, fullHeight: Int, linePx: Float): Int = ((fullHeight - if (id == newestBlock) height else 0) / linePx).roundToInt()
 
     suspend fun finish() = animate(remainingPx, 0f, animationSpec = tween(durationMillis = 250)) { value, _ -> remainingPx = value }
+}
+
+/**
+ * Lets the list reach [px] above its box, where nothing is seen. Lines that slide up are still drawn
+ * there: without it they vanish at once, and the top line blinks each time the window grows.
+ */
+private fun Modifier.reachingUp(px: Float) = layout { list, constraints ->
+    val above = px.roundToInt()
+    val placed = list.measure(constraints.copy(minWidth = constraints.maxWidth, minHeight = constraints.maxHeight + above, maxHeight = constraints.maxHeight + above))
+    layout(placed.width, constraints.maxHeight) { placed.place(0, -above) }
 }
 
 /** Looks at a whole new sentence before its first word is shown. */
