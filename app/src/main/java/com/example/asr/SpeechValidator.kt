@@ -31,6 +31,7 @@ object SpeechValidator {
         "ready to transcribe & translate audio"
     )
 
+    private val SPACES = Regex("\\s+")
     private val STATUS_PHRASE_SET = STATUS_PHRASES.map { normalize(it) }.toSet()
 
     // Lowercase, collapse whitespace, and drop trailing ellipsis/punctuation so
@@ -38,7 +39,7 @@ object SpeechValidator {
     private fun normalize(text: String): String {
         return text.trim()
             .lowercase()
-            .replace(Regex("\\s+"), " ")
+            .replace(SPACES, " ")
             .trimEnd('.', '…', '!', '?', ' ')
     }
 
