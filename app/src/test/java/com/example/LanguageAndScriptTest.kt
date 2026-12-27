@@ -1,11 +1,9 @@
 package com.example
 
-import android.content.Context
-import androidx.test.core.app.ApplicationProvider
 import com.example.asr.SpeechText
 import com.example.asr.SentenceAssembler
 import com.example.text.WritingSystem
-import com.example.translate.LocalTranslatorEngine
+import com.example.translate.packsNeeded
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -137,14 +135,8 @@ class LanguageAndScriptTest {
 
     @Test
     fun sameSpokenAndSubtitleLanguageNeedsNoPack() {
-        val context: Context = ApplicationProvider.getApplicationContext()
-        val engine = LocalTranslatorEngine(context)
-        try {
-            assertTrue(engine.getRequiredLanguageCodes("ja", "ja").isEmpty())
-            assertEquals(setOf("ja", "ko", "en"), engine.getRequiredLanguageCodes("ja", "ko"))
-            assertEquals(setOf("ko", "en"), engine.getRequiredLanguageCodes("ko", "en"))
-        } finally {
-            engine.release()
-        }
+        assertTrue(packsNeeded("ja", "ja").isEmpty())
+        assertEquals(setOf("ja", "ko", "en"), packsNeeded("ja", "ko"))
+        assertEquals(setOf("ko", "en"), packsNeeded("ko", "en"))
     }
 }

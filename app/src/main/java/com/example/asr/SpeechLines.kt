@@ -76,18 +76,10 @@ class SpeechLines(scope: CoroutineScope, private val chosenLanguage: () -> Strin
     private var utteranceId = 1L
     private var newestUtteranceId = 1L
 
-    // The last finished lines, to tell real speech from status texts
-    private val finishedLines = LinkedHashSet<String>()
-
     init {
         scope.launch {
             for (event in events) _utteranceFlow.emit(event)
         }
-    }
-
-    fun isFinishedLine(text: String?): Boolean {
-        if (!SpeechValidator.isGenuineSpeech(text)) return false
-        return synchronized(finishedLines) { text!!.trim() in finishedLines }
     }
 
     /** A new capture: what counts as "the speech so far" starts again. */
@@ -276,27 +268,17 @@ class SpeechLines(scope: CoroutineScope, private val chosenLanguage: () -> Strin
 
     private fun sendDraft(draft: String, id: Long, language: String?) {
         val text = asSentence(draft)
-        if (!SpeechValidator.isGenuineSpeech(text)) return
         events.trySend(AsrUtteranceEvent.Partial(text, utteranceId = id, language = language))
     }
 
     private fun sendLine(sentence: SentenceAssembler.Sentence) {
         val text = asSentence(sentence.text)
-        if (!SpeechValidator.isGenuineSpeech(text)) return
         logSpeech(TAG) { "Finished line (utteranceId=${sentence.utteranceId}): $text" }
-        synchronized(finishedLines) {
-            // Re-adding doesn't move an entry in a LinkedHashSet: remove first, so a sentence
-            // said again ("はい。") counts as newest and isn't evicted while being translated
-            finishedLines.remove(text)
-            finishedLines.add(text)
-            if (finishedLines.size > REMEMBERED_LINES) finishedLines.remove(finishedLines.first())
-        }
         events.trySend(AsrUtteranceEvent.Final(text, utteranceId = sentence.utteranceId, language = sentence.language))
     }
 
     private companion object {
         const val TAG = "SpeechRecognizerEngine"
-        const val REMEMBERED_LINES = 200
         // A held character is only joined if the next sentence starts within this time.
         // Longer gaps glued stray mishearings onto unrelated lines and changed their meaning
         // (e.g. "N" + "どこで乗りますか" became "N Where do you ride").

@@ -12,15 +12,12 @@ import java.util.concurrent.atomic.AtomicLong
 
 /**
  * What a [TranslationResult] actually contains. Only [isTranslation] results hold a translation
- * of the speech; the others carry a short status message in translatedText for display and must
- * not be saved to history.
+ * of the speech; the others say why there is none and must not be shown or saved.
  */
 enum class TranslationStatus(val isTranslation: Boolean) {
     TRANSLATED(true),
     // Source and target language are the same; the text is shown as-is.
     SAME_LANGUAGE(true),
-    // ML Kit failed or timed out and the built-in phrase dictionary had a match.
-    OFFLINE_FALLBACK(true),
     // The language pack for this pair is not downloaded.
     PACK_MISSING(false),
     // Auto-detect is sure of the language, but ML Kit can't translate it (e.g. Malayalam).
@@ -29,7 +26,7 @@ enum class TranslationStatus(val isTranslation: Boolean) {
     NO_WORDS(false),
     // Auto-detect could not identify the spoken language yet.
     LANGUAGE_UNKNOWN(false),
-    // ML Kit failed or timed out and no fallback was available.
+    // ML Kit failed or timed out.
     FAILED(false)
 }
 
@@ -119,30 +116,15 @@ class TranslationQueue(
     }
 }
 
-/**
- * Runs [translate] with a time limit. On timeout or error, uses [fallback] if it returns text.
- * Returns the text to show (null if nothing is available) and what kind of result it is.
- */
-suspend fun translateWithFallback(
-    timeoutMs: Long,
-    translate: suspend () -> String,
-    fallback: () -> String?
-): Pair<String?, TranslationStatus> {
-    val translated = try {
-        withTimeoutOrNull(timeoutMs) { translate() }
-    } catch (e: CancellationException) {
-        currentCoroutineContext().ensureActive()
-        null
-    } catch (e: Exception) {
-        null
-    }
-    if (translated != null) return translated to TranslationStatus.TRANSLATED
-    val fallbackText = fallback()
-    return if (fallbackText != null) {
-        fallbackText to TranslationStatus.OFFLINE_FALLBACK
-    } else {
-        null to TranslationStatus.FAILED
-    }
+/** The result of [translate], or null if it fails or takes longer than [timeoutMs]. */
+suspend fun translateWithin(timeoutMs: Long, translate: suspend () -> String): String? = try {
+    withTimeoutOrNull(timeoutMs) { translate() }
+} catch (e: CancellationException) {
+    // ML Kit can cancel one translation; that isn't this coroutine being cancelled
+    currentCoroutineContext().ensureActive()
+    null
+} catch (e: Exception) {
+    null
 }
 
 /**

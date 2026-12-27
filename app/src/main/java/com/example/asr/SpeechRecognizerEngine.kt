@@ -91,9 +91,6 @@ class SpeechRecognizerEngine(
     // One message per capture is enough: a broken recognizer fails on every chunk
     private var runtimeErrorReported = false
 
-    /** True if [text] is a line this engine finished, not a status message. */
-    fun isConfirmedAsrEvent(text: String?): Boolean = lines.isFinishedLine(text)
-
     /** Languages the loaded model can hear, to narrow down Auto-Detect. Empty when not known. */
     val heardLanguages: Set<String>
         // Whisper names the language itself, also ones it isn't good at

@@ -7,7 +7,7 @@ import com.example.translate.TranslationQueue
 import com.example.translate.TranslationRequest
 import com.example.translate.TranslationResult
 import com.example.translate.TranslationStatus
-import com.example.translate.translateWithFallback
+import com.example.translate.translateWithin
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -65,14 +65,8 @@ class TranslationPipelineTest {
     }
 
     @Test
-    fun aCancelledTranslateCallFallsBackInsteadOfStopping() = runTest {
-        val (text, status) = translateWithFallback(
-            timeoutMs = 1_000,
-            translate = { throw kotlinx.coroutines.CancellationException("Task was cancelled") },
-            fallback = { "offline" }
-        )
-        assertEquals("offline", text)
-        assertEquals(TranslationStatus.OFFLINE_FALLBACK, status)
+    fun aCancelledTranslateCallGivesNothingInsteadOfStopping() = runTest {
+        assertNull(translateWithin(1_000) { throw kotlinx.coroutines.CancellationException("Task was cancelled") })
     }
 
     @Test
@@ -184,58 +178,27 @@ class TranslationPipelineTest {
     // ---- Timeout path ----
 
     @Test
-    fun hungTranslationTimesOutAndUsesOfflineFallback() = runTest {
-        val (text, status) = translateWithFallback(
-            timeoutMs = 5_000,
-            translate = {
-                delay(60_000) // never answers in time
-                "too late"
-            },
-            fallback = { "Hello" }
-        )
-        assertEquals("Hello", text)
-        assertEquals(TranslationStatus.OFFLINE_FALLBACK, status)
-        assertTrue(status.isTranslation)
-    }
-
-    @Test
-    fun hungTranslationWithoutFallbackReportsFailure() = runTest {
-        val (text, status) = translateWithFallback(
-            timeoutMs = 5_000,
-            translate = {
-                delay(60_000)
-                "too late"
-            },
-            fallback = { null }
-        )
+    fun hungTranslationTimesOut() = runTest {
+        val text = translateWithin(5_000) {
+            delay(60_000) // never answers in time
+            "too late"
+        }
         assertNull(text)
-        assertEquals(TranslationStatus.FAILED, status)
-        assertFalse("A failure must not be saved as a translation", status.isTranslation)
+        assertFalse("A failure must not be saved as a translation", TranslationStatus.FAILED.isTranslation)
     }
 
     @Test
-    fun translationErrorUsesFallback() = runTest {
-        val (text, status) = translateWithFallback(
-            timeoutMs = 5_000,
-            translate = { throw IllegalStateException("model crashed") },
-            fallback = { "Thank you" }
-        )
-        assertEquals("Thank you", text)
-        assertEquals(TranslationStatus.OFFLINE_FALLBACK, status)
+    fun translationErrorGivesNothing() = runTest {
+        assertNull(translateWithin(5_000) { throw IllegalStateException("model crashed") })
     }
 
     @Test
     fun fastTranslationIsReturnedAsIs() = runTest {
-        val (text, status) = translateWithFallback(
-            timeoutMs = 5_000,
-            translate = {
-                delay(100)
-                "Good morning"
-            },
-            fallback = { "unused" }
-        )
+        val text = translateWithin(5_000) {
+            delay(100)
+            "Good morning"
+        }
         assertEquals("Good morning", text)
-        assertEquals(TranslationStatus.TRANSLATED, status)
     }
 
     @Test

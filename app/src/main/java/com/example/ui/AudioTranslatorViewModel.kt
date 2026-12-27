@@ -118,9 +118,9 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
     val sourceLanguage: StateFlow<SupportedLanguage> = translatorEngine.sourceLanguage
     val targetLanguage: StateFlow<SupportedLanguage> = translatorEngine.targetLanguage
     val subtitleLanguages: List<SupportedLanguage> = translatorEngine.targetAvailableLanguages
-    val downloadedLanguages: StateFlow<Set<String>> = translatorEngine.downloadedLanguages
-    val downloadingPacks: StateFlow<Set<String>> = translatorEngine.downloadingPacks
-    val packErrors: StateFlow<Map<String, String>> = translatorEngine.packErrors
+    val downloadedLanguages: StateFlow<Set<String>> = translatorEngine.packs.downloaded
+    val downloadingPacks: StateFlow<Set<String>> = translatorEngine.packs.downloading
+    val packErrors: StateFlow<Map<String, String>> = translatorEngine.packs.errors
     val lastDetectedLanguage: StateFlow<String?> = translatorEngine.lastDetectedLanguage
     val heardLanguage: StateFlow<String?> = translatorEngine.heardLanguage
 
@@ -312,11 +312,11 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
         }
     }
 
-    fun downloadPacks(codes: Collection<String>) = codes.forEach { translatorEngine.startLanguagePackDownload(it) }
+    fun downloadPacks(codes: Collection<String>) = codes.forEach { translatorEngine.packs.download(it) }
 
     fun deleteLanguagePack(langCode: String) {
         viewModelScope.launch {
-            if (!translatorEngine.deleteLanguageModel(langCode)) {
+            if (!translatorEngine.deletePack(langCode)) {
                 AppErrors.show(ErrorKind.STORAGE, uiText(R.string.error_pack_delete))
             }
             modelManager.storage.refreshAvailableMb()

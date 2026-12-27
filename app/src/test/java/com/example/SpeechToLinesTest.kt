@@ -185,11 +185,9 @@ class SpeechToLinesTest {
     }
 
     @Test
-    fun aRepeatedSentenceIsConfirmedAgain() {
+    fun aRepeatedSentenceIsShownAgain() {
         phrase("はい。", 1_000)
         phrase("はい。", 2_000)
         assertEvents("line 1: はい。", "line 2: はい。")
-        assertEquals(true, lines.isFinishedLine("はい。"))
-        assertEquals(false, lines.isFinishedLine("いいえ。"))
     }
 }

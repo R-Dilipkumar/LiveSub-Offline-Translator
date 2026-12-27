@@ -57,21 +57,17 @@ class UiLocaleTest {
     @Test
     fun interfaceLanguageDoesNotChangeSpeechAndSubtitleSelections() {
         val translator = LocalTranslatorEngine(context)
-        try {
-            val english = translator.availableLanguages.first { it.code == "en" }
-            val russian = translator.targetAvailableLanguages.first { it.code == "ru" }
-            translator.setSourceLanguage(english)
-            translator.setTargetLanguage(russian)
+        val english = translator.availableLanguages.first { it.code == "en" }
+        val russian = translator.targetAvailableLanguages.first { it.code == "ru" }
+        translator.setSourceLanguage(english)
+        translator.setTargetLanguage(russian)
 
-            UiLocale.set(context, UiLanguage.RUSSIAN)
+        UiLocale.set(context, UiLanguage.RUSSIAN)
 
-            assertEquals("en", translator.sourceLanguage.value.code)
-            assertEquals("ru", translator.targetLanguage.value.code)
-            assertEquals("English", languageDisplayName("en"))
-            assertEquals("Английский", UiLocale.languageName("en", "English"))
-        } finally {
-            translator.release()
-        }
+        assertEquals("en", translator.sourceLanguage.value.code)
+        assertEquals("ru", translator.targetLanguage.value.code)
+        assertEquals("English", languageDisplayName("en"))
+        assertEquals("Английский", UiLocale.languageName("en", "English"))
     }
 
     @Test
