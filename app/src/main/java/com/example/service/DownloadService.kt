@@ -14,7 +14,9 @@ import androidx.core.content.ContextCompat
 import com.example.R
 import com.example.asr.ModelDownloadState
 import com.example.asr.ModelManager
+import com.example.i18n.uiLanguageName
 import com.example.i18n.uiText
+import com.example.translate.Translator
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -23,9 +25,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
- * Keeps the app alive while a model (up to 610 MB) is downloaded and unpacked. Without a
+ * Keeps the app alive while a model (up to 610 MB) or a Firefox language pack is downloaded. Without a
  * foreground service Android cuts the connection or closes the app once the user leaves it. The
- * download itself runs in ModelManager; this only shows its progress and a Cancel button.
+ * download itself runs in ModelManager or FirefoxPacks; this only shows its progress and a Cancel button.
  */
 class DownloadService : Service() {
 
@@ -40,11 +42,15 @@ class DownloadService : Service() {
             NotificationHelper.NOTIFICATION_DOWNLOAD_ID, buildNotification(modelManager),
             ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
         )
-        if (intent?.action == ACTION_CANCEL) modelManager.installer.cancelDownload()
+        val firefoxPacks = SharedEngines.translator(this).firefoxPacks
+        if (intent?.action == ACTION_CANCEL) {
+            modelManager.installer.cancelDownload()
+            firefoxPacks.cancelDownloads()
+        }
         if (!isWatching) {
             isWatching = true
             scope.launch {
-                while (modelManager.installer.activeDownloadId.value != null) {
+                while (modelManager.installer.activeDownloadId.value != null || firefoxPacks.downloading.value.isNotEmpty()) {
                     NotificationHelper.update(this@DownloadService, NotificationHelper.NOTIFICATION_DOWNLOAD_ID, buildNotification(modelManager))
                     delay(UPDATE_INTERVAL_MS)
                 }
@@ -60,16 +66,25 @@ class DownloadService : Service() {
         stopSelf()
     }
 
-    private fun buildNotification(modelManager: ModelManager): Notification {
-        NotificationHelper.createNotificationChannels(this)
+    private fun modelProgress(modelManager: ModelManager): Pair<String, Int> {
         val modelName = ModelCatalog.downloadable.firstOrNull { it.id == modelManager.installer.activeDownloadId.value }?.name.orEmpty()
-        val state = modelManager.installer.downloadState.value
-        val (title, percent) = when (state) {
+        return when (val state = modelManager.installer.downloadState.value) {
             is ModelDownloadState.Extracting -> uiText(R.string.download_unpacking, modelName) to (state.progress * 100).toInt()
             is ModelDownloadState.Testing -> uiText(R.string.download_testing, modelName) to 100
             is ModelDownloadState.Downloading -> uiText(R.string.download_running, modelName) to (state.progress * 100).toInt()
             else -> uiText(R.string.download_running, modelName) to 0
         }
+    }
+
+    private fun packProgress(): Pair<String, Int> {
+        val packs = SharedEngines.translator(this).firefoxPacks.downloading.value
+        val names = packs.keys.joinToString { uiText(R.string.pack_of, Translator.FIREFOX.label, uiLanguageName(it)) }
+        return uiText(R.string.download_running, names) to (packs.values.minOrNull() ?: 0)
+    }
+
+    private fun buildNotification(modelManager: ModelManager): Notification {
+        NotificationHelper.createNotificationChannels(this)
+        val (title, percent) = if (modelManager.installer.activeDownloadId.value != null) modelProgress(modelManager) else packProgress()
         val cancel = PendingIntent.getForegroundService(
             this, 2, Intent(this, DownloadService::class.java).setAction(ACTION_CANCEL), NotificationHelper.INTENT_FLAGS
         )

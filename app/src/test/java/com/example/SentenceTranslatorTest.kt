@@ -163,6 +163,14 @@ class SentenceTranslatorTest {
     }
 
     @Test
+    fun whereNothingElseCanTranslateItWaitsForTheModel() = runBlocking {
+        val sentences = translator { delay(300); Fake() }
+        sentences.onCaptureStart(loadNow = true)
+        assertNull("others would do this line", sentences.translate("Hi", "en", "de"))
+        assertEquals("[Hi]", sentences.translate("Hi", "en", "km", mayWait = true))
+    }
+
+    @Test
     fun itsLanguagesAreTheAppsCodes() {
         assertEquals(32, VoxNexusModel.languageCodes.size)
         assertTrue(allTranslatableLanguages().map { it.code }.containsAll(VoxNexusModel.languageCodes))

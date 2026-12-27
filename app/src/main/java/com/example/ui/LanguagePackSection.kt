@@ -104,6 +104,8 @@ fun LazyListScope.languagePacks(viewModel: AudioTranslatorViewModel, packs: Lang
 @Composable
 private fun LanguagePackRow(viewModel: AudioTranslatorViewModel, language: SupportedLanguage, onDelete: (DeleteRequest) -> Unit) {
     val translators = viewModel.translators
+    // One that is here can be deleted even when its engine doesn't work
+    val firefoxPacks by viewModel.firefoxPacks.installed.collectAsStateWithLifecycle()
     Column(modifier = Modifier.fillMaxWidth().testTag("lang_pack_${language.code}")) {
         if (language.code == TranslateLanguage.ENGLISH) {
             Row(modifier = Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -112,7 +114,8 @@ private fun LanguagePackRow(viewModel: AudioTranslatorViewModel, language: Suppo
             }
         } else {
             Text(language.uiName, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 10.dp))
-            val withPacks = listOf(Translator.GOOGLE, Translator.FIREFOX).filter { translators.covers(it, source = null, language.code) }
+            val withPacks = listOf(Translator.GOOGLE, Translator.FIREFOX)
+                .filter { translators.covers(it, source = null, language.code) || (it == Translator.FIREFOX && language.code in firefoxPacks) }
             withPacks.forEach { PackLine(viewModel, language, it, onDelete) }
             if (withPacks.isEmpty()) {
                 Text(

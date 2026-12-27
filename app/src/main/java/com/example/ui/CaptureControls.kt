@@ -91,10 +91,16 @@ private fun RowScope.NextStepButton(viewModel: AudioTranslatorViewModel, onStart
 
 @Composable
 private fun RowScope.GetPacksButton(viewModel: AudioTranslatorViewModel, missing: MissingPacks) {
-    val progress = translationDownload(viewModel, missing)
+    val activeDownloadId by viewModel.activeDownloadId.collectAsStateWithLifecycle()
+    val downloadState by viewModel.downloadState.collectAsStateWithLifecycle()
+    val isVoxNexusInstalled by viewModel.isTranslatorInstalled.collectAsStateWithLifecycle()
+    val needsModel = missing.translator == Translator.VOXNEXUS
+    // Another model may be on its way: one at a time
+    val progress = translationDownload(viewModel, missing) ?: if (needsModel && activeDownloadId != null) downloadLabel(downloadState) else null
     val text = when {
         progress != null -> progress
-        missing.translator == Translator.VOXNEXUS -> uiText(R.string.get_model, missing.translator.label, formatMb(sizeMb(viewModel, missing)))
+        needsModel && isVoxNexusInstalled -> uiText(R.string.use_model, missing.translator.label)
+        needsModel -> uiText(R.string.get_model, missing.translator.label, formatMb(sizeMb(viewModel, missing)))
         missing.languages.size == 1 -> uiText(R.string.download_pack)
         else -> uiText(R.string.download_packs, missing.languages.size)
     }

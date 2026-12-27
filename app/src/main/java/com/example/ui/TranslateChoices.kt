@@ -289,10 +289,15 @@ private fun PacksNotice(viewModel: AudioTranslatorViewModel, missing: MissingPac
         missing.languages.size == 1 -> uiText(R.string.setup_pack_missing, names)
         else -> uiText(R.string.setup_packs_missing, names)
     }
+    val isVoxNexusInstalled by viewModel.isTranslatorInstalled.collectAsStateWithLifecycle()
     val size = sizeMb(viewModel, missing)
-    val needsMore = isAutoDetect && missing.translator != Translator.VOXNEXUS
     val error = translationError(viewModel, missing)
-    val text = error ?: if (needsMore) uiText(R.string.setup_pack_size_auto, size) else uiText(R.string.setup_pack_size, size)
+    val text = when {
+        error != null -> error
+        missing.translator != Translator.VOXNEXUS && isAutoDetect -> uiText(R.string.setup_pack_size_auto, size)
+        missing.translator == Translator.VOXNEXUS && isVoxNexusInstalled -> uiText(R.string.setup_translator_off)
+        else -> uiText(R.string.setup_pack_size, size)
+    }
     Notice(title, text, if (error != null) Icons.Default.ErrorOutline else Icons.Default.Download, isProblem = error != null, tag = "setup_notice")
 }
 

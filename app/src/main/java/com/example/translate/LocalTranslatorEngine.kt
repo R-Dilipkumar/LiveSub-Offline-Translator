@@ -10,12 +10,16 @@ import com.google.mlkit.nl.translate.TranslateLanguage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.io.File
 
@@ -40,7 +44,8 @@ class LocalTranslatorEngine(
     context: Context,
     loadFirefox: (FirefoxModel, File) -> LoadedTranslator? = { _, _ -> null },
     isFirefoxAllowed: () -> Boolean = { true },
-    isVoxNexusReady: () -> Boolean = { true },
+    /** Installed and not switched off. */
+    voxNexusReady: Flow<Boolean> = flowOf(true),
     loadSentenceTranslator: suspend () -> LoadedTranslator? = { null }
 ) {
     private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
@@ -50,7 +55,8 @@ class LocalTranslatorEngine(
     val firefoxPacks = FirefoxPacks(context, scope, isEngineAllowed = isFirefoxAllowed, onChanged = ::checkPacks)
     private val firefox = FirefoxTranslator(scope) { model -> loadFirefox(model, firefoxPacks.directoryOf(model)) }
     private val prefs = context.getSharedPreferences("translator_languages", Context.MODE_PRIVATE)
-    val choice = TranslatorChoice(prefs, packs, firefoxPacks, isVoxNexusReady)
+    private val isVoxNexusReady = voxNexusReady.stateIn(scope, SharingStarted.Eagerly, false)
+    val choice = TranslatorChoice(prefs, packs, firefoxPacks) { isVoxNexusReady.value }
     private val detector = SourceLanguageDetector(packs, choice)
     var confidenceThreshold: Float by detector::confidenceThreshold
     /** From the next draft on. */
@@ -100,7 +106,7 @@ class LocalTranslatorEngine(
     init {
         scope.launch {
             silenceNativeSpeechLogs()
-            checkPacks()
+            isVoxNexusReady.collect { checkPacks() }
         }
     }
 
@@ -225,6 +231,7 @@ class LocalTranslatorEngine(
     private suspend fun translateBetween(source: String, target: String, request: TranslationRequest): Pair<String, TranslationStatus> {
         val text = request.text
         if (source == target) return text to TranslationStatus.SAME_LANGUAGE
+        if (source == TranslateLanguage.CHINESE && target == TRADITIONAL_CHINESE) return ChineseWriting.toTraditional(text) to TranslationStatus.SAME_LANGUAGE
         if (!packs.isKnown) packs.refresh()
         val ready = choice.inOrder(source, target).filter { choice.isReady(it, source, target) }
         for (translator in ready) {
@@ -245,10 +252,10 @@ class LocalTranslatorEngine(
             Translator.GOOGLE -> translators.translate(text, source, target)
             Translator.VOXNEXUS -> {
                 val isWanted = request.isFinal || (pace == TranslationPace.SMOOTH && sentences.isQuick)
-                // With more lines waiting, the quicker ones catch up, if they have the language
-                val mustHurry = queue.hasWaitingLines && choice.inOrder(source, target).size > 1
-                if (!isWanted || mustHurry) return null
-                sentences.translate(text, source, target, prefix = steady.shownOf(request.utteranceId, text, target))
+                val isOnlyOne = choice.inOrder(source, target).size == 1
+                // With more lines waiting, the quicker ones catch up
+                if (!isWanted || (queue.hasWaitingLines && !isOnlyOne)) return null
+                sentences.translate(text, source, target, steady.shownOf(request.utteranceId, text, target), mayWait = isOnlyOne)
             }
         }
     }

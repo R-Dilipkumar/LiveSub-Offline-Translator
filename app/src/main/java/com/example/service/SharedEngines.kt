@@ -10,6 +10,7 @@ import com.example.asr.VoskModelStore
 import com.example.data.AppSettings
 import com.example.translate.LocalTranslatorEngine
 import com.example.translate.TranslationPace
+import kotlinx.coroutines.flow.combine
 
 /**
  * The speech and translation engines and the model stores: one of each per process, because a
@@ -24,7 +25,8 @@ object SharedEngines {
         val translator by lazy {
             LocalTranslatorEngine(
                 context, FirefoxLoader(context, models.crashGuard)::load, models.crashGuard::isFirefoxAllowed,
-                isVoxNexusReady = { models.isTranslatorInstalled.value && models.choice.usesTranslator.value }, VoxNexusLoader(context, models)::load
+                models.isTranslatorInstalled.combine(models.choice.usesTranslator) { isInstalled, isUsed -> isInstalled && isUsed },
+                VoxNexusLoader(context, models)::load
             )
         }
     }

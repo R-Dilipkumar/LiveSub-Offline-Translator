@@ -11,6 +11,7 @@ import com.example.toHex
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,6 +27,7 @@ import okhttp3.Request
 import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
+import java.util.concurrent.ConcurrentHashMap
 import java.util.zip.GZIPInputStream
 
 /** Firefox's language packs on this phone: which are here, downloading and deleting them. */
@@ -35,7 +37,7 @@ class FirefoxPacks(
     val catalog: FirefoxCatalog = FirefoxCatalog.forThisPhone(context),
     httpClient: Lazy<OkHttpClient> = lazy { OkHttpClient() },
     /** False when the engine doesn't work on this phone. */
-    private val isEngineAllowed: () -> Boolean = { true },
+    val isEngineAllowed: () -> Boolean = { true },
     private val onChanged: suspend () -> Unit
 ) {
     private val client by httpClient
@@ -43,6 +45,8 @@ class FirefoxPacks(
     private val root = File(context.noBackupFilesDir, "firefox")
     // Two packs can share a model
     private val oneAtATime = Mutex()
+    @Volatile private var deleting = emptySet<String>()
+    private val jobs = ConcurrentHashMap<String, Job>()
 
     private val _installed = MutableStateFlow(findInstalled())
     /** The languages whose pack is here. */
@@ -71,7 +75,7 @@ class FirefoxPacks(
 
     private fun findInstalled(): Set<String> {
         val folders = root.list().orEmpty().toSet()
-        return catalog.languages.filter { language -> catalog.modelsOf(language).all { it.id in folders && isComplete(it) } }.toSet()
+        return (catalog.languages - deleting).filter { language -> catalog.modelsOf(language).all { it.id in folders && isComplete(it) } }.toSet()
     }
 
     private fun isComplete(model: FirefoxModel) = model.files.all { File(directoryOf(model), it.name).length() == it.bytes }
@@ -82,10 +86,12 @@ class FirefoxPacks(
         if (language in _downloading.value) return
         _downloading.update { it + (language to 0) }
         _errors.update { it - language }
-        scope.launch(Dispatchers.IO) {
+        jobs[language] = scope.launch(Dispatchers.IO) {
             try {
-                oneAtATime.withLock { install(language) }
-                _installed.value = findInstalled()
+                oneAtATime.withLock {
+                    install(language)
+                    _installed.value = findInstalled()
+                }
                 onChanged()
             } catch (e: CancellationException) {
                 throw e
@@ -97,6 +103,8 @@ class FirefoxPacks(
             }
         }
     }
+
+    fun cancelDownloads() = jobs.values.forEach { it.cancel() }
 
     private fun reasonFor(error: IOException): String = when {
         !context.hasInternet() -> uiText(R.string.pack_error_offline)
@@ -168,12 +176,15 @@ class FirefoxPacks(
 
     /** [release] frees the models: nothing can load them again once the pack no longer counts as installed. */
     suspend fun delete(language: String, release: suspend () -> Unit): Boolean = withContext(Dispatchers.IO) {
+        // At once, also while another pack is still downloading
+        deleting = deleting + language
+        _installed.update { it - language }
         oneAtATime.withLock {
-            _installed.update { it - language }
             release()
             // Croatian, Bosnian and Serbian share a model
             val stillUsed = _installed.value.flatMap { catalog.modelsOf(it) }.toSet()
             val isDeleted = (catalog.modelsOf(language) - stillUsed).all { directoryOf(it).deleteRecursively() }
+            deleting = deleting - language
             onChanged()
             isDeleted
         }

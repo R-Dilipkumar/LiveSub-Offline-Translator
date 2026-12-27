@@ -15,6 +15,7 @@ import com.example.translate.LoadedTranslator
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -190,6 +191,31 @@ class FirefoxTest {
     }
 
     @Test
+    fun aPackDeletedDuringAnotherDownloadStaysDeleted() = runBlocking {
+        val packs = packs()
+        packs.downloadAndWait("sv")
+        val mayGoOn = java.util.concurrent.CountDownLatch(1)
+        served = { name -> mayGoOn.await(); gzip(contents.getValue(name)) }
+        packs.download("hr")
+        val deleted = scope.async { packs.delete("sv") {} }
+        withTimeout(5_000) { packs.installed.first { it.isEmpty() } }
+        mayGoOn.countDown()
+        assertTrue(withTimeout(10_000) { deleted.await() })
+        withTimeout(10_000) { packs.downloading.first { it.isEmpty() } }
+        assertEquals(setOf("hr"), packs.installed.value)
+        assertEquals(setOf("hbs-en", "en-hr"), foldersLeft())
+    }
+
+    @Test
+    fun aCancelledDownloadLeavesNothing() = runBlocking {
+        val packs = packs()
+        served = { name -> packs.cancelDownloads(); gzip(contents.getValue(name)) }
+        packs.downloadAndWait()
+        assertTrue(packs.installed.value.isEmpty() && packs.errors.value.isEmpty())
+        assertEquals(emptySet<String>(), foldersLeft())
+    }
+
+    @Test
     fun aCrashWhileLoadingSwitchesTheEngineOff() {
         val guard = ModelManager(context, { TrialResult.WORKS }).crashGuard
         guard.begin(LoadCrashGuard.FIREFOX)
@@ -250,6 +276,10 @@ class FirefoxTest {
         assertEquals(2, loads)
         answer = { throw IllegalStateException("broken") }
         assertNull(translator().translate(listOf(swedish), "Hej"))
+        answer = { "I think that that that that that that that is it" }
+        assertNull("A model stuck on a word", translator().translate(listOf(swedish), "Hej"))
+        answer = { "No, no, no, no, no, no, no!" }
+        assertEquals("said like that", "No, no, no, no, no, no, no!", translator().translate(listOf(swedish), "Nej, nej, nej, nej, nej, nej, nej!"))
         answer = { "" }
         assertNull("An empty line is no translation", translator().translate(listOf(swedish), "Hej"))
     }

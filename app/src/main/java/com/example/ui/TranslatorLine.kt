@@ -20,6 +20,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.i18n.uiLanguageName
 import com.example.i18n.uiText
+import com.example.service.DownloadService
 import com.example.translate.MissingPacks
 import com.example.translate.Translator
 import com.example.translate.VoxNexusModel
@@ -34,8 +35,12 @@ fun sizeMb(viewModel: AudioTranslatorViewModel, missing: MissingPacks): Long = w
 }
 
 fun download(viewModel: AudioTranslatorViewModel, missing: MissingPacks) = when (missing.translator) {
-    Translator.VOXNEXUS -> viewModel.downloadModel(VoxNexusModel)
-    Translator.FIREFOX -> missing.languages.forEach { viewModel.firefoxPacks.download(it) }
+    // Installed but switched off: only switched on
+    Translator.VOXNEXUS -> if (viewModel.isTranslatorInstalled.value) viewModel.preferTranslator(Translator.VOXNEXUS) else viewModel.downloadModel(VoxNexusModel)
+    Translator.FIREFOX -> {
+        missing.languages.forEach { viewModel.firefoxPacks.download(it) }
+        DownloadService.start(viewModel.getApplication())
+    }
     Translator.GOOGLE -> missing.languages.forEach { viewModel.googlePacks.download(it) }
 }
 
@@ -117,12 +122,15 @@ private fun missingPerTranslator(viewModel: AudioTranslatorViewModel, spoken: St
 private fun TranslatorChip(viewModel: AudioTranslatorViewModel, translator: Translator, needs: MissingPacks?, isSelected: Boolean) {
     // A switched-off VoxNexus is here already
     val isInstalled by viewModel.isTranslatorInstalled.collectAsStateWithLifecycle()
+    val activeDownloadId by viewModel.activeDownloadId.collectAsStateWithLifecycle()
     val toDownload = needs?.takeUnless { translator == Translator.VOXNEXUS && isInstalled }
     val state = toDownload?.let { translationDownload(viewModel, it) ?: formatMb(sizeMb(viewModel, it)) }
     ChoiceChip(
         label = if (state == null) translator.label else uiText(R.string.translator_with_state, translator.label, state),
         isSelected = isSelected,
-        modifier = Modifier.testTag("translator_${translator.name}")
+        modifier = Modifier.testTag("translator_${translator.name}"),
+        // One model at a time
+        enabled = translator != Translator.VOXNEXUS || toDownload == null || activeDownloadId == null
     ) {
         viewModel.preferTranslator(translator)
         toDownload?.let { download(viewModel, it) }

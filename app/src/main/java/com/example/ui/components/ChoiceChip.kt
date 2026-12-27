@@ -10,10 +10,11 @@ import androidx.compose.ui.text.style.TextAlign
 
 /** One of a few choices. The chosen one is filled, so it stands out without relying on hue. */
 @Composable
-fun ChoiceChip(label: String, isSelected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+fun ChoiceChip(label: String, isSelected: Boolean, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
     FilterChip(
         selected = isSelected,
         onClick = onClick,
+        enabled = enabled,
         label = { Text(label, maxLines = 1, textAlign = TextAlign.Center) },
         colors = FilterChipDefaults.filterChipColors(
             labelColor = MaterialTheme.colorScheme.onSurface,

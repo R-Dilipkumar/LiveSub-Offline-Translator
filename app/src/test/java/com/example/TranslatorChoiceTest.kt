@@ -102,6 +102,16 @@ class TranslatorChoiceTest {
     }
 
     @Test
+    fun aCrashedFirefoxEngineCoversNothing() {
+        installFirefox("sv")
+        val scope = CoroutineScope(Dispatchers.Default)
+        val packs = FirefoxPacks(context, scope, catalog, isEngineAllowed = { false }) {}
+        val choice = TranslatorChoice(prefs, LanguagePacks(context, scope) {}, packs) { false }
+        assertEquals("Google is offered instead", listOf(GOOGLE), choice.inOrder("sv", "en"))
+        assertTrue("it can still be deleted", "sv" in packs.installed.value)
+    }
+
+    @Test
     fun aLanguageOnlyVoxNexusHasAsksForIt() {
         val choice = choice()
         assertEquals(MissingPacks(VOXNEXUS, setOf("km")), choice.missing("en", "km"))

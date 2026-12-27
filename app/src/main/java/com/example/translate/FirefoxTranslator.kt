@@ -35,7 +35,7 @@ class FirefoxTranslator(
         if (models.any { it.id in failed }) return null
         unloadWhenUnused()
         val translation = scope.async(thread) { translateOrNull(models, text) }
-        return withTimeoutOrNull(TIME_LIMIT_MS) { translation.await() }?.takeIf { it.isNotBlank() }
+        return withTimeoutOrNull(TIME_LIMIT_MS) { translation.await() }?.takeUnless { it.isBlank() || (LOOP in it && LOOP !in text) }
     }
 
     private fun translateOrNull(models: List<FirefoxModel>, text: String): String? {
@@ -71,6 +71,8 @@ class FirefoxTranslator(
     }
 
     private companion object {
+        // Small models can get stuck: the same word or two, over and over
+        val LOOP = Regex("""(\S{2,}|\S+ \S+)(?:[\s,.]*\1){5,}""")
         const val TAG = "LocalTranslatorEngine"
         // Usually 0.03 to 0.1 s a line, and 0.3 s to load
         const val TIME_LIMIT_MS = 3_000L

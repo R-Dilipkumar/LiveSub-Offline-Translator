@@ -59,12 +59,11 @@ class SentenceTranslator(
         }
     }
 
-    suspend fun translate(text: String, source: String, target: String, prefix: String = ""): String? {
-        val translator = loaded
-        if (translator == null) {
-            if (mayLoad) loadInBackground()
-            return null
-        }
+    /** With [mayWait], when nothing else can do the line, it waits for the model to load or to finish the line before. */
+    suspend fun translate(text: String, source: String, target: String, prefix: String = "", mayWait: Boolean = false): String? {
+        if (loaded == null && mayLoad) loadInBackground()
+        if (mayWait) withTimeoutOrNull(LOAD_LIMIT_MS) { running?.join() }
+        val translator = loaded ?: return null
         if (running?.isActive == true) return null
         val translation = scope.async(Dispatchers.IO) {
             oneAtATime.withLock {
@@ -116,6 +115,8 @@ class SentenceTranslator(
         const val TAG = "LocalTranslatorEngine"
         // Usually 0.5 to 0.7 s a line on a POCO X7 Pro; the next line waits this long at most
         const val TIME_LIMIT_MS = 4_000L
+        // Loading takes 2 to 7 s
+        const val LOAD_LIMIT_MS = 15_000L
         const val KEEP_LOADED_MS = 120_000L
         const val QUICK_MS = 1_500L
     }
