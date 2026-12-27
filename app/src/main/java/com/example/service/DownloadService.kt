@@ -23,7 +23,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
- * Keeps the app alive while a speech model (up to 610 MB) is downloaded and unpacked. Without a
+ * Keeps the app alive while a model (up to 610 MB) is downloaded and unpacked. Without a
  * foreground service Android cuts the connection or closes the app once the user leaves it. The
  * download itself runs in ModelManager; this only shows its progress and a Cancel button.
  */
@@ -62,7 +62,7 @@ class DownloadService : Service() {
 
     private fun buildNotification(modelManager: ModelManager): Notification {
         NotificationHelper.createNotificationChannels(this)
-        val modelName = ModelCatalog.models.firstOrNull { it.id == modelManager.installer.activeDownloadId.value }?.name.orEmpty()
+        val modelName = ModelCatalog.downloadable.firstOrNull { it.id == modelManager.installer.activeDownloadId.value }?.name.orEmpty()
         val state = modelManager.installer.downloadState.value
         val (title, percent) = when (state) {
             is ModelDownloadState.Extracting -> uiText(R.string.download_unpacking, modelName) to (state.progress * 100).toInt()

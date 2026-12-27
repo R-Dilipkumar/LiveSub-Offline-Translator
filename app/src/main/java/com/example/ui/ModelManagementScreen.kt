@@ -56,6 +56,7 @@ fun ModelManagementScreen(
             StorageSummary(freeMb = availableStorageMb)
         }
         groups.forEach { speechModels(viewModel, it, onDelete = { request -> pendingDelete = request }) }
+        item(key = "translator_model") { TranslatorModelCard(viewModel, onDelete = { pendingDelete = it }) }
         item { VoskModelsCard(viewModel, onDelete = { pendingDelete = it }) }
         item { SectionHeader(uiText(R.string.translation_packs), uiText(R.string.translation_packs_text)) }
         languagePacks(viewModel, packs, onDelete = { pendingDelete = it })

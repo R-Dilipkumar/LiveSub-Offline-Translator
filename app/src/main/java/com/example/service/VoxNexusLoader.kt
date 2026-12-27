@@ -1,0 +1,48 @@
+package com.example.service
+
+import android.app.ActivityManager
+import android.content.Context
+import android.util.Log
+import com.example.asr.ModelManager
+import com.example.translate.LoadedTranslator
+import com.example.translate.VoxNexusModel
+import com.example.translate.translate
+import com.k2fsa.sherpa.onnx.OfflineMachineTranslation
+
+/** Loads VoxNexus when it is installed, chosen, known to work here and fits in memory. */
+class VoxNexusLoader(private val context: Context, private val models: ModelManager) {
+
+    suspend fun load(): LoadedTranslator? {
+        if (!models.choice.usesTranslator.value || !models.storage.isInstalled(VoxNexusModel)) return null
+        val freeMb = freeMemoryMb()
+        if (freeMb < VoxNexusModel.memoryMb) {
+            Log.w(TAG, "Not loading VoxNexus: $freeMb MB of memory free, it takes ${VoxNexusModel.memoryMb} MB")
+            return null
+        }
+        models.reasonNotToLoad(VoxNexusModel)?.let { reason ->
+            Log.w(TAG, "Not loading VoxNexus: $reason")
+            return null
+        }
+        // The first translation belongs to the guarded part: a damaged file can end the app only there
+        return models.crashGuard.guard(VoxNexusModel.id) {
+            val model = VoxNexusModel.load(models.storage.directoryOf(VoxNexusModel))
+            model.translate("Hello.", "en", "de")
+            Loaded(model)
+        }
+    }
+
+    private fun freeMemoryMb(): Long {
+        val memory = ActivityManager.MemoryInfo()
+        context.getSystemService(ActivityManager::class.java).getMemoryInfo(memory)
+        return (memory.availMem - memory.threshold) / (1024L * 1024L)
+    }
+
+    private class Loaded(private val model: OfflineMachineTranslation) : LoadedTranslator {
+        override fun translate(text: String, source: String, target: String): String = model.translate(text, source, target)
+        override fun release() = model.release()
+    }
+
+    private companion object {
+        const val TAG = "LocalTranslatorEngine"
+    }
+}

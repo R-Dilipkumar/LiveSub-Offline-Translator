@@ -23,7 +23,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 
-/** What to try: a catalog model ([modelId]) or an imported Vosk model (null), and where its files are. */
+/** What to try: a model of ours ([modelId]) or an imported Vosk model (null), and where its files are. */
 data class TrialRequest(val modelId: String?, val directory: File)
 
 enum class TrialResult {

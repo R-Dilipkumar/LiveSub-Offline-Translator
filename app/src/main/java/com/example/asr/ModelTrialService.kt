@@ -11,6 +11,8 @@ import android.os.Messenger
 import android.os.RemoteException
 import android.util.Log
 import com.example.R
+import com.example.translate.VoxNexusModel
+import com.example.translate.translate
 import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -57,8 +59,10 @@ class ModelTrialService : Service() {
 
     private fun tryOut(request: Bundle) {
         val directory = File(request.getString(ModelTrial.KEY_DIRECTORY)!!)
+        val modelId = request.getString(ModelTrial.KEY_MODEL_ID)
+        if (modelId == VoxNexusModel.id) return tryTranslator(directory)
         val pcm = resources.openRawResource(R.raw.trial_speech).use { it.readBytes() }
-        val modelId = request.getString(ModelTrial.KEY_MODEL_ID) ?: return tryVosk(directory, pcm)
+        if (modelId == null) return tryVosk(directory, pcm)
         val model = ModelCatalog.models.first { it.id == modelId }
         val files = findModelFiles(model, directory) ?: error("Files are missing or cut off")
         val shorts = ByteBuffer.wrap(pcm).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer()
@@ -86,6 +90,11 @@ class ModelTrialService : Service() {
         stream.acceptWaveform(speech, SAMPLE_RATE)
         recognizer.decode(stream)
         recognizer.getResult(stream)
+    }
+
+    private fun tryTranslator(directory: File) {
+        val translation = VoxNexusModel.load(directory).translate("Good morning.", "en", "de")
+        check(translation.isNotBlank()) { "The translation is empty" }
     }
 
     private fun tryVosk(directory: File, pcm: ByteArray) {

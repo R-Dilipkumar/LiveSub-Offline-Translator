@@ -61,6 +61,9 @@ class TranslationQueue(
     /** Partials skipped because a newer partial or a final replaced them. */
     val droppedPartials = AtomicLong(0)
 
+    /** True while another finished line waits behind the one being translated. */
+    val hasWaitingLines: Boolean get() = synchronized(lock) { pendingFinals.isNotEmpty() }
+
     init {
         scope.launch {
             while (true) {

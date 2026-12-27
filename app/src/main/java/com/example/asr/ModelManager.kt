@@ -2,6 +2,7 @@ package com.example.asr
 
 import android.content.Context
 import android.util.Log
+import com.example.translate.VoxNexusModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -14,7 +15,7 @@ import okhttp3.OkHttpClient
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 
-/** The speech models of this phone: which are installed, chosen, being installed, or not working. */
+/** The models of this phone: which are installed, chosen, being installed, or not working. */
 class ModelManager(
     context: Context,
     private val tryOut: suspend (TrialRequest) -> TrialResult = ModelTrial(context)::run,
@@ -30,11 +31,14 @@ class ModelManager(
 
     val storage = ModelStorage(context)
     val choice = ModelChoice(prefs)
-    val crashGuard = LoadCrashGuard(context, prefs, storage, trials)
+    val crashGuard = LoadCrashGuard(context, prefs, storage, trials) { choice.setUsesTranslator(false) }
     val installer = ModelInstaller(context, scope, storage, trials, crashGuard, tryOut, httpClient, retryDelaysMs, ::onModelsChanged)
 
     private val _readyModelIds = MutableStateFlow<Set<String>>(emptySet())
     val readyModelIds: StateFlow<Set<String>> = _readyModelIds.asStateFlow()
+
+    private val _isTranslatorInstalled = MutableStateFlow(false)
+    val isTranslatorInstalled: StateFlow<Boolean> = _isTranslatorInstalled.asStateFlow()
 
     // Whole-phrase models that are complete but can't be used because the small speech detector
     // is missing (it is removed when it crashes): "downloading" one only fetches the detector
@@ -83,7 +87,7 @@ class ModelManager(
     fun selectedModelFiles(): ResolvedModelFiles? = storage.filesOf(choice.selectedModel.value)
 
     /** Why the installed [model] must not be loaded, or null if it may. */
-    suspend fun reasonNotToLoad(model: AsrModelConfig): String? = trials.reasonNotToLoad(model.id, model.name) {
+    suspend fun reasonNotToLoad(model: DownloadableModel): String? = trials.reasonNotToLoad(model.id, model.name) {
         tryOut(TrialRequest(model.id, storage.directoryOf(model)))
     }
 
@@ -91,19 +95,22 @@ class ModelManager(
         val ready = ModelCatalog.models.filter { storage.isInstalled(it) }.map { it.id }.toSet()
         _readyModelIds.value = ready
         _needsDetectorIds.value = ModelCatalog.models.filter { storage.isOnlyMissingDetector(it) }.map { it.id }.toSet()
-        _failedModelIds.value = ModelCatalog.models.map { it.id }.filter { trials.hasFailed(it) }.toSet()
+        _isTranslatorInstalled.value = storage.isInstalled(VoxNexusModel)
+        _failedModelIds.value = ModelCatalog.downloadable.map { it.id }.filter { trials.hasFailed(it) }.toSet()
         ready
     }
 
-    private suspend fun onModelsChanged(installed: AsrModelConfig?) {
+    private suspend fun onModelsChanged(installed: DownloadableModel?) {
         val ready = refreshReadyModels()
-        installed?.let { choice.onInstalled(it, ready) }
+        if (installed is AsrModelConfig) choice.onInstalled(installed, ready)
+        if (installed == VoxNexusModel) choice.setUsesTranslator(true)
     }
 
     /** Deletes the files of [model]. If its latency used it, another installed one is used instead. */
-    suspend fun deleteModel(model: AsrModelConfig): Boolean = withContext(Dispatchers.IO) {
+    suspend fun deleteModel(model: DownloadableModel): Boolean = withContext(Dispatchers.IO) {
         val isDeleted = installer.delete(model)
-        choice.onDeleted(model, refreshReadyModels())
+        val ready = refreshReadyModels()
+        if (model is AsrModelConfig) choice.onDeleted(model, ready)
         storage.refreshAvailableMb()
         isDeleted
     }

@@ -114,7 +114,7 @@ private fun RowScope.GetModelButton(viewModel: AudioTranslatorViewModel, model: 
             val text = partialDownloads[model.id]?.let { uiText(R.string.continue_download, formatSize(it), size) } ?: uiText(R.string.get_model, model.name, size)
             BigButton(text, Icons.Default.Download, "setup_button") {
                 viewModel.selectAsrModel(model)
-                viewModel.downloadAsrModel(model)
+                viewModel.downloadModel(model)
             }
         }
     }

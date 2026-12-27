@@ -66,7 +66,7 @@ class ModelInstaller(
     lazyHttpClient: Lazy<OkHttpClient>,
     private val retryDelaysMs: List<Long>,
     /** Files were installed, or a file turned out not to work. */
-    private val onModelsChanged: suspend (installed: AsrModelConfig?) -> Unit
+    private val onModelsChanged: suspend (installed: DownloadableModel?) -> Unit
 ) {
     private val httpClient by lazyHttpClient
 
@@ -95,7 +95,7 @@ class ModelInstaller(
      * Downloads and installs [model]. An interrupted download is continued. Only one runs at a
      * time; null if another one is still running.
      */
-    fun downloadInBackground(model: AsrModelConfig): Job? {
+    fun downloadInBackground(model: DownloadableModel): Job? {
         synchronized(this) {
             if (_activeDownloadId.value != null) {
                 Log.w(TAG, "Download of ${model.id} ignored: ${_activeDownloadId.value} is still downloading")
@@ -123,7 +123,7 @@ class ModelInstaller(
     }
 
     /** Throws away what is left of an interrupted download of [model]. */
-    fun discardPartialDownload(model: AsrModelConfig) {
+    fun discardPartialDownload(model: DownloadableModel) {
         scope.launch {
             if (_activeDownloadId.value == model.id) return@launch
             downloadOf(model).discard()
@@ -134,11 +134,11 @@ class ModelInstaller(
     }
 
     fun refreshPartialDownloads() {
-        _partialDownloads.value = ModelCatalog.models.associate { it.id to downloadOf(it).bytesHere() }.filterValues { it > 0 }
+        _partialDownloads.value = ModelCatalog.downloadable.associate { it.id to downloadOf(it).bytesHere() }.filterValues { it > 0 }
     }
 
     /** Deletes the files of [model] and what is left of its download. */
-    fun delete(model: AsrModelConfig): Boolean {
+    fun delete(model: DownloadableModel): Boolean {
         val dir = storage.directoryOf(model)
         val isDeleted = !dir.exists() || dir.deleteRecursively()
         downloadOf(model).discard()
@@ -147,20 +147,20 @@ class ModelInstaller(
         return isDeleted
     }
 
-    private fun downloadOf(model: AsrModelConfig) = ResumableDownload(httpClient, model.downloadUrl, storage.archiveOf(model), retryDelaysMs)
+    private fun downloadOf(model: DownloadableModel) = ResumableDownload(httpClient, model.downloadUrl, storage.archiveOf(model), retryDelaysMs)
 
-    private suspend fun downloadAndInstall(model: AsrModelConfig) {
+    private suspend fun downloadAndInstall(model: DownloadableModel) {
         val download = downloadOf(model)
         // Unpacked here first, so a half-unpacked model is never seen as installed (loading one
         // crashes the native loader)
         val staging = storage.stagingDirectoryOf(model)
         activeDownload = download
         try {
-            if (storage.isOnlyMissingDetector(model)) {
+            if (model is AsrModelConfig && storage.isOnlyMissingDetector(model)) {
                 ensureInstalled(HelperModel.DETECTOR)
             } else {
                 checkBeforeDownload(model, download)
-                fetchHelpers(model)
+                if (model is AsrModelConfig) fetchHelpers(model)
                 fetchArchive(model, download)
                 val isKnownFile = unpack(model, download, staging)
                 tryBeforeInstall(model, download, staging, isKnownFile)
@@ -187,7 +187,7 @@ class ModelInstaller(
         }
     }
 
-    private suspend fun checkBeforeDownload(model: AsrModelConfig, download: ResumableDownload) {
+    private suspend fun checkBeforeDownload(model: DownloadableModel, download: ResumableDownload) {
         requireHttpsUrl(model.downloadUrl)
         if (trials.hasFailed(model.id) && trials.hasFailed(model.id, download.tagOnServer())) {
             throw NotInstalled(uiText(R.string.error_not_installed_title), uiText(R.string.error_model_same_file, model.name))
@@ -200,7 +200,7 @@ class ModelInstaller(
     }
 
     /** The rest of the archive, plus the unpacked files kept from it, plus some room to breathe. */
-    private fun requiredStorageMb(model: AsrModelConfig, alreadyHereBytes: Long): Long =
+    private fun requiredStorageMb(model: DownloadableModel, alreadyHereBytes: Long): Long =
         ((model.totalSizeBytes - alreadyHereBytes).coerceAtLeast(0L) / (1024L * 1024L)) + (model.memoryMb * 11L / 10L) + 100L
 
     private fun fetchHelpers(model: AsrModelConfig) {
@@ -213,7 +213,7 @@ class ModelInstaller(
         }
     }
 
-    private suspend fun fetchArchive(model: AsrModelConfig, download: ResumableDownload) {
+    private suspend fun fetchArchive(model: DownloadableModel, download: ResumableDownload) {
         val markWaiting = {
             (_downloadState.value as? ModelDownloadState.Downloading)?.let { _downloadState.value = it.copy(isWaiting = true) }
             Unit
@@ -228,7 +228,7 @@ class ModelInstaller(
     }
 
     /** True if the archive is the one this app version was tested with. */
-    private suspend fun unpack(model: AsrModelConfig, download: ResumableDownload, staging: File): Boolean {
+    private suspend fun unpack(model: DownloadableModel, download: ResumableDownload, staging: File): Boolean {
         _downloadState.value = ModelDownloadState.Extracting("", 0f)
         staging.deleteRecursively()
         staging.mkdirs()
@@ -242,7 +242,7 @@ class ModelInstaller(
             if (!e.isStorageFull()) download.discard()
             throw e
         }
-        if (storage.filesIn(staging, model) == null) {
+        if (!storage.isComplete(staging, model)) {
             download.discard()
             throw NotInstalled(uiText(R.string.error_not_installed_title), uiText(R.string.error_not_installed, model.name))
         }
@@ -251,7 +251,7 @@ class ModelInstaller(
         return isKnownFile
     }
 
-    private suspend fun tryBeforeInstall(model: AsrModelConfig, download: ResumableDownload, staging: File, isKnownFile: Boolean) {
+    private suspend fun tryBeforeInstall(model: DownloadableModel, download: ResumableDownload, staging: File, isKnownFile: Boolean) {
         _downloadState.value = ModelDownloadState.Testing
         when (tryOut(TrialRequest(model.id, staging))) {
             TrialResult.WORKS -> trials.passed(model.id)
@@ -268,7 +268,7 @@ class ModelInstaller(
         }
     }
 
-    private fun moveIntoPlace(model: AsrModelConfig, download: ResumableDownload, staging: File) {
+    private fun moveIntoPlace(model: DownloadableModel, download: ResumableDownload, staging: File) {
         val target = storage.directoryOf(model)
         target.deleteRecursively()
         if (!staging.renameTo(target)) throw IOException("Could not move the unpacked model into place")
@@ -276,7 +276,7 @@ class ModelInstaller(
         download.discard()
     }
 
-    private fun fail(model: AsrModelConfig, title: String, message: String) {
+    private fun fail(model: DownloadableModel, title: String, message: String) {
         _downloadState.value = ModelDownloadState.Error(message)
         AppErrors.report(context, ErrorKind.DOWNLOAD, title, if (model.name in message) message else "${model.name}: $message")
     }

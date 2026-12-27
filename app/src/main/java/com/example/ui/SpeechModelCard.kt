@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.asr.AsrModelConfig
+import com.example.asr.DownloadableModel
 import com.example.asr.ModelDownloadState
 import com.example.i18n.uiText
 
@@ -108,7 +109,7 @@ private fun ModelTitle(model: AsrModelConfig, bestFor: String?, modifier: Modifi
 }
 
 @Composable
-private fun InUseLabel() {
+internal fun InUseLabel() {
     Text(
         uiText(R.string.in_use),
         style = MaterialTheme.typography.labelLarge,
@@ -138,12 +139,12 @@ private fun UseButton(viewModel: AudioTranslatorViewModel, model: AsrModelConfig
 }
 
 @Composable
-private fun DownloadButton(viewModel: AudioTranslatorViewModel, model: AsrModelConfig, isAnotherRunning: Boolean) {
+internal fun DownloadButton(viewModel: AudioTranslatorViewModel, model: DownloadableModel, isAnotherRunning: Boolean) {
     val partialDownloads by viewModel.partialDownloads.collectAsStateWithLifecycle()
     val needsDetectorIds by viewModel.needsDetectorIds.collectAsStateWithLifecycle()
     val size = formatSize(model.totalSizeBytes)
     FilledTonalButton(
-        onClick = { viewModel.downloadAsrModel(model) },
+        onClick = { viewModel.downloadModel(model) },
         enabled = !isAnotherRunning,
         contentPadding = PaddingValues(start = 12.dp, end = 16.dp),
         modifier = Modifier
@@ -163,11 +164,11 @@ private fun DownloadButton(viewModel: AudioTranslatorViewModel, model: AsrModelC
 }
 
 @Composable
-private fun DeleteButton(viewModel: AudioTranslatorViewModel, model: AsrModelConfig, onDelete: (DeleteRequest) -> Unit) {
+internal fun DeleteButton(viewModel: AudioTranslatorViewModel, model: DownloadableModel, onDelete: (DeleteRequest) -> Unit) {
     IconButton(
         onClick = {
             val message = uiText(R.string.delete_model_text, formatSize(model.totalSizeBytes))
-            onDelete(DeleteRequest(uiText(R.string.delete_question, model.name), message) { viewModel.deleteAsrModel(model) })
+            onDelete(DeleteRequest(uiText(R.string.delete_question, model.name), message) { viewModel.deleteModel(model) })
         },
         modifier = Modifier.testTag("delete_asr_${model.id}")
     ) {
@@ -196,7 +197,7 @@ private fun ModelNote(viewModel: AudioTranslatorViewModel, model: AsrModelConfig
 }
 
 @Composable
-private fun DownloadProgress(viewModel: AudioTranslatorViewModel) {
+internal fun DownloadProgress(viewModel: AudioTranslatorViewModel) {
     val downloadState by viewModel.downloadState.collectAsStateWithLifecycle()
     val (progress, label) = when (val state = downloadState) {
         is ModelDownloadState.Downloading ->
@@ -215,7 +216,7 @@ private fun DownloadProgress(viewModel: AudioTranslatorViewModel) {
 }
 
 @Composable
-private fun DownloadError(viewModel: AudioTranslatorViewModel) {
+internal fun DownloadError(viewModel: AudioTranslatorViewModel) {
     val downloadState by viewModel.downloadState.collectAsStateWithLifecycle()
     val message = (downloadState as? ModelDownloadState.Error)?.errorMsg ?: return
     Row(modifier = Modifier.padding(top = 6.dp, end = 6.dp)) {

@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import com.example.R
 import com.example.i18n.uiLanguageName
 import com.example.i18n.uiText
+import com.example.translate.VoxNexusModel
 
 /**
  * Speed: streaming models that show words while they are spoken.
@@ -17,15 +18,14 @@ enum class OfflineFamily { SENSE_VOICE, WHISPER, MOONSHINE, TRANSDUCER, OMNILING
 /**
  * A speech recognition model for Sherpa-ONNX.
  *
- * totalSizeBytes is the exact archive size on the server (what the download shows).
  * The file names match the files inside the archive; a blank name means the model has no such
  * file (SenseVoice is a single model file, Whisper and Moonshine have no joiner). For Moonshine,
  * encoder/decoder are encoder_model.ort and decoder_model_merged.ort. memoryMb is roughly the
  * size of the loaded files, which is about what the model takes in RAM.
  */
 data class AsrModelConfig(
-    val id: String,
-    val name: String,
+    override val id: String,
+    override val name: String,
     // Main language code ("multi" for the multilingual model)
     val languageCode: String,
     // Languages it hears well enough for subtitles (two-letter translator codes). Only these are
@@ -33,12 +33,10 @@ data class AsrModelConfig(
     // most a quarter of the letters wrong. "Supported" in a model's own description isn't enough.
     val spokenCodes: List<String>,
     @param:StringRes val about: Int,
-    val downloadUrl: String,
-    val totalSizeBytes: Long,
-    // Of the archive that was tested. The server's file may be replaced later: a different one is
-    // installed only if it passes its trial, like every new model.
-    val archiveSha256: String,
-    val memoryMb: Int,
+    override val downloadUrl: String,
+    override val totalSizeBytes: Long,
+    override val archiveSha256: String,
+    override val memoryMb: Int,
     val encoderFilename: String,
     val decoderFilename: String,
     val joinerFilename: String,
@@ -66,7 +64,7 @@ data class AsrModelConfig(
     val isRetired: Boolean = false,
     // The model writes only capital letters, which read badly and translate badly
     val writesUpperCase: Boolean = false
-) {
+) : DownloadableModel {
     val mode: RecognitionMode get() = if (offlineFamily == null) RecognitionMode.SPEED else RecognitionMode.ACCURACY
     val isMultilingual: Boolean get() = languageCode == "multi"
 
@@ -74,8 +72,7 @@ data class AsrModelConfig(
     val languages: List<String>
         get() = spokenCodes.map { uiLanguageName(it) } + if (offlineFamily == OfflineFamily.SENSE_VOICE) listOf(uiText(R.string.language_cantonese)) else emptyList()
 
-    /** The files of the archive that are loaded; everything else in it is skipped. */
-    val fileNames: Set<String>
+    override val fileNames: Set<String>
         get() = setOf(encoderFilename, encoderWeightsFilename, decoderFilename, joinerFilename, tokensFilename).filter { it.isNotBlank() }.toSet()
 }
 
@@ -85,6 +82,9 @@ object ModelCatalog {
     const val RELEASE_URL = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models"
 
     private const val STREAM_REPLAY_SEC = 0.4f
+
+    /** Every model that is downloaded from the Models tab: for speech and for translation. */
+    val downloadable: List<DownloadableModel> get() = models + VoxNexusModel
 
     // Whisper can be locked to any language code it knows; this marker means "any"
     val WHISPER_ANY_LANGUAGE = listOf("*")

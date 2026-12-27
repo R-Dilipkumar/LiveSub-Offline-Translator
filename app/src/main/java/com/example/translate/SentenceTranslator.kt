@@ -1,0 +1,101 @@
+package com.example.translate
+
+import android.util.Log
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+
+/** A loaded translation model. Used by one thread at a time. */
+interface LoadedTranslator {
+    fun translate(text: String, source: String, target: String): String
+    fun release()
+}
+
+/**
+ * Translates finished sentences with the bigger model when it can answer in time. It never holds a
+ * line up: while it loads, is busy or fails, [translate] returns null and ML Kit does that line.
+ */
+class SentenceTranslator(
+    private val scope: CoroutineScope,
+    private val timeLimitMs: Long = TIME_LIMIT_MS,
+    private val keepLoadedMs: Long = KEEP_LOADED_MS,
+    /** Loads the model, or returns null when it isn't installed, chosen or allowed. */
+    private val load: suspend () -> LoadedTranslator?
+) {
+    // The native model must never be released while it translates: everything runs one after the other here
+    private val worker = Dispatchers.IO.limitedParallelism(1)
+    @Volatile private var loaded: LoadedTranslator? = null
+    @Volatile private var running: Job? = null
+    private var unloading: Job? = null
+    // After a failed load, only the next Start tries again: a load takes seconds
+    @Volatile private var mayLoadAgain = false
+
+    /** Loads the model in the background, so it is ready for the first sentence. */
+    fun prepare() {
+        unloadWhenUnused()
+        if (loaded != null || running?.isActive == true) return
+        running = scope.launch(worker) {
+            if (loaded == null) loaded = loadOrNull()
+            mayLoadAgain = loaded != null
+        }
+    }
+
+    suspend fun translate(text: String, source: String, target: String): String? {
+        val translator = loaded
+        if (translator == null) {
+            if (mayLoadAgain) prepare()
+            return null
+        }
+        if (running?.isActive == true) return null
+        val translation = scope.async(worker) {
+            // Released in the meantime
+            if (loaded !== translator) null else translateOrNull(translator, text, source, target)
+        }
+        running = translation
+        unloadWhenUnused()
+        return withTimeoutOrNull(timeLimitMs) { translation.await() }?.takeIf { it.isNotBlank() }
+    }
+
+    /** Gives the memory back; the next sentence loads it again if it may. */
+    fun release(): Job = scope.launch(worker) {
+        loaded?.release()
+        loaded = null
+    }
+
+    @Synchronized
+    private fun unloadWhenUnused() {
+        unloading?.cancel()
+        unloading = scope.launch {
+            delay(keepLoadedMs)
+            release()
+        }
+    }
+
+    private suspend fun loadOrNull(): LoadedTranslator? = try {
+        load()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Log.e(TAG, "Could not load the sentence translator", e)
+        null
+    }
+
+    private fun translateOrNull(translator: LoadedTranslator, text: String, source: String, target: String): String? = try {
+        translator.translate(text, source, target)
+    } catch (e: Exception) {
+        Log.w(TAG, "The sentence translator failed ($source to $target): ${e.message}")
+        null
+    }
+
+    private companion object {
+        const val TAG = "LocalTranslatorEngine"
+        // Usually 0.5 to 0.7 s a line on a POCO X7 Pro; the next line waits this long at most
+        const val TIME_LIMIT_MS = 4_000L
+        const val KEEP_LOADED_MS = 120_000L
+    }
+}

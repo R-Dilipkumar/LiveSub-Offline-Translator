@@ -242,7 +242,7 @@ private fun BetterModelLine(
     ) {
         // While the current model works, a download leaves it in use; the button then says Use
         if (isInstalled || !isCurrentInstalled) viewModel.selectAsrModel(better)
-        if (!isInstalled) viewModel.downloadAsrModel(better)
+        if (!isInstalled) viewModel.downloadModel(better)
     }
 }
 

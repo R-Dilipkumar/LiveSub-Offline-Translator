@@ -25,6 +25,15 @@ class ModelChoice(private val prefs: SharedPreferences) {
     private val _chosenModelIds = MutableStateFlow(RecognitionMode.entries.associateWith { chosenFor(it).id })
     val chosenModelIds: StateFlow<Map<RecognitionMode, String>> = _chosenModelIds.asStateFlow()
 
+    // Whether VoxNexus translates finished sentences once it is installed
+    private val _usesTranslator = MutableStateFlow(prefs.getBoolean(KEY_USES_TRANSLATOR, true))
+    val usesTranslator: StateFlow<Boolean> = _usesTranslator.asStateFlow()
+
+    fun setUsesTranslator(uses: Boolean) {
+        _usesTranslator.value = uses
+        prefs.edit().putBoolean(KEY_USES_TRANSLATOR, uses).apply()
+    }
+
     /**
      * Switches the latency. The selection becomes the model last used with it (or its default);
      * the speech engine loads it on the next initEngine().
@@ -121,5 +130,6 @@ class ModelChoice(private val prefs: SharedPreferences) {
         private const val KEY_SELECTED_MODEL_ID = "selected_model_id"
         private const val KEY_SELECTED_ACCURATE_MODEL_ID = "selected_accurate_model_id"
         private const val KEY_MODE = "recognition_mode"
+        private const val KEY_USES_TRANSLATOR = "uses_voxnexus"
     }
 }

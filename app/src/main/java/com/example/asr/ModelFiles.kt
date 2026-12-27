@@ -58,7 +58,7 @@ private fun findOnnxByKeyword(dir: File, keyword: String): File? {
         .firstOrNull()
 }
 
-private fun findFileInDir(dir: File, fileName: String): File? =
+internal fun findFileInDir(dir: File, fileName: String): File? =
     File(dir, fileName).takeIf { it.exists() } ?: dir.walkTopDown().firstOrNull { it.isFile && it.name == fileName }
 
 private fun findFileByKeyword(dir: File, keyword: String): File? =

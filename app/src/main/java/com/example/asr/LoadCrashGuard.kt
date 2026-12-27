@@ -8,6 +8,7 @@ import com.example.BuildConfig
 import com.example.ErrorKind
 import com.example.R
 import com.example.i18n.uiText
+import com.example.translate.VoxNexusModel
 
 /**
  * A damaged model file makes the native loader abort the whole app; that can't be caught. So the
@@ -18,7 +19,8 @@ class LoadCrashGuard(
     private val context: Context,
     private val prefs: SharedPreferences,
     private val storage: ModelStorage,
-    private val trials: TrialRecords
+    private val trials: TrialRecords,
+    private val stopUsingTranslator: () -> Unit = {}
 ) {
     /** Runs [load], native code that loads or first uses the model [id] (or a helper's folder). */
     inline fun <T> guard(id: String, load: () -> T): T {
@@ -33,13 +35,14 @@ class LoadCrashGuard(
     /** Saved synchronously so it survives a crash. */
     fun begin(id: String) {
         val edit = prefs.edit()
-        if (id == HelperModel.DENOISER.folder) edit.putBoolean(KEY_LOADING_DENOISER, true) else edit.putString(KEY_LOADING_MODEL_ID, id)
+        val ownKey = ownKeys[id]
+        if (ownKey != null) edit.putBoolean(ownKey, true) else edit.putString(KEY_LOADING_MODEL_ID, id)
         edit.commit()
     }
 
     /** The load of [id] returned, whether it worked or threw. */
     fun end(id: String) {
-        val edit = prefs.edit().remove(if (id == HelperModel.DENOISER.folder) KEY_LOADING_DENOISER else KEY_LOADING_MODEL_ID)
+        val edit = prefs.edit().remove(ownKeys[id] ?: KEY_LOADING_MODEL_ID)
         // Only its own strikes: the detector loading fine says nothing about the model
         if (prefs.getString(KEY_LOAD_STRIKES, null)?.substringBeforeLast(':') == id) edit.remove(KEY_LOAD_STRIKES)
         if (prefs.getString(KEY_NO_AUTO_LOAD_ID, null) == id) edit.remove(KEY_NO_AUTO_LOAD_ID)
@@ -53,7 +56,7 @@ class LoadCrashGuard(
     fun isDenoiserAllowed(): Boolean = prefs.getInt(KEY_DENOISER_CRASHED_VERSION, -1) != BuildConfig.VERSION_CODE
 
     /** Removes the model whose load crashed the app last time, if any. Returns it. */
-    fun removeModelThatCrashed(lastExit: () -> LastExit = { ProcessExit.last(context) }): AsrModelConfig? {
+    fun removeModelThatCrashed(lastExit: () -> LastExit = { ProcessExit.last(context) }): DownloadableModel? {
         val id = takeUnfinishedLoad() ?: return null
         val exit = lastExit()
         val crashed = when (exit) {
@@ -74,14 +77,18 @@ class LoadCrashGuard(
             HelperModel.DENOISER.folder -> turnOffDenoiser()
             // A checked copy is downloaded again
             HelperModel.DETECTOR.folder -> storage.fileOf(HelperModel.DETECTOR).delete()
-            else -> return ModelCatalog.models.firstOrNull { it.id == id }?.also { remove(it, isProvenBad = exit == LastExit.CRASHED) }
+            else -> return ModelCatalog.downloadable.firstOrNull { it.id == id }?.also { remove(it, isProvenBad = exit == LastExit.CRASHED) }
         }
         return null
     }
 
     private fun takeUnfinishedLoad(): String? {
-        val id = if (prefs.getBoolean(KEY_LOADING_DENOISER, false)) HelperModel.DENOISER.folder else prefs.getString(KEY_LOADING_MODEL_ID, null)
-        if (id != null) prefs.edit().remove(KEY_LOADING_MODEL_ID).remove(KEY_LOADING_DENOISER).commit()
+        val id = ownKeys.entries.firstOrNull { prefs.getBoolean(it.value, false) }?.key ?: prefs.getString(KEY_LOADING_MODEL_ID, null)
+        if (id != null) {
+            val edit = prefs.edit().remove(KEY_LOADING_MODEL_ID)
+            ownKeys.values.forEach { edit.remove(it) }
+            edit.commit()
+        }
         return id
     }
 
@@ -96,7 +103,11 @@ class LoadCrashGuard(
     }
 
     private fun stopLoadingAtLaunch(id: String) {
-        val model = ModelCatalog.models.firstOrNull { it.id == id } ?: return
+        val model = ModelCatalog.downloadable.firstOrNull { it.id == id } ?: return
+        if (id == VoxNexusModel.id) {
+            stopUsingTranslator()
+            return AppErrors.report(context, ErrorKind.ENGINE, uiText(R.string.error_model_too_big_title, model.name), uiText(R.string.error_translator_too_big, model.name))
+        }
         prefs.edit().putString(KEY_NO_AUTO_LOAD_ID, id).commit()
         AppErrors.report(context, ErrorKind.ENGINE, uiText(R.string.error_model_too_big_title, model.name), uiText(R.string.error_model_too_big, model.name))
     }
@@ -108,7 +119,7 @@ class LoadCrashGuard(
         AppErrors.report(context, ErrorKind.ENGINE, uiText(R.string.error_denoiser_title), uiText(R.string.error_denoiser))
     }
 
-    private fun remove(model: AsrModelConfig, isProvenBad: Boolean) {
+    private fun remove(model: DownloadableModel, isProvenBad: Boolean) {
         // Out of sight at once; removeRetiredFiles deletes it off the main thread
         val directory = storage.directoryOf(model)
         if (!directory.renameTo(storage.stagingDirectoryOf(model))) directory.deleteRecursively()
@@ -121,8 +132,10 @@ class LoadCrashGuard(
         const val TAG = "ModelManager"
         // Set while native code loads a model; still set on the next start means that load crashed the app
         const val KEY_LOADING_MODEL_ID = "loading_model_id"
-        // The noise remover can load at the same time as a speech model, so it has a key of its own
+        // These can load at the same time as a speech model, so each has a key of its own
         const val KEY_LOADING_DENOISER = "loading_denoiser"
+        const val KEY_LOADING_TRANSLATOR = "loading_translator"
+        val ownKeys = mapOf(HelperModel.DENOISER.folder to KEY_LOADING_DENOISER, VoxNexusModel.id to KEY_LOADING_TRANSLATOR)
         // App version whose noise remover crashed on load; it stays off until the app is updated
         const val KEY_DENOISER_CRASHED_VERSION = "denoiser_crashed_version"
         const val KEY_LOAD_STRIKES = "load_strikes"

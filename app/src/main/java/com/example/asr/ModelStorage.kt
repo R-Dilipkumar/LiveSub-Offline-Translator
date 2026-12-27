@@ -20,18 +20,25 @@ class ModelStorage(private val context: Context) {
 
     val modelsDirectory: File get() = File(context.filesDir, "models").apply { mkdirs() }
 
-    fun directoryOf(model: AsrModelConfig): File = File(modelsDirectory, model.id)
+    fun directoryOf(model: DownloadableModel): File = File(modelsDirectory, model.id)
 
     /** A model is unpacked here and moved into place only when complete. */
-    fun stagingDirectoryOf(model: AsrModelConfig): File = File(modelsDirectory, model.id + STAGING_SUFFIX)
+    fun stagingDirectoryOf(model: DownloadableModel): File = File(modelsDirectory, model.id + STAGING_SUFFIX)
 
-    fun archiveOf(model: AsrModelConfig): File = File(modelsDirectory, model.id + ARCHIVE_SUFFIX)
+    fun archiveOf(model: DownloadableModel): File = File(modelsDirectory, model.id + ARCHIVE_SUFFIX)
 
     fun fileOf(helper: HelperModel): File = File(File(modelsDirectory, helper.folder), helper.fileName)
 
     fun isInstalled(helper: HelperModel): Boolean = hasUsableModelFile(fileOf(helper), helper.minBytes)
 
-    fun isInstalled(model: AsrModelConfig): Boolean = filesOf(model) != null
+    fun isInstalled(model: DownloadableModel): Boolean {
+        removeRetiredFiles()
+        return isComplete(directoryOf(model), model)
+    }
+
+    /** True if [dir] holds every file of [model]. */
+    fun isComplete(dir: File, model: DownloadableModel): Boolean =
+        if (model is AsrModelConfig) filesIn(dir, model) != null else model.fileNames.all { hasUsableModelFile(findFileInDir(dir, it), 1L) }
 
     /** The files to load for [model], or null when it isn't completely installed. */
     fun filesOf(model: AsrModelConfig): ResolvedModelFiles? {
@@ -69,7 +76,7 @@ class ModelStorage(private val context: Context) {
         synchronized(removalLock) {
             if (retiredFilesRemoved) return
             File(context.filesDir, LEGACY_FLAT_DIR).deleteRecursively()
-            val known = ModelCatalog.models.map { it.id }.toSet() + HelperModel.entries.map { it.folder }
+            val known = ModelCatalog.downloadable.map { it.id }.toSet() + HelperModel.entries.map { it.folder }
             modelsDirectory.listFiles { file -> file.isDirectory && file.name !in known }?.forEach { dir ->
                 Log.i(TAG, "Deleting the retired or unfinished model folder ${dir.name}")
                 dir.deleteRecursively()
@@ -80,7 +87,7 @@ class ModelStorage(private val context: Context) {
 
     /** Deletes temporary files of downloads that can't be continued. */
     fun removeOrphanedDownloads() {
-        val archives = ModelCatalog.models.map { archiveOf(it).name }.toSet()
+        val archives = ModelCatalog.downloadable.map { archiveOf(it).name }.toSet()
         val notes = listOf(ResumableDownload.ETAG_SUFFIX, ResumableDownload.COMPLETE_SUFFIX)
         modelsDirectory.listFiles { file -> file.isFile }?.forEach { file ->
             val archive = notes.fold(file.path) { path, note -> path.removeSuffix(note) }

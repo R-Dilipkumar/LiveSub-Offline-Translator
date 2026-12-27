@@ -14,6 +14,7 @@ import com.example.AppErrors
 import com.example.ErrorKind
 import com.example.R
 import com.example.asr.AsrModelConfig
+import com.example.asr.DownloadableModel
 import com.example.asr.HelperModel
 import com.example.asr.ModelCatalog
 import com.example.asr.ModelDownloadState
@@ -36,6 +37,7 @@ import com.example.translate.LocalTranslatorEngine
 import com.example.translate.SubtitleOrderGate
 import com.example.translate.SupportedLanguage
 import com.example.translate.TranslationStatus
+import com.example.translate.VoxNexusModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -101,8 +103,9 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
     val selectedAsrModel: StateFlow<AsrModelConfig> = modelManager.choice.selectedModel
     val chosenAsrModelIds: StateFlow<Map<RecognitionMode, String>> = modelManager.choice.chosenModelIds
     val readyModelIds: StateFlow<Set<String>> = modelManager.readyModelIds
+    val isTranslatorInstalled: StateFlow<Boolean> = modelManager.isTranslatorInstalled
+    val usesTranslator: StateFlow<Boolean> = modelManager.choice.usesTranslator
     val availableStorageMb: StateFlow<Long> = modelManager.storage.availableMb
-    /** The models worth suggesting: not those whose file didn't work here. */
     val suggestibleModels: List<AsrModelConfig> get() = modelManager.suggestibleModels
 
     /** Says why noise removal doesn't work (yet), or null when it does. Its model comes with the first download or Start. */
@@ -253,7 +256,7 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
 
     fun stopCapture() = AudioCaptureService.stop(context)
 
-    fun downloadAsrModel(model: AsrModelConfig) {
+    fun downloadModel(model: DownloadableModel) {
         val job = modelManager.installer.downloadInBackground(model) ?: return
         DownloadService.start(context)
         viewModelScope.launch {
@@ -265,14 +268,21 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
 
     fun cancelModelDownload() = modelManager.installer.cancelDownload()
 
-    fun discardPartialDownload(model: AsrModelConfig) = modelManager.installer.discardPartialDownload(model)
+    fun discardPartialDownload(model: DownloadableModel) = modelManager.installer.discardPartialDownload(model)
 
     fun refreshStorage() {
         viewModelScope.launch { modelManager.storage.refreshAvailableMb() }
     }
 
-    fun deleteAsrModel(model: AsrModelConfig) {
+    /** Takes effect with the next Start; until then ML Kit translates everything. */
+    fun setUsesTranslator(uses: Boolean) {
+        modelManager.choice.setUsesTranslator(uses)
+        if (!uses) viewModelScope.launch { translatorEngine.releaseSentenceTranslator() }
+    }
+
+    fun deleteModel(model: DownloadableModel) {
         viewModelScope.launch {
+            if (model == VoxNexusModel) translatorEngine.releaseSentenceTranslator()
             if (!modelManager.deleteModel(model)) {
                 AppErrors.show(ErrorKind.STORAGE, uiText(R.string.error_model_delete, model.name))
             }
@@ -292,8 +302,7 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
     fun selectAsrModel(model: AsrModelConfig) {
         voskModelStore.select(null)
         modelManager.choice.selectModel(model)
-        // Load the new selection now if it is installed (no-op during capture; it then
-        // takes effect on the next start).
+        // Loaded now if it is installed; during a capture, from the next Start
         initializeSpeechRecognizer()
     }
 

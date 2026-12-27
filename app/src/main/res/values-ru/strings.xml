@@ -210,6 +210,12 @@
     <string name="packs_show_all">Показать все пакеты (%1$s)</string>
     <string name="packs_show_fewer">Показать меньше пакетов</string>
     <string name="delete_vosk_text">LiveSub не может скачать её снова. Чтобы пользоваться ей позже, импортируйте ZIP-файл ещё раз.</string>
+    <string name="translator_label">Переводчик</string>
+    <string name="about_translator">Переводит законченные предложения лучше, чем пакеты Google ниже. Языков: %1$d. Слова, пока человек говорит, и остальные языки по-прежнему переводят пакеты.</string>
+    <string name="translator_details">Загрузка: %1$s, при работе занимает около %2$d МБ памяти. Powered by VoxNexus. Лицензия: %3$s, бесплатно для некоммерческого использования.</string>
+    <string name="translator_license">Открыть лицензию</string>
+    <string name="translator_stop">Не использовать</string>
+    <string name="error_translator_too_big">Похоже, модели %1$s не хватает свободной памяти телефона, поэтому она выключена. Вместо неё переводят пакеты Google. Включить её снова можно на странице моделей.</string>
     <string name="translation_packs">Языковые пакеты</string>
     <string name="translation_packs_text">От Google, около 30 МБ каждый. Нужны пакеты языка, который слушаете, и языка, на котором читаете. Английский уже встроен.</string>
     <string name="delete_pack_question">Удалить пакет «%1$s»?</string>

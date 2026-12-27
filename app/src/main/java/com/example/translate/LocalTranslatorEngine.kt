@@ -30,9 +30,13 @@ data class TranslationResult(
     val status: TranslationStatus = TranslationStatus.TRANSLATED
 )
 
-/** Translates recognized speech with ML Kit, on the phone, between the chosen languages. */
-class LocalTranslatorEngine(context: Context) {
+/**
+ * Translates recognized speech on the phone, between the chosen languages: with ML Kit, and finished
+ * sentences with VoxNexus when it is installed ([loadSentenceTranslator]).
+ */
+class LocalTranslatorEngine(context: Context, loadSentenceTranslator: suspend () -> LoadedTranslator? = { null }) {
     private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
+    private val sentences = SentenceTranslator(scope, load = loadSentenceTranslator)
     private val translators = TranslatorCache()
     val packs = LanguagePacks(context, scope, onChanged = ::checkPacks)
     private val detector = SourceLanguageDetector(packs)
@@ -121,7 +125,11 @@ class LocalTranslatorEngine(context: Context) {
         detector.reset()
         settledLanguage.reset()
         _lastDetectedLanguage.value = null
+        if (_targetLanguage.value.code in VoxNexusModel.languageCodes) sentences.prepare()
     }
+
+    /** VoxNexus was switched off or is about to be deleted. Returns once its memory is free. */
+    suspend fun releaseSentenceTranslator() = sentences.release().join()
 
     /**
      * Updates [missingPacks] for the chosen languages. With Auto-Detect only the subtitle side is
@@ -172,7 +180,7 @@ class LocalTranslatorEngine(context: Context) {
             else -> {
                 _lastDetectedLanguage.value = source
                 if (isAutoDetect && request.isFinal) rememberIfSettled(source)
-                translateBetween(source, target, request.text)
+                translateBetween(source, target, request.text, request.isFinal)
             }
         }
         val isKnown = source != null && unsupported == null
@@ -189,8 +197,12 @@ class LocalTranslatorEngine(context: Context) {
         )
     }
 
-    private suspend fun translateBetween(source: String, target: String, text: String): Pair<String, TranslationStatus> {
+    private suspend fun translateBetween(source: String, target: String, text: String, isFinal: Boolean): Pair<String, TranslationStatus> {
         if (source == target) return text to TranslationStatus.SAME_LANGUAGE
+        // With more lines waiting, the quicker ML Kit catches up
+        if (isFinal && VoxNexusModel.translates(source, target) && !queue.hasWaitingLines) {
+            sentences.translate(text, source, target)?.let { return it to statusOf(it) }
+        }
         val needed = packsNeeded(source, target)
         if (!packs.has(needed)) {
             _missingPacks.value = needed - packs.downloaded.value
@@ -198,8 +210,11 @@ class LocalTranslatorEngine(context: Context) {
         }
         val translated = translators.translate(text, source, target) ?: return "" to TranslationStatus.FAILED
         _missingPacks.value = emptySet()
-        return translated to if (translated.any { WritingSystem.isWordChar(it) }) TranslationStatus.TRANSLATED else TranslationStatus.NO_WORDS
+        return translated to statusOf(translated)
     }
+
+    private fun statusOf(translated: String) =
+        if (translated.any { WritingSystem.isWordChar(it) }) TranslationStatus.TRANSLATED else TranslationStatus.NO_WORDS
 
     private fun rememberIfSettled(source: String) {
         val settled = settledLanguage.add(source) ?: return
