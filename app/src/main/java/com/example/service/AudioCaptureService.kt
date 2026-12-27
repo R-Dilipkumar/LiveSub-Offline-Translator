@@ -1,5 +1,6 @@
 package com.example.service
 
+import com.example.asr.HelperModel
 import android.app.Service
 import android.content.Context
 import android.content.Intent
@@ -871,27 +872,27 @@ class AudioCaptureService : Service() {
      */
     private suspend fun createNoiseReducer(): NoiseReducer? {
         val modelManager = getModelManager(this)
-        if (!modelManager.isDenoiserAllowed()) {
+        if (!modelManager.crashGuard.isDenoiserAllowed()) {
             Log.w(TAG, "Noise removal is off: it crashed on this phone before")
             return null
         }
-        if (!modelManager.isDenoiserInstalled() && !triedDenoiserDownload && noiseReductionLevel != NoiseReduction.OFF) {
+        if (!modelManager.storage.isInstalled(HelperModel.DENOISER) && !triedDenoiserDownload && noiseReductionLevel != NoiseReduction.OFF) {
             triedDenoiserDownload = true
             try {
-                withContext(Dispatchers.IO) { modelManager.ensureDenoiserInstalled() }
+                withContext(Dispatchers.IO) { modelManager.installer.ensureInstalled(HelperModel.DENOISER) }
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
                 Log.w(TAG, "Noise remover download failed; starting without it: ${e.message}")
             }
         }
-        if (!modelManager.isDenoiserInstalled()) return null
+        if (!modelManager.storage.isInstalled(HelperModel.DENOISER)) return null
         return try {
             // A crash while loading turns noise removal off on the next start (see ModelManager)
-            modelManager.beginDenoiserLoad()
+            modelManager.crashGuard.begin(HelperModel.DENOISER.folder)
             try {
-                NoiseReducer.loadGtcrn(modelManager.denoiserModelFile())
+                NoiseReducer.loadGtcrn(modelManager.storage.fileOf(HelperModel.DENOISER))
             } finally {
-                modelManager.endDenoiserLoad()
+                modelManager.crashGuard.end(HelperModel.DENOISER.folder)
             }.also { Log.i(TAG, "Noise removal ready (${noiseReductionLevel.name})") }
         } catch (t: Throwable) {
             Log.e(TAG, "Could not load the noise remover; starting without it", t)

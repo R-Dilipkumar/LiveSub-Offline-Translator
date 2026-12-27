@@ -55,7 +55,7 @@ class ExampleRobolectricTest {
         val state = speechEngine.engineState.value
         org.junit.Assert.assertTrue(state is com.example.asr.RecognizerState.Error)
         assertEquals(
-            "${modelManager.selectedModel.value.name} isn't downloaded yet. Get it in Models.",
+            "${modelManager.choice.selectedModel.value.name} isn't downloaded yet. Get it in Models.",
             (state as com.example.asr.RecognizerState.Error).message
         )
     }

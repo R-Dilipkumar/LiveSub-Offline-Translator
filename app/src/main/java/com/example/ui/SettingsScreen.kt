@@ -1,5 +1,6 @@
 package com.example.ui
 
+import com.example.asr.HelperModel
 import android.app.Activity
 import android.os.Build
 import androidx.activity.compose.BackHandler
@@ -128,8 +129,8 @@ private fun UserSettings(
                 title = uiText(R.string.noise_removal),
                 subtitle = uiText(R.string.noise_removal_text) +
                     when {
-                        !viewModel.modelManager.isDenoiserAllowed() -> uiText(R.string.noise_removal_off_crash)
-                        !viewModel.modelManager.isDenoiserInstalled() -> uiText(R.string.noise_removal_not_yet)
+                        !viewModel.modelManager.crashGuard.isDenoiserAllowed() -> uiText(R.string.noise_removal_off_crash)
+                        !viewModel.modelManager.storage.isInstalled(HelperModel.DENOISER) -> uiText(R.string.noise_removal_not_yet)
                         else -> ""
                     },
                 options = NoiseReduction.entries.map { it.code to uiText(it.labelRes) },

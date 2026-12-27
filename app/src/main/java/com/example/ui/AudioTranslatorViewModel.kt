@@ -1,5 +1,6 @@
 package com.example.ui
 
+import com.example.asr.ModelCatalog
 import android.app.Application
 import android.content.Context
 import android.content.Intent
@@ -74,27 +75,27 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
 
     // ---- Speech models ----
 
-    val downloadState: StateFlow<ModelDownloadState> = modelManager.downloadState
-    val activeDownloadId: StateFlow<String?> = modelManager.activeDownloadId
-    val lastDownloadId: StateFlow<String?> = modelManager.lastDownloadId
-    val partialDownloads: StateFlow<Map<String, Long>> = modelManager.partialDownloads
+    val downloadState: StateFlow<ModelDownloadState> = modelManager.installer.downloadState
+    val activeDownloadId: StateFlow<String?> = modelManager.installer.activeDownloadId
+    val lastDownloadId: StateFlow<String?> = modelManager.installer.lastDownloadId
+    val partialDownloads: StateFlow<Map<String, Long>> = modelManager.installer.partialDownloads
     val needsDetectorIds: StateFlow<Set<String>> = modelManager.needsDetectorIds
     val failedModelIds: StateFlow<Set<String>> = modelManager.failedModelIds
-    val selectedAsrModel: StateFlow<AsrModelConfig> = modelManager.selectedModel
-    val chosenAsrModelIds: StateFlow<Map<RecognitionMode, String>> = modelManager.chosenModelIds
+    val selectedAsrModel: StateFlow<AsrModelConfig> = modelManager.choice.selectedModel
+    val chosenAsrModelIds: StateFlow<Map<RecognitionMode, String>> = modelManager.choice.chosenModelIds
     val readyModelIds: StateFlow<Set<String>> = modelManager.readyModelIds
-    val availableStorageMb: StateFlow<Long> = modelManager.availableStorageMb
+    val availableStorageMb: StateFlow<Long> = modelManager.storage.availableMb
 
     // Speed (streaming, word by word) or Accuracy (whole phrases). Each remembers its own model.
-    val recognitionMode: StateFlow<RecognitionMode> = modelManager.mode
+    val recognitionMode: StateFlow<RecognitionMode> = modelManager.choice.mode
 
     val selectedSpeechModelName: StateFlow<String> = combine(
-        modelManager.selectedModel,
+        modelManager.choice.selectedModel,
         voskModelStore.models,
         voskModelStore.selectedId
     ) { builtIn, voskModels, voskId ->
         voskModels.firstOrNull { it.id == voskId }?.name ?: builtIn.name
-    }.whileShown(modelManager.selectedModel.value.name)
+    }.whileShown(modelManager.choice.selectedModel.value.name)
 
     // The chosen phrase model can't keep up on this phone (shown as a warning while capturing)
     val isSpeechModelTooSlow: StateFlow<Boolean> = speechEngine.isFallingBehind
@@ -119,7 +120,7 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
     private fun spokenLanguagesFor(voskId: String?): List<SupportedLanguage> {
         val ownLanguage = voskModelStore.models.value.firstOrNull { it.id == voskId }?.let { voskLanguageOf(it.name) }
         if (voskId != null && ownLanguage == null) return translatorEngine.availableLanguages
-        val codes = speakableCodes(modelManager.availableModels) + setOfNotNull(ownLanguage?.code)
+        val codes = speakableCodes(ModelCatalog.models) + setOfNotNull(ownLanguage?.code)
         return translatorEngine.availableLanguages.filter { it.isAutoDetect || it.code in codes }
     }
 
@@ -131,7 +132,7 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
 
     val setupStep: StateFlow<SetupStep?> = combine(
         combine(modelManager.hasScannedModels, modelManager.readyModelIds, modelManager.failedModelIds) { hasScanned, installed, _ -> hasScanned to installed },
-        modelManager.selectedModel,
+        modelManager.choice.selectedModel,
         voskModelStore.selectedId,
         sourceLanguage,
         translatorEngine.missingPacks
@@ -210,12 +211,12 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
         viewModelScope.launch(Dispatchers.IO) {
             speechEngine.spokenLanguageHint = sourceLanguage.value.takeUnless { it.isAutoDetect }?.code
             if (voskModelStore.selected() == null) {
-                val model = modelManager.selectedModel.value
+                val model = modelManager.choice.selectedModel.value
                 if (!modelManager.isSelectedModelReady()) {
                     speechEngine.releaseIfNotSelected()
                     return@launch
                 }
-                if (isAppLaunch && !modelManager.mayLoadAtLaunch(model.id)) return@launch
+                if (isAppLaunch && !modelManager.crashGuard.mayLoadAtLaunch(model.id)) return@launch
             }
             // Single-flight; a no-op if this model is already loaded or a capture is running.
             speechEngine.initEngine()
@@ -248,7 +249,7 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
     }
 
     fun downloadAsrModel(model: AsrModelConfig) {
-        val job = modelManager.downloadModelInBackground(model) ?: return
+        val job = modelManager.installer.downloadInBackground(model) ?: return
         DownloadService.start(context)
         viewModelScope.launch {
             job.join()
@@ -257,12 +258,12 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
         }
     }
 
-    fun cancelModelDownload() = modelManager.cancelDownload()
+    fun cancelModelDownload() = modelManager.installer.cancelDownload()
 
-    fun discardPartialDownload(model: AsrModelConfig) = modelManager.discardPartialDownload(model)
+    fun discardPartialDownload(model: AsrModelConfig) = modelManager.installer.discardPartialDownload(model)
 
     fun refreshStorage() {
-        viewModelScope.launch { modelManager.refreshAvailableStorage() }
+        viewModelScope.launch { modelManager.storage.refreshAvailableMb() }
     }
 
     fun deleteAsrModel(model: AsrModelConfig) {
@@ -278,14 +279,14 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
 
     fun setRecognitionMode(mode: RecognitionMode) {
         voskModelStore.select(null)
-        modelManager.setMode(mode)
+        modelManager.choice.setMode(mode)
         // Load that mode's model now if installed (no-op during capture; applies on next start)
         initializeSpeechRecognizer()
     }
 
     fun selectAsrModel(model: AsrModelConfig) {
         voskModelStore.select(null)
-        modelManager.selectModel(model)
+        modelManager.choice.selectModel(model)
         // Load the new selection now if it is installed (no-op during capture; it then
         // takes effect on the next start).
         initializeSpeechRecognizer()
@@ -297,7 +298,7 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
                 listenForVoskLanguage()
                 initializeSpeechRecognizer()
             }
-            modelManager.refreshAvailableStorage()
+            modelManager.storage.refreshAvailableMb()
         }
     }
 
@@ -317,7 +318,7 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
             voskModelStore.delete(modelId)
             withContext(Dispatchers.IO) { speechEngine.onModelDeleted("vosk_$modelId") }
             initializeSpeechRecognizer()
-            modelManager.refreshAvailableStorage()
+            modelManager.storage.refreshAvailableMb()
         }
     }
 
@@ -328,7 +329,7 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
             if (!translatorEngine.deleteLanguageModel(langCode)) {
                 AppErrors.show(ErrorKind.STORAGE, uiText(R.string.error_pack_delete))
             }
-            modelManager.refreshAvailableStorage()
+            modelManager.storage.refreshAvailableMb()
         }
     }
 

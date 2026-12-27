@@ -1,5 +1,8 @@
 package com.example
 
+import com.example.asr.HelperModel
+import com.example.asr.ModelStorage
+import com.example.asr.ModelChoice
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.example.asr.SpeechText
@@ -42,14 +45,14 @@ class AccuracyModeTest {
         context.getSharedPreferences("asr_model_prefs", Context.MODE_PRIVATE).edit().clear().commit()
     }
 
-    private fun ModelManager.model(id: String) = availableModels.first { it.id == id }
+    private fun ModelManager.model(id: String) = ModelCatalog.models.first { it.id == id }
 
     private fun writeFile(file: File, bytes: Int) {
         file.parentFile?.mkdirs()
         file.writeBytes(ByteArray(bytes))
     }
 
-    private fun installVad(manager: ModelManager) = writeFile(manager.vadModelFile(), 650_000)
+    private fun installVad(manager: ModelManager) = writeFile(manager.storage.fileOf(HelperModel.DETECTOR), 650_000)
 
     @Test
     fun phraseModelsAreConfiguredForTheOfflineEngine() {
@@ -59,7 +62,7 @@ class AccuracyModeTest {
         assertTrue(phraseModels.all { it.offlineFamily != null && it.downloadUrl.startsWith(ModelCatalog.RELEASE_URL) })
         assertEquals(phraseModels.size, phraseModels.map { it.id }.toSet().size)
         // Japanese is covered by SenseVoice (default, can be locked to Japanese) and Moonshine
-        val senseVoice = manager.model(ModelManager.DEFAULT_ACCURATE_MODEL_ID)
+        val senseVoice = manager.model(ModelChoice.DEFAULT_ACCURATE_MODEL_ID)
         assertEquals(OfflineFamily.SENSE_VOICE, senseVoice.offlineFamily)
         assertTrue("ja" in senseVoice.languageHints)
         assertEquals(OfflineFamily.MOONSHINE, manager.model("moonshine_ja").offlineFamily)
@@ -70,49 +73,49 @@ class AccuracyModeTest {
     @Test
     fun eachLatencyRemembersItsOwnModel() {
         val manager = ModelManager(context)
-        assertEquals(RecognitionMode.SPEED, manager.mode.value)
-        assertEquals(ModelManager.DEFAULT_MODEL_ID, manager.selectedModel.value.id)
+        assertEquals(RecognitionMode.SPEED, manager.choice.mode.value)
+        assertEquals(ModelChoice.DEFAULT_MODEL_ID, manager.choice.selectedModel.value.id)
 
-        manager.setMode(RecognitionMode.ACCURACY)
-        assertEquals(ModelManager.DEFAULT_ACCURATE_MODEL_ID, manager.selectedModel.value.id)
+        manager.choice.setMode(RecognitionMode.ACCURACY)
+        assertEquals(ModelChoice.DEFAULT_ACCURATE_MODEL_ID, manager.choice.selectedModel.value.id)
 
         // Picking a model of the other kind switches the latency to match
-        manager.setMode(RecognitionMode.SPEED)
-        manager.selectModel(manager.model("moonshine_ja"))
-        assertEquals(RecognitionMode.ACCURACY, manager.mode.value)
+        manager.choice.setMode(RecognitionMode.SPEED)
+        manager.choice.selectModel(manager.model("moonshine_ja"))
+        assertEquals(RecognitionMode.ACCURACY, manager.choice.mode.value)
 
-        manager.setMode(RecognitionMode.SPEED)
-        assertEquals(ModelManager.DEFAULT_MODEL_ID, manager.selectedModel.value.id)
-        manager.setMode(RecognitionMode.ACCURACY)
-        assertEquals("moonshine_ja", manager.selectedModel.value.id)
+        manager.choice.setMode(RecognitionMode.SPEED)
+        assertEquals(ModelChoice.DEFAULT_MODEL_ID, manager.choice.selectedModel.value.id)
+        manager.choice.setMode(RecognitionMode.ACCURACY)
+        assertEquals("moonshine_ja", manager.choice.selectedModel.value.id)
 
         // Survives a restart
         val again = ModelManager(context)
-        assertEquals(RecognitionMode.ACCURACY, again.mode.value)
-        assertEquals("moonshine_ja", again.selectedModel.value.id)
+        assertEquals(RecognitionMode.ACCURACY, again.choice.mode.value)
+        assertEquals("moonshine_ja", again.choice.selectedModel.value.id)
     }
 
     @Test
     fun senseVoiceIsReadyWithOneModelFileAndTheSpeechDetector() {
         val manager = ModelManager(context)
-        val senseVoice = manager.model(ModelManager.DEFAULT_ACCURATE_MODEL_ID)
-        val dir = manager.getModelDirectory(senseVoice)
+        val senseVoice = manager.model(ModelChoice.DEFAULT_ACCURATE_MODEL_ID)
+        val dir = manager.storage.directoryOf(senseVoice)
         writeFile(File(dir, "model.int8.onnx"), 1_200_000)
         writeFile(File(dir, "tokens.txt"), 1_000)
         writeFile(File(dir, "test_wavs/en.wav"), 5_000)
 
         // Without the speech detector the model can't find phrases, so it is not ready
-        assertFalse(manager.checkModelFilesOnDisk(senseVoice))
+        assertFalse(manager.storage.isInstalled(senseVoice))
 
         installVad(manager)
-        val resolved = manager.resolveFilesForModel(senseVoice)
+        val resolved = manager.storage.filesOf(senseVoice)
         assertNotNull(resolved)
         assertNull(resolved!!.decoderFile)
         assertNull(resolved.joinerFile)
-        assertEquals(manager.vadModelFile().canonicalPath, resolved.vadFile!!.canonicalPath)
+        assertEquals(manager.storage.fileOf(HelperModel.DETECTOR).canonicalPath, resolved.vadFile!!.canonicalPath)
 
         // Unused archive files are removed, the loaded ones kept
-        manager.pruneUnusedFiles(senseVoice)
+        manager.storage.pruneUnusedFiles(senseVoice)
         assertFalse(File(dir, "test_wavs/en.wav").exists())
         assertTrue(File(dir, "model.int8.onnx").exists())
     }
@@ -122,13 +125,13 @@ class AccuracyModeTest {
         val manager = ModelManager(context)
         installVad(manager)
         val moonshine = manager.model("moonshine_ja")
-        val dir = manager.getModelDirectory(moonshine)
+        val dir = manager.storage.directoryOf(moonshine)
         writeFile(File(dir, "encoder_model.ort"), 1_200_000)
         writeFile(File(dir, "tokens.txt"), 1_000)
         // Missing decoder: not ready
-        assertFalse(manager.checkModelFilesOnDisk(moonshine))
+        assertFalse(manager.storage.isInstalled(moonshine))
         writeFile(File(dir, "decoder_model_merged.ort"), 1_200_000)
-        val resolved = manager.resolveFilesForModel(moonshine)
+        val resolved = manager.storage.filesOf(moonshine)
         assertEquals("decoder_model_merged.ort", resolved!!.decoderFile!!.name)
         assertNull(resolved.joinerFile)
     }
@@ -137,13 +140,13 @@ class AccuracyModeTest {
     fun speechDetectorFolderSurvivesTheRetiredModelCleanup() {
         val manager = ModelManager(context)
         installVad(manager)
-        ModelManager(context).migrateLegacyFlatInstall()
-        assertTrue(manager.isVadInstalled())
+        ModelManager(context).storage.removeRetiredFiles()
+        assertTrue(manager.storage.isInstalled(HelperModel.DETECTOR))
     }
 
     private fun installFakeSenseVoice(manager: ModelManager): File {
         installVad(manager)
-        val dir = manager.getModelDirectory(manager.model(ModelManager.DEFAULT_ACCURATE_MODEL_ID))
+        val dir = manager.storage.directoryOf(manager.model(ModelChoice.DEFAULT_ACCURATE_MODEL_ID))
         writeFile(File(dir, "model.int8.onnx"), 1_200_000)
         writeFile(File(dir, "tokens.txt"), 1_000)
         return dir
@@ -153,15 +156,15 @@ class AccuracyModeTest {
     fun halfUnpackedModelIsNeverSeenAsInstalled() {
         val manager = ModelManager(context)
         installVad(manager)
-        val senseVoice = manager.model(ModelManager.DEFAULT_ACCURATE_MODEL_ID)
+        val senseVoice = manager.model(ModelChoice.DEFAULT_ACCURATE_MODEL_ID)
         // Unpacking goes into a staging folder first
-        val staging = File(modelsDir, "${ModelManager.DEFAULT_ACCURATE_MODEL_ID}${ModelManager.STAGING_SUFFIX}")
+        val staging = File(modelsDir, "${ModelChoice.DEFAULT_ACCURATE_MODEL_ID}${ModelStorage.STAGING_SUFFIX}")
         writeFile(File(staging, "model.int8.onnx"), 1_200_000)
         writeFile(File(staging, "tokens.txt"), 1_000)
-        assertFalse(manager.checkModelFilesOnDisk(senseVoice))
+        assertFalse(manager.storage.isInstalled(senseVoice))
 
         // An install killed part-way is cleaned up on the next start
-        ModelManager(context).migrateLegacyFlatInstall()
+        ModelManager(context).storage.removeRetiredFiles()
         assertFalse(staging.exists())
     }
 
@@ -170,10 +173,10 @@ class AccuracyModeTest {
         // The 2025-09-09 SenseVoice (Cantonese-tuned) was installed as "sensevoice_small"
         val old = File(modelsDir, "sensevoice_small/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2025-09-09")
         writeFile(File(old, "model.int8.onnx"), 1_200_000)
-        ModelManager(context).migrateLegacyFlatInstall()
+        ModelManager(context).storage.removeRetiredFiles()
         assertFalse(File(modelsDir, "sensevoice_small").exists())
         assertTrue(
-            ModelManager(context).model(ModelManager.DEFAULT_ACCURATE_MODEL_ID).downloadUrl
+            ModelManager(context).model(ModelChoice.DEFAULT_ACCURATE_MODEL_ID).downloadUrl
                 .endsWith("sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17.tar.bz2")
         )
     }
@@ -187,10 +190,10 @@ class AccuracyModeTest {
     fun modelThatLoadedFineIsKept() {
         val manager = startedManager()
         val dir = installFakeSenseVoice(manager)
-        manager.beginNativeLoad(ModelManager.DEFAULT_ACCURATE_MODEL_ID)
-        manager.endNativeLoad(ModelManager.DEFAULT_ACCURATE_MODEL_ID)
-        assertNull(manager.removeModelThatCrashedOnLoad())
-        assertTrue(manager.checkModelFilesOnDisk(manager.model(ModelManager.DEFAULT_ACCURATE_MODEL_ID)))
+        manager.crashGuard.begin(ModelChoice.DEFAULT_ACCURATE_MODEL_ID)
+        manager.crashGuard.end(ModelChoice.DEFAULT_ACCURATE_MODEL_ID)
+        assertNull(manager.crashGuard.removeModelThatCrashed())
+        assertTrue(manager.storage.isInstalled(manager.model(ModelChoice.DEFAULT_ACCURATE_MODEL_ID)))
         assertTrue(dir.exists())
     }
 
@@ -200,21 +203,21 @@ class AccuracyModeTest {
         val manager = startedManager()
         val dir = installFakeSenseVoice(manager)
         // The app died inside the native load: the marker was never cleared
-        manager.beginNativeLoad(ModelManager.DEFAULT_ACCURATE_MODEL_ID)
-        manager.removeModelThatCrashedOnLoad { LastExit.CRASHED }
+        manager.crashGuard.begin(ModelChoice.DEFAULT_ACCURATE_MODEL_ID)
+        manager.crashGuard.removeModelThatCrashed { LastExit.CRASHED }
         assertFalse(dir.exists())
-        assertFalse(manager.checkModelFilesOnDisk(manager.model(ModelManager.DEFAULT_ACCURATE_MODEL_ID)))
+        assertFalse(manager.storage.isInstalled(manager.model(ModelChoice.DEFAULT_ACCURATE_MODEL_ID)))
         // Only once: the marker is gone
-        assertNull(manager.removeModelThatCrashedOnLoad())
+        assertNull(manager.crashGuard.removeModelThatCrashed())
     }
 
     @Test
     fun speechDetectorThatCrashedIsRemovedButTheModelIsKept() {
         val manager = startedManager()
         val dir = installFakeSenseVoice(manager)
-        manager.beginNativeLoad(ModelManager.VAD_DIR)
-        assertNull(manager.removeModelThatCrashedOnLoad { LastExit.CRASHED })
-        assertFalse(manager.vadModelFile().exists())
+        manager.crashGuard.begin(HelperModel.DETECTOR.folder)
+        assertNull(manager.crashGuard.removeModelThatCrashed { LastExit.CRASHED })
+        assertFalse(manager.storage.fileOf(HelperModel.DETECTOR).exists())
         assertTrue(dir.exists())
     }
 
@@ -222,44 +225,44 @@ class AccuracyModeTest {
     fun noiseRemoverCrashTurnsItOffAndKeepsTheSpeechModel() {
         val manager = startedManager()
         val dir = installFakeSenseVoice(manager)
-        manager.beginNativeLoad(ModelManager.DEFAULT_ACCURATE_MODEL_ID)
-        manager.beginDenoiserLoad()
-        assertNull(manager.removeModelThatCrashedOnLoad { LastExit.CRASHED })
+        manager.crashGuard.begin(ModelChoice.DEFAULT_ACCURATE_MODEL_ID)
+        manager.crashGuard.begin(HelperModel.DENOISER.folder)
+        assertNull(manager.crashGuard.removeModelThatCrashed { LastExit.CRASHED })
         assertTrue(dir.exists())
-        assertFalse(manager.isDenoiserAllowed())
+        assertFalse(manager.crashGuard.isDenoiserAllowed())
     }
 
     @Test
     fun modelIsKeptWhenTheAppStoppedForAnotherReasonWhileLoading() {
         val manager = startedManager()
         val dir = installFakeSenseVoice(manager)
-        manager.beginNativeLoad(ModelManager.DEFAULT_ACCURATE_MODEL_ID)
-        assertNull(manager.removeModelThatCrashedOnLoad { LastExit.ORDINARY })
+        manager.crashGuard.begin(ModelChoice.DEFAULT_ACCURATE_MODEL_ID)
+        assertNull(manager.crashGuard.removeModelThatCrashed { LastExit.ORDINARY })
         assertTrue(dir.exists())
-        assertTrue(manager.checkModelFilesOnDisk(manager.model(ModelManager.DEFAULT_ACCURATE_MODEL_ID)))
+        assertTrue(manager.storage.isInstalled(manager.model(ModelChoice.DEFAULT_ACCURATE_MODEL_ID)))
     }
 
     @Test
     fun withoutAnExitReasonAModelIsRemovedOnlyAfterTwoStoppedLoads() {
         val manager = startedManager()
         val dir = installFakeSenseVoice(manager)
-        manager.beginNativeLoad(ModelManager.DEFAULT_ACCURATE_MODEL_ID)
-        assertNull(manager.removeModelThatCrashedOnLoad { LastExit.UNKNOWN })
+        manager.crashGuard.begin(ModelChoice.DEFAULT_ACCURATE_MODEL_ID)
+        assertNull(manager.crashGuard.removeModelThatCrashed { LastExit.UNKNOWN })
         assertTrue(dir.exists())
-        manager.beginNativeLoad(ModelManager.DEFAULT_ACCURATE_MODEL_ID)
-        assertEquals(ModelManager.DEFAULT_ACCURATE_MODEL_ID, manager.removeModelThatCrashedOnLoad { LastExit.UNKNOWN }?.id)
+        manager.crashGuard.begin(ModelChoice.DEFAULT_ACCURATE_MODEL_ID)
+        assertEquals(ModelChoice.DEFAULT_ACCURATE_MODEL_ID, manager.crashGuard.removeModelThatCrashed { LastExit.UNKNOWN }?.id)
         assertFalse(dir.exists())
     }
 
     @Test
     fun eachLatencyShowsItsOwnModel() {
         val manager = ModelManager(context)
-        manager.selectModel(manager.model("moonshine_ja"))
-        assertEquals("moonshine_ja", manager.chosenModelIds.value[RecognitionMode.ACCURACY])
-        assertEquals(ModelManager.DEFAULT_MODEL_ID, manager.chosenModelIds.value[RecognitionMode.SPEED])
+        manager.choice.selectModel(manager.model("moonshine_ja"))
+        assertEquals("moonshine_ja", manager.choice.chosenModelIds.value[RecognitionMode.ACCURACY])
+        assertEquals(ModelChoice.DEFAULT_MODEL_ID, manager.choice.chosenModelIds.value[RecognitionMode.SPEED])
         // Switching latency keeps both choices
-        manager.setMode(RecognitionMode.SPEED)
-        assertEquals("moonshine_ja", manager.chosenModelIds.value[RecognitionMode.ACCURACY])
+        manager.choice.setMode(RecognitionMode.SPEED)
+        assertEquals("moonshine_ja", manager.choice.chosenModelIds.value[RecognitionMode.ACCURACY])
     }
 
     @Test
@@ -273,12 +276,12 @@ class AccuracyModeTest {
         assertTrue(languageHelp(english, manager.model("moonshine_ja")).contains("doesn't work for English"))
         assertEquals("Made for Japanese.", languageHelp(japanese, manager.model("moonshine_ja")))
         // SenseVoice is locked to the chosen language
-        val senseVoice = manager.model(ModelManager.DEFAULT_ACCURATE_MODEL_ID)
+        val senseVoice = manager.model(ModelChoice.DEFAULT_ACCURATE_MODEL_ID)
         assertTrue(languageHelp(japanese, senseVoice).contains("only"))
         // Already told its language: a change waits for the next Start
         assertTrue(languageHelp(english, senseVoice, changeWaitsForStart = true).contains("Stop, then Start"))
         // The multilingual streaming model can't be locked
-        val streaming = manager.model(ModelManager.DEFAULT_MODEL_ID)
+        val streaming = manager.model(ModelChoice.DEFAULT_MODEL_ID)
         assertTrue(languageHelp(japanese, streaming).contains("Can't be told"))
         assertTrue(languageHelp(auto, streaming).contains("by itself"))
         assertEquals(false, manager.model("moonshine_ja").understands("en"))

@@ -1,5 +1,6 @@
 package com.example.update
 
+import com.example.sha256Of
 import android.app.Application
 import android.os.SystemClock
 import android.util.Log

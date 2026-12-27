@@ -1,8 +1,8 @@
 package com.example
 
+import com.example.asr.ModelCatalog
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
-import com.example.asr.ModelManager
 import com.example.translate.LocalTranslatorEngine
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -40,7 +40,7 @@ class OfflineFallbackAndCatalogTest {
 
     @Test
     fun `catalog offers French and Bengali models over HTTPS`() {
-        val models = ModelManager(context).availableModels
+        val models = ModelCatalog.models
         assertTrue(models.any { it.languageCode == "fr" })
         assertTrue(models.any { it.languageCode == "bn" })
         // Downloads are refused unless the URL is HTTPS

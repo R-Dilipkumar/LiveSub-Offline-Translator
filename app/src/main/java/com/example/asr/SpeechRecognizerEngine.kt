@@ -183,10 +183,10 @@ class SpeechRecognizerEngine(
 
     private suspend fun loadSelected(): Boolean {
         // Exactly the selected model; never another installed one
-        val files = modelManager.resolveSelectedModelFiles()
+        val files = modelManager.selectedModelFiles()
         if (files == null) {
             release()
-            reportEngineError(uiText(R.string.error_model_needed), uiText(R.string.error_model_missing, modelManager.selectedModel.value.name))
+            reportEngineError(uiText(R.string.error_model_needed), uiText(R.string.error_model_missing, modelManager.choice.selectedModel.value.name))
             return false
         }
         val model = files.model
@@ -203,25 +203,25 @@ class SpeechRecognizerEngine(
 
     private fun streamingSession(files: ResolvedModelFiles, endpoints: EndpointSettings): RecognizerSession {
         val id = files.model.id
-        val recognizer = loadNative(id) { RecognizerLoader.streaming(files, endpoints.toConfig()) }
+        val recognizer = modelManager.crashGuard.guard(id) { RecognizerLoader.streaming(files, endpoints.toConfig()) }
         return StreamingSession(
             recognizer, files.model, lines, endpoints.maxUtterance,
             isWatchdogEnabled = { isAntiFreezeWatchdogEnabled },
-            guardFirstRecognition = { recognize -> loadNative(id, recognize) }
+            guardFirstRecognition = { recognize -> modelManager.crashGuard.guard(id, recognize) }
         )
     }
 
     private fun phraseSession(files: ResolvedModelFiles, config: LoadedConfig): RecognizerSession {
-        val vad = loadNative(ModelManager.VAD_DIR) { RecognizerLoader.speechDetector(files.vadFile!!) }
+        val vad = modelManager.crashGuard.guard(HelperModel.DETECTOR.folder) { RecognizerLoader.speechDetector(files.vadFile!!) }
         val recognizer = try {
-            loadNative(files.model.id) { RecognizerLoader.wholePhrase(files, config.languageHint) }
+            modelManager.crashGuard.guard(files.model.id) { RecognizerLoader.wholePhrase(files, config.languageHint) }
         } catch (t: Throwable) {
             vad.release()
             throw t
         }
         val phraseRecognizer = OfflinePhraseRecognizer.create(
             files.model, vad, recognizer, config.expectedLanguage,
-            guardFirstRecognition = { recognize -> loadNative(files.model.id, recognize) }
+            guardFirstRecognition = { recognize -> modelManager.crashGuard.guard(files.model.id, recognize) }
         )
         return PhraseSession(phraseRecognizer, lines, onFallingBehind = { _isFallingBehind.value = it }, onFailure = ::reportRuntimeError)
     }
@@ -271,19 +271,6 @@ class SpeechRecognizerEngine(
         return false
     }
 
-    /**
-     * Runs native code under ModelManager's crash guard: if it makes the library end the app, that
-     * model is removed on the next start instead of crashing again on every launch.
-     */
-    private inline fun <T> loadNative(modelId: String, load: () -> T): T {
-        modelManager.beginNativeLoad(modelId)
-        try {
-            return load()
-        } finally {
-            modelManager.endNativeLoad(modelId)
-        }
-    }
-
     /** The spoken language to lock [model] to, if it supports locking; null = detect. */
     private fun languageHintFor(model: AsrModelConfig): String? {
         val hint = spokenLanguageHint?.lowercase() ?: return null
@@ -308,7 +295,7 @@ class SpeechRecognizerEngine(
      * replace it (not installed). Otherwise a deleted or switched-off model stayed in memory.
      */
     fun releaseIfNotSelected() {
-        val wanted = voskModelStore.selected()?.let { VOSK_PREFIX + it.id } ?: modelManager.selectedModel.value.id
+        val wanted = voskModelStore.selected()?.let { VOSK_PREFIX + it.id } ?: modelManager.choice.selectedModel.value.id
         val id = loaded?.config?.modelId ?: return
         if (id != wanted) onModelDeleted(id)
     }

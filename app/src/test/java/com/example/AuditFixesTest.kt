@@ -1,5 +1,8 @@
 package com.example
 
+import com.example.asr.HelperModel
+import com.example.asr.ModelChoice
+import com.example.asr.ModelCatalog
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.example.asr.ModelManager
@@ -37,14 +40,14 @@ class AuditFixesTest {
         file.writeBytes(ByteArray(bytes))
     }
 
-    private fun ModelManager.model(id: String) = availableModels.first { it.id == id }
+    private fun ModelManager.model(id: String) = ModelCatalog.models.first { it.id == id }
 
     private fun installPhraseModels(manager: ModelManager) {
-        writeFile(manager.vadModelFile(), 650_000)
-        val senseVoice = manager.getModelDirectory(manager.model(ModelManager.DEFAULT_ACCURATE_MODEL_ID))
+        writeFile(manager.storage.fileOf(HelperModel.DETECTOR), 650_000)
+        val senseVoice = manager.storage.directoryOf(manager.model(ModelChoice.DEFAULT_ACCURATE_MODEL_ID))
         writeFile(File(senseVoice, "model.int8.onnx"), 1_200_000)
         writeFile(File(senseVoice, "tokens.txt"), 1_000)
-        val moonshine = manager.getModelDirectory(manager.model("moonshine_ja"))
+        val moonshine = manager.storage.directoryOf(manager.model("moonshine_ja"))
         writeFile(File(moonshine, "encoder_model.ort"), 1_200_000)
         writeFile(File(moonshine, "decoder_model_merged.ort"), 1_200_000)
         writeFile(File(moonshine, "tokens.txt"), 1_000)
@@ -56,18 +59,18 @@ class AuditFixesTest {
         val manager = ModelManager(context)
         installPhraseModels(manager)
         manager.refreshReadyModels()
-        manager.selectModel(manager.model("moonshine_ja"))
+        manager.choice.selectModel(manager.model("moonshine_ja"))
         // Now on Instant: the About-1-second choice is not the selected model
-        manager.setMode(RecognitionMode.SPEED)
-        assertEquals("moonshine_ja", manager.chosenModelIds.value[RecognitionMode.ACCURACY])
+        manager.choice.setMode(RecognitionMode.SPEED)
+        assertEquals("moonshine_ja", manager.choice.chosenModelIds.value[RecognitionMode.ACCURACY])
 
         manager.deleteModel(manager.model("moonshine_ja"))
 
-        assertEquals(ModelManager.DEFAULT_ACCURATE_MODEL_ID, manager.chosenModelIds.value[RecognitionMode.ACCURACY])
+        assertEquals(ModelChoice.DEFAULT_ACCURATE_MODEL_ID, manager.choice.chosenModelIds.value[RecognitionMode.ACCURACY])
         // The latency is not changed, and switching to it uses the remaining model
-        assertEquals(RecognitionMode.SPEED, manager.mode.value)
-        manager.setMode(RecognitionMode.ACCURACY)
-        assertEquals(ModelManager.DEFAULT_ACCURATE_MODEL_ID, manager.selectedModel.value.id)
+        assertEquals(RecognitionMode.SPEED, manager.choice.mode.value)
+        manager.choice.setMode(RecognitionMode.ACCURACY)
+        assertEquals(ModelChoice.DEFAULT_ACCURATE_MODEL_ID, manager.choice.selectedModel.value.id)
     }
 
     // BUG-15: deleting the selected model of the current latency still falls back too
@@ -76,13 +79,13 @@ class AuditFixesTest {
         val manager = ModelManager(context)
         installPhraseModels(manager)
         manager.refreshReadyModels()
-        manager.selectModel(manager.model("moonshine_ja"))
+        manager.choice.selectModel(manager.model("moonshine_ja"))
 
         manager.deleteModel(manager.model("moonshine_ja"))
 
-        assertEquals(RecognitionMode.ACCURACY, manager.mode.value)
-        assertEquals(ModelManager.DEFAULT_ACCURATE_MODEL_ID, manager.selectedModel.value.id)
-        assertFalse(manager.checkModelFilesOnDisk(manager.model("moonshine_ja")))
+        assertEquals(RecognitionMode.ACCURACY, manager.choice.mode.value)
+        assertEquals(ModelChoice.DEFAULT_ACCURATE_MODEL_ID, manager.choice.selectedModel.value.id)
+        assertFalse(manager.storage.isInstalled(manager.model("moonshine_ja")))
     }
 
     // BUG-08: the floating window's settings are saved in one write

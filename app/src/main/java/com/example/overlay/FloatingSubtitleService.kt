@@ -366,7 +366,7 @@ class FloatingSubtitleService : Service() {
         modeCollectJob = serviceScope.launch {
             // An imported Vosk model writes word by word, whatever latency is set
             combine(
-                AudioCaptureService.getModelManager(this@FloatingSubtitleService).mode,
+                AudioCaptureService.getModelManager(this@FloatingSubtitleService).choice.mode,
                 AudioCaptureService.getVoskModelStore(this@FloatingSubtitleService).selectedId
             ) { mode, voskId -> voskId == null && mode == com.example.asr.RecognitionMode.ACCURACY }.collect { isWholePhrase ->
                 _currentSettings.value = _currentSettings.value.copy(isAccuracyMode = isWholePhrase)

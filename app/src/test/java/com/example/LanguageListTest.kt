@@ -40,7 +40,7 @@ class LanguageListTest {
     @Test
     fun onlyOmnilingualUnderstandsTamil() {
         val manager = ModelManager(ApplicationProvider.getApplicationContext<Context>())
-        assertEquals(listOf("omnilingual"), manager.availableModels.filter { it.understands("ta") }.map { it.id })
+        assertEquals(listOf("omnilingual"), ModelCatalog.models.filter { it.understands("ta") }.map { it.id })
     }
 
     @Test

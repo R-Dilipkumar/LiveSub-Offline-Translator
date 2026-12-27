@@ -1,5 +1,6 @@
 package com.example.service
 
+import com.example.asr.ModelCatalog
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
@@ -39,11 +40,11 @@ class DownloadService : Service() {
             NotificationHelper.NOTIFICATION_DOWNLOAD_ID, buildNotification(modelManager),
             ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
         )
-        if (intent?.action == ACTION_CANCEL) modelManager.cancelDownload()
+        if (intent?.action == ACTION_CANCEL) modelManager.installer.cancelDownload()
         if (!isWatching) {
             isWatching = true
             scope.launch {
-                while (modelManager.activeDownloadId.value != null) {
+                while (modelManager.installer.activeDownloadId.value != null) {
                     NotificationHelper.update(this@DownloadService, NotificationHelper.NOTIFICATION_DOWNLOAD_ID, buildNotification(modelManager))
                     delay(UPDATE_INTERVAL_MS)
                 }
@@ -61,8 +62,8 @@ class DownloadService : Service() {
 
     private fun buildNotification(modelManager: ModelManager): android.app.Notification {
         NotificationHelper.createNotificationChannels(this)
-        val modelName = modelManager.availableModels.firstOrNull { it.id == modelManager.activeDownloadId.value }?.name.orEmpty()
-        val state = modelManager.downloadState.value
+        val modelName = ModelCatalog.models.firstOrNull { it.id == modelManager.installer.activeDownloadId.value }?.name.orEmpty()
+        val state = modelManager.installer.downloadState.value
         val (title, percent) = when (state) {
             is ModelDownloadState.Extracting -> uiText(R.string.download_unpacking, modelName) to (state.progress * 100).toInt()
             is ModelDownloadState.Testing -> uiText(R.string.download_testing, modelName) to 100

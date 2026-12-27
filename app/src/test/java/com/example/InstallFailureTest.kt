@@ -1,5 +1,7 @@
 package com.example
 
+import com.example.asr.ModelStorage
+import com.example.asr.ModelCatalog
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.example.asr.AsrModelConfig
@@ -97,27 +99,27 @@ class InstallFailureTest {
         context, { trials++; trial(it) }, OkHttpClient.Builder().addInterceptor(server).build(), retryDelaysMs = listOf(1L, 1L)
     ).also { manager -> runBlocking { withTimeout(10_000) { manager.hasScannedModels.first { it } } } }
 
-    private fun ModelManager.model(id: String) = availableModels.first { it.id == id }
+    private fun ModelManager.model(id: String) = ModelCatalog.models.first { it.id == id }
 
     private fun ModelManager.install(model: AsrModelConfig = model(NEW)): ModelDownloadState = runBlocking {
-        withTimeout(30_000) { downloadModelInBackground(model)!!.join() }
-        downloadState.value
+        withTimeout(30_000) { installer.downloadInBackground(model)!!.join() }
+        installer.downloadState.value
     }
 
     /** The new model is not there, the user was told why, and the app goes on, also after a restart. */
     private fun assertOnlyTheNewModelIsMissing(manager: ModelManager, message: String) {
-        val state = manager.downloadState.value
+        val state = manager.installer.downloadState.value
         assertTrue("state is $state", state is ModelDownloadState.Error)
         val shown = (state as ModelDownloadState.Error).errorMsg
         assertTrue("\"$shown\" doesn't say \"$message\"", shown.contains(message))
         for (opened in listOf(manager, openApp())) {
             assertEquals(setOf(IN_USE), opened.readyModelIds.value)
-            assertEquals(IN_USE, opened.selectedModel.value.id)
-            assertNotNull(opened.resolveSelectedModelFiles())
+            assertEquals(IN_USE, opened.choice.selectedModel.value.id)
+            assertNotNull(opened.selectedModelFiles())
             assertNull(runBlocking { opened.reasonNotToLoad(opened.model(IN_USE)) })
-            assertFalse(opened.getModelDirectory(opened.model(NEW)).exists())
+            assertFalse(opened.storage.directoryOf(opened.model(NEW)).exists())
         }
-        assertFalse("no unpacked leftovers", File(models, NEW + ModelManager.STAGING_SUFFIX).exists())
+        assertFalse("no unpacked leftovers", File(models, NEW + ModelStorage.STAGING_SUFFIX).exists())
     }
 
     private fun assertInstalls(manager: ModelManager) {
@@ -132,7 +134,7 @@ class InstallFailureTest {
         var wasReadyDuringTrial = true
         val manager = openApp()
         trial = { request ->
-            wasReadyDuringTrial = NEW in manager.readyModelIds.value || manager.getModelDirectory(manager.model(NEW)).exists()
+            wasReadyDuringTrial = NEW in manager.readyModelIds.value || manager.storage.directoryOf(manager.model(NEW)).exists()
             assertEquals(FILES.keys, request.directory.walk().filter { it.isFile }.map { it.name }.toSet())
             TrialResult.WORKS
         }
@@ -165,10 +167,10 @@ class InstallFailureTest {
         answer = { "<html>Sign in to this Wi-Fi</html>".toResponseBody(BINARY) }
         val manager = openApp()
         manager.install()
-        assertTrue(manager.downloadState.value is ModelDownloadState.Error)
+        assertTrue(manager.installer.downloadState.value is ModelDownloadState.Error)
         assertOnlyTheNewModelIsMissing(manager, "")
         assertEquals(0, trials)
-        assertTrue("a wrong file is not kept", manager.partialDownloads.value.isEmpty())
+        assertTrue("a wrong file is not kept", manager.installer.partialDownloads.value.isEmpty())
     }
 
     @Test
@@ -236,16 +238,16 @@ class InstallFailureTest {
     fun theAppIsClosedDuringTheTrial() {
         val closed = CompletableDeferred<Unit>()
         trial = { closed.complete(Unit); kotlinx.coroutines.awaitCancellation() }
-        openApp().downloadModelInBackground(openApp().model(NEW))
+        openApp().installer.downloadInBackground(openApp().model(NEW))
         runBlocking { withTimeout(30_000) { closed.await() } }
-        assertTrue("the files were being tried", File(models, NEW + ModelManager.STAGING_SUFFIX).exists())
+        assertTrue("the files were being tried", File(models, NEW + ModelStorage.STAGING_SUFFIX).exists())
 
         // The first manager never gets any further, like a closed app
         asked.clear()
         trial = { TrialResult.WORKS }
         val reopened = openApp()
         assertEquals(setOf(IN_USE), reopened.readyModelIds.value)
-        assertFalse(File(models, NEW + ModelManager.STAGING_SUFFIX).exists())
+        assertFalse(File(models, NEW + ModelStorage.STAGING_SUFFIX).exists())
         assertInstalls(reopened)
         assertTrue("not downloaded twice", asked.isEmpty())
     }
@@ -254,8 +256,8 @@ class InstallFailureTest {
     fun aModelThatCrashedTheAppIsRememberedByItsFile() {
         val manager = openApp()
         assertInstalls(manager)
-        manager.beginNativeLoad(NEW)
-        manager.removeModelThatCrashedOnLoad { com.example.asr.LastExit.CRASHED }
+        manager.crashGuard.begin(NEW)
+        manager.crashGuard.removeModelThatCrashed { com.example.asr.LastExit.CRASHED }
         val reopened = openApp()
         reopened.install()
         assertOnlyTheNewModelIsMissing(reopened, "still has the file")
@@ -266,8 +268,8 @@ class InstallFailureTest {
         val manager = openApp()
         assertInstalls(manager)
         repeat(2) {
-            manager.beginNativeLoad(NEW)
-            manager.removeModelThatCrashedOnLoad { com.example.asr.LastExit.UNKNOWN }
+            manager.crashGuard.begin(NEW)
+            manager.crashGuard.removeModelThatCrashed { com.example.asr.LastExit.UNKNOWN }
         }
         val reopened = openApp()
         assertEquals(setOf(IN_USE), reopened.readyModelIds.value)

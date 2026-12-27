@@ -1,5 +1,6 @@
 package com.example
 
+import com.example.asr.ModelCatalog
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertIsDisplayed
@@ -147,9 +148,9 @@ class AppScreensTest {
 
     @Test
     fun aBetterModelIsOfferedForTheChosenLanguage() {
-        val before = models.selectedModel.value
+        val before = models.choice.selectedModel.value
         try {
-            models.selectModel(models.availableModels.first { it.id == "omnilingual" })
+            models.choice.selectModel(ModelCatalog.models.first { it.id == "omnilingual" })
             pick("source_language_button", "German", "de")
             waitFor("Parakeet is offered") { compose.onNodeWithTag("better_model_line").isShown() }
             compose.onNodeWithText("Parakeet v3 (European) hears German better.").assertIsDisplayed()
@@ -158,7 +159,7 @@ class AppScreensTest {
             pick("source_language_button", "Tamil", "ta")
             waitFor("nothing better is offered") { !compose.onNodeWithTag("better_model_line").isShown() }
         } finally {
-            models.selectModel(before)
+            models.choice.selectModel(before)
         }
     }
 

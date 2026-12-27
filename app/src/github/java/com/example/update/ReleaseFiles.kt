@@ -1,6 +1,7 @@
 package com.example.update
 
 import com.example.BuildConfig
+import com.example.toHex
 import org.json.JSONException
 import org.json.JSONObject
 import java.io.File
@@ -37,19 +38,6 @@ data class ReleaseFiles(val version: String, val apk: ReleaseFile, private val p
     }
 }
 
-fun sha256Of(file: File): String {
-    val digest = MessageDigest.getInstance("SHA-256")
-    file.inputStream().use { input ->
-        val buffer = ByteArray(64 * 1024)
-        while (true) {
-            val read = input.read(buffer)
-            if (read < 0) break
-            digest.update(buffer, 0, read)
-        }
-    }
-    return digest.toHex()
-}
-
 /** Writes the new APK to [output]. Throws unless it is exactly the released one. */
 @Throws(IOException::class)
 fun rebuildApk(installed: File, patch: File, expected: ReleaseFile, output: OutputStream) {
@@ -60,5 +48,3 @@ fun rebuildApk(installed: File, patch: File, expected: ReleaseFile, output: Outp
     val sha256 = digest.toHex()
     if (sha256 != expected.sha256) throw IOException("The rebuilt app is not the released one: $sha256")
 }
-
-private fun MessageDigest.toHex() = digest().joinToString("") { "%02x".format(it) }

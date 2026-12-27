@@ -1,9 +1,13 @@
 package com.example
 
+import com.example.asr.HelperModel
+import com.example.asr.ModelChoice
+import com.example.asr.ModelCatalog
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.example.asr.LastExit
 import com.example.asr.ModelManager
+import com.example.asr.unpackModelArchive
 import com.example.asr.ProcessExit
 import com.example.asr.RecognitionMode
 import com.example.asr.VoskModelStore
@@ -37,7 +41,7 @@ import java.util.zip.ZipOutputStream
 class ModelInstallTest {
     @get:Rule val folder = TemporaryFolder()
     private lateinit var context: Context
-    private val senseVoiceId = ModelManager.DEFAULT_ACCURATE_MODEL_ID
+    private val senseVoiceId = ModelChoice.DEFAULT_ACCURATE_MODEL_ID
 
     @Before
     fun setUp() {
@@ -53,15 +57,15 @@ class ModelInstallTest {
         runBlocking { withTimeout(10_000) { manager.hasScannedModels.first { it } } }
     }
 
-    private fun ModelManager.model(id: String) = availableModels.first { it.id == id }
+    private fun ModelManager.model(id: String) = ModelCatalog.models.first { it.id == id }
 
     private fun ModelManager.putFiles(id: String) {
         val model = model(id)
-        val dir = getModelDirectory(model).apply { mkdirs() }
+        val dir = storage.directoryOf(model).apply { mkdirs() }
         model.fileNames.forEach { File(dir, it).writeBytes(ByteArray(1_200_000)) }
     }
 
-    private fun ModelManager.putDetector() = vadModelFile().apply { parentFile?.mkdirs() }.writeBytes(ByteArray(650_000))
+    private fun ModelManager.putDetector() = storage.fileOf(HelperModel.DETECTOR).apply { parentFile?.mkdirs() }.writeBytes(ByteArray(650_000))
 
     // ---- Unpacking ----
 
@@ -85,7 +89,7 @@ class ModelInstallTest {
             "model/test_wavs/en.wav" to ByteArray(4_000)
         )
         val percents = mutableListOf<Float>()
-        manager().extractTarBz2(file, target, setOf("model.int8.onnx", "tokens.txt")) { _, progress -> percents += progress }
+        unpackModelArchive(file, target, setOf("model.int8.onnx", "tokens.txt")) { _, progress -> percents += progress }
         assertEquals(setOf("model.int8.onnx", "tokens.txt"), target.walk().filter { it.isFile }.map { it.name }.toSet())
         assertEquals(5_000L, File(target, "model/model.int8.onnx").length())
         assertEquals(1f, percents.last(), 0.001f)
@@ -96,7 +100,7 @@ class ModelInstallTest {
         val target = File(folder.newFolder(), "model").apply { mkdirs() }
         for (name in listOf("../tokens.txt", "a/../../tokens.txt")) {
             assertThrows(SecurityException::class.java) {
-                manager().extractTarBz2(archive(name to ByteArray(10)), target, setOf("tokens.txt"))
+                unpackModelArchive(archive(name to ByteArray(10)), target, setOf("tokens.txt"))
             }
         }
         assertFalse(File(target.parentFile, "tokens.txt").exists())
@@ -107,7 +111,7 @@ class ModelInstallTest {
         val whole = archive("tokens.txt" to ByteArray(200_000) { (it * 7 % 251).toByte() }).readBytes()
         val cut = folder.newFile().apply { writeBytes(whole.copyOf(whole.size / 2)) }
         assertThrows(java.io.IOException::class.java) {
-            manager().extractTarBz2(cut, folder.newFolder(), setOf("tokens.txt"))
+            unpackModelArchive(cut, folder.newFolder(), setOf("tokens.txt"))
         }
     }
 
@@ -130,13 +134,13 @@ class ModelInstallTest {
         manager.putFiles(senseVoiceId)
         // Android 10 can't say why the app stopped. Each launch loads the detector, then the model.
         repeat(2) { launch ->
-            manager.beginNativeLoad(ModelManager.VAD_DIR)
-            manager.endNativeLoad(ModelManager.VAD_DIR)
-            manager.beginNativeLoad(senseVoiceId)
-            val removed = manager.removeModelThatCrashedOnLoad { LastExit.UNKNOWN }
+            manager.crashGuard.begin(HelperModel.DETECTOR.folder)
+            manager.crashGuard.end(HelperModel.DETECTOR.folder)
+            manager.crashGuard.begin(senseVoiceId)
+            val removed = manager.crashGuard.removeModelThatCrashed { LastExit.UNKNOWN }
             assertEquals(if (launch == 0) null else senseVoiceId, removed?.id)
         }
-        assertFalse(manager.getModelDirectory(manager.model(senseVoiceId)).exists())
+        assertFalse(manager.storage.directoryOf(manager.model(senseVoiceId)).exists())
     }
 
     @Test
@@ -144,16 +148,16 @@ class ModelInstallTest {
         val manager = manager()
         manager.putFiles(senseVoiceId)
         repeat(2) {
-            assertTrue(manager.mayLoadAtLaunch(senseVoiceId))
-            manager.beginNativeLoad(senseVoiceId)
-            assertNull(manager.removeModelThatCrashedOnLoad { LastExit.KILLED })
+            assertTrue(manager.crashGuard.mayLoadAtLaunch(senseVoiceId))
+            manager.crashGuard.begin(senseVoiceId)
+            assertNull(manager.crashGuard.removeModelThatCrashed { LastExit.KILLED })
         }
-        assertFalse(manager.mayLoadAtLaunch(senseVoiceId))
-        assertTrue(manager.getModelDirectory(manager.model(senseVoiceId)).exists())
+        assertFalse(manager.crashGuard.mayLoadAtLaunch(senseVoiceId))
+        assertTrue(manager.storage.directoryOf(manager.model(senseVoiceId)).exists())
         // Start still tries it, and a load that works clears the mark
-        manager.beginNativeLoad(senseVoiceId)
-        manager.endNativeLoad(senseVoiceId)
-        assertTrue(manager.mayLoadAtLaunch(senseVoiceId))
+        manager.crashGuard.begin(senseVoiceId)
+        manager.crashGuard.end(senseVoiceId)
+        assertTrue(manager.crashGuard.mayLoadAtLaunch(senseVoiceId))
     }
 
     @Test
@@ -185,7 +189,7 @@ class ModelInstallTest {
     private fun ModelManager.putParakeet(encoderBytes: Long, weightsBytes: Long?): File {
         val model = model("parakeet_v3")
         putFiles(model.id)
-        val dir = getModelDirectory(model)
+        val dir = storage.directoryOf(model)
         java.io.RandomAccessFile(File(dir, "encoder.int8.onnx"), "rw").use { it.setLength(encoderBytes) }
         val weights = File(dir, "encoder.int8.weights").apply { delete() }
         if (weightsBytes != null) java.io.RandomAccessFile(weights, "rw").use { it.setLength(weightsBytes) }
@@ -203,9 +207,9 @@ class ModelInstallTest {
         manager.putDetector()
         val parakeet = manager.model("parakeet_v3")
         manager.putParakeet(42_000_000L, weightsBytes = null)
-        assertFalse(manager.checkModelFilesOnDisk(parakeet))
+        assertFalse(manager.storage.isInstalled(parakeet))
         manager.putParakeet(42_000_000L, weightsBytes = 5_000_000L)
-        assertFalse(manager.checkModelFilesOnDisk(parakeet))
+        assertFalse(manager.storage.isInstalled(parakeet))
     }
 
     @Test
@@ -251,7 +255,7 @@ class ModelInstallTest {
         File(models, "kroko_de_temp.archive").writeBytes(ByteArray(1_000)) // no version note: can't be continued
         File(models, "gone_model_temp.archive").writeBytes(ByteArray(1_000))
         val manager = manager()
-        assertEquals(mapOf("kroko_en" to 1_000L), manager.partialDownloads.value)
+        assertEquals(mapOf("kroko_en" to 1_000L), manager.installer.partialDownloads.value)
         assertEquals(setOf("kroko_en_temp.archive", "kroko_en_temp.archive.etag"), models.listFiles()!!.filter { it.isFile }.map { it.name }.toSet())
     }
 
@@ -262,8 +266,8 @@ class ModelInstallTest {
         assertTrue(manager.model("zipformer_ko").isRetired)
         val restarted = manager()
         assertTrue("zipformer_ko" in restarted.readyModelIds.value)
-        restarted.selectModel(restarted.model("zipformer_ko"))
+        restarted.choice.selectModel(restarted.model("zipformer_ko"))
         assertTrue(restarted.isSelectedModelReady())
-        assertEquals(RecognitionMode.SPEED, restarted.mode.value)
+        assertEquals(RecognitionMode.SPEED, restarted.choice.mode.value)
     }
 }

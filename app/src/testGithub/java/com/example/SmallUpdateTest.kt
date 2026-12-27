@@ -4,7 +4,6 @@ import com.example.update.BinaryPatch
 import com.example.update.ReleaseFile
 import com.example.update.ReleaseFiles
 import com.example.update.rebuildApk
-import com.example.update.sha256Of
 import org.apache.commons.compress.compressors.bzip2.BZip2CompressorOutputStream
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals

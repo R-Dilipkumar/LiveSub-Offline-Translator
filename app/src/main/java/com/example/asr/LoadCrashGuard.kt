@@ -1,0 +1,130 @@
+package com.example.asr
+
+import android.content.Context
+import android.content.SharedPreferences
+import android.util.Log
+import com.example.AppErrors
+import com.example.BuildConfig
+import com.example.ErrorKind
+import com.example.R
+import com.example.i18n.uiText
+
+/**
+ * A damaged model file makes the native loader abort the whole app; that can't be caught. So the
+ * model's id is saved before loading and cleared after. If it is still saved on the next start,
+ * that model crashed the app: it is removed instead of crashing on every start.
+ */
+class LoadCrashGuard(
+    private val context: Context,
+    private val prefs: SharedPreferences,
+    private val storage: ModelStorage,
+    private val trials: TrialRecords
+) {
+    /** Runs [load], native code that loads or first uses the model [id] (or a helper's folder). */
+    inline fun <T> guard(id: String, load: () -> T): T {
+        begin(id)
+        try {
+            return load()
+        } finally {
+            end(id)
+        }
+    }
+
+    /** Saved synchronously so it survives a crash. */
+    fun begin(id: String) {
+        val edit = prefs.edit()
+        if (id == HelperModel.DENOISER.folder) edit.putBoolean(KEY_LOADING_DENOISER, true) else edit.putString(KEY_LOADING_MODEL_ID, id)
+        edit.commit()
+    }
+
+    /** The load of [id] returned, whether it worked or threw. */
+    fun end(id: String) {
+        val edit = prefs.edit().remove(if (id == HelperModel.DENOISER.folder) KEY_LOADING_DENOISER else KEY_LOADING_MODEL_ID)
+        // Only its own strikes: the detector loading fine says nothing about the model
+        if (prefs.getString(KEY_LOAD_STRIKES, null)?.substringBeforeLast(':') == id) edit.remove(KEY_LOAD_STRIKES)
+        if (prefs.getString(KEY_NO_AUTO_LOAD_ID, null) == id) edit.remove(KEY_NO_AUTO_LOAD_ID)
+        edit.commit()
+    }
+
+    /** False for a model that got the app killed twice while loading; Start still tries it. */
+    fun mayLoadAtLaunch(modelId: String): Boolean = prefs.getString(KEY_NO_AUTO_LOAD_ID, null) != modelId
+
+    /** False after the noise remover crashed the app on load, until the app is updated. */
+    fun isDenoiserAllowed(): Boolean = prefs.getInt(KEY_DENOISER_CRASHED_VERSION, -1) != BuildConfig.VERSION_CODE
+
+    /** Removes the model whose load crashed the app last time, if any. Returns it. */
+    fun removeModelThatCrashed(lastExit: () -> LastExit = { ProcessExit.last(context) }): AsrModelConfig? {
+        val id = takeUnfinishedLoad() ?: return null
+        val exit = lastExit()
+        val crashed = when (exit) {
+            LastExit.CRASHED -> true
+            LastExit.UNKNOWN -> strikeTwice(id)
+            LastExit.KILLED -> {
+                if (strikeTwice(id)) stopLoadingAtLaunch(id)
+                false
+            }
+            LastExit.ORDINARY -> false
+        }
+        if (!crashed) {
+            Log.w(TAG, "The app stopped while loading $id ($exit); keeping it")
+            return null
+        }
+        Log.e(TAG, "Loading $id crashed the app last time; removing it")
+        when (id) {
+            HelperModel.DENOISER.folder -> turnOffDenoiser()
+            // A checked copy is downloaded again
+            HelperModel.DETECTOR.folder -> storage.fileOf(HelperModel.DETECTOR).delete()
+            else -> return ModelCatalog.models.firstOrNull { it.id == id }?.also { remove(it, isProvenBad = exit == LastExit.CRASHED) }
+        }
+        return null
+    }
+
+    private fun takeUnfinishedLoad(): String? {
+        val id = if (prefs.getBoolean(KEY_LOADING_DENOISER, false)) HelperModel.DENOISER.folder else prefs.getString(KEY_LOADING_MODEL_ID, null)
+        if (id != null) prefs.edit().remove(KEY_LOADING_MODEL_ID).remove(KEY_LOADING_DENOISER).commit()
+        return id
+    }
+
+    /** Counts a load that never returned. True from the second time in a row for [id]. */
+    private fun strikeTwice(id: String): Boolean {
+        val previous = prefs.getString(KEY_LOAD_STRIKES, null)
+        val isSecond = previous?.substringBeforeLast(':') == id
+        val edit = prefs.edit()
+        if (isSecond) edit.remove(KEY_LOAD_STRIKES) else edit.putString(KEY_LOAD_STRIKES, "$id:1")
+        edit.commit()
+        return isSecond
+    }
+
+    private fun stopLoadingAtLaunch(id: String) {
+        val model = ModelCatalog.models.firstOrNull { it.id == id } ?: return
+        prefs.edit().putString(KEY_NO_AUTO_LOAD_ID, id).commit()
+        AppErrors.report(context, ErrorKind.ENGINE, uiText(R.string.error_model_too_big_title, model.name), uiText(R.string.error_model_too_big, model.name))
+    }
+
+    /** The file matched its checksum, so a new download would crash again: off until the app is updated. */
+    private fun turnOffDenoiser() {
+        storage.fileOf(HelperModel.DENOISER).delete()
+        prefs.edit().putInt(KEY_DENOISER_CRASHED_VERSION, BuildConfig.VERSION_CODE).commit()
+        AppErrors.report(context, ErrorKind.ENGINE, uiText(R.string.error_denoiser_title), uiText(R.string.error_denoiser))
+    }
+
+    private fun remove(model: AsrModelConfig, isProvenBad: Boolean) {
+        storage.directoryOf(model).deleteRecursively()
+        // For an unknown reason it may be fetched again: the file is not proven bad
+        if (isProvenBad) trials.installedFileFailed(model.id) else trials.forget(model.id)
+        AppErrors.report(context, ErrorKind.ENGINE, uiText(R.string.error_model_removed), uiText(R.string.error_model_damaged, model.name))
+    }
+
+    private companion object {
+        const val TAG = "ModelManager"
+        // Set while native code loads a model; still set on the next start means that load crashed the app
+        const val KEY_LOADING_MODEL_ID = "loading_model_id"
+        // The noise remover can load at the same time as a speech model, so it has a key of its own
+        const val KEY_LOADING_DENOISER = "loading_denoiser"
+        // App version whose noise remover crashed on load; it stays off until the app is updated
+        const val KEY_DENOISER_CRASHED_VERSION = "denoiser_crashed_version"
+        const val KEY_LOAD_STRIKES = "load_strikes"
+        // A model Android killed the app over, twice, while loading it (usually too big for memory)
+        const val KEY_NO_AUTO_LOAD_ID = "no_auto_load_id"
+    }
+}

@@ -1,9 +1,9 @@
 package com.example
 
+import com.example.asr.ModelCatalog
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.example.asr.AsrModelConfig
-import com.example.asr.ModelManager
 import com.example.asr.RecognitionMode
 import com.example.asr.betterModelFor
 import com.example.translate.SupportedLanguage
@@ -37,7 +37,7 @@ class LanguageSupportTest {
 
     @Before
     fun setUp() {
-        models = ModelManager(ApplicationProvider.getApplicationContext<Context>()).availableModels
+        models = ModelCatalog.models
     }
 
     private fun model(id: String) = models.first { it.id == id }
