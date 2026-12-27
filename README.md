@@ -46,6 +46,17 @@
 - **The box grows with the text.** A long sentence makes it longer at the bottom, and the lines you are reading stay where they are. You can switch this off in Settings → Grow with the text.
 - **More room to read:** more space between and around the lines, and long sentences come in at a calmer pace.
 
+## Coming soon: a new translation model
+
+```text
+ /\   /\
+(  o.o  )   Something quick and clever is on its way.
+ \  ^  /
+  `---`
+```
+
+Testing is underway, and support for more languages is being added.
+
 ## New in 1.7.0: the biggest leap in translation yet
 
 **Translation quality is greatly improved.** Lines are more meaningful than in any version before.
