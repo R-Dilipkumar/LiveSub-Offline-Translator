@@ -104,8 +104,6 @@ object ModelCatalog {
     // (k2-fsa/sherpa-onnx "asr-models" release, checked 2026-10-13), plus one multilingual model.
     // Japanese, Thai, Vietnamese, Arabic and Indonesian have no dedicated streaming Zipformer;
     // the multilingual model covers them.
-    fun modelsFor(mode: RecognitionMode): List<AsrModelConfig> = models.filter { it.mode == mode }
-
     val models: List<AsrModelConfig> = listOf(
         AsrModelConfig(
             id = "zipformer_multilingual_universal",
@@ -123,23 +121,7 @@ object ModelCatalog {
             isMultilingual = true,
             writesUpperCase = true
         ),
-        AsrModelConfig(
-            id = "kroko_en",
-            name = "Kroko English",
-            languageCode = "en",
-            spokenCodes = listOf("en"),
-            about = R.string.about_kroko,
-            downloadUrl = "$RELEASE_URL/sherpa-onnx-streaming-zipformer-en-kroko-2025-08-06.tar.bz2",
-            totalSizeBytes = 57_267_600L,
-            archiveSha256 = "c8676e5ff9ac2a85296e53ee0fd4d5fb1db6770e7a7647166eeafe349ade6834",
-            memoryMb = 70,
-            encoderFilename = "encoder.onnx",
-            decoderFilename = "decoder.onnx",
-            joinerFilename = "joiner.onnx",
-            hasPunctuation = true,
-            license = "CC-BY-SA (Kroko community)",
-            replayTailSec = STREAM_REPLAY_SEC
-        ),
+        kroko("en", "English", 57_267_600L, "c8676e5ff9ac2a85296e53ee0fd4d5fb1db6770e7a7647166eeafe349ade6834", 70),
         AsrModelConfig(
             id = "xasr_zh_en",
             name = "X-ASR Chinese",
@@ -171,57 +153,9 @@ object ModelCatalog {
             decoderFilename = "decoder-epoch-99-avg-1.onnx",
             joinerFilename = "joiner-epoch-99-avg-1.int8.onnx"
         ),
-        AsrModelConfig(
-            id = "kroko_es",
-            name = "Kroko Spanish",
-            languageCode = "es",
-            spokenCodes = listOf("es"),
-            about = R.string.about_kroko,
-            downloadUrl = "$RELEASE_URL/sherpa-onnx-streaming-zipformer-es-kroko-2025-08-06.tar.bz2",
-            totalSizeBytes = 124_394_665L,
-            archiveSha256 = "31b2230a95d23290b308b393da930015a4b2105cb3abb9367aed35f7fcf29cf1",
-            memoryMb = 150,
-            encoderFilename = "encoder.onnx",
-            decoderFilename = "decoder.onnx",
-            joinerFilename = "joiner.onnx",
-            hasPunctuation = true,
-            license = "CC-BY-SA (Kroko community)",
-            replayTailSec = STREAM_REPLAY_SEC
-        ),
-        AsrModelConfig(
-            id = "kroko_fr",
-            name = "Kroko French",
-            languageCode = "fr",
-            spokenCodes = listOf("fr"),
-            about = R.string.about_kroko,
-            downloadUrl = "$RELEASE_URL/sherpa-onnx-streaming-zipformer-fr-kroko-2025-08-06.tar.bz2",
-            totalSizeBytes = 57_220_361L,
-            archiveSha256 = "e6ffd3dc43725cd6c8137b05c739f15607d0df946b9b90eb141e10059efca024",
-            memoryMb = 70,
-            encoderFilename = "encoder.onnx",
-            decoderFilename = "decoder.onnx",
-            joinerFilename = "joiner.onnx",
-            hasPunctuation = true,
-            license = "CC-BY-SA (Kroko community)",
-            replayTailSec = STREAM_REPLAY_SEC
-        ),
-        AsrModelConfig(
-            id = "kroko_de",
-            name = "Kroko German",
-            languageCode = "de",
-            spokenCodes = listOf("de"),
-            about = R.string.about_kroko,
-            downloadUrl = "$RELEASE_URL/sherpa-onnx-streaming-zipformer-de-kroko-2025-08-06.tar.bz2",
-            totalSizeBytes = 57_565_698L,
-            archiveSha256 = "9e27b783c20e67b0d0f13a258c1861fce199917c969d9176a438bee38df64962",
-            memoryMb = 70,
-            encoderFilename = "encoder.onnx",
-            decoderFilename = "decoder.onnx",
-            joinerFilename = "joiner.onnx",
-            hasPunctuation = true,
-            license = "CC-BY-SA (Kroko community)",
-            replayTailSec = STREAM_REPLAY_SEC
-        ),
+        kroko("es", "Spanish", 124_394_665L, "31b2230a95d23290b308b393da930015a4b2105cb3abb9367aed35f7fcf29cf1", 150),
+        kroko("fr", "French", 57_220_361L, "e6ffd3dc43725cd6c8137b05c739f15607d0df946b9b90eb141e10059efca024", 70),
+        kroko("de", "German", 57_565_698L, "9e27b783c20e67b0d0f13a258c1861fce199917c969d9176a438bee38df64962", 70),
         AsrModelConfig(
             id = "vosk_ru",
             name = "Vosk Russian",
@@ -407,6 +341,26 @@ object ModelCatalog {
     )
 
     /** Useful Moonshine v2 (2026) single-language models: same file layout for every language. */
+    fun modelsFor(mode: RecognitionMode): List<AsrModelConfig> = models.filter { it.mode == mode }
+
+    private fun kroko(code: String, language: String, sizeBytes: Long, sha256: String, memoryMb: Int) = AsrModelConfig(
+        id = "kroko_$code",
+        name = "Kroko $language",
+        languageCode = code,
+        spokenCodes = listOf(code),
+        about = R.string.about_kroko,
+        downloadUrl = "$RELEASE_URL/sherpa-onnx-streaming-zipformer-$code-kroko-2025-08-06.tar.bz2",
+        totalSizeBytes = sizeBytes,
+        archiveSha256 = sha256,
+        memoryMb = memoryMb,
+        encoderFilename = "encoder.onnx",
+        decoderFilename = "decoder.onnx",
+        joinerFilename = "joiner.onnx",
+        hasPunctuation = true,
+        license = "CC-BY-SA (Kroko community)",
+        replayTailSec = STREAM_REPLAY_SEC
+    )
+
     private fun moonshine(code: String, language: String, archiveBytes: Long, archiveSha256: String, memoryMb: Int, size: String = "base") = AsrModelConfig(
         id = "moonshine_$code",
         name = "Moonshine ($language)",

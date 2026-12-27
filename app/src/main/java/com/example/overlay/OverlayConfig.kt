@@ -44,15 +44,6 @@ enum class OverlayTheme(
         originalTextColor = Color(0xFFFF8FA3),
         headerColor = Color(0xEB0F172A),
         borderColor = Color(0x6000F5FF)
-    ),
-    @Deprecated("Deprecated in favor of CINEMA_DARK", ReplaceWith("CINEMA_DARK"))
-    AMBER_GOLD(
-        titleRes = R.string.theme_dark,
-        backgroundColor = Color(0xDD0F172A),
-        textColor = Color(0xFFF8FAFC),
-        originalTextColor = Color(0xFF94A3B8),
-        headerColor = Color(0xEB1E293B),
-        borderColor = Color(0x3338BDF8)
     );
 
     /** For a control that is switched on. */

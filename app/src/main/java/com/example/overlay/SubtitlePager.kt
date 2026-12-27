@@ -75,12 +75,6 @@ class SubtitlePager(
         }
     }
 
-    fun clear() {
-        queue.clear()
-        cardIndex = 0
-        nextWaitingSince = null
-    }
-
     /**
      * Returns what to show now, advancing to the next card when the current one has been
      * readable long enough. Call again at [SubtitleFrame.nextCheckAtMs], or when new text arrives.
