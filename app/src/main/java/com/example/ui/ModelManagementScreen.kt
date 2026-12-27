@@ -73,7 +73,10 @@ fun ModelManagementScreen(
 @Composable
 private fun FirefoxCredit() {
     val links = LocalUriHandler.current
-    TextButton(onClick = { links.openUri(FirefoxCatalog.PROJECT_URL) }) { Text(uiText(R.string.firefox_credit)) }
+    Column {
+        TextButton(onClick = { links.openUri(FirefoxCatalog.PROJECT_URL) }) { Text(uiText(R.string.firefox_credit)) }
+        TextButton(onClick = { links.openUri(FirefoxCatalog.ENGINE_URL) }) { Text(uiText(R.string.firefox_engine_credit)) }
+    }
 }
 
 @Composable

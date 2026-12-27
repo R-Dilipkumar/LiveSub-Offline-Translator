@@ -49,8 +49,9 @@ class LanguageSupportTest {
     fun onlyLanguagesAModelCanHearAreOffered() {
         val spoken = speakableCodes(models)
         // No model got these right in the tests (Irish 43% and Urdu 35% of letters wrong at best),
-        // and Haitian Creole couldn't be tested
-        assertEquals(setOf("ga", "ur", "ht"), languages.keys - spoken)
+        // nor Bosnian (25%) and Khmer (34%); Haitian Creole, Basque and Uyghur couldn't be tested.
+        // Traditional Chinese is a way of writing, not of speaking
+        assertEquals(setOf("ga", "ur", "ht", "bs", "km", "eu", "ug", "zh-Hant"), languages.keys - spoken)
         // Every code a model lists is one the translator knows, or the picker could never show it
         assertEquals(emptySet<String>(), models.flatMap { it.spokenCodes }.toSet() - languages.keys)
         models.forEach { assertTrue(it.id, it.spokenCodes.isNotEmpty() && it.spokenCodes.toSet().size == it.spokenCodes.size) }

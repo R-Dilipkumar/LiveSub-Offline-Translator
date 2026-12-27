@@ -116,7 +116,7 @@ Some apps don't let other apps hear them (Netflix and other protected video, for
   - **About 1 second:** speech is cut into pieces at sentence breaks (judged from the speaker's own rhythm) or, in long non-stop speech, at a gap between words; how long a piece may get depends on how fast the model runs on your phone. A stronger model (SenseVoice, Moonshine, Parakeet, GigaAM, Omnilingual or Whisper) recognizes each piece in the background, with punctuation. A translated draft shows right away; the whole sentence replaces it when complete. Music and laughter are ignored, and the model can be locked to the spoken language.
 - **Bring your own Vosk model:** import a Vosk ZIP from the phone for a language the built-in list lacks (see [Speech models](#speech-models)).
 - **Whole-sentence translation:** pieces split by short pauses are joined before translating, so meaning isn't cut in half.
-- **On-device translation** with Google ML Kit into 59 languages, with automatic detection of the spoken language. Add **VoxNexus** from the Models tab for better finished sentences in 30 of them. Speech is understood in 56 of them (see [Languages](#languages)).
+- **On-device translation** into 68 languages, with automatic detection of the spoken language. Three translators: **VoxNexus**, **Firefox's models** and **Google ML Kit**. Pick **Best** or one of them in **Models → Translation** or on the home screen. Speech is understood in 60 languages (see [Translators](#translators) and [Languages](#languages)).
 - **Tells you what it heard:** with Auto-Detect, once a few lines in a row are in the same language, LiveSub names it and offers to pick it. It never switches by itself, and it still shows the last heard language after Stop.
 - **Remembers your languages:** the spoken and subtitle languages you pick stay set the next time you open the app.
 - **Floating subtitles** over any app, in three styles:
@@ -157,19 +157,34 @@ All models come from the official [Sherpa-ONNX model release](https://github.com
 | Moonshine | English, Spanish, Arabic, Vietnamese, Ukrainian, Korean (one model each) | 47–114 MB | Small and fast |
 | Parakeet v3 | 24 European languages | 465 MB | NVIDIA, punctuation and capitals |
 | GigaAM v3 | Russian | 162 MB | |
-| Omnilingual | 53 languages, from Hindi, Tamil and Telugu to Persian, Hebrew and Swahili | 279 MB | Meta; no punctuation, numbers as words |
+| Omnilingual | 57 languages, from Hindi, Tamil and Telugu to Persian, Hebrew and Swahili | 279 MB | Meta; no punctuation, numbers as words |
 | Whisper Base | 12 languages | 198 MB | Punctuation |
 | Whisper Small | 17 languages | 610 MB | More accurate than Base, but too slow for live speech on many phones |
 
-**A better translator: VoxNexus** (384 MB). It is a translation model, not a speech model: find it in the Models tab under **Translation**. It does the finished sentences between any two of its 30 languages: Arabic, Bengali, Chinese, Czech, Dutch, English, French, German, Gujarati, Hebrew, Hindi, Indonesian, Italian, Japanese, Korean, Malay, Marathi, Persian, Polish, Portuguese, Russian, Spanish, Tagalog, Tamil, Telugu, Thai, Turkish, Ukrainian, Urdu and Vietnamese. Google's packs still translate the words shown while someone is speaking, all other languages, and any line VoxNexus can't finish in time. It needs about 700 MB of free memory while you listen, so on a phone with little memory LiveSub stays with Google's packs and tells you.
+### Translators
+
+These are translation models, not speech models. Find them in the Models tab under **Translation**.
+
+| Translator | Languages | What you download |
+|---|---|---|
+| VoxNexus | 32 | One download (384 MB) for all of them. Best for whole sentences |
+| Firefox's models, by Mozilla | 58, English included | A pack per language, for both directions. English is built in |
+| Google ML Kit | 59 | A pack per language, about 30 MB. English is built in |
+
+**Best** uses the best one you have for each line: VoxNexus for whole sentences, then Firefox, then Google. You can also pick one of the three. The home screen shows only the translators that have your two languages: one tap switches, or downloads what is missing. If the one you picked doesn't have a language, another one helps out.
+
+**VoxNexus** works between any two of its 32 languages: Arabic, Bengali, Burmese, Chinese, Czech, Dutch, English, French, German, Gujarati, Hebrew, Hindi, Indonesian, Italian, Japanese, Khmer, Korean, Malay, Marathi, Persian, Polish, Portuguese, Russian, Spanish, Tagalog, Tamil, Telugu, Thai, Turkish, Ukrainian, Urdu and Vietnamese. It is made for finished sentences. Firefox or Google translate most of the words shown while someone is speaking, and any line VoxNexus can't finish in time. It needs about 700 MB of free memory while you listen, so on a phone with little memory LiveSub stays with the language packs and tells you.
+
+**Firefox's models** work on 64-bit ARM phones only, which nearly all phones are. Between two languages other than English they go through English.
 
 ### Languages
 
 A model's own language list says what it was trained on, not what it gets right. So each model was tried on 15 real recordings per language, cut into short pieces the way the app does, and only languages with at most about a quarter of the letters wrong are offered.
 
-- **Spoken:** 56 languages. The most accurate are the ones with a model of their own above and the large European ones. Small languages that only Omnilingual hears come out rougher.
-- **Subtitles:** all 59 languages Google ML Kit can translate.
-- **Subtitles only:** Irish and Urdu (every model gets too much wrong) and Haitian Creole (no recordings to test with).
+- **Spoken:** 60 languages. The most accurate are the ones with a model of their own above and the large European ones. Small languages that only Omnilingual hears come out rougher.
+- **Heard through Omnilingual, new:** Azerbaijani, Burmese, Malayalam and Serbian.
+- **Subtitles:** 68 languages: the 59 that Google ML Kit translates, and Azerbaijani, Basque, Bosnian, Burmese, Chinese (Traditional), Khmer, Malayalam, Serbian and Uyghur. Burmese and Khmer need VoxNexus. The other seven of these need Firefox's models.
+- **Subtitles only:** Irish, Urdu, Bosnian and Khmer (every model gets too much wrong), and Haitian Creole, Basque and Uyghur (not tested with recordings). Chinese (Traditional) is a way of writing, so it is for subtitles.
 
 About-1-second models also download the Silero speech detector (under 1 MB).
 
@@ -184,10 +199,13 @@ About-1-second models also download the Silero speech detector (under 1 MB).
 | CC-BY-4.0 | Parakeet v3 |
 | MIT | GigaAM v3, Whisper, Silero speech detector, GTCRN noise remover |
 | [VoxNexus MT Community License 1.0](https://huggingface.co/voxnexusai/VoxNexus-MT-0.6B/blob/main/LICENSE) and [Gemma Terms](https://ai.google.dev/gemma/terms) | VoxNexus. Free for personal and other non-commercial use; businesses must register with VoxNexus first, and above USD 1,000,000 a year need its paid license |
+| [MPL-2.0](https://github.com/mozilla/translations) | Firefox's translation models, by Mozilla |
 
 Big models such as Parakeet v3 and Whisper Small can take a few minutes to unpack after downloading; the Models screen shows the progress.
 
 Translation packs are Google ML Kit models, about 30 MB each. They download from Google's servers, so a network that blocks Google stops them; after 4 minutes without finishing, the app stops trying and says so.
+
+Firefox's models download from Mozilla's public storage over HTTPS. Each file is checked by SHA-256 before it is used.
 
 ## How it works
 
@@ -198,7 +216,7 @@ flowchart LR
     B --> C2[About 1 second:<br/>speech detector +<br/>whole-phrase model]
     C1 --> S[Whole sentences]
     C2 --> S
-    S --> D[Ordered translation queue<br/>ML Kit, VoxNexus]
+    S --> D[Ordered translation queue<br/>VoxNexus, Firefox, ML Kit]
     D --> E[Floating subtitles]
     D --> F[Live feed and history]
 ```
@@ -208,7 +226,7 @@ flowchart LR
   - `SpeechRecognizerEngine.kt` runs the chosen model and emits draft and finished sentences in order. Instant models use the streaming recognizer; About-1-second models use `OfflinePhraseRecognizer.kt` (Silero speech detector plus a whole-phrase model).
   - `SentenceAssembler.kt` joins pieces into sentences (a piece in another alphabet starts a new one), and `NoiseTextFilter.kt` drops text that is really music or noise.
   - `ModelManager.kt` downloads, installs (only when complete) and selects models; each model lives in its own folder.
-- **Translation** (`translate/`): one ordered queue with a time limit, the heard language (checked against the text's alphabet) or ML Kit language detection for Auto-Detect, and clear messages when a language pack is missing. `SentenceTranslator.kt` gives finished sentences to VoxNexus when it is installed, and hands a line back to ML Kit when it takes too long.
+- **Translation** (`translate/`): one ordered queue with a time limit, the heard language (checked against the text's alphabet) or ML Kit language detection for Auto-Detect, and clear messages when a language pack is missing. `TranslatorChoice.kt` decides whether VoxNexus, Firefox's models or ML Kit does a line. When one can't do it in time, the next one takes it.
 - **Display** (`overlay/`, `ui/`): the overlay service and the app read the same results; older or out-of-order results are ignored. `overlay/SubtitlePager.kt` times Movie-style cards.
 
 ## Building
@@ -251,7 +269,7 @@ What was said is not written to the system log, and the app logs only warnings a
 
 - Audio, transcripts and translations are processed on the phone and are not uploaded.
 - When you open the app, it asks GitHub for the number of the latest version and offers an update if there is one. **Update** downloads only what changed, usually a few MB, and Android asks you before installing it. **Download from GitHub** gets the whole app in your browser. Both keep your models, settings and history. Nothing about you or what you listen to is sent; like any website, GitHub sees your IP address. Without internet, nothing happens and the app works as usual.
-- The internet is used to download models (HTTPS only) and language packs. The app has no cloud or analytics SDKs of its own.
+- The internet is used to download models (HTTPS only) and language packs: speech models and VoxNexus from GitHub, Firefox's models from Mozilla's public storage, and Google's packs from Google. Like any server, these see your IP address and which file you ask for. The app has no cloud or analytics SDKs of its own.
 - On Android 10 only, Google's translator writes the sentences it translates to the phone's system log, which other apps can't read but a bug report contains. Newer versions let LiveSub switch that off, and it does.
 - Google ML Kit may send anonymous usage statistics to Google, as described in its terms.
 - History is stored on the phone until you clear it. It is left out of Android cloud backups (a phone-to-phone transfer brings it to your new phone). Downloaded and imported models and recorded debug audio are left out of backups and transfers.
@@ -271,6 +289,7 @@ LiveSub's code is released under the [MIT License](LICENSE). Speech models and t
 LiveSub uses these open-source libraries:
 - [Sherpa-ONNX](https://github.com/k2-fsa/sherpa-onnx) (Apache-2.0) with ONNX Runtime (MIT).
 - [Eigen](https://eigen.tuxfamily.org) (MPL-2.0), [JSON for Modern C++](https://github.com/nlohmann/json) (MIT) and [utf8proc](https://github.com/JuliaStrings/utf8proc) (MIT), inside the library that runs VoxNexus.
+- [Foxlet Translate](https://github.com/yinvoke/foxlet-translate) 0.5.0 (MIT), with Mozilla's [Bergamot](https://github.com/mozilla/translations) engine (MPL-2.0), runs Firefox's models. The notices of the parts inside it, and where to get the source, are in [app/src/main/assets/licenses](app/src/main/assets/licenses).
 - AndroidX, Jetpack Compose, Room, DataStore, Kotlin coroutines, OkHttp and Apache Commons Compress (Apache-2.0).
 - Translation and language detection use [Google ML Kit](https://developers.google.com/ml-kit/terms), under Google's ML Kit terms.
 

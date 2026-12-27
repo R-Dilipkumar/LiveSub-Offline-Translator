@@ -11,7 +11,7 @@ LiveSub hears the phone's sound or the microphone, turns speech into text, trans
    - `PhraseSession`: "About 1 second" (`RecognitionMode.ACCURACY`). `SpeechCutter` finds speech and cuts it at pauses, `OfflinePhraseRecognizer` recognizes each piece.
    - `VoskSession`: a model the user imported.
 4. **Make lines** ([asr/SpeechLines.kt](app/src/main/java/com/example/asr/SpeechLines.kt)): joins pieces into sentences, drops noise, and sends drafts and finished lines to `utteranceFlow`.
-5. **Translate** ([service/SpeechPipeline.kt](app/src/main/java/com/example/service/SpeechPipeline.kt)): passes them to `LocalTranslatorEngine.translateText` and saves finished translations to the history. ML Kit translates; a finished line goes to VoxNexus first when it is installed (`SentenceTranslator`), and back to ML Kit when that isn't ready in time. With `TranslationPace.SMOOTH`, `SteadyWords` lets drafts through only as far as two translations in a row agree, and VoxNexus goes on from those words, so nothing that was read changes.
+5. **Translate** ([service/SpeechPipeline.kt](app/src/main/java/com/example/service/SpeechPipeline.kt)): passes them to `LocalTranslatorEngine.translateText` and saves finished translations to the history. [translate/TranslatorChoice.kt](app/src/main/java/com/example/translate/TranslatorChoice.kt) says which translator does a line: the one the user picked, or the best one that is there (VoxNexus, then Firefox, then ML Kit). If one lacks a language or its files, or isn't ready in time, the next one takes the line. VoxNexus does finished lines (`SentenceTranslator`), Firefox's models run in `FirefoxTranslator`. With `TranslationPace.SMOOTH`, `SteadyWords` lets drafts through only as far as two translations in a row agree, and VoxNexus goes on from those words, so nothing that was read changes.
 6. **Show** ([overlay/FloatingSubtitleService.kt](app/src/main/java/com/example/overlay/FloatingSubtitleService.kt)): `feedWindow` gives translations to the floating window (`SubtitleOverlay`). The app's own screen shows them too (`LiveFeed`).
 
 ## The parts
@@ -22,7 +22,7 @@ LiveSub hears the phone's sound or the microphone, turns speech into text, trans
 | `audio/` | Reading and cleaning sound. |
 | `asr/` | Speech models (list, download, choice, crash guard) and recognition. |
 | `text/` | Which writing system a text is in. |
-| `translate/` | Translation, language detection and language packs. |
+| `translate/` | The three translators and the choice between them, language detection and language packs. |
 | `overlay/` | The floating window: position, size, settings, and paging of movie-style subtitles. In the Roll-up style it gets longer at the bottom with the text (`WindowGrowth` in `ui/components/`), so the lines being read stay in place. |
 | `ui/` | The app's screens and the drawing of subtitles. Screens talk only to `AudioTranslatorViewModel` (the update question to `UpdateViewModel`). |
 | `data/` | Saved settings (`SettingsRepository`) and history (Room). |
@@ -38,6 +38,12 @@ LiveSub hears the phone's sound or the microphone, turns speech into text, trans
 ## The downloadable translator
 
 `VoxNexusModel` ([translate/VoxNexusModel.kt](app/src/main/java/com/example/translate/VoxNexusModel.kt)) is a `DownloadableModel` like the speech models, so it shares their installer, trial and crash guard. `VoxNexusLoader` decides if it may be loaded, and tells the user when it can't. No sherpa-onnx release can run it yet, so `app/src/main/jniLibs/*/libsherpa-onnx-mt.so` holds only that part of the library. `scripts/translator-library/build.sh` builds it from one fixed commit, for the `libonnxruntime.so` that the app already has, with one addition of ours (`target-prefix.patch`): a translation can be made to go on from given words. If the sherpa-onnx package changes, build it again for the new version, or drop it once a release contains machine translation.
+
+## Firefox's models
+
+- **Add one:** add one line to [firefox-models.tsv](app/src/main/assets/firefox-models.tsv), tab-separated: id (like `sv-en`), folder on Mozilla's storage, download bytes, then "name size SHA-256" of each unpacked file. A language the app doesn't know yet also goes into `Languages.kt`, and an id that differs from the app's code into `FirefoxCatalog`.
+- **Install:** `FirefoxPacks` downloads into a side folder, checks every file's SHA-256, and only then moves it into place.
+- **Engine:** `libfoxlet.so` from Foxlet Translate, for 64-bit ARM only. `FirefoxLoader` loads it under the crash guard.
 
 ## Updates (GitHub version)
 

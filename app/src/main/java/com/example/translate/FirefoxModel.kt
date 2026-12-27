@@ -43,6 +43,8 @@ class FirefoxCatalog(models: List<FirefoxModel>) {
 
     companion object {
         const val PROJECT_URL = "https://github.com/mozilla/translations"
+        /** The engine with its source and licences, which its licence asks to point to. */
+        const val ENGINE_URL = "https://github.com/yinvoke/foxlet-translate/tree/v0.5.0"
         private const val ENGLISH = "en"
         // One model hears Croatian, Bosnian and Serbian
         private val IDS_INTO_ENGLISH = mapOf("hr" to "hbs", "bs" to "hbs", "sr" to "hbs", "zh-Hant" to "zh_hant")

@@ -273,7 +273,7 @@ object ModelCatalog {
                 "hi", "ta", "te", "bn", "mr", "gu", "kn", "ar", "fa", "he", "tr", "id", "ms", "tl", "vi", "sw",
                 "ka", "sq", "mk", "bg", "hr", "be", "ca", "gl", "no", "is", "af", "cy", "eo", "ko", "en", "es",
                 "fr", "de", "it", "pt", "nl", "pl", "ro", "ru", "uk", "cs", "sk", "sl", "da", "sv", "fi", "et",
-                "lv", "lt", "el", "hu", "mt"
+                "lv", "lt", "el", "hu", "mt", "ml", "sr", "az", "my"
             ),
             about = R.string.about_omnilingual,
             downloadUrl = "$RELEASE_URL/sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05.tar.bz2",

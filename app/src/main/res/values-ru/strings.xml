@@ -249,6 +249,7 @@
     <string name="pack_of">%1$s: %2$s</string>
     <string name="pack_voxnexus_only">Этот язык есть только у VoxNexus.</string>
     <string name="firefox_credit">Модели Firefox созданы Mozilla (лицензия MPL 2.0)</string>
+    <string name="firefox_engine_credit">Движок Firefox: Foxlet Translate 0.5.0 (MIT и MPL 2.0)</string>
     <string name="firefox_error_server">Сервер Mozilla не отправил файл (%1$s). Попробуйте ещё раз.</string>
     <string name="translation_pace">Показывать перевод</string>
     <string name="pace_smooth">Плавно</string>

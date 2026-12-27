@@ -249,6 +249,7 @@
     <string name="pack_of">%1$s %2$s</string>
     <string name="pack_voxnexus_only">Only VoxNexus has this language.</string>
     <string name="firefox_credit">Firefox\'s models are made by Mozilla (license: MPL 2.0)</string>
+    <string name="firefox_engine_credit">Firefox\'s engine: Foxlet Translate 0.5.0 (MIT and MPL 2.0)</string>
     <string name="firefox_error_server">Mozilla\'s server didn\'t send it (%1$s). Try again.</string>
     <string name="translation_pace">Show the translation</string>
     <string name="pace_smooth">Smooth</string>

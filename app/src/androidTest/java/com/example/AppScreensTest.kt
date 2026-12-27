@@ -25,6 +25,7 @@ import com.example.data.AppDatabase
 import com.example.data.SettingsRepository
 import com.example.data.TranscriptEntity
 import com.example.service.AudioCaptureService
+import com.example.translate.Translator
 import com.example.translate.allTranslatableLanguages
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -54,6 +55,7 @@ class AppScreensTest {
         settings.resetUserDefaults()
         translator.setSourceLanguage(translator.autoDetectLanguage)
         translator.setTargetLanguage(language("en"))
+        translator.prefer(null)
         compose.waitForIdle()
     }
 
@@ -180,6 +182,35 @@ class AppScreensTest {
         compose.onNodeWithTag("heard_language_button").performClick()
         waitFor("German is chosen") { textOf("source_language_button").contains("German") }
         compose.onNodeWithTag("heard_language_line").assertDoesNotExist()
+    }
+
+    @Test
+    fun onlyTranslatorsWithTheLanguagesAreShown() {
+        pick("source_language_button", "Japan", "ja")
+        waitFor("VoxNexus has Japanese") { compose.onNodeWithTag("translator_VOXNEXUS").isShown() }
+        compose.onNodeWithTag("translator_BEST").assertIsSelected()
+        // Only Google has Swahili
+        pick("source_language_button", "Swahili", "sw")
+        waitFor("VoxNexus doesn't have Swahili") { !compose.onNodeWithTag("translator_VOXNEXUS").isShown() }
+        compose.onNodeWithTag("translator_GOOGLE").assertIsDisplayed()
+        // Captions in the spoken language need no translator
+        pick("source_language_button", "English", "en")
+        waitFor("no translator is offered") { !compose.onNodeWithTag("translator_line").isShown() }
+    }
+
+    @Test
+    fun theTranslatorChosenInModelsIsTheOneOnTheHomeScreen() {
+        pick("source_language_button", "Japan", "ja")
+        compose.onNodeWithTag("tab_manage_models").performClick()
+        val list = compose.onNodeWithTag("model_management_screen")
+        list.performScrollToNode(hasTestTag("translator_chooser"))
+        compose.onNodeWithTag("choose_translator_GOOGLE").performClick()
+        waitFor("Google is chosen") { translator.choice.preferred.value == Translator.GOOGLE }
+        compose.onNodeWithTag("choose_translator_GOOGLE").assertIsSelected()
+        compose.onNodeWithTag("tab_translate").performClick()
+        compose.onNodeWithTag("translator_GOOGLE").assertIsSelected()
+        compose.onNodeWithTag("translator_BEST").performClick()
+        waitFor("the best one is used again") { translator.choice.preferred.value == null }
     }
 
     @Test
