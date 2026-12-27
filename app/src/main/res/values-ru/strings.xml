@@ -230,6 +230,11 @@
     <string name="translation_packs_text">От Google, около 30 МБ каждый. Нужны пакеты языка, который слушаете, и языка, на котором читаете. Английский уже встроен.</string>
     <string name="delete_pack_question">Удалить пакет «%1$s»?</string>
     <string name="delete_pack_text">Перевод с этим языком будет недоступен, пока вы не скачаете пакет снова (около 30 МБ).</string>
+    <string name="translation_pace">Показывать перевод</string>
+    <string name="pace_smooth">Плавно</string>
+    <string name="pace_fast">Быстро</string>
+    <string name="pace_smooth_text">Целыми предложениями, чтобы уже прочитанные слова не менялись. На несколько секунд позже; длинные предложения начинаются раньше.</string>
+    <string name="pace_fast_text">Пока человек ещё говорит. Быстрее всего, но слова могут меняться, пока предложение не закончено.</string>
     <string name="preferred_latency">Задержка субтитров</string>
     <string name="latency_instant_text">Слова появляются по мере произнесения. Быстрее всего, но ошибок распознавания больше.</string>
     <string name="latency_second_text">Текст появляется целыми фразами, обычно через несколько секунд, и с меньшим числом ошибок.</string>

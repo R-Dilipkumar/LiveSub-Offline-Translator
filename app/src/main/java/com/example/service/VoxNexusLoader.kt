@@ -48,7 +48,7 @@ class VoxNexusLoader(private val context: Context, private val models: ModelMana
     }
 
     private class Loaded(private val model: OfflineMachineTranslation) : LoadedTranslator {
-        override fun translate(text: String, source: String, target: String): String = model.translate(text, source, target)
+        override fun translate(text: String, source: String, target: String, prefix: String): String = model.translate(text, source, target, prefix)
         override fun release() = model.release()
     }
 

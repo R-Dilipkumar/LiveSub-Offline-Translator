@@ -1,6 +1,7 @@
 package com.example.overlay
 
-import com.example.text.WritingSystem
+import com.example.text.isCjkLetter
+import com.example.text.splitWords
 
 /**
  * Movie-style subtitle cards.
@@ -189,29 +190,7 @@ object SubtitleLayout {
     /** How much there is to read, in Latin letters. */
     fun readingWeight(text: String): Long = text.sumOf { if (isCjkLetter(it)) CJK_CHAR_WEIGHT else 1L }
 
-    /**
-     * Breaks text into tokens that keep their trailing spaces, so joining them restores the text.
-     * Space-separated languages split per word; Chinese, Japanese and Thai split per character,
-     * with punctuation kept on the character before it.
-     */
-    fun tokenize(text: String): List<String> {
-        val tokens = mutableListOf<String>()
-        val current = StringBuilder()
-        for (c in text) {
-            val startsNew = current.isNotEmpty() && !c.isWhitespace() && !WritingSystem.isCombiningMark(c) && (
-                current.last().isWhitespace() ||
-                    isCjkLetter(c) ||
-                    (isCjkLetter(current.last()) && c.isLetterOrDigit())
-                )
-            if (startsNew) {
-                tokens.add(current.toString())
-                current.clear()
-            }
-            current.append(c)
-        }
-        if (current.isNotEmpty()) tokens.add(current.toString())
-        return tokens
-    }
+    fun tokenize(text: String): List<String> = splitWords(text)
 
     /**
      * Packs [text] into cards, each as long as [fits] allows. When a card is full, it is cut at
@@ -263,17 +242,6 @@ object SubtitleLayout {
         token.trimEnd().trimEnd('"', '\'', '」', '』', ')', '）').lastOrNull() in SENTENCE_ENDS
 
     private fun endsClause(token: String): Boolean = token.trimEnd().lastOrNull() in CLAUSE_ENDS
-
-    fun isCjkLetter(c: Char): Boolean {
-        if (c == 'ー') return true
-        return when (Character.UnicodeScript.of(c.code)) {
-            Character.UnicodeScript.HAN,
-            Character.UnicodeScript.HIRAGANA,
-            Character.UnicodeScript.KATAKANA,
-            Character.UnicodeScript.THAI -> true
-            else -> false
-        }
-    }
 
     private val SENTENCE_ENDS = setOf('.', '!', '?', '。', '！', '？', '…', '।', '॥', '۔', '؟', ';', '։', '။')
     private val CLAUSE_ENDS = setOf(',', ';', ':', '、', '，', '；', '：')

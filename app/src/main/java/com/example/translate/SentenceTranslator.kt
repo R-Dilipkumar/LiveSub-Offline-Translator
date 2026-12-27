@@ -14,12 +14,13 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 /** A loaded translation model. Used by one thread at a time. */
 interface LoadedTranslator {
-    fun translate(text: String, source: String, target: String): String
+    /** [prefix] is what the translation has to begin with, or empty. */
+    fun translate(text: String, source: String, target: String, prefix: String): String
     fun release()
 }
 
 /**
- * Translates finished sentences with the bigger model when it can answer in time. It never holds a
+ * Translates sentences with the bigger model when it can answer in time. It never holds a
  * line up: while it loads, is busy or fails, [translate] returns null and ML Kit does that line.
  */
 class SentenceTranslator(
@@ -54,7 +55,7 @@ class SentenceTranslator(
         }
     }
 
-    suspend fun translate(text: String, source: String, target: String): String? {
+    suspend fun translate(text: String, source: String, target: String, prefix: String = ""): String? {
         val translator = loaded
         if (translator == null) {
             if (mayLoad) loadInBackground()
@@ -64,7 +65,7 @@ class SentenceTranslator(
         val translation = scope.async(Dispatchers.IO) {
             oneAtATime.withLock {
                 // Released in the meantime
-                if (loaded !== translator) null else translateOrNull(translator, text, source, target)
+                if (loaded !== translator) null else translateOrNull(translator, text, source, target, prefix)
             }
         }
         running = translation
@@ -98,8 +99,8 @@ class SentenceTranslator(
         null
     }
 
-    private fun translateOrNull(translator: LoadedTranslator, text: String, source: String, target: String): String? = try {
-        translator.translate(text, source, target)
+    private fun translateOrNull(translator: LoadedTranslator, text: String, source: String, target: String, prefix: String): String? = try {
+        translator.translate(text, source, target, prefix)
     } catch (e: Exception) {
         Log.w(TAG, "The sentence translator failed ($source to $target): ${e.message}")
         null

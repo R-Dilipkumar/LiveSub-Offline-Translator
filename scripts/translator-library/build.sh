@@ -21,8 +21,10 @@ fetch() { # <url> <sha256> <folder>
 }
 
 mkdir -p "$WORK" && cd "$WORK"
-[ -d sherpa ] || git clone -q --filter=blob:none https://github.com/k2-fsa/sherpa-onnx sherpa
-git -C sherpa checkout -q "$SHERPA_COMMIT"
+[ -d sherpa ] || git clone -q -c core.autocrlf=false --filter=blob:none https://github.com/k2-fsa/sherpa-onnx sherpa
+git -C sherpa checkout -q -f "$SHERPA_COMMIT"
+# Adds the option "target_prefix": the translation goes on from words that are already on screen
+git -C sherpa apply "$SOURCE_DIR/target-prefix.patch"
 fetch https://gitlab.com/libeigen/eigen/-/archive/5.0.1/eigen-5.0.1.tar.gz e9c326dc8c05cd1e044c71f30f1b2e34a6161a3b6ecf445d56b53ff1669e3dec eigen
 fetch https://github.com/nlohmann/json/archive/refs/tags/v3.12.0.tar.gz 4b92eb0c06d10683f7447ce9406cb97cd4b453be18d7279320f7b2f025c10187 json
 fetch https://github.com/JuliaStrings/utf8proc/archive/refs/tags/v2.12.0.tar.gz f564011d38b2888d583d510b08e69ffa15aa117155db1b9b49ef1dfe1fa25111 utf8proc

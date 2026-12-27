@@ -1,0 +1,73 @@
+package com.example.translate
+
+import com.example.text.splitWords
+
+/** When a translation goes on screen. The codes are saved on people's phones. */
+enum class TranslationPace(val code: Int) {
+    /** Finished sentences; of a long one also the words that have settled. Shown words don't change. */
+    SMOOTH(0),
+    /** Every draft, as soon as it is there. Its words can change until the sentence is finished. */
+    FAST(1);
+
+    companion object {
+        fun fromCode(code: Int) = entries.firstOrNull { it.code == code } ?: SMOOTH
+    }
+}
+
+/**
+ * Decides which words of a sentence that is still being spoken may be shown, so that none has to
+ * change later. Every draft is translated anew and can come out in another order; a word has
+ * settled when two translations in a row have the same words up to it.
+ */
+class SteadyWords(private val holdMs: Long = HOLD_MS, private val youngMs: Long = YOUNG_MS, private val now: () -> Long) {
+    private var sentenceId = Long.MIN_VALUE
+    private var startedAt = 0L
+    private var previous: List<String>? = null
+    private var shown = emptyList<String>()
+
+    /** What is on screen of sentence [id]: its translation has to go on from here. */
+    fun shownOf(id: Long): String = if (id == sentenceId) textOf(shown) else ""
+
+    /** Most sentences are finished before this is true, and are then shown whole. */
+    fun isWorthTranslating(id: Long): Boolean {
+        if (id != sentenceId) start(id)
+        return now() - startedAt >= youngMs
+    }
+
+    /** Takes in the translation of a draft. Returns the words to show, or null when there is nothing new. */
+    fun settle(id: Long, translation: String): String? {
+        if (id != sentenceId) start(id)
+        val words = splitWords(translation.trim())
+        val agreed = previous?.let { sameWords(it, words) } ?: 0
+        previous = words
+        val goesOn = agreed > shown.size && sameWords(shown, words) == shown.size
+        if (!goesOn || now() - startedAt < holdMs) return null
+        shown = words.take(agreed)
+        return textOf(shown)
+    }
+
+    /** Without the full stop a translator puts after every draft: the sentence goes on. */
+    private fun textOf(words: List<String>) = words.joinToString("").trimEnd().trimEnd(*SENTENCE_ENDS)
+
+    private fun start(id: Long) {
+        sentenceId = id
+        startedAt = now()
+        previous = null
+        shown = emptyList()
+    }
+
+    private fun sameWords(a: List<String>, b: List<String>): Int {
+        var count = 0
+        while (count < minOf(a.size, b.size) && lettersOf(a[count]) == lettersOf(b[count])) count++
+        return count
+    }
+
+    private fun lettersOf(word: String) = word.filter { it.isLetterOrDigit() }.lowercase()
+
+    private companion object {
+        // Measured on recordings in 4 languages: research/13
+        const val HOLD_MS = 3_000L
+        const val YOUNG_MS = 1_500L
+        val SENTENCE_ENDS = charArrayOf('.', '!', '?', '…', '。', '！', '？', '।', '۔', '؟')
+    }
+}

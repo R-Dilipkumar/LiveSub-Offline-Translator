@@ -230,6 +230,11 @@
     <string name="translation_packs_text">From Google, about 30 MB each. You need the language you listen to and the one you read. English is built in.</string>
     <string name="delete_pack_question">Delete the %1$s pack?</string>
     <string name="delete_pack_text">Lines in this language can\'t be translated until you download it again (about 30 MB).</string>
+    <string name="translation_pace">Show the translation</string>
+    <string name="pace_smooth">Smooth</string>
+    <string name="pace_fast">Fast</string>
+    <string name="pace_smooth_text">Whole sentences, so the words you have read stay as they are. A few seconds later; long sentences start sooner.</string>
+    <string name="pace_fast_text">While people are still speaking. Quickest, but words can change until the sentence is finished.</string>
     <string name="preferred_latency">Preferred latency</string>
     <string name="latency_instant_text">Words appear while they are spoken. Quickest, but mishears more.</string>
     <string name="latency_second_text">Text appears sentence by sentence, usually within a few seconds, with fewer mistakes.</string>

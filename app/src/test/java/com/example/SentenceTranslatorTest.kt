@@ -54,7 +54,7 @@ class SentenceTranslatorTest {
     private var answer: (String) -> String = { "[$it]" }
 
     private inner class Fake : LoadedTranslator {
-        override fun translate(text: String, source: String, target: String) = answer(text)
+        override fun translate(text: String, source: String, target: String, prefix: String) = answer(text)
         override fun release() {
             releases++
         }

@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.BuildConfig
 import com.example.R
+import com.example.asr.RecognitionMode
 import com.example.audio.NoiseReduction
 import com.example.data.AppSettings
 import com.example.data.SettingKeys
@@ -50,6 +51,8 @@ import com.example.overlay.OVERLAY_BACKGROUND_OPACITY_RANGE
 import com.example.overlay.ROLL_UP_HISTORY_CHOICES
 import com.example.overlay.SubtitleAlignment
 import com.example.service.NotificationHelper
+import com.example.service.paceOf
+import com.example.translate.TranslationPace
 import kotlin.math.abs
 import kotlin.math.round
 
@@ -150,6 +153,8 @@ private fun ListeningSettings(settings: AppSettings, viewModel: AudioTranslatorV
 @Composable
 private fun SubtitleSettings(settings: AppSettings, viewModel: AudioTranslatorViewModel) {
     SettingsGroup(uiText(R.string.subtitles)) {
+        PaceSetting(settings, viewModel)
+
         SliderSetting(
             title = uiText(R.string.text_size),
             value = settings.fontSizeSp,
@@ -194,6 +199,20 @@ private fun SubtitleSettings(settings: AppSettings, viewModel: AudioTranslatorVi
             tag = "toggle_show_original"
         ) { viewModel.changeSetting(SettingKeys.SHOW_ORIGINAL, it) }
     }
+}
+
+@Composable
+private fun PaceSetting(settings: AppSettings, viewModel: AudioTranslatorViewModel) {
+    val mode by viewModel.recognitionMode.collectAsStateWithLifecycle()
+    val voskId by viewModel.voskModelStore.selectedId.collectAsStateWithLifecycle()
+    val pace = paceOf(settings, isWordByWord = voskId != null || mode == RecognitionMode.SPEED)
+    ChoiceSetting(
+        title = uiText(R.string.translation_pace),
+        subtitle = uiText(if (pace == TranslationPace.SMOOTH) R.string.pace_smooth_text else R.string.pace_fast_text),
+        options = listOf(TranslationPace.SMOOTH to uiText(R.string.pace_smooth), TranslationPace.FAST to uiText(R.string.pace_fast)),
+        selected = pace,
+        tagPrefix = "chip_pace_"
+    ) { viewModel.changeSetting(SettingKeys.TRANSLATION_PACE, it.code) }
 }
 
 @Composable

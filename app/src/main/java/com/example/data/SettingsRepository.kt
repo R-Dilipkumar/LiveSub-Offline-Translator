@@ -66,6 +66,8 @@ data class AppSettings(
     val noiseReduction: Int = NoiseReduction.DEFAULT.code,
 
     // ---- User: subtitles ----
+    // TranslationPace code; null until chosen, then it depends on the latency
+    val translationPace: Int? = null,
     val subtitleLingerTimeSeconds: Float = 4.0f, // 1 to 10 s, or 0 for "until the next sentence"
     val overlayOpacity: Float = 0.9f, // 0.20 to 1.00
     val fontSizeSp: Float = 18.0f, // 12 to 26
@@ -108,6 +110,7 @@ object SettingKeys {
     val SHOW_ORIGINAL = booleanPreferencesKey("pref_show_original")
     // Older on/off setting (movie vs live); only read to carry a saved choice over
     val MOVIE_STYLE = booleanPreferencesKey("pref_movie_subtitle_style")
+    val TRANSLATION_PACE = intPreferencesKey("pref_translation_pace")
     val SUBTITLE_STYLE = intPreferencesKey("pref_subtitle_style")
     val AUTO_OVERLAY = booleanPreferencesKey("pref_auto_overlay")
     val OVERLAY_WIDTH = intPreferencesKey("pref_overlay_width_dp")
@@ -160,6 +163,7 @@ class SettingsRepository(context: Context) {
             isAntiFreezeWatchdogEnabled = preferences[SettingKeys.ANTI_FREEZE] ?: d.isAntiFreezeWatchdogEnabled,
             isDebugAudioRecordingEnabled = preferences[SettingKeys.DEBUG_RECORD] ?: d.isDebugAudioRecordingEnabled,
             noiseReduction = preferences[SettingKeys.NOISE_REDUCTION] ?: d.noiseReduction,
+            translationPace = preferences[SettingKeys.TRANSLATION_PACE],
             subtitleLingerTimeSeconds = preferences[SettingKeys.LINGER_TIME] ?: d.subtitleLingerTimeSeconds,
             overlayOpacity = preferences[SettingKeys.OPACITY] ?: d.overlayOpacity,
             fontSizeSp = preferences[SettingKeys.FONT_SIZE] ?: d.fontSizeSp,
@@ -206,6 +210,7 @@ class SettingsRepository(context: Context) {
         save { preferences ->
             listOf(
                 SettingKeys.NOISE_REDUCTION,
+                SettingKeys.TRANSLATION_PACE,
                 SettingKeys.LINGER_TIME,
                 SettingKeys.OPACITY,
                 SettingKeys.FONT_SIZE,

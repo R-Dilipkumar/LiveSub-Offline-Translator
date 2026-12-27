@@ -1,6 +1,7 @@
 package com.example.translate
 
 import android.content.Context
+import android.os.SystemClock
 import com.example.i18n.uiLanguageName
 import com.example.logSpeech
 import com.example.silenceNativeSpeechLogs
@@ -31,7 +32,7 @@ data class TranslationResult(
 )
 
 /**
- * Translates recognized speech on the phone, between the chosen languages: with ML Kit, and finished
+ * Translates recognized speech on the phone, between the chosen languages: with ML Kit, and
  * sentences with VoxNexus when it is installed ([loadSentenceTranslator]).
  */
 class LocalTranslatorEngine(context: Context, loadSentenceTranslator: suspend () -> LoadedTranslator? = { null }) {
@@ -41,6 +42,9 @@ class LocalTranslatorEngine(context: Context, loadSentenceTranslator: suspend ()
     val packs = LanguagePacks(context, scope, onChanged = ::checkPacks)
     private val detector = SourceLanguageDetector(packs)
     var confidenceThreshold: Float by detector::confidenceThreshold
+    /** From the next draft on. */
+    @Volatile var pace = TranslationPace.SMOOTH
+    private val steady = SteadyWords(now = SystemClock::elapsedRealtime)
 
     val autoDetectLanguage = SupportedLanguage("auto", "Auto-Detect", isAutoDetect = true)
     // Speech models understand fewer; the spoken-language list only offers those (see ModelHelp)
@@ -168,21 +172,25 @@ class LocalTranslatorEngine(context: Context, loadSentenceTranslator: suspend ()
         if (text.isNotEmpty()) queue.submit(TranslationRequest(text, isFinal, utteranceId, languageHint))
     }
 
-    private suspend fun translate(request: TranslationRequest): TranslationResult {
+    /** Null for a draft that changes nothing on screen. */
+    private suspend fun translate(request: TranslationRequest): TranslationResult? {
+        val isSmoothDraft = !request.isFinal && pace == TranslationPace.SMOOTH
+        if (isSmoothDraft && !steady.isWorthTranslating(request.utteranceId)) return null
         val isAutoDetect = activeSource.isAutoDetect
         val target = _targetLanguage.value.code
         val source = if (isAutoDetect) detector.detect(request.text, request.languageHint, target) else activeSource.code
         val unsupported = source?.takeIf { it.startsWith(SourceLanguageDetector.UNSUPPORTED_PREFIX) }
             ?.let { uiLanguageName(it.removePrefix(SourceLanguageDetector.UNSUPPORTED_PREFIX)) }
-        val (translated, status) = when {
+        val (answer, status) = when {
             source == null -> "" to TranslationStatus.LANGUAGE_UNKNOWN
             unsupported != null -> "" to TranslationStatus.UNSUPPORTED_LANGUAGE
             else -> {
                 _lastDetectedLanguage.value = source
                 if (isAutoDetect && request.isFinal) rememberIfSettled(source)
-                translateBetween(source, target, request.text, request.isFinal)
+                translateBetween(source, target, request)
             }
         }
+        val translated = if (isSmoothDraft && status.isTranslation) steady.settle(request.utteranceId, answer) ?: return null else answer
         val isKnown = source != null && unsupported == null
         if (request.isFinal) logSpeech(TAG) { "Final [$source] \"${request.text}\" -> \"$translated\" ($status)" }
         return TranslationResult(
@@ -197,11 +205,12 @@ class LocalTranslatorEngine(context: Context, loadSentenceTranslator: suspend ()
         )
     }
 
-    private suspend fun translateBetween(source: String, target: String, text: String, isFinal: Boolean): Pair<String, TranslationStatus> {
+    private suspend fun translateBetween(source: String, target: String, request: TranslationRequest): Pair<String, TranslationStatus> {
+        val text = request.text
         if (source == target) return text to TranslationStatus.SAME_LANGUAGE
         // With more lines waiting, the quicker ML Kit catches up
-        if (isFinal && VoxNexusModel.translates(source, target) && !queue.hasWaitingLines) {
-            sentences.translate(text, source, target)?.let { return it to statusOf(it) }
+        if ((request.isFinal || pace == TranslationPace.SMOOTH) && VoxNexusModel.translates(source, target) && !queue.hasWaitingLines) {
+            sentences.translate(text, source, target, prefix = steady.shownOf(request.utteranceId))?.let { return it to statusOf(it) }
         }
         val needed = packsNeeded(source, target)
         if (!packs.has(needed)) {

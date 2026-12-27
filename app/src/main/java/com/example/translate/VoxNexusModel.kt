@@ -57,13 +57,14 @@ object VoxNexusModel : DownloadableModel {
     }
 }
 
-/** Throws when it fails; a translation that was cut off counts as failed. */
-fun OfflineMachineTranslation.translate(text: String, source: String, target: String): String {
+/** The translation, beginning with [prefix]. Throws when it fails; one that was cut off counts as failed. */
+fun OfflineMachineTranslation.translate(text: String, source: String, target: String, prefix: String = ""): String {
     val stream = createStream()
     try {
         stream.setSourceText(text)
         stream.setOption("source_language", source)
         stream.setOption("target_language", target)
+        if (prefix.isNotEmpty()) stream.setOption("target_prefix", prefix)
         val result = translateStream(stream)
         check(result.complete) { "Translation is not complete: ${result.error}" }
         return result.text.trim()

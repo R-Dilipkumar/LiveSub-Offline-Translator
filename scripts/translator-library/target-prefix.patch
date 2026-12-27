@@ -1,0 +1,73 @@
+diff --git a/sherpa-onnx/csrc/offline-machine-translation-voxnexus-impl.cc b/sherpa-onnx/csrc/offline-machine-translation-voxnexus-impl.cc
+index e139117e..1a5c6d1f 100644
+--- a/sherpa-onnx/csrc/offline-machine-translation-voxnexus-impl.cc
++++ b/sherpa-onnx/csrc/offline-machine-translation-voxnexus-impl.cc
+@@ -170,7 +170,8 @@ bool OfflineMachineTranslationVoxNexusImpl::DecodeOneToken(
+ }
+ 
+ bool OfflineMachineTranslationVoxNexusImpl::TranslateChunk(
+-    const std::vector<int64_t> &source_ids, int32_t max_new_tokens,
++    const std::vector<int64_t> &source_ids,
++    const std::vector<int64_t> &prefix_ids, int32_t max_new_tokens,
+     OfflineTranslationChunkResult *result, std::string *error) const {
+   result->input_tokens = static_cast<int64_t>(source_ids.size());
+ 
+@@ -191,6 +192,10 @@ bool OfflineMachineTranslationVoxNexusImpl::TranslateChunk(
+       return false;
+     }
+ 
++    if (offset < static_cast<int32_t>(prefix_ids.size())) {
++      next_token = prefix_ids[offset];
++    }
++
+     result->token_ids.push_back(next_token);
+     ++result->generated_tokens;
+     if (next_token == model_->GetModelMetaData().eos_token_id) {
+@@ -227,6 +232,9 @@ OfflineMachineTranslationVoxNexusOptions::GetOptions(
+       stream.GetOptionInt("max_new_tokens", config.max_new_tokens);
+   options.split_text =
+       stream.GetOptionInt("split_text", config.split_text) != 0;
++  if (stream.HasOption("target_prefix")) {
++    options.target_prefix = stream.GetOption("target_prefix");
++  }
+ 
+   return options;
+ }
+@@ -326,8 +334,13 @@ void OfflineMachineTranslationVoxNexusImpl::TranslateChunks(
+     OfflineTranslationChunkResult chunk;
+     std::string chunk_error;
+     try {
+-      if (!TranslateChunk(source_ids, options.max_new_tokens, &chunk,
+-                          &chunk_error)) {
++      std::vector<int64_t> prefix_ids;
++      if (begin == 0 && !options.target_prefix.empty()) {
++        prefix_ids = tokenizer_->Encode(options.target_prefix);
++      }
++
++      if (!TranslateChunk(source_ids, prefix_ids, options.max_new_tokens,
++                          &chunk, &chunk_error)) {
+         result->error = std::move(chunk_error);
+         break;
+       }
+diff --git a/sherpa-onnx/csrc/offline-machine-translation-voxnexus-impl.h b/sherpa-onnx/csrc/offline-machine-translation-voxnexus-impl.h
+index 47bd28e2..33ac5ec2 100644
+--- a/sherpa-onnx/csrc/offline-machine-translation-voxnexus-impl.h
++++ b/sherpa-onnx/csrc/offline-machine-translation-voxnexus-impl.h
+@@ -43,6 +43,9 @@ class OfflineMachineTranslationVoxNexusOptions {
+   /// Whether source text may be split into multiple chunks. The stream option
+   /// uses 0 to disable splitting and a nonzero integer to enable it.
+   bool split_text = true;
++
++  /// Text the translation has to begin with. The model goes on from there.
++  std::string target_prefix;
+ };
+ 
+ class OfflineMachineTranslationVoxNexusImpl
+@@ -108,6 +111,7 @@ class OfflineMachineTranslationVoxNexusImpl
+ 
+   /** Greedily decode one source chunk until EOS or the output token limit. */
+   bool TranslateChunk(const std::vector<int64_t> &source_ids,
++                      const std::vector<int64_t> &prefix_ids,
+                       int32_t max_new_tokens,
+                       OfflineTranslationChunkResult *result,
+                       std::string *error) const;

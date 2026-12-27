@@ -4,10 +4,12 @@ import android.annotation.SuppressLint
 import android.content.Context
 import com.example.asr.EndpointSettings
 import com.example.asr.ModelManager
+import com.example.asr.RecognitionMode
 import com.example.asr.SpeechRecognizerEngine
 import com.example.asr.VoskModelStore
 import com.example.data.AppSettings
 import com.example.translate.LocalTranslatorEngine
+import com.example.translate.TranslationPace
 
 /**
  * The speech and translation engines and the model stores: one of each per process, because a
@@ -46,5 +48,10 @@ object SharedEngines {
             isAntiFreezeWatchdogEnabled = settings.isAntiFreezeWatchdogEnabled
         }
         translator(context).confidenceThreshold = settings.languageIdConfidence
+        translator(context).pace = paceOf(settings, isWordByWord = voskModels(context).selectedId.value != null || models(context).choice.mode.value == RecognitionMode.SPEED)
     }
 }
+
+/** The chosen pace. Until one is chosen: who picked a word-by-word model wants the words at once. */
+fun paceOf(settings: AppSettings, isWordByWord: Boolean): TranslationPace =
+    settings.translationPace?.let(TranslationPace::fromCode) ?: if (isWordByWord) TranslationPace.FAST else TranslationPace.SMOOTH
