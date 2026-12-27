@@ -212,6 +212,9 @@ class ModelInstaller(
             Unit
         }
         download.run(onWaiting = markWaiting) { done, total ->
+            // It comes for every 64 KB, but only whole megabytes are shown
+            val shown = _downloadState.value as? ModelDownloadState.Downloading
+            if (shown != null && !shown.isWaiting && shown.bytesDownloaded > 0 && shown.bytesDownloaded / BYTES_PER_MB == done / BYTES_PER_MB && done != total) return@run
             val size = if (total > 0) total else model.totalSizeBytes
             _downloadState.value = ModelDownloadState.Downloading(done, size, (done.toFloat() / size).coerceIn(0f, 1f))
         }
@@ -305,5 +308,6 @@ class ModelInstaller(
 
     private companion object {
         const val TAG = "ModelManager"
+        const val BYTES_PER_MB = 1024L * 1024L
     }
 }
