@@ -100,27 +100,15 @@ private fun LanguageChoice(viewModel: AudioTranslatorViewModel) {
         spokenLanguages = spokenLanguages,
         subtitleLanguages = viewModel.subtitleLanguages,
         detectedCode = detectedCode.takeIf { isCapturing },
-        spokenNote = { language -> spokenLanguageNote(language, model, modelName.takeIf { voskId != null }, viewModel.suggestibleModels, installed, latency) },
+        spokenNote = { language ->
+            val speech = speechModelsNote(language, model, modelName.takeIf { voskId != null }, viewModel.suggestibleModels, installed, latency)
+            listOfNotNull(speech, translatorsNote(viewModel, language.takeUnless { it.isAutoDetect }?.code, target.code)).joinToString("\n").ifEmpty { null }
+        },
+        subtitleNote = { language -> translatorsNote(viewModel, source.takeUnless { it.isAutoDetect }?.code, language.code) },
         onSourceSelected = { viewModel.setSourceLanguage(it) },
         onTargetSelected = { viewModel.setTargetLanguage(it) },
         onSwap = { viewModel.swapLanguages() }
     )
-}
-
-/** Which model a spoken language needs, or which would hear it better; null if the current one is right. */
-private fun spokenLanguageNote(
-    language: SupportedLanguage, model: AsrModelConfig, voskName: String?,
-    suggestible: List<AsrModelConfig>, installed: Set<String>, latency: RecognitionMode
-): String? {
-    if (language.isAutoDetect) return null
-    val voskLanguage = voskName?.let(::voskLanguageOf)
-    if (voskName != null && (voskLanguage == null || voskLanguage.code == language.code)) return null
-    if (voskName == null && model.understands(language.code)) {
-        return betterModelFor(language.code, model, suggestible, installed)?.let { uiText(R.string.language_better_model, it.name) }
-    }
-    return suggestModelFor(language.code, suggestible, installed, latency)?.let {
-        if (it.id in installed) uiText(R.string.language_uses_model, it.name) else uiText(R.string.language_needs_model, it.name)
-    }
 }
 
 /** Auto-Detect settled on a language: offers to listen for that one only. */

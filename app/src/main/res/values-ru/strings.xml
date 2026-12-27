@@ -25,6 +25,9 @@
     <string name="dismiss">Закрыть</string>
     <string name="language_uses_model">Распознаёт %1$s</string>
     <string name="language_needs_model">Нужна модель %1$s</string>
+    <string name="language_also">%1$s, также %2$s</string>
+    <string name="language_more">%1$s и ещё %2$d</string>
+    <string name="language_translators">Переводит %1$s</string>
     <string name="language_better_model">%1$s распознаёт лучше</string>
     <string name="better_model">%1$s лучше распознаёт язык «%2$s».</string>
     <string name="get_size">Скачать (%1$s)</string>

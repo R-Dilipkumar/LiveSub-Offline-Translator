@@ -53,8 +53,9 @@ fun LanguagePair(
     spokenLanguages: List<SupportedLanguage>,
     subtitleLanguages: List<SupportedLanguage>,
     detectedCode: String?,
-    // Shown next to a spoken language the current model can't hear, e.g. "Needs Omnilingual"
+    // Shown under a language: which speech models hear it, and who translates it
     spokenNote: (SupportedLanguage) -> String?,
+    subtitleNote: (SupportedLanguage) -> String?,
     onSourceSelected: (SupportedLanguage) -> Unit,
     onTargetSelected: (SupportedLanguage) -> Unit,
     onSwap: () -> Unit,
@@ -84,7 +85,7 @@ fun LanguagePair(
         LanguageSheet(uiText(R.string.picker_spoken_title), spokenLanguages, source, spokenNote, { isPickingSource = false }, onSourceSelected)
     }
     if (isPickingTarget) {
-        LanguageSheet(uiText(R.string.picker_subtitle_title), subtitleLanguages, target, { null }, { isPickingTarget = false }, onTargetSelected)
+        LanguageSheet(uiText(R.string.picker_subtitle_title), subtitleLanguages, target, subtitleNote, { isPickingTarget = false }, onTargetSelected)
     }
 }
 
@@ -151,6 +152,7 @@ private fun LanguageRow(language: SupportedLanguage, isSelected: Boolean, note: 
             .fillMaxWidth()
             .selectable(selected = isSelected, role = Role.RadioButton, onClick = onClick)
             .heightIn(min = 52.dp)
+            .padding(vertical = 6.dp)
             .testTag("language_${language.code}"),
         verticalAlignment = Alignment.CenterVertically
     ) {

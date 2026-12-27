@@ -89,6 +89,19 @@ class AppScreensTest {
     }
 
     @Test
+    fun eachLanguageSaysWhoHearsAndTranslatesIt() {
+        compose.onNodeWithTag("source_language_button").performClick()
+        compose.onNodeWithTag("language_search").performTextInput("German")
+        val german = textOf("language_de")
+        assertTrue(german, german.contains("Parakeet") && german.contains("Omnilingual") && german.contains("Translated by VoxNexus"))
+        pressBack() // the keyboard
+        pressBack()
+        compose.onNodeWithTag("target_language_button").performClick()
+        compose.onNodeWithTag("language_search").performTextInput("Swahili")
+        assertTrue(textOf("language_sw").contains("Translated by Google"))
+    }
+
+    @Test
     fun swappingExchangesTheLanguages() {
         pick("source_language_button", "Japan", "ja")
         waitFor("Japanese is chosen") { textOf("source_language_button").contains("Japanese") }

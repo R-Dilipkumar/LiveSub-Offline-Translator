@@ -32,6 +32,10 @@ private val SUGGESTION_ORDER = listOf(
     "moonshine_en", "moonshine_ko", "moonshine_ar", "whisper_base", "whisper_small"
 )
 
+/** Every offered model that hears [code], best first. */
+fun modelsHearing(code: String, models: List<AsrModelConfig>): List<AsrModelConfig> =
+    models.filter { it.understands(code) && !it.isRetired }.sortedBy { SUGGESTION_ORDER.indexOf(it.id).let { i -> if (i < 0) Int.MAX_VALUE else i } }
+
 /** The model to suggest for hearing [code]: an installed one first, then the current latency's. */
 fun suggestModelFor(code: String, models: List<AsrModelConfig>, installed: Set<String>, mode: RecognitionMode): AsrModelConfig? =
     models.filter { it.understands(code) && (!it.isRetired || it.id in installed) }

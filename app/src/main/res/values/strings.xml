@@ -25,6 +25,9 @@
     <string name="dismiss">Dismiss</string>
     <string name="language_uses_model">Uses %1$s</string>
     <string name="language_needs_model">Needs %1$s</string>
+    <string name="language_also">%1$s, also %2$s</string>
+    <string name="language_more">%1$s +%2$d more</string>
+    <string name="language_translators">Translated by %1$s</string>
     <string name="language_better_model">%1$s hears it better</string>
     <string name="better_model">%1$s hears %2$s better.</string>
     <string name="get_size">Get (%1$s)</string>
