@@ -48,7 +48,7 @@ With the "About 1 second" models that write punctuation, such as SenseVoice and 
 
 For even better translations, open **Models** and get the new **VoxNexus** model (384 MB). It runs on your phone and covers 30 languages; your next Start uses it.
 
-Subtitles are calmer too: words flow in one by one, and lines glide up instead of jumping.
+**The subtitles are new too, and easy on your eyes.** Words flow in one by one at a steady pace, lines glide up instead of jumping, and text stays long enough to finish reading it, even in a fast conversation.
 
 ## Why LiveSub
 
