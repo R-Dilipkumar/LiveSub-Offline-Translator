@@ -23,7 +23,7 @@ LiveSub hears the phone's sound or the microphone, turns speech into text, trans
 | `asr/` | Speech models (list, download, choice, crash guard) and recognition. |
 | `text/` | Which writing system a text is in. |
 | `translate/` | Translation, language detection and language packs. |
-| `overlay/` | The floating window: position, size, settings, and paging of movie-style subtitles. |
+| `overlay/` | The floating window: position, size, settings, and paging of movie-style subtitles. In the Roll-up style it gets longer at the bottom with the text (`WindowGrowth` in `ui/components/`), so the lines being read stay in place. |
 | `ui/` | The app's screens and the drawing of subtitles. Screens talk only to `AudioTranslatorViewModel` (the update question to `UpdateViewModel`). |
 | `data/` | Saved settings (`SettingsRepository`) and history (Room). |
 | `i18n/` | The app's own language. |

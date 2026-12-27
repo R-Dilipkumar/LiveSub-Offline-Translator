@@ -40,6 +40,12 @@
   <sub>Film: <a href="https://mango.blender.org">Tears of Steel</a>, (CC) Blender Foundation, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. LiveSub's subtitles added. Recorded on an Android emulator.</sub>
 </p>
 
+## New in 1.7.1: subtitles that hold still
+
+- **Words you have read hardly ever change.** Before, a translation could be rewritten several times while someone was speaking. Now whole sentences are shown, and a long one starts with the words that have settled. This is the new default with the "About 1 second" models. Prefer speed? Choose **Fast** in Settings → Show the translation.
+- **The box grows with the text.** A long sentence makes it longer at the bottom, and the lines you are reading stay where they are. You can switch this off in Settings → Grow with the text.
+- **More room to read:** more space between and around the lines, and long sentences come in at a calmer pace.
+
 ## New in 1.7.0: the biggest leap in translation yet
 
 **Translation quality is greatly improved.** Lines are more meaningful than in any version before.
@@ -102,6 +108,7 @@ Some apps don't let other apps hear them (Netflix and other protected video, for
   - **Live:** one line rewritten as words arrive.
   Drag the corner to resize it (sideways for width, up or down for up to 8 lines); the letters keep their size and the text fills the window. You can also choose how many past subtitles you can scroll back to (10–200), and change text size, text position, background (down to none, so only the outlined letters show) and themes. Arabic and other right-to-left languages sit on the right by themselves; Text position can also force Left, Center or Right. Double-tap hides the controls.
 - **Smooth or fast** (Settings → Show the translation): **Smooth** shows whole sentences, so the words you have read hardly ever change; a long sentence starts with the words that have settled. **Fast** shows the translation while people are still speaking, and its words can change until the sentence is finished.
+- **A box that grows** (Settings → Grow with the text): with more text it gets up to four lines longer at the bottom, then short again; the lines you are reading stay in place.
 - **Live feed and history** in the app, saved on the phone. Tap a line to copy it. A deleted line can be brought back with Undo, and clearing all history asks first.
 - **Downloads that survive interruptions:** a dropped connection continues where it stopped, also after closing the app.
 - **App in English or Russian**, by the phone's language or your choice in Settings. This is separate from the spoken and subtitle languages.
