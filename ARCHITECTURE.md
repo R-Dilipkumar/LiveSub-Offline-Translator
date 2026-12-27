@@ -7,8 +7,8 @@ LiveSub hears the phone's sound or the microphone, turns speech into text, trans
 1. **Start** ([service/AudioCaptureService.kt](app/src/main/java/com/example/service/AudioCaptureService.kt)): `onStartCommand` opens the recording (`AudioInput`), loads the speech model and starts an `AudioReader`.
 2. **Clean the sound** ([audio/AudioReader.kt](app/src/main/java/com/example/audio/AudioReader.kt)): `read` runs on its own thread: 16 kHz mono, background noise removed (`NoiseReducer`), then rumble filter, voice boost and noise gate (`VoiceIsolationProcessor`).
 3. **Recognize** ([asr/SpeechRecognizerEngine.kt](app/src/main/java/com/example/asr/SpeechRecognizerEngine.kt)): `feedAudioSamples` hands the sound to the loaded `RecognizerSession`:
-   - `StreamingSession`: "Instant", words while they are spoken.
-   - `PhraseSession`: "About 1 second". `SpeechCutter` finds speech and cuts it at pauses, `OfflinePhraseRecognizer` recognizes each piece.
+   - `StreamingSession`: "Instant" (`RecognitionMode.SPEED`), words while they are spoken.
+   - `PhraseSession`: "About 1 second" (`RecognitionMode.ACCURACY`). `SpeechCutter` finds speech and cuts it at pauses, `OfflinePhraseRecognizer` recognizes each piece.
    - `VoskSession`: a model the user imported.
 4. **Make lines** ([asr/SpeechLines.kt](app/src/main/java/com/example/asr/SpeechLines.kt)): joins pieces into sentences, drops noise, and sends drafts and finished lines to `utteranceFlow`.
 5. **Translate** ([service/SpeechPipeline.kt](app/src/main/java/com/example/service/SpeechPipeline.kt)): passes them to `LocalTranslatorEngine.translateText` (ML Kit) and saves finished translations to the history.
@@ -24,20 +24,20 @@ LiveSub hears the phone's sound or the microphone, turns speech into text, trans
 | `text/` | Which writing system a text is in. |
 | `translate/` | Translation, language detection and language packs. |
 | `overlay/` | The floating window: position, size, settings, and paging of movie-style subtitles. |
-| `ui/` | The app's screens and the drawing of subtitles. Screens talk only to `AudioTranslatorViewModel`. |
+| `ui/` | The app's screens and the drawing of subtitles. Screens talk only to `AudioTranslatorViewModel` (the update question to `UpdateViewModel`). |
 | `data/` | Saved settings (`SettingsRepository`) and history (Room). |
 | `i18n/` | The app's own language. |
 | `app/src/github/` | The updater, only in the GitHub version. `app/src/play/` leaves it out, because Google Play forbids it. |
 
 ## Speech models
 
-- **Add one:** add an `AsrModelConfig` to `ModelCatalog.models` ([asr/ModelCatalog.kt](app/src/main/java/com/example/asr/ModelCatalog.kt)) and its text to `strings.xml`. A new kind of model also needs a branch in `RecognizerLoader`.
+- **Add one:** add an `AsrModelConfig` to `ModelCatalog.models` ([asr/ModelCatalog.kt](app/src/main/java/com/example/asr/ModelCatalog.kt)) and its text to `strings.xml` (English and Russian). It must come from `RELEASE_URL`, and there is one Instant model per language (`ModelSelectionTest` checks both). A new kind of model also needs a branch in `RecognizerLoader`.
 - **Install:** `ModelInstaller.downloadAndInstall` downloads and unpacks into a side folder, tries the model, and only then moves it into place.
-- **Broken model:** the native library ends the whole process when a file is bad, and Kotlin can't catch that. So `ModelTrialService` tries each new model in a process of its own: if that dies, the model isn't installed, `TrialRecords` remembers the file and the user sees why. If an installed model still crashes the app, `LoadCrashGuard.removeModelThatCrashed` removes it at the next start.
+- **Broken model:** the native library ends the whole process when a file is bad, and Kotlin can't catch that. So `ModelTrialService` tries each new model in a process of its own: if that dies, the model isn't installed, `TrialRecords` remembers the file and the user sees why. If an installed model ends the app while it loads or recognizes for the first time, `LoadCrashGuard.removeModelThatCrashed` removes it at the next start. (An imported Vosk model is only switched off, and a model that Android closed the app over for memory is kept.) A crash later than that isn't caught.
 
 ## Updates (GitHub version)
 
-`scripts/release.py` makes the APK, patches from the last releases and `update.json`. `UpdateViewModel` looks for a newer release, downloads the patch, and `rebuildApk` turns the installed APK into the new one. Its SHA-256 must match before `UpdateSession` hands it to Android, which asks the user. If there is no patch or anything fails, the full APK is offered.
+`scripts/release.py` makes the APK, patches from the last releases and `update.json`. `UpdateViewModel` looks for a newer release, downloads the patch, and `rebuildApk` turns the installed APK into the new one. Its SHA-256 must match before `UpdateSession` hands it to Android, which asks the user. Without a matching patch, or if the patch turns out wrong, the full APK is offered in the browser. After a lost connection the small update can be tried again. Whatever fails, the installed app stays as it is.
 
 ## Never change
 

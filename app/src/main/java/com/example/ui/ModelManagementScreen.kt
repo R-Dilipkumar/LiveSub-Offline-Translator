@@ -11,6 +11,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -41,7 +42,7 @@ fun ModelManagementScreen(
     pendingDelete?.let { ConfirmDialog(it.title, it.message, uiText(R.string.delete), it.onConfirm, onDismiss = { pendingDelete = null }) }
 
     // Both kinds are listed, the one in use first; using a model of the other kind also switches the latency
-    val groups = listOf(RecognitionMode.ACCURACY, RecognitionMode.SPEED).sortedBy { it != mode }.map { speechModelGroup(viewModel, it) }
+    val groups = listOf(RecognitionMode.ACCURACY, RecognitionMode.SPEED).sortedBy { it != mode }.map { key(it) { speechModelGroup(viewModel, it) } }
     val packs = languagePackList(viewModel)
     LazyColumn(
         modifier = modifier

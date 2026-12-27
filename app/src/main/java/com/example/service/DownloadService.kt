@@ -1,6 +1,7 @@
 package com.example.service
 
 import com.example.asr.ModelCatalog
+import android.app.Notification
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
@@ -10,7 +11,6 @@ import android.os.IBinder
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
-import com.example.MainActivity
 import com.example.R
 import com.example.asr.ModelDownloadState
 import com.example.asr.ModelManager
@@ -60,7 +60,7 @@ class DownloadService : Service() {
         stopSelf()
     }
 
-    private fun buildNotification(modelManager: ModelManager): android.app.Notification {
+    private fun buildNotification(modelManager: ModelManager): Notification {
         NotificationHelper.createNotificationChannels(this)
         val modelName = ModelCatalog.models.firstOrNull { it.id == modelManager.installer.activeDownloadId.value }?.name.orEmpty()
         val state = modelManager.installer.downloadState.value
@@ -70,21 +70,15 @@ class DownloadService : Service() {
             is ModelDownloadState.Downloading -> uiText(R.string.download_running, modelName) to (state.progress * 100).toInt()
             else -> uiText(R.string.download_running, modelName) to 0
         }
-        val openApp = PendingIntent.getActivity(
-            this, 0,
-            Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
         val cancel = PendingIntent.getForegroundService(
-            this, 2, Intent(this, DownloadService::class.java).setAction(ACTION_CANCEL),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            this, 2, Intent(this, DownloadService::class.java).setAction(ACTION_CANCEL), NotificationHelper.INTENT_FLAGS
         )
         return NotificationCompat.Builder(this, NotificationHelper.CHANNEL_DOWNLOAD_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title)
             .setContentText("$percent%")
             .setProgress(100, percent, false)
-            .setContentIntent(openApp)
+            .setContentIntent(NotificationHelper.openApp(this))
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .addAction(0, uiText(R.string.action_cancel), cancel)

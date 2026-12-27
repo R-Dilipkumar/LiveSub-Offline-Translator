@@ -220,7 +220,10 @@ class AudioCaptureService : Service() {
                 input, noiseReducer, cleanUp = { cleanUp },
                 debugFile = if (isDebugRecordingOn) File(filesDir, "debug/asr_input.wav") else null,
                 isWanted = { isCapturing && job.isActive && captureGeneration == generation },
-                onStarted = { CaptureState.preparing.value = false },
+                onStarted = {
+                    Log.i(TAG, "Listening")
+                    CaptureState.preparing.value = false
+                },
                 onSilence = { CaptureState.silent.value = it },
                 onLevel = { CaptureState.level.value = it },
                 onInterrupted = { reason ->
@@ -238,6 +241,7 @@ class AudioCaptureService : Service() {
         // The previous capture still finishes its last speech
         while (pendingDrains.get() > 0) delay(50)
         speechEngine.spokenLanguageHint = translator.sourceLanguage.value.takeUnless { it.isAutoDetect }?.code
+        Log.i(TAG, "Start: loading the speech model")
         if (!speechEngine.initEngine()) return false
         translator.beginCapture(speechEngine.heardLanguages)
         return true

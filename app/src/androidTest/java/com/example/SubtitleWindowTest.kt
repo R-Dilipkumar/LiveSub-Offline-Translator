@@ -66,6 +66,34 @@ class SubtitleWindowTest {
     }
 
     @Test
+    fun subtitlesKeepComingWhenTheyArriveDuringAFade() {
+        var partial by mutableStateOf("")
+        settings = settings.copy(style = SubtitleStyle.MOVIE)
+        compose.setContent {
+            MyApplicationTheme {
+                SubtitleOverlay(
+                    subtitles = subtitles, partialText = partial, isListening = true, settings = settings,
+                    onSettingsChanged = { settings = it }, onClose = {}, onMove = { _, _ -> }, onMoveEnd = {},
+                    onResizeWidth = {}, onResizeEnd = {}, onControlsVisibilityChanged = { _, _ -> }
+                )
+            }
+        }
+        say(1, "eins", "one")
+        compose.mainClock.autoAdvance = false
+        // Into the fade that starts after the linger time
+        compose.mainClock.advanceTimeBy(1_150)
+        compose.runOnUiThread {
+            assertTrue(subtitles.tryEmit(OverlaySubtitle("zwei", "two", true, 2)))
+            partial = "drei"
+        }
+        compose.mainClock.advanceTimeBy(100)
+        compose.mainClock.autoAdvance = true
+        settings = settings.copy(style = SubtitleStyle.LIVE)
+        say(3, "drei", "three")
+        compose.onNodeWithText("three", substring = true).assertExists()
+    }
+
+    @Test
     fun everyStyleShowsTheTranslationAndWhatWasSaid() {
         show()
         for ((index, style) in SubtitleStyle.entries.withIndex()) {

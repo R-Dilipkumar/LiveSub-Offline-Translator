@@ -6,7 +6,6 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.example.MainActivity
@@ -21,44 +20,30 @@ object NotificationHelper {
     const val NOTIFICATION_ERROR_ID = 1002
     const val NOTIFICATION_DOWNLOAD_ID = 1003
 
+    const val INTENT_FLAGS = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+
+    fun openApp(context: Context): PendingIntent = PendingIntent.getActivity(
+        context, 0,
+        Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP), INTENT_FLAGS
+    )
+
     /** Creating a channel that exists does nothing, so every notification makes sure of its own. */
     fun createNotificationChannels(context: Context) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
-
-            // 1. capture_channel (Low importance for silent ongoing recording)
-            val captureChannel = NotificationChannel(
-                CHANNEL_CAPTURE_ID,
-                uiText(R.string.channel_capture_name),
-                NotificationManager.IMPORTANCE_LOW
-            ).apply {
-                description = uiText(R.string.channel_capture_desc)
-                setShowBadge(false)
-                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
-            }
-
-            // 2. error_channel (High importance for instant fallback notifications when a pipeline step fails)
-            val errorChannel = NotificationChannel(
-                CHANNEL_ERROR_ID,
-                uiText(R.string.channel_error_name),
-                NotificationManager.IMPORTANCE_HIGH
-            ).apply {
-                description = uiText(R.string.channel_error_desc)
-                enableVibration(true)
-                setShowBadge(true)
-                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
-            }
-
-            notificationManager.createNotificationChannel(captureChannel)
-            notificationManager.createNotificationChannel(errorChannel)
-            notificationManager.createNotificationChannel(
-                NotificationChannel(
-                    CHANNEL_DOWNLOAD_ID,
-                    uiText(R.string.channel_download_name),
-                    NotificationManager.IMPORTANCE_LOW
-                ).apply { description = uiText(R.string.channel_download_desc) }
-            )
+        val capture = NotificationChannel(CHANNEL_CAPTURE_ID, uiText(R.string.channel_capture_name), NotificationManager.IMPORTANCE_LOW).apply {
+            description = uiText(R.string.channel_capture_desc)
+            setShowBadge(false)
+            lockscreenVisibility = Notification.VISIBILITY_PUBLIC
         }
+        val error = NotificationChannel(CHANNEL_ERROR_ID, uiText(R.string.channel_error_name), NotificationManager.IMPORTANCE_HIGH).apply {
+            description = uiText(R.string.channel_error_desc)
+            enableVibration(true)
+            setShowBadge(true)
+            lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+        }
+        val download = NotificationChannel(CHANNEL_DOWNLOAD_ID, uiText(R.string.channel_download_name), NotificationManager.IMPORTANCE_LOW).apply {
+            description = uiText(R.string.channel_download_desc)
+        }
+        context.getSystemService(NotificationManager::class.java).createNotificationChannels(listOf(capture, error, download))
     }
 
     fun buildCaptureNotification(
@@ -66,41 +51,18 @@ object NotificationHelper {
         source: CaptureSource
     ): Notification {
         createNotificationChannels(context)
-        val launchIntent = Intent(context, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
-        }
-        val contentPendingIntent = PendingIntent.getActivity(
-            context,
-            0,
-            launchIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        val stop = PendingIntent.getService(
+            context, 1, Intent(context, AudioCaptureService::class.java).setAction(AudioCaptureService.ACTION_STOP_CAPTURE), INTENT_FLAGS
         )
-
-        val stopIntent = Intent(context, AudioCaptureService::class.java).apply {
-            action = AudioCaptureService.ACTION_STOP_CAPTURE
-        }
-        val stopPendingIntent = PendingIntent.getService(
-            context,
-            1,
-            stopIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-
         return NotificationCompat.Builder(context, CHANNEL_CAPTURE_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(uiText(R.string.capture_running))
-            .setContentText(
-                uiText(if (source == CaptureSource.MICROPHONE) R.string.capture_microphone else R.string.capture_phone_audio)
-            )
-            .setContentIntent(contentPendingIntent)
+            .setContentText(uiText(if (source == CaptureSource.MICROPHONE) R.string.capture_microphone else R.string.capture_phone_audio))
+            .setContentIntent(openApp(context))
             .setOngoing(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
-            .addAction(
-                0,
-                uiText(R.string.action_stop),
-                stopPendingIntent
-            )
+            .addAction(0, uiText(R.string.action_stop), stop)
             .build()
     }
 
@@ -114,22 +76,12 @@ object NotificationHelper {
 
     fun showErrorNotification(context: Context, title: String, message: String) {
         createNotificationChannels(context)
-        val launchIntent = Intent(context, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
-        }
-        val contentPendingIntent = PendingIntent.getActivity(
-            context,
-            0,
-            launchIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-
         val notification = NotificationCompat.Builder(context, CHANNEL_ERROR_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title)
             .setContentText(message)
             .setStyle(NotificationCompat.BigTextStyle().bigText(message))
-            .setContentIntent(contentPendingIntent)
+            .setContentIntent(openApp(context))
             .setAutoCancel(true)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_ERROR)

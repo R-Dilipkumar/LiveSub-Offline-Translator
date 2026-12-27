@@ -2,7 +2,6 @@ package com.example
 
 import android.Manifest
 import android.app.Activity
-import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.projection.MediaProjectionManager
@@ -175,8 +174,9 @@ class MainActivity : ComponentActivity() {
     private fun openOverlaySettings(app: Uri?): Boolean = try {
         overlayPermissionLauncher.launch(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, app))
         true
-    } catch (e: ActivityNotFoundException) {
-        Log.w("MainActivity", "No overlay setting for $app")
+    } catch (e: Exception) {
+        // Missing on some phones, and blocked by the maker on others
+        Log.w("MainActivity", "Could not open the overlay setting for $app: ${e.message}")
         false
     }
 

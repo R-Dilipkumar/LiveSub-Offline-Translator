@@ -45,6 +45,7 @@ import com.example.overlay.OverlaySubtitle
 import com.example.overlay.SubtitleAlignment
 import com.example.overlay.SubtitlePager
 import com.example.overlay.SubtitleStyle
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
@@ -95,7 +96,7 @@ private class ShownSubtitles {
 
 /** Keeps the text fully visible for the linger time after speech, then fades it out. */
 @Stable
-private class LingerFade {
+private class LingerFade(private val scope: CoroutineScope) {
     val alpha = Animatable(1f)
     private var lastSpeechAt by mutableLongStateOf(System.currentTimeMillis())
     // Text stays up beyond the linger time while a Movie card is still being read, and for as
@@ -103,9 +104,10 @@ private class LingerFade {
     var readableUntil by mutableLongStateOf(0L)
     var isReadingBack by mutableStateOf(false)
 
-    suspend fun onSpeech() {
+    fun onSpeech() {
         lastSpeechAt = System.currentTimeMillis()
-        alpha.snapTo(1f)
+        // On its own: a second change of alpha cancels this one, which must not end the caller
+        scope.launch { alpha.snapTo(1f) }
     }
 
     @Composable
@@ -144,7 +146,8 @@ fun SubtitleContent(
     modifier: Modifier = Modifier
 ) {
     val shown = remember { ShownSubtitles() }
-    val fade = remember { LingerFade() }
+    val scope = rememberCoroutineScope()
+    val fade = remember { LingerFade(scope) }
     val pager = remember(settings.isAccuracyMode) { pagerFor(settings.isAccuracyMode) }
     val currentPager by rememberUpdatedState(pager)
     val currentRollUpHistory by rememberUpdatedState(settings.rollUpHistory)
@@ -187,7 +190,6 @@ fun SubtitleContent(
 
 @Composable
 private fun TranslatedText(shown: ShownSubtitles, fade: LingerFade, pager: SubtitlePager, subtitleStyle: SubtitleStyle, style: TextStyle, lineCount: Int) {
-    val scope = rememberCoroutineScope()
     val modifier = Modifier.testTag("floating_translated_subtitle_text")
     when (subtitleStyle) {
         SubtitleStyle.ROLL_UP -> RollUpSubtitles(shown.rollLines, lineCount, style, onReadingBack = { fade.isReadingBack = it }, modifier = modifier)
@@ -195,7 +197,7 @@ private fun TranslatedText(shown: ShownSubtitles, fade: LingerFade, pager: Subti
             pager, shown.pagerVersion, lineCount, style,
             onCardShown = { until ->
                 fade.readableUntil = until
-                scope.launch { fade.onSpeech() }
+                fade.onSpeech()
             },
             modifier = modifier
         )

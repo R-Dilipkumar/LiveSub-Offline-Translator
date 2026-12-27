@@ -92,8 +92,13 @@ class OverlayWindow(private val context: Context, private val owner: OverlayLife
     }
 
     fun close() {
-        view?.let { windowManager.removeView(it) }
+        val closing = view ?: return
         view = null
+        try {
+            windowManager.removeView(closing)
+        } catch (e: IllegalArgumentException) {
+            Log.w(TAG, "The window is already gone: ${e.message}")
+        }
     }
 
     fun moveBy(dx: Int, dy: Int) {
@@ -146,7 +151,7 @@ class OverlayWindow(private val context: Context, private val owner: OverlayLife
         try {
             windowManager.updateViewLayout(view, params)
         } catch (e: IllegalArgumentException) {
-            Log.w("FloatingSubtitleService", "The window is already gone: ${e.message}")
+            Log.w(TAG, "The window is already gone: ${e.message}")
         }
     }
 
@@ -165,6 +170,7 @@ class OverlayWindow(private val context: Context, private val owner: OverlayLife
     private fun px(dp: Int): Int = (dp * context.resources.displayMetrics.density).toInt()
 
     private companion object {
+        const val TAG = "FloatingSubtitleService"
         const val SIDE_MARGIN_DP = 4
         // Fits the four buttons, the status and the grip
         const val MIN_WIDTH_DP = 224

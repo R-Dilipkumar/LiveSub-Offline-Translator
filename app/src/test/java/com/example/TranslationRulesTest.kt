@@ -22,7 +22,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class TranslationPipelineTest {
+class TranslationRulesTest {
 
     private fun fakeResult(request: TranslationRequest) = TranslationResult(
         originalText = request.text,

@@ -21,7 +21,8 @@ import java.io.File
 
 /**
  * Loads models into the native speech library. A bad file makes that library end the whole
- * process, which can't be caught here: the app only calls this for models that passed ModelTrial.
+ * process, which can't be caught here: the app only calls this for models that
+ * passed ModelTrial, or that worked with this same library before trials existed (see TrialRecords).
  */
 object RecognizerLoader {
     private const val SAMPLE_RATE = 16000
