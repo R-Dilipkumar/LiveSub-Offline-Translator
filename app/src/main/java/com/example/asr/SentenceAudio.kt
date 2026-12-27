@@ -9,8 +9,10 @@ import kotlin.math.abs
  * each new piece is heard together with the unfinished sentence before it: the model then
  * writes a full stop only where a sentence ends, and with more to go on it mishears less.
  *
- * Out of 100 sentences, wrongly split and letters wrong, before and after (SenseVoice): Japanese
- * 129 and 9.3% -> 21 and 6.1%, English 157 and 9.4% -> 43 and 5.3%, Korean 150 and 13.9% -> 29 and 12.8%.
+ * Wrongly split per 100 long sentences, and letters wrong, before and after: Japanese 171 and
+ * 11.5% -> 0 and 7.8%, English 207 and 8.0% -> 21 and 3.5% (SenseVoice), German 129 and 11.7% -> 57
+ * and 3.1%, Spanish 107 and 6.2% -> 7 and 2.9% (Parakeet). The price: SenseVoice glues the lines of
+ * two people in fast dialogue more often, about 1 -> 8 in 100.
  *
  * Used only on the recognizer thread.
  */
