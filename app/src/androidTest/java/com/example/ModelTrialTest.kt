@@ -28,11 +28,10 @@ class ModelTrialTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val pushed = File("/data/local/tmp/livesub-models")
     private val work = File(context.filesDir, "trial-test")
-    private val vad = File(pushed, "silero_vad.onnx")
 
     @Before
     fun setUp() {
-        assumeTrue("No test models on this device", vad.canRead())
+        assumeTrue("No test models on this device", File(pushed, "kroko_en/tokens.txt").canRead())
         work.deleteRecursively()
     }
 
@@ -44,8 +43,8 @@ class ModelTrialTest {
     private fun copyOf(id: String): File =
         File(work, id).also { File(pushed, id).copyRecursively(it) }
 
-    private fun tryOut(id: String, directory: File, detector: File = vad): TrialResult =
-        runBlocking { ModelTrial(context).run(TrialRequest(id, directory, detector)) }
+    private fun tryOut(id: String, directory: File): TrialResult =
+        runBlocking { ModelTrial(context).run(TrialRequest(id, directory)) }
 
     @Test
     fun goodModelsOfBothKindsWork() {

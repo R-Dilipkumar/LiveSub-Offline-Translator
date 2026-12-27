@@ -61,7 +61,7 @@ sealed interface SetupStep {
 }
 
 /**
- * The first thing missing, or null when Start will work. [ownModel] is the name of the imported
+ * The first thing missing, or null when Start will work. [models] are the ones to suggest. [ownModel] is the name of the imported
  * Vosk model in use, if any; its language is known only when its name says so.
  */
 fun nextSetupStep(
@@ -85,7 +85,7 @@ fun nextSetupStep(
                 return SetupStep.ChangeModel(source, selected.name, it, it.id in installed)
             }
         }
-        if (selected.id !in installed) return SetupStep.GetModel(selected, isRightChoice = !source.isAutoDetect)
+        if (selected.id !in installed) return SetupStep.GetModel(selected, isRightChoice = !source.isAutoDetect && selected in models)
     }
     return if (missingPacks.isEmpty()) null else SetupStep.GetPacks(missingPacks)
 }

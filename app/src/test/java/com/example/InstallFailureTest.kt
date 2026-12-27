@@ -262,8 +262,33 @@ class InstallFailureTest {
     }
 
     @Test
+    fun aModelRemovedForAnUnknownReasonMayBeFetchedAgain() {
+        val manager = openApp()
+        assertInstalls(manager)
+        repeat(2) {
+            manager.beginNativeLoad(NEW)
+            manager.removeModelThatCrashedOnLoad { com.example.asr.LastExit.UNKNOWN }
+        }
+        val reopened = openApp()
+        assertEquals(setOf(IN_USE), reopened.readyModelIds.value)
+        assertInstalls(reopened)
+    }
+
+    @Test
+    fun aModelThatFailedIsNotSuggested() {
+        trial = { TrialResult.BROKEN }
+        val manager = openApp()
+        assertTrue(NEW in manager.suggestibleModels.map { it.id })
+        manager.install()
+        assertFalse(NEW in manager.suggestibleModels.map { it.id })
+        val english = com.example.translate.SupportedLanguage("en", "English")
+        val step = com.example.ui.nextSetupStep(english, manager.model(NEW), manager.suggestibleModels, setOf(IN_USE), null, emptyList())
+        assertEquals("the main button leads to Models", com.example.ui.SetupStep.GetModel(manager.model(NEW), isRightChoice = false), step)
+    }
+
+    @Test
     fun installedModelsAreTriedAgainAfterTheSpeechLibraryChanged() = runBlocking {
-        val before = TrialRecords(context, library = "sherpa 1")
+        val before = TrialRecords(context, library = TrialRecords.LIBRARY_BEFORE_TRIALS)
         assertNull("trusted: it has been working", before.reasonNotToLoad(IN_USE, "Model") { error("must not be tried") })
 
         val after = TrialRecords(context, library = "sherpa 2")

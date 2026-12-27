@@ -134,7 +134,7 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
         .whileShown(false)
 
     val setupStep: StateFlow<SetupStep?> = combine(
-        combine(modelManager.hasScannedModels, modelManager.readyModelIds, ::Pair),
+        combine(modelManager.hasScannedModels, modelManager.readyModelIds, modelManager.failedModelIds) { hasScanned, installed, _ -> hasScanned to installed },
         modelManager.selectedModel,
         voskModelStore.selectedId,
         sourceLanguage,
@@ -142,7 +142,7 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
     ) { (hasScanned, installed), selected, voskId, source, missing ->
         // Nothing is known before the first scan; don't flash "download a model"
         if (!hasScanned) null else nextSetupStep(
-            source, selected, modelManager.availableModels, installed, ownModel = voskModelStore.models.value.firstOrNull { it.id == voskId }?.name,
+            source, selected, modelManager.suggestibleModels, installed, ownModel = voskModelStore.models.value.firstOrNull { it.id == voskId }?.name,
             missingPacks = subtitleLanguages.filter { it.code in missing }
         )
     }.whileShown(null)

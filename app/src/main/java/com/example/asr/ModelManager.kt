@@ -205,6 +205,9 @@ class ModelManager(
     private val _failedModelIds = MutableStateFlow<Set<String>>(emptySet())
     val failedModelIds: StateFlow<Set<String>> = _failedModelIds.asStateFlow()
 
+    /** The models worth suggesting: not those whose file didn't work here. */
+    val suggestibleModels: List<AsrModelConfig> get() = availableModels.filter { it.id !in _failedModelIds.value || it.id in _readyModelIds.value }
+
     private val _readyModelIds = MutableStateFlow<Set<String>>(emptySet())
     val readyModelIds: StateFlow<Set<String>> = _readyModelIds.asStateFlow()
 
@@ -297,7 +300,8 @@ class ModelManager(
         if (loadingModelId == null && !denoiserWasLoading) return null
         prefs.edit().remove(KEY_LOADING_MODEL_ID).remove(KEY_LOADING_DENOISER).commit()
         val crashedId = if (denoiserWasLoading) DENOISER_DIR else loadingModelId!!
-        when (lastExit()) {
+        val exit = lastExit()
+        when (exit) {
             LastExit.CRASHED -> Unit
             LastExit.UNKNOWN -> if (!strikeTwice(crashedId)) {
                 Log.w(TAG, "The app stopped while loading $crashedId for an unknown reason; keeping it this time")
@@ -340,7 +344,8 @@ class ModelManager(
         val model = availableModels.firstOrNull { it.id == crashedId } ?: return null
         Log.e(TAG, "Loading ${model.id} crashed the app last time; removing its files")
         getModelDirectory(model).deleteRecursively()
-        trials.installedFileFailed(model.id)
+        // For an unknown reason it may be fetched again: the file is not proven bad
+        if (exit == LastExit.CRASHED) trials.installedFileFailed(model.id) else trials.forget(model.id)
         AppErrors.report(context, ErrorKind.ENGINE, uiText(R.string.error_model_removed), damagedModelMessage(model))
         return model
     }
@@ -693,7 +698,7 @@ class ModelManager(
 
     /** Why the installed [model] must not be loaded, or null if it may. */
     suspend fun reasonNotToLoad(model: AsrModelConfig): String? = trials.reasonNotToLoad(model.id, model.name) {
-        tryOut(TrialRequest(model.id, getModelDirectory(model), vadModelFile()))
+        tryOut(TrialRequest(model.id, getModelDirectory(model)))
     }
 
     private suspend fun downloadAndInstall(model: AsrModelConfig) {
@@ -766,7 +771,7 @@ class ModelManager(
                 return
             }
             _downloadState.value = ModelDownloadState.Testing
-            when (tryOut(TrialRequest(model.id, stagingDir, vadModelFile()))) {
+            when (tryOut(TrialRequest(model.id, stagingDir))) {
                 TrialResult.WORKS -> trials.passed(model.id)
                 TrialResult.BROKEN -> {
                     trials.failed(model.id, download.tagHere())
@@ -808,7 +813,7 @@ class ModelManager(
 
     private fun fail(model: AsrModelConfig, title: String, message: String) {
         _downloadState.value = ModelDownloadState.Error(message)
-        AppErrors.report(context, ErrorKind.DOWNLOAD, title, if (message.startsWith(model.name)) message else "${model.name}: $message")
+        AppErrors.report(context, ErrorKind.DOWNLOAD, title, if (model.name in message) message else "${model.name}: $message")
     }
 
     /** The rest of the archive, plus the unpacked files kept from it, plus some room to breathe. */

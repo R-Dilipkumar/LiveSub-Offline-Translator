@@ -166,7 +166,7 @@ fun ModelManagementScreen(
             model.id == selectedAsrModel.id || model.id == activeDownloadId || model.id == lastDownloadId || model.id in partialDownloads
         val best = bestForCode?.let { code ->
             val inUse = offered.firstOrNull { it.id == chosenModelIds[groupMode] && it.id in readyModelIds }
-            bestModelFor(code, inUse, viewModel.modelManager.availableModels, groupMode)
+            bestModelFor(code, inUse, viewModel.modelManager.suggestibleModels, groupMode)
         }
         // Always shown: the best one and what is on the phone or downloading. Of the rest, only what
         // hears the chosen language; with Auto-Detect, only what hears more than one.

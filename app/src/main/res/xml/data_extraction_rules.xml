@@ -13,11 +13,14 @@
         <exclude domain="database" path="liveaudio_translate.db-wal" />
         <exclude domain="file" path="models" />
         <exclude domain="file" path="vosk_models" />
+        <!-- Which models worked on this phone; another phone tries them itself -->
+        <exclude domain="sharedpref" path="model_trials.xml" />
         <exclude domain="file" path="debug" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="file" path="models" />
         <exclude domain="file" path="vosk_models" />
+        <exclude domain="sharedpref" path="model_trials.xml" />
         <exclude domain="file" path="debug" />
     </device-transfer>
 </data-extraction-rules>

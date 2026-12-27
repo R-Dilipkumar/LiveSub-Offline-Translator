@@ -367,7 +367,7 @@ private fun Choices(viewModel: AudioTranslatorViewModel, onOpenModels: () -> Uni
         SetupNotice(step, source.isAutoDetect, packError)
     }
     if (isCapturing && isTooSlow) {
-        val hasOtherModel = source.isAutoDetect || viewModel.modelManager.availableModels.any { it.id != model.id && !it.isRetired && it.understands(source.code) }
+        val hasOtherModel = source.isAutoDetect || viewModel.modelManager.suggestibleModels.any { it.id != model.id && !it.isRetired && it.understands(source.code) }
         SlowModelNotice(modelName, if (hasOtherModel) null else source.uiName, onOpenModels)
     }
 
@@ -381,8 +381,8 @@ private fun Choices(viewModel: AudioTranslatorViewModel, onOpenModels: () -> Uni
             val ownLanguage = if (voskId != null) voskLanguageOf(modelName) else null
             val isHeard = if (voskId != null) ownLanguage == null || ownLanguage.code == language.code else model.understands(language.code)
             if (language.isAutoDetect || (isHeard && voskId != null)) null
-            else if (isHeard) betterModelFor(language.code, model, viewModel.modelManager.availableModels, installed)?.let { uiText(R.string.language_better_model, it.name) }
-            else suggestModelFor(language.code, viewModel.modelManager.availableModels, installed, latency)?.let { if (it.id in installed) uiText(R.string.language_uses_model, it.name) else uiText(R.string.language_needs_model, it.name) }
+            else if (isHeard) betterModelFor(language.code, model, viewModel.modelManager.suggestibleModels, installed)?.let { uiText(R.string.language_better_model, it.name) }
+            else suggestModelFor(language.code, viewModel.modelManager.suggestibleModels, installed, latency)?.let { if (it.id in installed) uiText(R.string.language_uses_model, it.name) else uiText(R.string.language_needs_model, it.name) }
         },
         onSourceSelected = { viewModel.setSourceLanguage(it) },
         onTargetSelected = { viewModel.setTargetLanguage(it) },
@@ -406,7 +406,7 @@ private fun Choices(viewModel: AudioTranslatorViewModel, onOpenModels: () -> Uni
         onChange = onOpenModels
     )
     if (!isCapturing && !source.isAutoDetect && voskId == null) {
-        betterModelFor(source.code, model, viewModel.modelManager.availableModels, installed)?.let { better ->
+        betterModelFor(source.code, model, viewModel.modelManager.suggestibleModels, installed)?.let { better ->
             BetterModelLine(viewModel, better, source.uiName, isInstalled = better.id in installed, isCurrentInstalled = model.id in installed)
         }
     }

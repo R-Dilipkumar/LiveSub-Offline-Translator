@@ -67,7 +67,7 @@ class ModelTrialService : Service() {
         val speech = FloatArray(shorts.remaining()) { shorts[it] / 32768f }
         when (model.mode) {
             RecognitionMode.SPEED -> tryStreaming(files, speech)
-            RecognitionMode.ACCURACY -> tryWholePhrase(files, File(request.getString(ModelTrial.KEY_VAD_FILE)!!), speech)
+            RecognitionMode.ACCURACY -> tryWholePhrase(files, speech)
         }
     }
 
@@ -83,11 +83,9 @@ class ModelTrialService : Service() {
         recognizer.getResult(stream)
     }
 
-    private fun tryWholePhrase(files: ResolvedModelFiles, vadFile: File, speech: FloatArray) {
-        val vad = RecognizerLoader.speechDetector(vadFile)
-        for (start in 0..speech.size - RecognizerLoader.VAD_WINDOW step RecognizerLoader.VAD_WINDOW) {
-            vad.acceptWaveform(speech.copyOfRange(start, start + RecognizerLoader.VAD_WINDOW))
-        }
+    // Without the shared speech detector: if that were damaged, every good model would look broken.
+    // It has a checksum and its own crash guard.
+    private fun tryWholePhrase(files: ResolvedModelFiles, speech: FloatArray) {
         val recognizer = RecognizerLoader.wholePhrase(files, languageHint = null)
         val stream = recognizer.createStream()
         stream.acceptWaveform(speech, SAMPLE_RATE)

@@ -24,7 +24,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 
 /** What to try: a catalog model ([modelId]) or an imported Vosk model (null), and where its files are. */
-data class TrialRequest(val modelId: String?, val directory: File, val vadFile: File? = null)
+data class TrialRequest(val modelId: String?, val directory: File)
 
 enum class TrialResult {
     WORKS,
@@ -123,7 +123,6 @@ class ModelTrial(private val context: Context) {
                 data = Bundle().apply {
                     putString(KEY_MODEL_ID, request.modelId)
                     putString(KEY_DIRECTORY, request.directory.path)
-                    putString(KEY_VAD_FILE, request.vadFile?.path)
                 }
             }
             try {
@@ -148,7 +147,6 @@ class ModelTrial(private val context: Context) {
         internal const val PROCESS_SUFFIX = ":modeltrial"
         internal const val KEY_MODEL_ID = "model_id"
         internal const val KEY_DIRECTORY = "directory"
-        internal const val KEY_VAD_FILE = "vad_file"
         internal const val KEY_ERROR = "error"
 
         private const val TIME_LIMIT_MS = 120_000L

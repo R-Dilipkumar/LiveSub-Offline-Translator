@@ -12,11 +12,6 @@ import com.example.i18n.uiText
 class TrialRecords(context: Context, private val library: String = BuildConfig.SPEECH_LIBRARIES) {
     private val prefs = context.getSharedPreferences("model_trials", Context.MODE_PRIVATE)
 
-    init {
-        // Models installed before trials existed have been working with the library of that time
-        if (!prefs.contains(KEY_TRUSTED_LIBRARY)) prefs.edit().putString(KEY_TRUSTED_LIBRARY, library).apply()
-    }
-
     /**
      * Why the installed model [modelId] must not be loaded, or null if it may. After the speech
      * library changed, every model is tried again before its first use.
@@ -39,7 +34,7 @@ class TrialRecords(context: Context, private val library: String = BuildConfig.S
 
     /** True once the speech library has changed since [modelId] last passed. */
     private fun needsTrial(modelId: String): Boolean =
-        prefs.getString(KEY_TRUSTED_LIBRARY, null) != library && prefs.getString(PASSED + modelId, null) != library
+        library != LIBRARY_BEFORE_TRIALS && prefs.getString(PASSED + modelId, null) != library
 
     fun passed(modelId: String) = prefs.edit().putString(PASSED + modelId, library).remove(STOPPED + modelId).apply()
 
@@ -66,11 +61,12 @@ class TrialRecords(context: Context, private val library: String = BuildConfig.S
     /** [modelId] was deleted. A failed file stays remembered. */
     fun forget(modelId: String) = prefs.edit().remove(PASSED + modelId).remove(STOPPED + modelId).remove(INSTALLED + modelId).apply()
 
-    private companion object {
-        const val KEY_TRUSTED_LIBRARY = "trusted_library"
-        const val PASSED = "passed_"
-        const val STOPPED = "stopped_"
-        const val INSTALLED = "installed_"
-        const val FAILED = "failed_"
+    companion object {
+        // Of LiveSub up to 1.6.1. Models installed then have been working with it, untried.
+        internal const val LIBRARY_BEFORE_TRIALS = "sherpa 8.6.10, vosk 0.3.75"
+        private const val PASSED = "passed_"
+        private const val STOPPED = "stopped_"
+        private const val INSTALLED = "installed_"
+        private const val FAILED = "failed_"
     }
 }
