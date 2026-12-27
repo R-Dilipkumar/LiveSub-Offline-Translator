@@ -3,6 +3,8 @@ package com.example.ui
 import android.app.Application
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
+import android.provider.OpenableColumns
 import android.util.Log
 import androidx.datastore.preferences.core.Preferences
 import androidx.lifecycle.AndroidViewModel
@@ -282,8 +284,12 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
         initializeSpeechRecognizer()
     }
 
-    fun importVoskModel(uri: android.net.Uri, fileName: String?) {
+    fun importVoskModel(uri: Uri) {
         viewModelScope.launch {
+            val fileName = withContext(Dispatchers.IO) {
+                context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+                    ?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
+            }
             if (voskModelStore.importZip(uri, fileName)) {
                 listenForVoskLanguage()
                 initializeSpeechRecognizer()

@@ -126,6 +126,8 @@ fun voskLanguageOf(modelName: String): SupportedLanguage? {
 fun formatMb(mb: Long): String =
     if (mb >= 1024) uiText(R.string.size_gb, String.format(java.util.Locale.US, "%.1f", mb / 1024f)) else uiText(R.string.size_mb, mb)
 
+fun formatSize(bytes: Long): String = formatMb(bytes / (1024L * 1024L))
+
 /** "Japanese → English" for a saved line; Auto-Detect lines are stored as "auto (ja)". */
 fun languagePairLabel(source: String, target: String): String {
     val heard = if (source.startsWith("auto (")) source.substringAfter('(').substringBefore(')') else source

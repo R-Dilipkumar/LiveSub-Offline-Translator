@@ -112,7 +112,6 @@ data class OverlaySettings(
     val isPaused: Boolean = false,
     val isLocked: Boolean = false,
     val maxSubtitleLines: Int = 2, // 1 to MAX_OVERLAY_LINES visible lines
-    val maxLines: Int = maxSubtitleLines, // Backwards compatibility alias
     val lingerTimeSeconds: Float = 3.5f, // 1.0s to 10.0s, or 0f for 'Keep on Screen'
     val isTextOutlineShadowEnabled: Boolean = true,
     val textShadowRadius: Float = 3.0f,
@@ -130,7 +129,6 @@ data class OverlaySettings(
         fontSizeSp = saved.fontSizeSp,
         opacity = saved.overlayOpacity,
         maxSubtitleLines = saved.maxDisplayLines,
-        maxLines = saved.maxDisplayLines,
         showOriginal = saved.showOriginalSpeech,
         lingerTimeSeconds = saved.subtitleLingerTimeSeconds,
         isTextOutlineShadowEnabled = saved.isTextOutlineShadowEnabled,

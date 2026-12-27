@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
@@ -41,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.i18n.uiText
 import com.example.ui.components.ChoiceChip
+import com.example.ui.components.ConfirmDialog
 
 @Composable
 fun SettingsGroup(
@@ -159,17 +159,6 @@ fun ResetButton(text: String, question: String, detail: String, tag: String, onC
     var isAsking by rememberSaveable { mutableStateOf(false) }
     TextButton(onClick = { isAsking = true }, contentPadding = PaddingValues(vertical = 8.dp), modifier = Modifier.testTag(tag)) { Text(text) }
     if (isAsking) {
-        AlertDialog(
-            onDismissRequest = { isAsking = false },
-            title = { Text(question) },
-            text = { Text(detail) },
-            confirmButton = {
-                TextButton(onClick = {
-                    isAsking = false
-                    onConfirm()
-                }, modifier = Modifier.testTag("confirm_$tag")) { Text(uiText(R.string.reset)) }
-            },
-            dismissButton = { TextButton(onClick = { isAsking = false }) { Text(uiText(R.string.cancel)) } }
-        )
+        ConfirmDialog(question, detail, uiText(R.string.reset), onConfirm, onDismiss = { isAsking = false }, isDelete = false, confirmTag = "confirm_$tag")
     }
 }
