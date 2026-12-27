@@ -5,8 +5,8 @@
 </p>
 
 <p align="center">
-  LiveSub is a free Android app for live subtitles and translation.<br>
-  It listens to the video, stream or game playing on your phone, and shows what is said in your language.
+  LiveSub is a free Android app for live subtitles and translation in 56 spoken and 59 subtitle languages.<br>
+  It listens to the video, anime, stream or game playing on your phone, and shows what is said in your language.
 </p>
 
 <p align="center">
@@ -40,38 +40,9 @@
   <sub>Film: <a href="https://mango.blender.org">Tears of Steel</a>, (CC) Blender Foundation, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. LiveSub's subtitles added. Recorded on an Android emulator.</sub>
 </p>
 
-## New in 1.7.1: subtitles that hold still
-
-- **Words you have read hardly ever change.** Before, a translation could be rewritten several times while someone was speaking. Now whole sentences are shown, and a long one starts with the words that have settled. This is the new default with the "About 1 second" models. Prefer speed? Choose **Fast** in Settings → Show the translation.
-- **The box grows with the text.** A long sentence makes it longer at the bottom, and the lines you are reading stay where they are. You can switch this off in Settings → Grow with the text.
-- **More room to read:** more space between and around the lines, and long sentences come in at a calmer pace.
-
-## Coming soon: a new translation model
-
-```text
- /\   /\
-(  o.o  )   Something quick and clever is on its way.
- \  ^  /
-  `---`
-```
-
-Testing is underway, and support for more languages is being added.
-
-## A note from the developer
-
-Hey everyone! I just found some new translation models, so I'm trying them out. To be clear, I didn't build any of these models: LiveSub runs on open models that other people made and shared. If time allows, I may build one of my own someday, because I'd love to add my native language too.
-
-If something doesn't work, feel free to [drop an issue](https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/issues). I read them, and I'll try to fix things and make LiveSub better for everyone. See you guys!
-
-## New in 1.7.0: the biggest leap in translation yet
-
-**Translation quality is greatly improved.** Lines are more meaningful than in any version before.
-
-With the "About 1 second" models that write punctuation, such as SenseVoice and Parakeet, LiveSub now listens to the whole sentence, so it understands more and translates it better.
-
-For even better translations, open **Models** and get the new **VoxNexus** model (384 MB). It runs on your phone and covers 30 languages; your next Start uses it.
-
-**The subtitles are new too, and easy on your eyes.** Words flow in one by one at a steady pace, lines glide up instead of jumping, and text stays long enough to finish reading it, even in a fast conversation.
+<p align="center">
+  <sub>Latest release: <a href="https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/releases/latest">v1.7.1</a> — subtitles that hold still · <a href="#new-in-171-subtitles-that-hold-still">What's new</a></sub>
+</p>
 
 ## Why LiveSub
 
@@ -88,7 +59,7 @@ If LiveSub is useful to you, please give it a ⭐ — it helps others find it.
 
 ## Download
 
-Get the latest APK from [Releases](https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/releases). Open it on your phone and allow installing from that source.
+Get the latest APK from the [latest release](https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/releases/latest) (or browse [all releases](https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/releases)). Open it on your phone and allow installing from that source.
 
 Test builds are signed with a debug key, so Android may warn that the developer is unknown.
 
@@ -133,6 +104,39 @@ Some apps don't let other apps hear them (Netflix and other protected video, for
 - **Background noise removal** before speech recognition (GTCRN speech-enhancement model, 0.5 MB): Off, Normal or Strong.
 - **Audio clean-up tuned for speech**: rumble filter, a boost for quiet or husky voices, and an optional noise gate.
 - **Simple settings** for subtitles, plus **Developer settings** for recognition tuning (pause length, restart timing, shortest sentence, handling of one-character results) and a recorder that saves exactly what the speech engine hears.
+
+## New in 1.7.1: subtitles that hold still
+
+- **Words you have read hardly ever change.** Before, a translation could be rewritten several times while someone was speaking. Now whole sentences are shown, and a long one starts with the words that have settled. This is the new default with the "About 1 second" models. Prefer speed? Choose **Fast** in Settings → Show the translation.
+- **The box grows with the text.** A long sentence makes it longer at the bottom, and the lines you are reading stay where they are. You can switch this off in Settings → Grow with the text.
+- **More room to read:** more space between and around the lines, and long sentences come in at a calmer pace.
+
+## New in 1.7.0: the biggest leap in translation yet
+
+**Translation quality is greatly improved.** Lines are more meaningful than in any version before.
+
+With the "About 1 second" models that write punctuation, such as SenseVoice and Parakeet, LiveSub now listens to the whole sentence, so it understands more and translates it better.
+
+For even better translations, open **Models** and get the new **VoxNexus** model (384 MB). It runs on your phone and covers 30 languages; your next Start uses it.
+
+**The subtitles are new too, and easy on your eyes.** Words flow in one by one at a steady pace, lines glide up instead of jumping, and text stays long enough to finish reading it, even in a fast conversation.
+
+## Coming soon: a new translation model
+
+```text
+ /\   /\
+(  o.o  )   Something quick and clever is on its way.
+ \  ^  /
+  `---`
+```
+
+Testing is underway, and support for more languages is being added.
+
+## A note from the developer
+
+Hey everyone! I just found some new translation models, so I'm trying them out. To be clear, I didn't build any of these models: LiveSub runs on open models that other people made and shared. If time allows, I may build one of my own someday, because I'd love to add my native language too.
+
+If something doesn't work, feel free to [drop an issue](https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/issues). I read them, and I'll try to fix things and make LiveSub better for everyone. See you guys!
 
 ## Speech models
 
