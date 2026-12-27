@@ -42,8 +42,8 @@ data class TranslationRequest(
  * Runs translation requests one at a time, in order, on a single consumer.
  *
  * - Finals are processed in the order they were submitted.
- * - Only the newest partial is kept; an older queued partial is replaced (item: never translate
- *   a backlog of stale drafts).
+ * - Only the newest partial is kept; an older queued partial is replaced, so a backlog of stale drafts
+ *   is never translated.
  * - A partial is dropped if a final for the same or a newer utterance has been submitted,
  *   whether it is still queued or already translating.
  */
@@ -63,26 +63,28 @@ class TranslationQueue(
 
     init {
         scope.launch {
-            for (signal in wakeUp) {
-                while (true) {
-                    val request = next() ?: break
-                    val result = try {
-                        process(request)
-                    } catch (e: CancellationException) {
-                        currentCoroutineContext().ensureActive()
-                        null
-                    } catch (e: Exception) {
-                        // process() logs its own failures; one bad request must not stop the queue.
-                        null
-                    } ?: continue
-                    if (!request.isFinal && isSuperseded(request)) {
-                        droppedPartials.incrementAndGet()
-                        continue
-                    }
-                    emit(result)
-                }
+            while (true) {
+                wakeUp.receive()
+                while (true) handle(next() ?: break)
             }
         }
+    }
+
+    private suspend fun handle(request: TranslationRequest) {
+        val result = try {
+            process(request)
+        } catch (e: CancellationException) {
+            currentCoroutineContext().ensureActive()
+            null
+        } catch (e: Exception) {
+            // process() logs its own failures; one bad request must not stop the queue.
+            null
+        } ?: return
+        if (!request.isFinal && isSuperseded(request)) {
+            droppedPartials.incrementAndGet()
+            return
+        }
+        emit(result)
     }
 
     fun submit(request: TranslationRequest) {

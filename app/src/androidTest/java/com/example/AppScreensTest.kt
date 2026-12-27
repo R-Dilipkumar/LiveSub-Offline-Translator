@@ -191,7 +191,7 @@ class AppScreensTest {
         compose.onNodeWithTag("details_asr_gigaam_ru").performClick()
         compose.onNodeWithText("License: MIT", substring = true).assertExists()
         // Models that don't work well enough are not offered at all
-        assertTrue(models.modelsFor(RecognitionMode.SPEED).any { it.id == "zipformer_ko" && it.isRetired })
+        assertTrue(ModelCatalog.modelsFor(RecognitionMode.SPEED).any { it.id == "zipformer_ko" && it.isRetired })
         compose.onNodeWithTag("asr_card_zipformer_ko").assertDoesNotExist()
         // English comes with the translator and can't be deleted
         list.performScrollToNode(hasTestTag("lang_pack_en"))

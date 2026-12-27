@@ -21,14 +21,6 @@ import org.vosk.Model as VoskNativeModel
 import org.vosk.Recognizer as VoskNativeRecognizer
 import java.util.concurrent.atomic.AtomicInteger
 
-sealed class RecognizerState {
-    object NotReady : RecognizerState()
-    object Initializing : RecognizerState()
-    object Ready : RecognizerState()
-    object Listening : RecognizerState()
-    data class Error(val message: String) : RecognizerState()
-}
-
 /** Loads the selected speech model and feeds it audio. What it hears comes out of [utteranceFlow]. */
 class SpeechRecognizerEngine(
     private val context: Context,
@@ -36,9 +28,6 @@ class SpeechRecognizerEngine(
     private val voskModelStore: VoskModelStore
 ) {
     private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
-
-    private val _engineState = MutableStateFlow<RecognizerState>(RecognizerState.NotReady)
-    val engineState: StateFlow<RecognizerState> = _engineState.asStateFlow()
 
     // True while the whole-phrase model takes longer to recognize phrases than they last, so
     // subtitles fall behind and audio gets dropped (e.g. Whisper Small on many phones)
@@ -125,7 +114,6 @@ class SpeechRecognizerEngine(
             val session = loaded?.session ?: return
             try {
                 session.feed(samples)
-                if (!runtimeErrorReported) _engineState.value = RecognizerState.Listening
             } catch (t: Throwable) {
                 reportRuntimeError(t)
             }
@@ -227,11 +215,7 @@ class SpeechRecognizerEngine(
         config: LoadedConfig, model: AsrModelConfig?, name: String, failureText: Int,
         reasonNotToLoad: suspend () -> String?, create: () -> RecognizerSession
     ): Boolean {
-        if (loaded?.config == config) {
-            if (_engineState.value !is RecognizerState.Listening) _engineState.value = RecognizerState.Ready
-            return true
-        }
-        _engineState.value = RecognizerState.Initializing
+        if (loaded?.config == config) return true
         reasonNotToLoad()?.let { reason ->
             reportEngineError(uiText(R.string.error_load_title, name), reason)
             return false
@@ -247,7 +231,6 @@ class SpeechRecognizerEngine(
             reportEngineError(uiText(R.string.error_load_title, name), uiText(failureText, name, t.localizedMessage), t)
             return false
         }
-        _engineState.value = RecognizerState.Ready
         AppErrors.clear(ErrorKind.ENGINE)
         Log.i(TAG, "Speech recognizer ready: $config")
         return true
@@ -303,7 +286,6 @@ class SpeechRecognizerEngine(
             loaded = null
             lines.useModel(null)
             _isFallingBehind.value = false
-            _engineState.value = RecognizerState.NotReady
         }
     }
 
@@ -311,7 +293,6 @@ class SpeechRecognizerEngine(
 
     private fun reportEngineError(title: String, message: String, cause: Throwable? = null) {
         Log.e(TAG, message, cause)
-        _engineState.value = RecognizerState.Error(message)
         AppErrors.report(context, ErrorKind.ENGINE, title, message)
     }
 

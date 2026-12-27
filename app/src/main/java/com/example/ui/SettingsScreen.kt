@@ -37,7 +37,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.BuildConfig
 import com.example.R
-import com.example.asr.HelperModel
 import com.example.audio.NoiseReduction
 import com.example.data.AppSettings
 import com.example.data.SettingKeys
@@ -128,6 +127,7 @@ private fun ListeningSettings(settings: AppSettings, viewModel: AudioTranslatorV
         val ready by viewModel.readyModelIds.collectAsStateWithLifecycle()
         val voskId by viewModel.voskModelStore.selectedId.collectAsStateWithLifecycle()
         val modelName by viewModel.selectedSpeechModelName.collectAsStateWithLifecycle()
+        val noiseRemovalNote by viewModel.noiseRemovalNote.collectAsStateWithLifecycle()
         LatencyPreference(
             mode = mode.takeIf { voskId == null },
             modelName = modelName,
@@ -139,12 +139,7 @@ private fun ListeningSettings(settings: AppSettings, viewModel: AudioTranslatorV
 
         ChoiceSetting(
             title = uiText(R.string.noise_removal),
-            subtitle = uiText(R.string.noise_removal_text) +
-                when {
-                    !viewModel.modelManager.crashGuard.isDenoiserAllowed() -> uiText(R.string.noise_removal_off_crash)
-                    !viewModel.modelManager.storage.isInstalled(HelperModel.DENOISER) -> uiText(R.string.noise_removal_not_yet)
-                    else -> ""
-                },
+            subtitle = uiText(R.string.noise_removal_text) + noiseRemovalNote?.let { uiText(it) }.orEmpty(),
             options = NoiseReduction.entries.map { it.code to uiText(it.labelRes) },
             selected = NoiseReduction.fromCode(settings.noiseReduction).code,
             tagPrefix = "chip_noise_reduction_"

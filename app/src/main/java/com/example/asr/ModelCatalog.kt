@@ -104,6 +104,8 @@ object ModelCatalog {
     // (k2-fsa/sherpa-onnx "asr-models" release, checked 2026-10-13), plus one multilingual model.
     // Japanese, Thai, Vietnamese, Arabic and Indonesian have no dedicated streaming Zipformer;
     // the multilingual model covers them.
+    fun modelsFor(mode: RecognitionMode): List<AsrModelConfig> = models.filter { it.mode == mode }
+
     val models: List<AsrModelConfig> = listOf(
         AsrModelConfig(
             id = "zipformer_multilingual_universal",

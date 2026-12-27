@@ -46,7 +46,7 @@ class VoskModelStore(
 
     private fun deleteUnfinishedImports() {
         root.listFiles()?.filter { it.isDirectory && it.name.endsWith(".tmp") }?.forEach {
-            Log.i("VoskModelStore", "Removing an unfinished import: ${it.name}")
+            Log.i(TAG, "Removing an unfinished import: ${it.name}")
             it.deleteRecursively()
         }
         context.cacheDir.listFiles()?.filter { it.name.startsWith("vosk_") && it.name.endsWith(".zip") }?.forEach {
@@ -70,12 +70,12 @@ class VoskModelStore(
         // Killed or unknown (Android 10) proves nothing the first time; twice in a row does
         val isSecondTime = prefs.getString(KEY_STRUCK_ID, null) == crashedId
         if (exit == LastExit.ORDINARY || (exit != LastExit.CRASHED && !isSecondTime)) {
-            Log.w("VoskModelStore", "The app stopped while loading Vosk model $crashedId ($exit); keeping it")
+            Log.w(TAG, "The app stopped while loading Vosk model $crashedId ($exit); keeping it")
             if (exit != LastExit.ORDINARY) prefs.edit().putString(KEY_STRUCK_ID, crashedId).commit()
             return
         }
         prefs.edit().remove(KEY_STRUCK_ID).commit()
-        Log.e("VoskModelStore", "Loading Vosk model $crashedId crashed the app last time; switching it off")
+        Log.e(TAG, "Loading Vosk model $crashedId crashed the app last time; switching it off")
         if (_selectedId.value == crashedId) select(null)
         _error.value = uiText(R.string.vosk_switched_off)
     }
@@ -116,26 +116,20 @@ class VoskModelStore(
                 TrialResult.BROKEN -> throw IOException(uiText(R.string.vosk_does_not_work))
                 TrialResult.NOT_CHECKED -> throw IOException(uiText(R.string.vosk_not_tested))
             }
-            if (modelRoot == staging) {
-                if (!staging.renameTo(destination)) throw IOException(uiText(R.string.vosk_not_installed))
-            } else {
-                if (!modelRoot.renameTo(destination)) throw IOException(uiText(R.string.vosk_not_installed))
-                staging.deleteRecursively()
-            }
+            if (!modelRoot.renameTo(destination)) throw IOException(uiText(R.string.vosk_not_installed))
             val displayName = fileName.orEmpty().substringBeforeLast('.').ifBlank { "Vosk model" }
             prefs.edit().putString("name_" + id, displayName).apply()
             refresh()
             select(id)
             true
         } catch (t: Exception) {
-            staging.deleteRecursively()
             destination.deleteRecursively()
             _error.value = when {
                 t.isStorageFull() -> uiText(R.string.vosk_no_storage)
                 t is IOException -> t.localizedMessage ?: uiText(R.string.vosk_failed)
                 else -> uiText(R.string.vosk_failed_reason, t.localizedMessage ?: t.javaClass.simpleName)
             }
-            Log.e("VoskModelStore", "Vosk ZIP import failed", t)
+            Log.e(TAG, "Vosk ZIP import failed", t)
             false
         } finally {
             staging.deleteRecursively()
@@ -192,6 +186,7 @@ class VoskModelStore(
     }
 
     private companion object {
+        const val TAG = "VoskModelStore"
         const val KEY_LOADING_ID = "loading_id"
         const val KEY_STRUCK_ID = "struck_id"
         const val MIN_FREE_BYTES = 100L * 1024 * 1024

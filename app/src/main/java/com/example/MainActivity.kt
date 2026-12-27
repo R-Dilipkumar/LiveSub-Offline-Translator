@@ -2,7 +2,7 @@ package com.example
 
 import android.Manifest
 import android.app.Activity
-import android.content.Context
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.projection.MediaProjectionManager
@@ -10,13 +10,13 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import com.example.i18n.uiText
 import com.example.overlay.hasOverlayPermission
@@ -56,15 +56,8 @@ class MainActivity : ComponentActivity() {
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { permissions ->
-        val recordAudioGranted = permissions[Manifest.permission.RECORD_AUDIO]
-            ?: (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
-        if (recordAudioGranted) {
-            if (pendingMicCapture) {
-                openOverlayIfEnabled()
-                viewModel.startMicCapture()
-            } else {
-                launchScreenCaptureIntent()
-            }
+        if (permissions[Manifest.permission.RECORD_AUDIO] ?: isGranted(Manifest.permission.RECORD_AUDIO)) {
+            startCapture()
         } else {
             // After "Don't allow" twice Android no longer asks; the banner then opens the settings
             viewModel.showError(uiText(R.string.error_no_audio_permission), ErrorKind.PERMISSION)
@@ -171,21 +164,20 @@ class MainActivity : ComponentActivity() {
                 }
             }
             Toast.makeText(this@MainActivity, uiText(R.string.overlay_allow_hint), Toast.LENGTH_LONG).show()
-            try {
-                val intent = Intent(
-                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                    Uri.parse("package:$packageName")
-                )
-                overlayPermissionLauncher.launch(intent)
-            } catch (e: Exception) {
-                try {
-                    overlayPermissionLauncher.launch(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION))
-                } catch (e: Exception) {
-                    Toast.makeText(this@MainActivity, uiText(R.string.overlay_no_setting), Toast.LENGTH_LONG).show()
-                    resumePendingCapture()
-                }
+            if (!openOverlaySettings(Uri.parse("package:$packageName")) && !openOverlaySettings(null)) {
+                Toast.makeText(this@MainActivity, uiText(R.string.overlay_no_setting), Toast.LENGTH_LONG).show()
+                resumePendingCapture()
             }
         }
+    }
+
+    /** [app] opens LiveSub's own switch; some phones only have the list of all apps. */
+    private fun openOverlaySettings(app: Uri?): Boolean = try {
+        overlayPermissionLauncher.launch(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, app))
+        true
+    } catch (e: ActivityNotFoundException) {
+        Log.w("MainActivity", "No overlay setting for $app")
+        false
     }
 
     private fun checkAndRequestPermissions(isMic: Boolean = false, overlayAlreadyAsked: Boolean = false) {
@@ -196,45 +188,30 @@ class MainActivity : ComponentActivity() {
         }
 
         pendingMicCapture = isMic
-        val permissionsToRequest = mutableListOf<String>()
+        val wanted = listOfNotNull(
+            Manifest.permission.RECORD_AUDIO,
+            Manifest.permission.POST_NOTIFICATIONS.takeIf { Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU }
+        )
+        val missing = wanted.filterNot(::isGranted)
+        if (missing.isEmpty()) startCapture() else permissionLauncher.launch(missing.toTypedArray())
+    }
 
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
-            != PackageManager.PERMISSION_GRANTED
-        ) {
-            permissionsToRequest.add(Manifest.permission.RECORD_AUDIO)
-        }
+    private fun isGranted(permission: String) = checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
-                != PackageManager.PERMISSION_GRANTED
-            ) {
-                permissionsToRequest.add(Manifest.permission.POST_NOTIFICATIONS)
-            }
-        }
-
-        if (permissionsToRequest.isNotEmpty()) {
-            permissionLauncher.launch(permissionsToRequest.toTypedArray())
+    private fun startCapture() {
+        if (pendingMicCapture) {
+            openOverlayIfEnabled()
+            viewModel.startMicCapture()
         } else {
-            if (isMic) {
-                openOverlayIfEnabled()
-                viewModel.startMicCapture()
-            } else {
-                launchScreenCaptureIntent()
-            }
+            launchScreenCaptureIntent()
         }
     }
 
     private fun launchScreenCaptureIntent() {
-        val mediaProjectionManager = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as? MediaProjectionManager
-        if (mediaProjectionManager != null) {
-            try {
-                val captureIntent = mediaProjectionManager.wholePhoneCaptureIntent()
-                mediaProjectionLauncher.launch(captureIntent)
-            } catch (e: Exception) {
-                viewModel.showError(uiText(R.string.error_prompt_failed, e.localizedMessage))
-            }
-        } else {
-            viewModel.showError(uiText(R.string.error_no_capture))
+        try {
+            mediaProjectionLauncher.launch(getSystemService(MediaProjectionManager::class.java).wholePhoneCaptureIntent())
+        } catch (e: Exception) {
+            viewModel.showError(uiText(R.string.error_prompt_failed, e.localizedMessage))
         }
     }
 

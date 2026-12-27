@@ -4,6 +4,7 @@ import com.example.asr.SpeechText
 import com.example.asr.NoiseTextFilter
 import com.example.asr.SentenceAssembler
 import com.example.translate.LanguageDetectionGate
+import com.example.text.WritingSystem
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -123,7 +124,7 @@ class SentenceAndNoiseTest {
         filter.filter("How are you doing", learn = true)
         filter.filter("I am fine thanks", learn = true)
         filter.filter("What about you", learn = true)
-        assertEquals(NoiseTextFilter.Script.LATIN, filter.dominantScript())
+        assertEquals(WritingSystem.LATIN, filter.dominantScript())
 
         assertNull(filter.filter("嗯嗯好", learn = true))
         assertEquals("I like pizza", filter.filter("I like 我 pizza", learn = true))
@@ -137,7 +138,7 @@ class SentenceAndNoiseTest {
         filter.filter("今日はいい天気ですね", learn = true)
         filter.filter("そうですね本当に", learn = true)
         filter.filter("散歩に行きましょう", learn = true)
-        assertEquals(NoiseTextFilter.Script.CJK, filter.dominantScript())
+        assertEquals(WritingSystem.CJK, filter.dominantScript())
         assertEquals("OK", filter.filter("OK", learn = true))
     }
 

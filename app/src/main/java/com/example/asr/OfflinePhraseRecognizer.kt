@@ -124,7 +124,8 @@ class OfflinePhraseRecognizer private constructor(
         worker.interrupt()
         try {
             worker.join(RELEASE_WAIT_MS)
-        } catch (_: InterruptedException) {
+        } catch (e: InterruptedException) {
+            Log.w(TAG, "Interrupted while waiting for the recognizer to end: ${e.message}")
         }
         cutter.release()
         if (worker.isAlive) {

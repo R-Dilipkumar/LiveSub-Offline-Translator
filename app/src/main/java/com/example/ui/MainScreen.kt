@@ -23,7 +23,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -101,11 +100,7 @@ fun MainScreen(
         topBar = { TopBar(selectedTab, onOpenHistory = { showHistorySheet = true }) },
         bottomBar = { BottomBar(selectedTab, onSelect = { selectedTab = it }) }
     ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-        ) {
+        Column(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
             // The Models tab shows a failed download at its model
             val bannerError = error?.takeUnless { it.kind == ErrorKind.DOWNLOAD && selectedTab == TAB_MODELS }
             ErrorBanner(error = bannerError, onDismiss = { viewModel.dismissError() }, onOpenAppSettings = onOpenAppSettings)

@@ -209,7 +209,6 @@
     <string name="one_language_hide">Скрыть модели для одного языка</string>
     <string name="packs_show_all">Показать все пакеты (%1$s)</string>
     <string name="packs_show_fewer">Показать меньше пакетов</string>
-    <string name="this_vosk_model">эту модель Vosk</string>
     <string name="delete_vosk_text">LiveSub не может скачать её снова. Чтобы пользоваться ей позже, импортируйте ZIP-файл ещё раз.</string>
     <string name="translation_packs">Языковые пакеты</string>
     <string name="translation_packs_text">От Google, около 30 МБ каждый. Нужны пакеты языка, который слушаете, и языка, на котором читаете. Английский уже встроен.</string>
@@ -318,7 +317,6 @@
     <string name="overlay_allow_hint">Нажмите LiveSub и включите разрешение, чтобы видеть субтитры поверх других приложений</string>
     <string name="overlay_no_setting">На этом телефоне нет настройки «Показ поверх других приложений», поэтому субтитры видны только внутри LiveSub</string>
     <string name="error_prompt_failed">Android не смог показать запрос на захват звука (%1$s).</string>
-    <string name="error_no_capture">Этот телефон не умеет захватывать собственный звук. Микрофон по-прежнему работает.</string>
     <string name="error_overlay_permission">Разрешите «Показ поверх других приложений», чтобы видеть субтитры поверх видео и игр.</string>
     <string name="error_overlay_title">Плавающие субтитры не открылись</string>
     <string name="error_overlay_blocked">Телефон не разрешил плавающее окно. Выключите и снова включите для LiveSub «Показ поверх других приложений».</string>
@@ -341,7 +339,6 @@
     <string name="toast_need_permission">Сначала разрешите запись аудио: один раз запустите субтитры в LiveSub</string>
     <string name="toast_need_model">Сначала скачайте модель речи в LiveSub</string>
     <string name="toast_prompt_failed">Android не смог показать запрос на захват звука (%1$s)</string>
-    <string name="toast_no_capture">Этот телефон не умеет захватывать собственный звук</string>
     <string name="vosk_switched_off">При загрузке импортированной модели LiveSub закрылся, поэтому она отключена. Возможно, она слишком большая для этого телефона.</string>
     <string name="vosk_zip_unreadable">Не удалось открыть ZIP-файл.</string>
     <string name="vosk_not_a_model">В этом ZIP нет модели Vosk (не найден файл final.mdl).</string>

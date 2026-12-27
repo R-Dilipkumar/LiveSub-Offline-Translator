@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
@@ -90,16 +91,8 @@ fun HistoryBottomSheet(
         )
     }
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        modifier = modifier.testTag("history_bottom_sheet")
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp)
-        ) {
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, modifier = modifier.testTag("history_bottom_sheet")) {
+        Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
             HistoryHeader(hasLines = transcripts.isNotEmpty(), onDeleteAll = { confirmClearAll = true })
             if (transcripts.size >= HISTORY_SHOWN) {
                 Text(
@@ -111,26 +104,14 @@ fun HistoryBottomSheet(
             if (transcripts.isEmpty()) {
                 EmptyHistory()
             } else {
-                LazyColumn(
-                    state = listState,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f, fill = false)
-                        .padding(top = 4.dp)
-                ) {
-                    items(transcripts, key = { it.id }) { item ->
-                        HistoryItem(item, onDelete = {
-                            onDeleteItem(item)
-                            coroutineScope.launch {
-                                val result = snackbarHostState.showSnackbar(
-                                    message = uiText(R.string.line_deleted), actionLabel = uiText(R.string.undo), duration = SnackbarDuration.Long
-                                )
-                                if (result == SnackbarResult.ActionPerformed) {
-                                    onRestoreItem(item)
-                                    restoredItemId = item.id
-                                }
-                            }
-                        })
+                HistoryList(transcripts, listState, modifier = Modifier.weight(1f, fill = false)) { item ->
+                    onDeleteItem(item)
+                    coroutineScope.launch {
+                        val result = snackbarHostState.showSnackbar(uiText(R.string.line_deleted), uiText(R.string.undo), duration = SnackbarDuration.Long)
+                        if (result == SnackbarResult.ActionPerformed) {
+                            onRestoreItem(item)
+                            restoredItemId = item.id
+                        }
                     }
                 }
             }
@@ -152,6 +133,13 @@ private fun EmptyHistory() {
     Column(modifier = Modifier.fillMaxWidth().padding(vertical = 48.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(uiText(R.string.history_empty), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
         Text(uiText(R.string.history_empty_text), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun HistoryList(transcripts: List<TranscriptEntity>, state: LazyListState, modifier: Modifier, onDelete: (TranscriptEntity) -> Unit) {
+    LazyColumn(state = state, modifier = modifier.fillMaxWidth().padding(top = 4.dp)) {
+        items(transcripts, key = { it.id }) { item -> HistoryItem(item, onDelete = { onDelete(item) }) }
     }
 }
 

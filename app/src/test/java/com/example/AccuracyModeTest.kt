@@ -57,7 +57,7 @@ class AccuracyModeTest {
     @Test
     fun phraseModelsAreConfiguredForTheOfflineEngine() {
         val manager = ModelManager(context)
-        val phraseModels = manager.modelsFor(RecognitionMode.ACCURACY)
+        val phraseModels = ModelCatalog.modelsFor(RecognitionMode.ACCURACY)
         assertTrue(phraseModels.size >= 10)
         assertTrue(phraseModels.all { it.offlineFamily != null && it.downloadUrl.startsWith(ModelCatalog.RELEASE_URL) })
         assertEquals(phraseModels.size, phraseModels.map { it.id }.toSet().size)
@@ -67,7 +67,7 @@ class AccuracyModeTest {
         assertTrue("ja" in senseVoice.languageHints)
         assertEquals(OfflineFamily.MOONSHINE, manager.model("moonshine_ja").offlineFamily)
         // Streaming models are untouched
-        assertTrue(manager.modelsFor(RecognitionMode.SPEED).all { it.offlineFamily == null })
+        assertTrue(ModelCatalog.modelsFor(RecognitionMode.SPEED).all { it.offlineFamily == null })
     }
 
     @Test

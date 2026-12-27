@@ -2,7 +2,6 @@ package com.example.service
 
 import android.Manifest
 import android.app.Activity
-import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.projection.MediaProjectionConfig
@@ -12,7 +11,6 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import com.example.MainActivity
 import com.example.R
@@ -69,7 +67,7 @@ class MediaProjectionTrampolineActivity : ComponentActivity() {
 
         // Phone-audio capture also needs the record-audio permission. The app asks for it on
         // Start; without it the capture could not start, so send the user there instead.
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             openAppInstead(uiText(R.string.toast_need_permission))
             return
         }
@@ -80,16 +78,10 @@ class MediaProjectionTrampolineActivity : ComponentActivity() {
             return
         }
 
-        val mediaProjectionManager = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as? MediaProjectionManager
-        if (mediaProjectionManager != null) {
-            try {
-                mediaProjectionLauncher.launch(mediaProjectionManager.wholePhoneCaptureIntent())
-            } catch (e: Exception) {
-                Toast.makeText(this, uiText(R.string.toast_prompt_failed, e.localizedMessage), Toast.LENGTH_LONG).show()
-                finish()
-            }
-        } else {
-            Toast.makeText(this, uiText(R.string.toast_no_capture), Toast.LENGTH_LONG).show()
+        try {
+            mediaProjectionLauncher.launch(getSystemService(MediaProjectionManager::class.java).wholePhoneCaptureIntent())
+        } catch (e: Exception) {
+            Toast.makeText(this, uiText(R.string.toast_prompt_failed, e.localizedMessage), Toast.LENGTH_LONG).show()
             finish()
         }
     }

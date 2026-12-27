@@ -18,6 +18,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.asr.ModelCatalog
 import com.example.R
 import com.example.asr.AsrModelConfig
 import com.example.asr.RecognitionMode
@@ -55,12 +56,12 @@ fun speechModelGroup(viewModel: AudioTranslatorViewModel, mode: RecognitionMode)
     val heardCode by viewModel.heardLanguage.collectAsStateWithLifecycle()
     var showsOthers by rememberSaveable(mode) { mutableStateOf(false) }
 
-    val offered = viewModel.modelManager.modelsFor(mode).filter { !it.isRetired || it.id in installed }
+    val offered = ModelCatalog.modelsFor(mode).filter { !it.isRetired || it.id in installed }
     val onPhone = installed + partialDownloads.keys + setOfNotNull(selected.id, activeDownloadId, lastDownloadId)
     val inUse = offered.firstOrNull { it.id == chosenIds[mode] && it.id in installed }
     // With Auto-Detect, the language it last heard
     val bestForCode = if (spoken.isAutoDetect) heardCode else spoken.code
-    val best = bestForCode?.let { bestModelFor(it, inUse, viewModel.modelManager.suggestibleModels, mode) }
+    val best = bestForCode?.let { bestModelFor(it, inUse, viewModel.suggestibleModels, mode) }
     // Always shown: the best one and what is on the phone or downloading. Of the rest, only what
     // hears the chosen language; with Auto-Detect, only what hears more than one.
     val (forYou, others) = offered.partition {

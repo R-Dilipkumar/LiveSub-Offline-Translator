@@ -95,52 +95,34 @@ object RecognizerLoader {
         }.absolutePath
         // A phrase is decoded in one go, so more cores finish it sooner (Whisper needs them)
         val numThreads = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(2, 4)
-        return when (family) {
-            OfflineFamily.SENSE_VOICE -> OfflineModelConfig(
-                senseVoice = OfflineSenseVoiceModelConfig(
-                    model = files.encoderFile.absolutePath,
-                    language = languageHint?.takeIf { it in model.languageHints } ?: "auto",
-                    // Numbers and punctuation written out properly ("3番線" instead of "さんばんせん")
-                    useInverseTextNormalization = true
-                ),
-                tokens = tokens,
-                numThreads = numThreads
+        val config = OfflineModelConfig(tokens = tokens, numThreads = numThreads)
+        when (family) {
+            OfflineFamily.SENSE_VOICE -> config.senseVoice = OfflineSenseVoiceModelConfig(
+                model = files.encoderFile.absolutePath,
+                language = languageHint?.takeIf { it in model.languageHints } ?: "auto",
+                // Numbers and punctuation written out properly ("3番線" instead of "さんばんせん")
+                useInverseTextNormalization = true
             )
-            OfflineFamily.WHISPER -> OfflineModelConfig(
-                whisper = OfflineWhisperModelConfig(
-                    encoder = files.encoderFile.absolutePath,
-                    decoder = files.decoderFile!!.absolutePath,
-                    // Blank = detect the language. Only a language Whisper knows: an unknown
-                    // one can make the native library exit the app
-                    language = languageHint?.takeIf { it in ModelCatalog.WHISPER_LANGUAGE_CODES }.orEmpty(),
-                    task = "transcribe"
-                ),
-                tokens = tokens,
-                numThreads = numThreads
+            OfflineFamily.WHISPER -> config.whisper = OfflineWhisperModelConfig(
+                encoder = files.encoderFile.absolutePath,
+                decoder = files.decoderFile!!.absolutePath,
+                // Blank = detect the language. Only a language Whisper knows: an unknown
+                // one can make the native library exit the app
+                language = languageHint?.takeIf { it in ModelCatalog.WHISPER_LANGUAGE_CODES }.orEmpty(),
+                task = "transcribe"
             )
-            OfflineFamily.MOONSHINE -> OfflineModelConfig(
-                moonshine = OfflineMoonshineModelConfig(
-                    encoder = files.encoderFile.absolutePath,
-                    mergedDecoder = files.decoderFile!!.absolutePath
-                ),
-                tokens = tokens,
-                numThreads = numThreads
+            OfflineFamily.MOONSHINE -> config.moonshine = OfflineMoonshineModelConfig(
+                encoder = files.encoderFile.absolutePath,
+                mergedDecoder = files.decoderFile!!.absolutePath
             )
-            OfflineFamily.OMNILINGUAL -> OfflineModelConfig(
-                omnilingual = OfflineOmnilingualAsrCtcModelConfig(model = files.encoderFile.absolutePath),
-                tokens = tokens,
-                numThreads = numThreads
-            )
-            OfflineFamily.TRANSDUCER -> OfflineModelConfig(
-                transducer = OfflineTransducerModelConfig(
-                    encoder = files.encoderFile.absolutePath,
-                    decoder = files.decoderFile!!.absolutePath,
-                    joiner = files.joinerFile!!.absolutePath
-                ),
-                tokens = tokens,
-                numThreads = numThreads,
-                modelType = model.modelType
+            OfflineFamily.OMNILINGUAL -> config.omnilingual = OfflineOmnilingualAsrCtcModelConfig(model = files.encoderFile.absolutePath)
+            OfflineFamily.TRANSDUCER -> config.transducer = OfflineTransducerModelConfig(
+                encoder = files.encoderFile.absolutePath,
+                decoder = files.decoderFile!!.absolutePath,
+                joiner = files.joinerFile!!.absolutePath
             )
         }
+        if (family == OfflineFamily.TRANSDUCER) config.modelType = model.modelType
+        return config
     }
 }

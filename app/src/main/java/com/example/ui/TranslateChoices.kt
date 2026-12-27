@@ -75,7 +75,7 @@ private fun Notices(viewModel: AudioTranslatorViewModel, onOpenModels: () -> Uni
         SetupNotice(step, source.isAutoDetect, packError)
     }
     if (isCapturing && isTooSlow) {
-        val hasOtherModel = source.isAutoDetect || viewModel.modelManager.suggestibleModels.any { it.id != model.id && !it.isRetired && it.understands(source.code) }
+        val hasOtherModel = source.isAutoDetect || viewModel.suggestibleModels.any { it.id != model.id && !it.isRetired && it.understands(source.code) }
         SlowModelNotice(modelName, if (hasOtherModel) null else source.uiName, onOpenModels)
     }
 }
@@ -98,7 +98,7 @@ private fun LanguageChoice(viewModel: AudioTranslatorViewModel) {
         spokenLanguages = spokenLanguages,
         subtitleLanguages = viewModel.subtitleLanguages,
         detectedCode = detectedCode.takeIf { isCapturing },
-        spokenNote = { language -> spokenLanguageNote(language, model, modelName.takeIf { voskId != null }, viewModel.modelManager.suggestibleModels, installed, latency) },
+        spokenNote = { language -> spokenLanguageNote(language, model, modelName.takeIf { voskId != null }, viewModel.suggestibleModels, installed, latency) },
         onSourceSelected = { viewModel.setSourceLanguage(it) },
         onTargetSelected = { viewModel.setTargetLanguage(it) },
         onSwap = { viewModel.swapLanguages() }
@@ -157,7 +157,7 @@ private fun ModelChoice(viewModel: AudioTranslatorViewModel, onOpenModels: () ->
         onChange = onOpenModels
     )
     if (isCapturing || source.isAutoDetect || voskId != null) return
-    betterModelFor(source.code, model, viewModel.modelManager.suggestibleModels, installed)?.let { better ->
+    betterModelFor(source.code, model, viewModel.suggestibleModels, installed)?.let { better ->
         BetterModelLine(viewModel, better, source.uiName, isInstalled = better.id in installed, isCurrentInstalled = model.id in installed)
     }
 }

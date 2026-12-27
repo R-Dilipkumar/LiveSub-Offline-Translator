@@ -13,7 +13,6 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
-import android.os.PowerManager
 import android.util.Log
 import androidx.core.content.IntentCompat
 import com.example.AppErrors
@@ -62,7 +61,7 @@ class AudioCaptureService : Service() {
     private var mediaProjection: MediaProjection? = null
     // Unregistered before the projection is stopped, so our own stop doesn't run stopCapture() again
     private var projectionCallback: MediaProjection.Callback? = null
-    private var wakeLock: PowerManager.WakeLock? = null
+    private val wakeLock by lazy { CaptureWakeLock(this) }
 
     // Captures that were stopped but still finish their last speech
     private val pendingDrains = AtomicInteger(0)
@@ -141,7 +140,7 @@ class AudioCaptureService : Service() {
             startForeground(NotificationHelper.NOTIFICATION_CAPTURE_ID, notification)
         }
         CaptureState.running.value = true
-        acquireWakeLock()
+        wakeLock.acquire()
     }
 
     /** The phone's sound, or null after showing why there is none. */
@@ -342,31 +341,16 @@ class AudioCaptureService : Service() {
     }
 
     private fun stopService() {
-        releaseWakeLock()
+        wakeLock.release()
         stopSelf(lastStartId)
     }
 
     override fun onDestroy() {
         endCapture()
         stopForeground(STOP_FOREGROUND_REMOVE)
-        releaseWakeLock()
+        wakeLock.release()
         serviceScope.cancel()
         super.onDestroy()
-    }
-
-    /** Keeps recognition running while the screen is off or a game is in front. */
-    private fun acquireWakeLock() {
-        if (wakeLock != null) return
-        wakeLock = getSystemService(PowerManager::class.java)
-            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "LiveSub::AudioCaptureWakeLock").apply {
-                setReferenceCounted(false)
-                acquire(WAKE_LOCK_LIMIT_MS)
-            }
-    }
-
-    private fun releaseWakeLock() {
-        wakeLock?.takeIf { it.isHeld }?.release()
-        wakeLock = null
     }
 
     companion object {
@@ -381,7 +365,6 @@ class AudioCaptureService : Service() {
         // the audio captured before Stop (beyond that the rest is skipped)
         private const val AUDIO_THREAD_END_WAIT_MS = 3_000L
         private const val DRAIN_WAIT_MS = 5_000L
-        private const val WAKE_LOCK_LIMIT_MS = 24 * 60 * 60 * 1000L
 
         private val feedScope = CoroutineScope(Dispatchers.Default + SupervisorJob())
 

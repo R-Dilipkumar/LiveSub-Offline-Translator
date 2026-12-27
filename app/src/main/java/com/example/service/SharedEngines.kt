@@ -1,5 +1,6 @@
 package com.example.service
 
+import android.annotation.SuppressLint
 import android.content.Context
 import com.example.asr.EndpointSettings
 import com.example.asr.ModelManager
@@ -12,6 +13,7 @@ import com.example.translate.LocalTranslatorEngine
  * The speech and translation engines and the model stores: one of each per process, because a
  * loaded model takes hundreds of MB and the app, the tile and the capture service share it.
  */
+@SuppressLint("StaticFieldLeak") // they hold the application context, which lives as long as the process
 object SharedEngines {
     // @Volatile: the tile and the app can ask for them at the same time
     @Volatile private var modelManager: ModelManager? = null

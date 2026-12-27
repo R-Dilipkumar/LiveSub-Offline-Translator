@@ -14,6 +14,7 @@ import com.example.AppErrors
 import com.example.ErrorKind
 import com.example.R
 import com.example.asr.AsrModelConfig
+import com.example.asr.HelperModel
 import com.example.asr.ModelCatalog
 import com.example.asr.ModelDownloadState
 import com.example.asr.ModelManager
@@ -41,6 +42,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -49,7 +51,7 @@ import kotlinx.coroutines.withContext
 class AudioTranslatorViewModel(application: Application) : AndroidViewModel(application) {
 
     private val context: Context get() = getApplication()
-    val modelManager: ModelManager = SharedEngines.models(context)
+    private val modelManager: ModelManager = SharedEngines.models(context)
     val voskModelStore: VoskModelStore = SharedEngines.voskModels(context)
     private val speechEngine: SpeechRecognizerEngine = SharedEngines.speech(context)
     private val translatorEngine: LocalTranslatorEngine = SharedEngines.translator(context)
@@ -100,6 +102,17 @@ class AudioTranslatorViewModel(application: Application) : AndroidViewModel(appl
     val chosenAsrModelIds: StateFlow<Map<RecognitionMode, String>> = modelManager.choice.chosenModelIds
     val readyModelIds: StateFlow<Set<String>> = modelManager.readyModelIds
     val availableStorageMb: StateFlow<Long> = modelManager.storage.availableMb
+    /** The models worth suggesting: not those whose file didn't work here. */
+    val suggestibleModels: List<AsrModelConfig> get() = modelManager.suggestibleModels
+
+    /** Says why noise removal doesn't work (yet), or null when it does. Its model comes with the first download or Start. */
+    val noiseRemovalNote: StateFlow<Int?> = combine(modelManager.readyModelIds, CaptureState.isPreparing) { _, _ ->
+        when {
+            !modelManager.crashGuard.isDenoiserAllowed() -> R.string.noise_removal_off_crash
+            !modelManager.storage.isInstalled(HelperModel.DENOISER) -> R.string.noise_removal_not_yet
+            else -> null
+        }
+    }.flowOn(Dispatchers.IO).whileShown(null)
 
     // Speed (streaming, word by word) or Accuracy (whole phrases). Each remembers its own model.
     val recognitionMode: StateFlow<RecognitionMode> = modelManager.choice.mode

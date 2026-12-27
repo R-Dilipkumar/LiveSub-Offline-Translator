@@ -3,6 +3,7 @@ package com.example.audio
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
+import kotlin.math.sqrt
 
 /**
  * Direct Form I IIR Biquad Filter (2nd-order Butterworth high-pass / low-pass).
@@ -26,13 +27,6 @@ class BiquadFilter(
         y2 = y1
         y1 = out
         return out
-    }
-
-    fun reset() {
-        x1 = 0f
-        x2 = 0f
-        y1 = 0f
-        y2 = 0f
     }
 
     companion object {
@@ -109,62 +103,40 @@ class VoiceIsolationProcessor(
             }
             return output
         }
-        if (input.isEmpty()) return FloatArray(0)
-
-        val output = FloatArray(input.size)
-
-        var sumSquare = 0.0
-        for (i in input.indices) {
-            val filtered = if (isFilterEnabled) highPass.process(input[i]) else input[i]
-            output[i] = filtered
-            sumSquare += (filtered * filtered).toDouble()
-        }
-
-        if (boostQuietVoices) {
-            val chunkRms = kotlin.math.sqrt(sumSquare / input.size).toFloat()
-            if (chunkRms >= silenceRms) {
-                // Follow speech quickly when it gets louder, slowly when it gets softer
-                val rate = if (chunkRms > speechLevel) 0.3f else 0.03f
-                speechLevel += (chunkRms - speechLevel) * rate
-                val wanted = (targetRms / speechLevel.coerceAtLeast(silenceRms)).coerceIn(1f, maxBoost)
-                boostGain += (wanted - boostGain) * 0.2f
-            }
-            if (boostGain > 1.001f) {
-                sumSquare = 0.0
-                for (i in output.indices) {
-                    val v = (output[i] * boostGain).coerceIn(-0.99f, 0.99f)
-                    output[i] = v
-                    sumSquare += (v * v).toDouble()
-                }
-            }
-        }
-
-        if (noiseGateThreshold <= 0f) {
-            gateOpenSamplesLeft = 0
-            return output
-        }
-
-        val rms = kotlin.math.sqrt(sumSquare / input.size).toFloat()
-        if (rms >= noiseGateThreshold) {
-            gateOpenSamplesLeft = (sampleRate * gateHoldMs / 1000f).toInt()
-        } else {
-            gateOpenSamplesLeft -= input.size
-        }
-        if (gateOpenSamplesLeft <= 0) {
-            gateOpenSamplesLeft = 0
-            for (i in output.indices) output[i] *= closedGateGain
-        }
+        if (input.isEmpty()) return input
+        val output = if (isFilterEnabled) FloatArray(input.size) { highPass.process(input[it]) } else input.copyOf()
+        if (boostQuietVoices) boost(output)
+        if (noiseGateThreshold > 0f) gate(output, noiseGateThreshold) else gateOpenSamplesLeft = 0
         return output
+    }
+
+    private fun boost(samples: FloatArray) {
+        val level = rms(samples)
+        if (level >= silenceRms) {
+            // Follow speech quickly when it gets louder, slowly when it gets softer
+            speechLevel += (level - speechLevel) * if (level > speechLevel) 0.3f else 0.03f
+            val wanted = (targetRms / speechLevel.coerceAtLeast(silenceRms)).coerceIn(1f, maxBoost)
+            boostGain += (wanted - boostGain) * 0.2f
+        }
+        if (boostGain > 1.001f) {
+            for (i in samples.indices) samples[i] = (samples[i] * boostGain).coerceIn(-0.99f, 0.99f)
+        }
+    }
+
+    private fun gate(samples: FloatArray, threshold: Float) {
+        if (rms(samples) >= threshold) gateOpenSamplesLeft = (sampleRate * gateHoldMs / 1000f).toInt() else gateOpenSamplesLeft -= samples.size
+        if (gateOpenSamplesLeft > 0) return
+        gateOpenSamplesLeft = 0
+        for (i in samples.indices) samples[i] *= closedGateGain
+    }
+
+    private fun rms(samples: FloatArray): Float {
+        var sum = 0.0
+        for (sample in samples) sum += (sample * sample).toDouble()
+        return sqrt(sum / samples.size).toFloat()
     }
 
     private companion object {
         const val BLOCK_SAMPLES = 640
-    }
-
-    fun reset() {
-        highPass.reset()
-        gateOpenSamplesLeft = 0
-        speechLevel = 0f
-        boostGain = 1f
     }
 }

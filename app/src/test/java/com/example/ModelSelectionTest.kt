@@ -54,7 +54,7 @@ class ModelSelectionTest {
     fun catalogueHasOneModelPerLanguageAndOneMultilingual() {
         val manager = ModelManager(context)
         // Instant (streaming) models: one per language plus one multilingual
-        val streaming = manager.modelsFor(com.example.asr.RecognitionMode.SPEED)
+        val streaming = ModelCatalog.modelsFor(com.example.asr.RecognitionMode.SPEED)
         val single = streaming.filter { !it.isMultilingual }
         assertEquals(1, streaming.count { it.isMultilingual })
         assertEquals(single.size, single.map { it.languageCode }.toSet().size)

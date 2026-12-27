@@ -209,7 +209,6 @@
     <string name="one_language_hide">Hide models for one language</string>
     <string name="packs_show_all">Show all %1$s packs</string>
     <string name="packs_show_fewer">Show fewer packs</string>
-    <string name="this_vosk_model">this Vosk model</string>
     <string name="delete_vosk_text">LiveSub can\'t download it again. To use it later, import its ZIP file again.</string>
     <string name="translation_packs">Translation packs</string>
     <string name="translation_packs_text">From Google, about 30 MB each. You need the language you listen to and the one you read. English is built in.</string>
@@ -318,7 +317,6 @@
     <string name="overlay_allow_hint">Tap LiveSub and allow it, so subtitles can float over other apps</string>
     <string name="overlay_no_setting">This phone has no \"Display over other apps\" setting, so subtitles show only inside LiveSub</string>
     <string name="error_prompt_failed">Android couldn\'t show its capture prompt (%1$s).</string>
-    <string name="error_no_capture">This phone can\'t capture its own audio. The microphone still works.</string>
     <string name="error_overlay_permission">Allow \"Display over other apps\" so subtitles can float over videos and games.</string>
     <string name="error_overlay_title">Floating subtitles couldn\'t open</string>
     <string name="error_overlay_blocked">This phone refused the floating window. Turn \"Display over other apps\" off and on again for LiveSub.</string>
@@ -341,7 +339,6 @@
     <string name="toast_need_permission">Allow audio recording first: press Start in LiveSub once</string>
     <string name="toast_need_model">Download a speech model in LiveSub first</string>
     <string name="toast_prompt_failed">Android couldn\'t show its capture prompt (%1$s)</string>
-    <string name="toast_no_capture">This phone can\'t capture its own audio</string>
     <string name="vosk_switched_off">Loading the imported model made LiveSub close, so it was switched off. It may be too big for this phone.</string>
     <string name="vosk_zip_unreadable">The ZIP file could not be opened.</string>
     <string name="vosk_not_a_model">This ZIP is not a Vosk model (no final.mdl found).</string>

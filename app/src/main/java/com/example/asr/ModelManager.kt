@@ -73,9 +73,6 @@ class ModelManager(
         _hasScannedModels.value = true
     }
 
-    /** Models offered for [mode]. */
-    fun modelsFor(mode: RecognitionMode): List<AsrModelConfig> = ModelCatalog.models.filter { it.mode == mode }
-
     /** The models worth suggesting: not those whose file didn't work here. */
     val suggestibleModels: List<AsrModelConfig>
         get() = ModelCatalog.models.filter { it.id !in _failedModelIds.value || it.id in _readyModelIds.value }
