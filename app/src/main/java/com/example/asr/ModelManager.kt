@@ -67,6 +67,7 @@ data class AsrModelConfig(
     val decoderFilename: String,
     val joinerFilename: String,
     val tokensFilename: String = "tokens.txt",
+    val encoderWeightsFilename: String = "",
     val isMultilingual: Boolean = false,
     // Output includes punctuation and capital letters (better subtitles and translation)
     val hasPunctuation: Boolean = false,
@@ -98,7 +99,7 @@ data class AsrModelConfig(
 
     /** The files of the archive that are loaded; everything else in it is skipped. */
     val fileNames: Set<String>
-        get() = setOf(encoderFilename, decoderFilename, joinerFilename, tokensFilename).filter { it.isNotBlank() }.toSet()
+        get() = setOf(encoderFilename, encoderWeightsFilename, decoderFilename, joinerFilename, tokensFilename).filter { it.isNotBlank() }.toSet()
 }
 
 /** What to tell the user about a failed model download. [canContinue]: part of it was kept. */
@@ -150,7 +151,7 @@ class ModelManager(private val context: Context) {
             spokenCodes = listOf("ja", "zh", "en", "ru", "ar", "th", "vi", "id"),
             about = R.string.about_multilingual,
             downloadUrl = "$RELEASE_URL/sherpa-onnx-streaming-zipformer-ar_en_id_ja_ru_th_vi_zh-2025-02-10.tar.bz2",
-            totalSizeBytes = 259_067_783L,
+            totalSizeBytes = 259_051_665L,
             memoryMb = 340,
             encoderFilename = "encoder-epoch-75-avg-11-chunk-16-left-128.int8.onnx",
             decoderFilename = "decoder-epoch-75-avg-11-chunk-16-left-128.onnx",
@@ -329,9 +330,10 @@ class ModelManager(private val context: Context) {
             contextCodes = setOf("da", "el", "lv", "lt", "mt", "ro", "sk", "sv", "uk", "cs", "et"),
             about = R.string.about_parakeet,
             downloadUrl = "$RELEASE_URL/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2",
-            totalSizeBytes = 488_251_891L,
+            totalSizeBytes = 488_140_948L,
             memoryMb = 670,
             encoderFilename = "encoder.int8.onnx",
+            encoderWeightsFilename = "encoder.int8.weights",
             decoderFilename = "decoder.int8.onnx",
             joinerFilename = "joiner.int8.onnx",
             isMultilingual = true,
@@ -469,6 +471,8 @@ class ModelManager(private val context: Context) {
             "am", "yi", "lo", "uz", "fo", "ht", "ps", "tk", "nn", "mt", "sa", "lb", "my", "bo", "tl",
             "mg", "as", "tt", "haw", "ln", "ha", "ba", "jw", "su"
         )
+
+        private const val ENCODER_WEIGHTS_MIN_BYTES = 100_000_000L
 
         // Silero speech detector used by Accuracy mode, stored in models/<VAD_DIR>/
         const val VAD_DIR = "_vad"
@@ -904,6 +908,7 @@ class ModelManager(private val context: Context) {
         val model: AsrModelConfig,
         // The main model file (SenseVoice: the only one)
         val encoderFile: File,
+        val encoderWeightsFile: File?,
         // Null when the model has no such file
         val decoderFile: File?,
         val joinerFile: File?,
@@ -951,6 +956,12 @@ class ModelManager(private val context: Context) {
         val tokens = findFileInDir(dir, model.tokensFilename) ?: findFileByKeyword(dir, "tokens.txt")
         if (!hasUsableModelFile(encoder, 1_000_000L) || !hasUsableModelFile(tokens, 10L)) return null
 
+        // Installs from before 2026-12-25 have the weights inside the encoder file. Loading the newer,
+        // small encoder without its weights file next to it crashes the app.
+        val encoderWeights = if (model.encoderWeightsFilename.isBlank() || encoder!!.length() >= ENCODER_WEIGHTS_MIN_BYTES) null
+            else File(encoder.parentFile, model.encoderWeightsFilename)
+                .takeIf { hasUsableModelFile(it, ENCODER_WEIGHTS_MIN_BYTES) } ?: return null
+
         // Files a model doesn't have (blank name) are skipped; files it has must be complete
         val decoder = if (model.decoderFilename.isBlank()) null
             else (findFileInDir(dir, model.decoderFilename) ?: findOnnxByKeyword(dir, "decoder"))
@@ -961,7 +972,7 @@ class ModelManager(private val context: Context) {
 
         // Accuracy-mode models also need the speech detector
         val vad = if (model.mode == RecognitionMode.ACCURACY && requireVad) vadModelFile().takeIf { isVadInstalled() } ?: return null else null
-        return ResolvedModelFiles(model, encoder!!, decoder, joiner, tokens!!, vad)
+        return ResolvedModelFiles(model, encoder!!, encoderWeights, decoder, joiner, tokens!!, vad)
     }
 
     // ---- Speech detector (Silero VAD) for Accuracy mode ----
@@ -1070,7 +1081,7 @@ class ModelManager(private val context: Context) {
     fun pruneUnusedFiles(model: AsrModelConfig, dir: File = getModelDirectory(model)) {
         val resolved = resolveFilesInModelDir(model, dir) ?: return
         val safeTokens = File(resolved.tokensFile.parentFile, JniSafeTokens.SAFE_TOKENS_FILENAME)
-        val keep = listOfNotNull(resolved.encoderFile, resolved.decoderFile, resolved.joinerFile, resolved.tokensFile, safeTokens)
+        val keep = listOfNotNull(resolved.encoderFile, resolved.encoderWeightsFile, resolved.decoderFile, resolved.joinerFile, resolved.tokensFile, safeTokens)
             .map { it.canonicalPath }
             .toSet()
         var freed = 0L

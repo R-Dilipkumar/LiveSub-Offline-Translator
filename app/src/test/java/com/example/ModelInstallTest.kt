@@ -182,6 +182,54 @@ class ModelInstallTest {
 
     // ---- Installed or not ----
 
+    private fun ModelManager.putParakeet(encoderBytes: Long, weightsBytes: Long?): File {
+        val model = model("parakeet_v3")
+        putFiles(model.id)
+        val dir = getModelDirectory(model)
+        java.io.RandomAccessFile(File(dir, "encoder.int8.onnx"), "rw").use { it.setLength(encoderBytes) }
+        val weights = File(dir, "encoder.int8.weights").apply { delete() }
+        if (weightsBytes != null) java.io.RandomAccessFile(weights, "rw").use { it.setLength(weightsBytes) }
+        return dir
+    }
+
+    @Test
+    fun parakeetUnpacksItsWeightsFile() {
+        assertTrue("encoder.int8.weights" in manager().model("parakeet_v3").fileNames)
+    }
+
+    @Test
+    fun parakeetWithoutItsWeightsIsNotInstalled() {
+        val manager = manager()
+        manager.putDetector()
+        val parakeet = manager.model("parakeet_v3")
+        manager.putParakeet(42_000_000L, weightsBytes = null)
+        assertFalse(manager.checkModelFilesOnDisk(parakeet))
+        manager.putParakeet(42_000_000L, weightsBytes = 5_000_000L)
+        assertFalse(manager.checkModelFilesOnDisk(parakeet))
+    }
+
+    @Test
+    fun parakeetKeepsItsWeightsAfterARestart() {
+        val manager = manager()
+        manager.putDetector()
+        val dir = manager.putParakeet(42_000_000L, weightsBytes = 120_000_000L)
+        File(dir, "ort.config").writeBytes(ByteArray(10))
+        val restarted = manager()
+        assertTrue("parakeet_v3" in restarted.readyModelIds.value)
+        assertTrue(File(dir, "encoder.int8.weights").exists())
+        assertFalse(File(dir, "ort.config").exists())
+    }
+
+    @Test
+    fun anOlderParakeetWithOneBigEncoderStaysInstalled() {
+        val manager = manager()
+        manager.putDetector()
+        val dir = manager.putParakeet(653_312_901L, weightsBytes = null)
+        val restarted = manager()
+        assertTrue("parakeet_v3" in restarted.readyModelIds.value)
+        assertEquals(653_312_901L, File(dir, "encoder.int8.onnx").length())
+    }
+
     @Test
     fun aModelThatOnlyLacksTheDetectorIsNotDownloadedAgain() = runBlocking {
         val manager = manager()
