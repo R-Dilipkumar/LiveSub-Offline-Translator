@@ -12,7 +12,24 @@ object AppUpdate {
     private const val REPO = "https://github.com/R-Dilipkumar/LiveSub-Offline-Translator"
     private const val TIMEOUT_MS = 8_000
 
-    fun downloadUrl(version: String) = "$REPO/releases/download/v$version/LiveSub-v$version.apk"
+    fun downloadUrl(version: String) = addressOf(version, "LiveSub-v$version.apk")
+
+    fun addressOf(version: String, file: String) = "$REPO/releases/download/v$version/$file"
+
+    /** Sizes, checksums and patches of a release. Fails for releases made before small updates. */
+    @Throws(IOException::class)
+    fun releaseFiles(version: String): ReleaseFiles {
+        val connection = URL(addressOf(version, "update.json")).openConnection() as HttpURLConnection
+        try {
+            connection.connectTimeout = TIMEOUT_MS
+            connection.readTimeout = TIMEOUT_MS
+            connection.setRequestProperty("User-Agent", "LiveSub")
+            if (connection.responseCode != HttpURLConnection.HTTP_OK) throw IOException("HTTP ${connection.responseCode}")
+            return ReleaseFiles.parse(connection.inputStream.use { it.readBytes() }.toString(Charsets.UTF_8))
+        } finally {
+            connection.disconnect()
+        }
+    }
 
     /** The newest released version if it is newer than [current], else null. */
     @Throws(IOException::class)

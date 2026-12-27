@@ -43,12 +43,12 @@ jobs:
           fi
 
       - name: Assemble debug APK
-        run: bash ./gradlew --no-daemon --console=plain :app:assembleDebug
+        run: bash ./gradlew --no-daemon --console=plain :app:assembleGithubDebug :app:assemblePlayDebug
 
       - name: Verify the APK
         shell: bash
         run: |
-          apk=app/build/outputs/apk/debug/app-debug.apk
+          apk=app/build/outputs/apk/github/debug/app-github-debug.apk
           test -s "$apk"
           unzip -tq "$apk"
           "${ANDROID_HOME:?}/build-tools/36.0.0/apksigner" verify "$apk"

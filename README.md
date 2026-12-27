@@ -175,7 +175,7 @@ flowchart LR
 
 ## Building
 
-Requirements: JDK 17+, Android SDK (platform 36.1, build-tools 36.1.0) and the NDK. Android Studio is optional.
+Requirements: JDK 17+, Android SDK (platform 36.1, build-tools 36.0.0). Android Studio is optional.
 
 ```bash
 git clone https://github.com/R-Dilipkumar/LiveSub-Offline-Translator.git
@@ -185,14 +185,16 @@ cd LiveSub-Offline-Translator
 Create `local.properties` with `sdk.dir=<path to your Android SDK>`. Debug builds are signed with `debug.keystore` in the project root if it exists (it is not in the repository); otherwise Android's default debug key is used. To make one: `keytool -genkeypair -keystore debug.keystore -alias androiddebugkey -storepass android -keypass android -keyalg RSA -validity 10000 -dname "CN=Android Debug"`.
 
 ```bash
-./gradlew assembleDebug              # app/build/outputs/apk/debug/app-debug.apk
-./gradlew :app:testDebugUnitTest     # unit tests
-./gradlew :app:connectedDebugAndroidTest   # UI tests: emulator only, see below
+./gradlew :app:assembleGithubDebug                # app/build/outputs/apk/github/debug/app-github-debug.apk
+./gradlew :app:testGithubDebugUnitTest            # unit tests
+./gradlew :app:connectedGithubDebugAndroidTest    # UI tests: emulator only, see below
 ```
+
+There are two versions: `github` updates itself from the releases here, `play` leaves that out because Google Play does not allow it.
 
 Run the UI tests on an emulator with no phone connected. Gradle uninstalls the app when they finish, and with it all models and history; the tests themselves skip real phones.
 
-`./gradlew assembleRelease` makes a smaller, faster build. It reads `KEYSTORE_PATH`, `STORE_PASSWORD` and `KEY_PASSWORD` from environment variables; without them it is signed like the debug build.
+`./gradlew :app:assembleGithubRelease` makes a smaller, faster build. It reads `KEYSTORE_PATH`, `STORE_PASSWORD` and `KEY_PASSWORD` from environment variables; without them it is signed like the debug build. `python scripts/release.py` builds a whole release: the APK, the small patches from the last releases, and `update.json`.
 
 What was said is not written to the system log, and the app logs only warnings and errors. To see everything while debugging, run `adb shell setprop log.tag.LocalTranslatorEngine DEBUG` before opening the app (and the same for `SpeechRecognizerEngine`, `OfflinePhraseRecognizer` and `AudioCaptureService`).
 
@@ -205,11 +207,12 @@ What was said is not written to the system log, and the app logs only warnings a
 | Foreground service (media projection, microphone, data sync) | Keep capturing while you use other apps, and finish a model download in the background |
 | Notifications | Show the capture notification and errors |
 | Internet | Download speech models and translation packs, and look for a new version |
+| Install apps (asked only when you tap Update) | Install LiveSub's own small updates; without it, updates open in the browser |
 
 ## Privacy
 
 - Audio, transcripts and translations are processed on the phone and are not uploaded.
-- When you open the app, it asks GitHub for the number of the latest version and offers an update if there is one. Nothing about you or what you listen to is sent; like any website, GitHub sees your IP address. Without internet, nothing happens and the app works as usual.
+- When you open the app, it asks GitHub for the number of the latest version and offers an update if there is one. If you tap Update, it downloads only what changed, usually a few MB, and Android asks you before installing it. Nothing about you or what you listen to is sent; like any website, GitHub sees your IP address. Without internet, nothing happens and the app works as usual.
 - The internet is used to download models (HTTPS only) and language packs. The app has no cloud or analytics SDKs of its own.
 - On Android 10 only, Google's translator writes the sentences it translates to the phone's system log, which other apps can't read but a bug report contains. Newer versions let LiveSub switch that off, and it does.
 - Google ML Kit may send anonymous usage statistics to Google, as described in its terms.
@@ -217,7 +220,7 @@ What was said is not written to the system log, and the app logs only warnings a
 
 ## Contributing
 
-Bug reports and pull requests are welcome. Please run `./gradlew :app:testDebugUnitTest` before opening a pull request; GitHub runs it again, and builds the app, on every pull request.
+Bug reports and pull requests are welcome. Please run `./gradlew :app:testGithubDebugUnitTest` before opening a pull request; GitHub runs it again, and builds the app, on every pull request.
 
 Texts live in `app/src/main/res/values/strings.xml` (English) and `values-ru/` (Russian). A new text needs both, or a test fails.
 

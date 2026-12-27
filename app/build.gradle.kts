@@ -7,6 +7,7 @@ plugins {
 android {
   namespace = "com.example"
   compileSdk { version = release(36) { minorApiLevel = 1 } }
+  buildToolsVersion = "36.0.0"
 
   defaultConfig {
     applicationId = "io.github.rdilipkumar.livesub"
@@ -25,9 +26,19 @@ android {
     }
   }
 
+  // The updater is only in the GitHub version: Google Play forbids apps to update themselves
+  flavorDimensions += "store"
+  productFlavors {
+    create("github") { isDefault = true }
+    create("play")
+  }
+
   packaging {
     jniLibs {
       useLegacyPackaging = true
+      // Stripping needs one exact NDK and is skipped without a word when it isn't installed: 1.6.1
+      // came out with other library files than 1.6.0 that way, which made its update bigger
+      keepDebugSymbols += "**/*.so"
     }
   }
 

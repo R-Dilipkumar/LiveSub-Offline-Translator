@@ -39,6 +39,13 @@
     <string name="update_text">LiveSub %1$s is out. You have %2$s.</string>
     <string name="update_ignore">Ignore</string>
     <string name="update_no_browser">No browser found to download the update.</string>
+    <string name="update_now">Update</string>
+    <string name="update_size">Download size: %1$s. Your models, settings and history stay.</string>
+    <string name="update_size_full">The full app is %1$s and downloads in your browser.</string>
+    <string name="update_preparing">Preparing the update…</string>
+    <string name="update_stop_first">Stop the subtitles first, then update.</string>
+    <string name="update_no_storage">Not enough storage for the update. Free some space and try again.</string>
+    <string name="update_failed">The small update didn\'t work. LiveSub is unchanged. You can download the full app instead.</string>
     <string name="downloading_dots">Downloading…</string>
     <string name="download_pack">Download pack</string>
     <string name="download_packs">Download %1$s packs</string>
