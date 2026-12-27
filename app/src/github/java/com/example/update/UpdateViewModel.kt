@@ -6,7 +6,9 @@ import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.BuildConfig
+import com.example.asr.HttpStatusException
 import com.example.asr.ResumableDownload
+import com.example.asr.isStorageFull
 import com.example.service.AudioCaptureService
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -31,7 +33,7 @@ sealed interface UpdateState {
     data class Confirming(val question: android.content.Intent?) : UpdateState
 }
 
-enum class UpdateProblem { SUBTITLES_RUNNING, NO_STORAGE, FAILED }
+enum class UpdateProblem { SUBTITLES_RUNNING, NO_STORAGE, NO_CONNECTION, FAILED }
 
 class UpdateViewModel(application: Application) : AndroidViewModel(application) {
     private val session = UpdateSession(application)
@@ -50,7 +52,8 @@ class UpdateViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch {
             UpdateSession.answer.collect { answer ->
                 when (answer) {
-                    is UpdateSession.Answer.Ask -> if (AudioCaptureService.isServiceRunning.value) {
+                    is UpdateSession.Answer.Ask -> if (offer == null || AudioCaptureService.isServiceRunning.value) {
+                        // Cancelled, or subtitles were started, while Android was looking at the app
                         giveUp(UpdateProblem.SUBTITLES_RUNNING)
                         session.abandonAll()
                     } else {
@@ -71,7 +74,9 @@ class UpdateViewModel(application: Application) : AndroidViewModel(application) 
     /** Every time the app is opened; coming back after a moment (a permission screen) doesn't count. */
     fun check() {
         val now = SystemClock.elapsedRealtime()
-        if (work?.isActive == true || _state.value is UpdateState.Confirming) return
+        if (work?.isActive == true) return
+        // Android's question was left with Home: offer it again
+        if (_state.value == UpdateState.Confirming(null)) return giveUp(null)
         if (lastCheck != 0L && now - lastCheck < CHECK_GAP_MS) return
         lastCheck = now
         work = viewModelScope.launch(Dispatchers.IO) {
@@ -106,7 +111,14 @@ class UpdateViewModel(application: Application) : AndroidViewModel(application) 
         _state.value = UpdateState.Downloading(0)
         work = viewModelScope.launch(Dispatchers.IO) {
             try {
-                val file = download(files.version, patch)
+                val file = try {
+                    download(files.version, patch)
+                } catch (e: IOException) {
+                    if (e is HttpStatusException || e.isStorageFull()) throw e
+                    Log.w(TAG, "The connection was lost during the update", e)
+                    return@launch giveUp(UpdateProblem.NO_CONNECTION)
+                }
+                if (sha256Of(file) != patch.sha256) throw IOException("The patch is not the released one")
                 ensureActive()
                 _state.value = UpdateState.Preparing
                 val isHandedOver = session.install(files.apk.size, mayInstall = { isActive && !AudioCaptureService.isServiceRunning.value }) { output ->
@@ -131,7 +143,6 @@ class UpdateViewModel(application: Application) : AndroidViewModel(application) 
         ResumableDownload(OkHttpClient(), AppUpdate.addressOf(version, patch.name), file).run { done, _ ->
             _state.value = UpdateState.Downloading((done * 100 / patch.size).toInt().coerceIn(0, 100))
         }
-        if (sha256Of(file) != patch.sha256) throw IOException("The patch is not the released one")
         return file
     }
 

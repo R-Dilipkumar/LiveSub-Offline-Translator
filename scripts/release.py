@@ -47,7 +47,7 @@ def sha256(data):
 
 
 def mb(size):
-    return f"{size / 1e6:.1f} MB"
+    return f"{size / 1e6:.1f} MB" if size >= 1e6 else f"{size / 1e3:.0f} KB"
 
 
 def build_tool(name):
@@ -78,7 +78,7 @@ def build():
     # The commit is stored in the APK, so a release must come from committed code
     if output("git", "status", "--porcelain"):
         stop("there are uncommitted changes")
-    run("gradlew.bat" if os.name == "nt" else "./gradlew", ":app:clean", ":app:assembleGithubRelease", "--console=plain", shell=os.name == "nt")
+    run(ROOT / ("gradlew.bat" if os.name == "nt" else "gradlew"), ":app:clean", ":app:assembleGithubRelease", "--console=plain")
     commit = output("git", "rev-parse", "HEAD").strip()
     with zipfile.ZipFile(APK) as apk:
         if commit not in apk.read("META-INF/version-control-info.textproto").decode():

@@ -62,7 +62,11 @@ fun UpdateOffer(onError: (String) -> Unit, viewModel: UpdateViewModel = viewMode
             state = shown,
             onUpdate = {
                 if (context.packageManager.canRequestPackageInstalls()) viewModel.install()
-                else permission.launch(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${context.packageName}")))
+                else try {
+                    permission.launch(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${context.packageName}")))
+                } catch (e: ActivityNotFoundException) {
+                    (shown as? UpdateState.Offer)?.let { openBrowser(it.version) }
+                }
             },
             onBrowser = { openBrowser(it) },
             onIgnore = { viewModel.ignore() }
@@ -103,6 +107,7 @@ private fun OfferText(offer: UpdateState.Offer, isSmall: Boolean, context: Conte
         val problem = when (offer.problem) {
             UpdateProblem.SUBTITLES_RUNNING -> R.string.update_stop_first
             UpdateProblem.NO_STORAGE -> R.string.update_no_storage
+            UpdateProblem.NO_CONNECTION -> R.string.update_no_connection
             UpdateProblem.FAILED -> R.string.update_failed
             null -> null
         }

@@ -45,6 +45,7 @@
     <string name="update_preparing">Подготовка обновления…</string>
     <string name="update_stop_first">Сначала остановите субтитры, затем обновите.</string>
     <string name="update_no_storage">Недостаточно места для обновления. Освободите место и попробуйте снова.</string>
+    <string name="update_no_connection">Соединение прервалось. Попробуйте снова, когда появится интернет.</string>
     <string name="update_failed">Небольшое обновление не удалось. LiveSub не изменён. Можно скачать полное приложение.</string>
     <string name="downloading_dots">Загрузка…</string>
     <string name="download_pack">Скачать пакет</string>
