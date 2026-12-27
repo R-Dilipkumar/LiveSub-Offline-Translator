@@ -50,6 +50,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
+import kotlin.math.ceil
 
 /** What has been said, in the form each style needs. */
 @Stable
@@ -258,8 +259,9 @@ private fun translationStyle(settings: OverlaySettings): TextStyle {
         shadow = shadow,
         textAlign = settings.alignment.textAlign(),
         textDirection = TextDirection.Content,
-        // Every line gets the same height, so the box fits a whole number of lines
-        lineHeight = (settings.fontSizeSp * LINE_SPACING).sp,
+        // Every line gets the same height in whole pixels, so the box fits a whole number of lines and
+        // the text doesn't move by a pixel with every new one
+        lineHeight = with(LocalDensity.current) { ceil((settings.fontSizeSp * LINE_SPACING).sp.toPx()).toSp() },
         lineHeightStyle = LineHeightStyle(alignment = LineHeightStyle.Alignment.Center, trim = LineHeightStyle.Trim.None)
     )
 }

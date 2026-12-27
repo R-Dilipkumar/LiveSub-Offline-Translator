@@ -5,6 +5,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -146,14 +147,13 @@ fun RollUpSubtitles(
     val glide = remember { Glide() }
     LaunchedEffect(glide.moves) { glide.finish() }
     val measurer = rememberTextMeasurer()
-    // As drawn, in whole pixels: from the style it is a fraction off, and each new line moved the text
-    val linePx = remember(measurer, style) { measurer.measure("A", style).size.height.toFloat() }
+    val linePx = with(LocalDensity.current) { style.lineHeight.toPx() }
     if (growth != null) GetReadyForSentence(allLines, glide, growth, style, linePx, measurer)
     val extraLines = growth?.extraLines ?: 0
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(with(LocalDensity.current) { (linePx * (visibleLines + extraLines)).toDp() })
+            .height(heightOf(visibleLines + extraLines, style))
             .onSizeChanged { glide.width = it.width }
             .layout { box, constraints ->
                 val shorterBy = growth?.onLaidOut(extraLines) ?: 0
@@ -165,6 +165,8 @@ fun RollUpSubtitles(
     ) {
         LazyColumn(
             state = listState, reverseLayout = true,
+            // Growing: the first lines fill the empty box from the top, and don't move when more come
+            verticalArrangement = if (growth != null) Arrangement.Top else Arrangement.Bottom,
             modifier = Modifier.fillMaxSize().graphicsLayer { translationY = glide.remainingPx + (growth?.pendingLines ?: 0) * linePx }
         ) {
             itemsIndexed(newestFirst, key = { _, block -> block.first().id }) { index, block ->
@@ -174,8 +176,7 @@ fun RollUpSubtitles(
                     style = style,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 1.dp)
-                        .then(if (index == 0) Modifier.onSizeChanged { glide.onNewestBlock(block.first().id, it.height, following.value && !listState.isScrollInProgress, growth, linePx) } else Modifier)
+                        .then(if (index == 0) Modifier.onSizeChanged { glide.onNewestBlock(block.first().id, it.height, following.value && !listState.isScrollInProgress, growth, linePx, freeLines = if (newestFirst.size == 1) visibleLines + extraLines else 0) } else Modifier)
                 )
             }
         }
@@ -195,15 +196,20 @@ private class Glide {
         private set
     var width = 0
 
-    /** Called while the frame is laid out, before it is drawn, so the jump is never seen. */
-    fun onNewestBlock(id: Long, newHeight: Int, isFollowing: Boolean, growth: WindowGrowth?, linePx: Float) {
+    /**
+     * Called while the frame is laid out, before it is drawn, so the jump is never seen. [freeLines]:
+     * how many the box has, as long as all text fits in it.
+     */
+    fun onNewestBlock(id: Long, newHeight: Int, isFollowing: Boolean, growth: WindowGrowth?, linePx: Float, freeLines: Int) {
         val grownBy = (if (id == newestBlock) newHeight - height else newHeight).toFloat()
         val isFirst = newestBlock == 0L
+        val stillFree = if (growth == null) 0 else (freeLines - (newHeight - grownBy) / linePx).roundToInt().coerceAtLeast(0)
         newestBlock = id
         height = newHeight
         if (!isFollowing || isFirst || grownBy == 0f) return
         val newLines = (grownBy / linePx).roundToInt()
-        val taken = if (growth == null || newLines <= 0) 0 else newLines - growth.grow(newLines, linePx)
+        val needed = (newLines - stillFree).coerceAtLeast(0)
+        val taken = if (growth == null || newLines <= 0) 0 else newLines - if (needed > 0) growth.grow(needed, linePx) else 0
         if (taken < newLines || newLines <= 0) moveUp(grownBy - taken * linePx)
     }
 

@@ -90,6 +90,17 @@ class SubtitleWindowTest {
     }
 
     @Test
+    fun anEmptyWindowIsFilledBeforeItGrows() {
+        settings = settings.copy(lingerTimeSeconds = 0f, showOriginal = false, maxSubtitleLines = 4)
+        show()
+        compose.waitForIdle()
+        val empty = compose.onNodeWithTag("floating_subtitle_window").fetchSemanticsNode().size.height
+        say(1, "x", "I missed my sister and her friend, but along the way there were two people")
+        compose.waitForIdle()
+        assertEquals(empty, compose.onNodeWithTag("floating_subtitle_window").fetchSemanticsNode().size.height)
+    }
+
+    @Test
     fun withoutGrowingTheWindowKeepsItsSize() {
         settings = settings.copy(growsWithText = false)
         val steps = watchALongSentence()
