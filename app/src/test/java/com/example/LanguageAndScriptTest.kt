@@ -26,6 +26,14 @@ class LanguageAndScriptTest {
     // ---- Joining pieces ----
 
     @Test
+    fun mostLettersDecideTheReadingDirection() {
+        for (text in listOf("iPhone الجديد أغلى من القديم", "مرحبا", "OpenAI הודיעה היום על מודל חדש", "قیمت آن ۲۵ دلار است.", "\"Hello\" یعنی سلام دوست من", "بۈگۈن ھاۋا ياخشى")) {
+            assertTrue(text, WritingSystem.isRightToLeft(text))
+        }
+        for (text in listOf("محمد won the race in Cairo yesterday", "Hello", "123", "", "今日は", "…")) assertFalse(text, WritingSystem.isRightToLeft(text))
+    }
+
+    @Test
     fun koreanPiecesKeepTheSpaceBetweenWords() {
         // Was "구독자지금": Korean writes spaces between words
         assertEquals("구독자 지금", join("구독자", "지금"))

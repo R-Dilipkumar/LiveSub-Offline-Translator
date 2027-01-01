@@ -43,7 +43,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.R
@@ -162,14 +161,14 @@ private fun HistoryItem(item: TranscriptEntity, onDelete: () -> Unit) {
         // Same order as in the live feed: the translation first
         Text(
             text = item.translatedText.ifBlank { item.originalText },
-            style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content),
+            style = MaterialTheme.typography.bodyLarge.copy(textDirection = textDirectionOf(item.translatedText.ifBlank { item.originalText })),
             fontWeight = FontWeight.Medium,
             modifier = Modifier.fillMaxWidth()
         )
         if (item.translatedText.isNotBlank() && item.originalText != item.translatedText) {
             Text(
                 text = item.originalText,
-                style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.Content),
+                style = MaterialTheme.typography.bodySmall.copy(textDirection = textDirectionOf(item.originalText)),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.fillMaxWidth().padding(top = 2.dp)
             )

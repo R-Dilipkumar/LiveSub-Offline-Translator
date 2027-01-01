@@ -147,6 +147,8 @@ class LocalTranslatorEngine(
         _lastDetectedLanguage.value = null
         firefox.onCaptureStart()
         val source = activeSource.code.takeUnless { activeSource.isAutoDetect }
+        val first = choice.inOrder(source, _targetLanguage.value.code).firstOrNull { it != Translator.VOXNEXUS }
+        if (source != null && first == Translator.FIREFOX) firefoxPacks.modelsFor(source, _targetLanguage.value.code)?.let(firefox::warmUp)
         sentences.onCaptureStart(loadNow = choice.inOrder(source, _targetLanguage.value.code).firstOrNull() == Translator.VOXNEXUS)
     }
 

@@ -285,6 +285,19 @@ class FirefoxTest {
     }
 
     @Test
+    fun theFirstLineWaitsForASlowLoad() = runBlocking {
+        val slow = FirefoxTranslator(scope) {
+            Thread.sleep(3_500)
+            object : LoadedTranslator {
+                override fun translate(text: String, source: String, target: String, prefix: String) = "[$text]"
+                override fun release() = Unit
+            }
+        }
+        slow.warmUp(listOf(swedish))
+        assertEquals("[Hej]", slow.translate(listOf(swedish), "Hej"))
+    }
+
+    @Test
     fun itsMemoryIsGivenBackWhenUnused() = runBlocking {
         val translator = translator(keepLoadedMs = 50)
         translator.translate(listOf(swedish), "Hej")

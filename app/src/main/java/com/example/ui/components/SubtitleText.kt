@@ -30,12 +30,14 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import com.example.overlay.SubtitleFrame
 import com.example.overlay.SubtitleLayout
 import com.example.overlay.SubtitlePager
+import com.example.text.WritingSystem
 import kotlinx.coroutines.delay
 
 /**
@@ -74,6 +76,9 @@ fun SubtitleText(
         Text(text = text, style = style.copy(shadow = null), maxLines = maxLines, overflow = overflow, modifier = Modifier.fillMaxWidth())
     }
 }
+
+/** The direction of the whole text. Compose alone would take that of its first letter. */
+fun textDirectionOf(text: String): TextDirection = if (WritingSystem.isRightToLeft(text)) TextDirection.Rtl else TextDirection.Ltr
 
 /** Black around light text, white around dark text. */
 fun outlineColorFor(textColor: Color): Color = if (textColor.luminance() > 0.5f) Color.Black else Color.White

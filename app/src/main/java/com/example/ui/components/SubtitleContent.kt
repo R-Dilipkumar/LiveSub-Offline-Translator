@@ -65,6 +65,9 @@ private class ShownSubtitles {
     // Spoken and subtitle language are the same: the original would only repeat the subtitle
     var isUntranslated by mutableStateOf(false)
         private set
+    /** Of the newest two sentences together: one that begins with "iPhone" would jump to the other side. */
+    var textDirection by mutableStateOf(TextDirection.Ltr)
+        private set
     // Roll-up style: recent sentences, oldest first; the newest may still be a draft
     var rollLines by mutableStateOf(listOf<RollLine>())
         private set
@@ -84,6 +87,7 @@ private class ShownSubtitles {
         pager.submit(subtitle.utteranceId, text, subtitle.isFinal, System.currentTimeMillis())
         pagerVersion++
         rollLines = updateRollLines(rollLines, subtitle.utteranceId, text, subtitle.isFinal, rollUpHistory, isReadingBack)
+        textDirection = textDirectionOf(rollLines.takeLast(2).joinToString(" ") { it.text })
         newestId = maxOf(newestId, subtitle.utteranceId)
         if (subtitle.isFinal) finished = (finished + text).takeLast(MAX_OVERLAY_LINES)
         draft = text.takeUnless { subtitle.isFinal }
@@ -182,7 +186,7 @@ fun SubtitleContent(
             .fillMaxWidth()
             .graphicsLayer { alpha = if (canFade) fade.alpha.value else 1f }
     ) {
-        val style = translationStyle(settings)
+        val style = translationStyle(settings).copy(textDirection = shown.textDirection)
         val original = if (partialText.isNotBlank()) "$partialText …" else shown.original
         if (settings.showOriginal && !shown.isUntranslated && original.isNotBlank()) OriginalText(original, settings, style)
         val lineCount = settings.maxSubtitleLines.coerceIn(1, MAX_OVERLAY_LINES)
@@ -236,7 +240,8 @@ private fun OriginalText(text: String, settings: OverlaySettings, translationSty
         style = translationStyle.copy(
             fontSize = (settings.fontSizeSp - 3.5f).coerceAtLeast(11f).sp,
             fontWeight = FontWeight.Normal,
-            color = settings.theme.originalTextColor
+            color = settings.theme.originalTextColor,
+            textDirection = textDirectionOf(text)
         ),
         modifier = Modifier.padding(bottom = 2.dp)
     )
@@ -258,7 +263,6 @@ private fun translationStyle(settings: OverlaySettings): TextStyle {
         color = textColor,
         shadow = shadow,
         textAlign = settings.alignment.textAlign(),
-        textDirection = TextDirection.Content,
         // Every line gets the same height in whole pixels, so the box fits a whole number of lines and
         // the text doesn't move by a pixel with every new one
         lineHeight = with(LocalDensity.current) { ceil((settings.fontSizeSp * LINE_SPACING).sp.toPx()).toSp() },

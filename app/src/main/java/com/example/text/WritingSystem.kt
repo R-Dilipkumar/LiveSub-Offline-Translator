@@ -98,6 +98,17 @@ object WritingSystem {
         return if (isForeign) text.substring(start) else text
     }
 
+    /**
+     * Whether [text] is read from right to left. Most of its letters decide, not the first one: an
+     * Arabic sentence can begin with "iPhone", an English one with an Arabic name.
+     */
+    fun isRightToLeft(text: String): Boolean {
+        val letters = text.filter { it.isLetter() }
+        return letters.count { Character.getDirectionality(it) in RIGHT_TO_LEFT } * 2 > letters.length
+    }
+
+    private val RIGHT_TO_LEFT = setOf(Character.DIRECTIONALITY_RIGHT_TO_LEFT, Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC)
+
     /** Number of letters in [text] (for weighing pieces against each other). */
     fun letterCount(text: String): Int = text.count { it.isLetter() }
 

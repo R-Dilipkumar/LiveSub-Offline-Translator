@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertCountEquals
@@ -22,7 +23,10 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.style.ResolvedTextDirection
 import androidx.compose.ui.unit.dp
 import com.example.overlay.OverlaySettings
 import com.example.overlay.OverlaySubtitle
@@ -122,6 +126,21 @@ class SubtitleWindowTest {
         val steps = watchALongSentence()
         assertEquals(1, steps.map { it.second }.distinct().size)
         assertTrue("the lines roll up instead", steps.last().first < steps.first().first)
+    }
+
+    @Test
+    fun anArabicLineThatBeginsWithAnEnglishWordStartsOnTheRight() {
+        settings = settings.copy(lingerTimeSeconds = 0f, showOriginal = true)
+        show()
+        say(1, "The iPhone is expensive", "iPhone الجديد أغلى من القديم")
+        fun directionOf(text: String): ResolvedTextDirection {
+            val layouts = mutableListOf<TextLayoutResult>()
+            compose.onNodeWithText(text, substring = true).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+            return layouts.single().getParagraphDirection(0)
+        }
+        compose.waitForIdle()
+        assertEquals(ResolvedTextDirection.Rtl, directionOf("القديم"))
+        assertEquals("the speech keeps its own direction", ResolvedTextDirection.Ltr, directionOf("The iPhone"))
     }
 
     @Test

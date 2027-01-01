@@ -46,12 +46,12 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.data.TranscriptEntity
 import com.example.i18n.uiText
+import com.example.ui.components.textDirectionOf
 import com.example.ui.theme.CaptionLive
 import com.example.ui.theme.CaptionMuted
 import com.example.ui.theme.CaptionScreen
@@ -200,7 +200,7 @@ private fun FeedItem(
         if (main.isNotBlank()) {
             Text(
                 text = main,
-                style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content),
+                style = MaterialTheme.typography.bodyLarge.copy(textDirection = textDirectionOf(main)),
                 fontWeight = FontWeight.SemiBold,
                 color = if (isLive) CaptionLive else CaptionText,
                 modifier = Modifier.fillMaxWidth()
@@ -209,7 +209,7 @@ private fun FeedItem(
         if (original.isNotBlank() && original != main) {
             Text(
                 text = original,
-                style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.Content),
+                style = MaterialTheme.typography.bodySmall.copy(textDirection = textDirectionOf(original)),
                 color = CaptionMuted,
                 modifier = Modifier.fillMaxWidth().padding(top = 1.dp)
             )
