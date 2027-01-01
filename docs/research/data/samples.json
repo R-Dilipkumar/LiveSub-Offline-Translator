@@ -1,0 +1,134 @@
+{
+ "source": "FLEURS",
+ "evidence": "tested",
+ "samples": [
+  {
+   "id": "ja-village",
+   "code": "ja",
+   "language": "Japanese",
+   "model": "SenseVoice",
+   "seconds": 5.9,
+   "said": "興味をそそられる村を30分ほど散策するのは価値があります。",
+   "heard": "興味をそられる村を 30 分ほど散策するのは歌詞があります。",
+   "translations": {
+    "VoxNexus": "There's a lyrics to walking around a village that distracts you for about 30 minutes.",
+    "Firefox": "There are lyrics for walking around the intriguing village for about 30 minutes.",
+    "Google": "There are lyrics to explore about 30 minutes of the village that is interested."
+   },
+   "human": "It's worth half an hour to stroll about the intriguing village.",
+   "note": "One misheard word changed the meaning. The speaker says kachi (worth); the speech model wrote kashi (lyrics). All three translators then write about lyrics."
+  },
+  {
+   "id": "zh-canaan",
+   "code": "zh",
+   "language": "Chinese",
+   "model": "SenseVoice",
+   "seconds": 3.8,
+   "said": "迦南没有大森林，所以木材非常昂贵。",
+   "heard": "家南没有大森林，所以木材非常昂贵。",
+   "translations": {
+    "VoxNexus": "There are no large forests in the south, so wood is very expensive.",
+    "Firefox": "There are no big forests in the south, so wood is very expensive.",
+    "Google": "There is no big forest in Jianan, so wood is very expensive."
+   },
+   "human": "There were no large forests in the land of Canaan, so wood was extremely expensive.",
+   "note": "The name Canaan was heard as another word. VoxNexus and Firefox read it as 'the south', Google kept it as a name. The rest is right."
+  },
+  {
+   "id": "ko-house",
+   "code": "ko",
+   "language": "Korean",
+   "model": "SenseVoice",
+   "seconds": 7.7,
+   "said": "차가 집에 충돌했을 때 세 명이 안에 있었지만, 그들 중 한 명도 다치지 않았다.",
+   "heard": "차가 집에 충돌했을 때 세 명이 안에 있었지만 그들 중 한 명도 다치지 않았다.",
+   "translations": {
+    "VoxNexus": "When the car collided with a house, there were three people inside, but none of them were hurt.",
+    "Firefox": "Three people were inside when the car crashed into the house, but not one of them was injured.",
+    "Google": "When the car crashed home, three people were in, but one of them did not hurt."
+   },
+   "human": "Although three people were inside the house when the car impacted it, none of them were hurt.",
+   "note": "Heard right, so here only the translators differ. Google's line says that one person was not hurt, instead of nobody was."
+  },
+  {
+   "id": "de-polar-night",
+   "code": "de",
+   "language": "German",
+   "model": "Parakeet v3",
+   "seconds": 7.5,
+   "said": "Wenn Sie die Arktik- oder Antarktik-Gegenden im Winter besuchen, werden Sie die Polarnacht erleben, was bedeutet, dass die Sonne nicht über den Horizont steigt.",
+   "heard": "When the Arctic or Antarctica Gegnen im Winter besuchen, werden sie die Polarnacht erleben, was bedeutet, dass die Sonne nicht über den Horizont steigt.",
+   "translations": {
+    "VoxNexus": "When the Arctic or Antarctica visits regions in winter, they will experience the Polar Night, which means the sun will not rise above the horizon.",
+    "Firefox": "When the Arctic or Antarctica visit in winter, they will experience the polar night, which means that the sun does not rise above the horizon.",
+    "Google": "When the Arctic or Antarctica will visit in winter, they will experience the polar night, which means that the sun does not rope over the horizon."
+   },
+   "human": "If you visit the Arctic or Antarctic areas in the winter you will experience the polar night, which means that the sun doesn't rise above the horizon.",
+   "note": "Parakeet switched to English for the first words of a German sentence. The translators then lost who visits whom."
+  },
+  {
+   "id": "es-aristarchus",
+   "code": "es",
+   "language": "Spanish",
+   "model": "Parakeet v3",
+   "seconds": 5.2,
+   "said": "Milenios atrás, un hombre llamado Aristarco comentó que el Sistema Solar giraba en torno al Sol.",
+   "heard": "Milenios atrás, un hombre llamado Aristarco comentó que el sistema solar giraba en torno al sol.",
+   "translations": {
+    "VoxNexus": "Millions of years ago, a man named Aristarchus said that the solar system rotates around the Sun.",
+    "Firefox": "Millennia back, a man named Aristarchus remarked that the solar system was spinning around the sun.",
+    "Google": "Millennia Back, a man named Aristarco commented that the Solar System revolved around the sun."
+   },
+   "human": "Thousands of years ago, a man called Aristarchus said that the Solar System moved around the Sun.",
+   "note": "Heard right. VoxNexus made 'millions of years' out of 'thousands'; the other two did not."
+  },
+  {
+   "id": "ru-doorbell",
+   "code": "ru",
+   "language": "Russian",
+   "model": "Parakeet v3",
+   "seconds": 6.7,
+   "said": "Он сказал, что создал дверной звонок, работающий от WiFi.",
+   "heard": "Он сказал, что создал дверной звонок, работающий от вай-фай.",
+   "translations": {
+    "VoxNexus": "He said that he created a doorbell that works via Wi-Fi.",
+    "Firefox": "He said he created a door bell working from the Wy-Fai.",
+    "Google": "He said he created a doorbell running from Wi-Fi."
+   },
+   "human": "He built a WiFi door bell, he said.",
+   "note": "Heard right, and all three translations are easy to understand."
+  },
+  {
+   "id": "hi-polo",
+   "code": "hi",
+   "language": "Hindi",
+   "model": "Omnilingual",
+   "seconds": 6.7,
+   "said": "अर्जेंटीना दुनिया में सबसे अच्छी पोलो टीम और खिलाड़ियों के लिए जाना जाता है.",
+   "heard": "अरंजेंटीना दुनिया में सबसे अच्छी पोलो टीम और खिलाड़ियों के लिए जाना जाता है",
+   "translations": {
+    "VoxNexus": "Argentina is known for its best polo team and players in the world.",
+    "Firefox": "Arengentina is known for the best polo team and players in the world",
+    "Google": "Aranjentina is known for the best polo team and players in the world"
+   },
+   "human": "Argentina is well known for having one of the best polo teams and players in the world.",
+   "note": "One of the better Hindi lines. Omnilingual writes no full stops, and it got the country's name slightly wrong."
+  },
+  {
+   "id": "ta-islands",
+   "code": "ta",
+   "language": "Tamil",
+   "model": "Omnilingual",
+   "seconds": 6.1,
+   "said": "கிழக்கு ஆப்பிரிக்கத் தீவுகள் இந்தியப் பெருங்கடலில் ஆப்பிரிக்காவின் கிழக்குக் கரையோரமாக உள்ளது.",
+   "heard": "தெடக்கு ஆப்பிரிக்க் தீவுகள் இந்திய பெறுங்கடைலில்ஆப்பிிக காவின் கிழக்கு் கரையருமாக உள்ளது",
+   "translations": {
+    "VoxNexus": "The South African islands are located in India, on the east coast of the Aprika River.",
+    "Firefox": "The South African Islands are the eastern coast of Africa in the Indian shore",
+    "Google": "Death African Islands is in the Indian Kide"
+   },
+   "human": "The East African Islands are in the Indian Ocean off the eastern coast of Africa.",
+   "note": "Tamil is the weakest language of these eight. 'East' was heard as something else, and the meaning is mostly gone."
+  }
+ ]
+}

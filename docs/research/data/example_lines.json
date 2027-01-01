@@ -1,0 +1,66 @@
+{
+ "source": "FLEURS",
+ "evidence": "tested",
+ "rows": [
+  {
+   "code": "es",
+   "language": "Spanish",
+   "heard": "Dele al lugar toda la dignidad, la solemnidad y el respeto que amerita.",
+   "VoxNexus": "Give this place all the dignity, solemnity, and respect it deserves.",
+   "Firefox": "Give the place all the dignity, solemnity and respect that it merits.",
+   "Google": "Allow all dignity, solemnity and respect that you deserve.",
+   "human": "Please treat the site with all of the dignity, solemnity and respect it deserves.",
+   "note": "Google's line changes who deserves the respect."
+  },
+  {
+   "code": "ko",
+   "language": "Korean",
+   "heard": "그 환자는 에볼라 바이러스 감염이 발생한 나이지리아에 방문한 적이 있었다.",
+   "VoxNexus": "That patient had visited Nigeria, where there was an outbreak of Ebola virus infection.",
+   "Firefox": "The patient had visited Nigeria, where an Ebola virus infection occurred.",
+   "Google": "The patient was visited by Nigeria, which had an Ebola virus infection.",
+   "human": "The patient had been to Nigeria, where some cases of the Ebola virus have occurred.",
+   "note": "Google's line turns the sentence around: here Nigeria visits the patient."
+  },
+  {
+   "code": "fr",
+   "language": "French",
+   "heard": "Le match s'est joué à un point, vingt et un à vingt, mettant fin à la série de quinze victoires des All Black.",
+   "VoxNexus": "The match was played at one point, twenty-one, ending the streak of fifteen victories for the All Blacks.",
+   "Firefox": "The match was played at one point, twenty-one to twenty, ending the All Black's fifteen-game winning streak.",
+   "Google": "The match was played at a point, twenty-one to twenty, ending the series of fifteen wins All Black.",
+   "human": "The final score was a one-point victory, 21 to 20, ending the All Blacks' 15 game winning streak.",
+   "note": "VoxNexus left out the 20. Firefox has both numbers and the best word order."
+  },
+  {
+   "code": "es",
+   "language": "Spanish",
+   "heard": "En 4 años es el quinto set de martello.",
+   "VoxNexus": "In 4 years, it will be the fifth set of hammers.",
+   "Firefox": "In 4 years it is the fifth set of martello.",
+   "Google": "In 4 years it is the fifth set of Martello.",
+   "human": "It is Martelly's fifth CEP in four years.",
+   "note": "The name was heard wrong. VoxNexus translated the wrong word as a tool, the other two kept it as a name."
+  },
+  {
+   "code": "ko",
+   "language": "Korean",
+   "heard": "하루에 열 여덟개의 매달만 주어지기 때문에 많은 국가가 매달 단상에 오르지 못했습니다.",
+   "VoxNexus": "Since only eighteen months are given in a day, many countries failed to make it onto the stage each month.",
+   "Firefox": "Because it is only given eighteen monthlys a day, many countries have not been able to reach the podium every month.",
+   "Google": "Many countries did not rise to each month because they were given only eight times a day.",
+   "human": "With only eighteen medals available a day, a number of countries have failed to make the medal podium.",
+   "note": "The word for medals was heard as a similar word. All three then write about months, or lose the sense."
+  },
+  {
+   "code": "ru",
+   "language": "Russian",
+   "heard": "Однако большинство знаков указывается только на каталонском языке, поскольку он по закону является первым официальным языком.",
+   "VoxNexus": "However, most of the symbols are indicated only in Catalan, as it is legally the first official language.",
+   "Firefox": "However, most of the characters are indicated only in Cataconian, since it is by law the first official language.",
+   "Google": "However, most of the signs are indicated only in Catalan, since he is the first official language.",
+   "human": "However, most signs are indicated only in Catalan because it is established by law as the first official language.",
+   "note": "Google's line is the only one that has both the signs and the right name. Firefox made up a name for the language."
+  }
+ ]
+}

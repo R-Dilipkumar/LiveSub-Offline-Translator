@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>New models and mistakes | LiveSub research</title>
+<meta name="description" content="New speech models appear every month. This page shows the ones I looked at last, what I still want to test, and where I was wrong before.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body class="new-models">
+<a class="skip" href="#main">Skip to the text</a>
+<header><div class="in"><a class="home" href="index.html">LiveSub research</a>
+<nav aria-label="Pages"><ul><li><a href="index.html">Overview</a></li><li><a href="speech.html">Speech models</a></li><li><a href="translation.html">Translation</a></li><li><a href="recordings.html">Recordings</a></li><li><a href="reading.html">Reading</a></li><li><a href="new-models.html" aria-current="page">New models</a></li><li><a href="method.html">Method</a></li></ul></nav></div></header>
+<div class="in">
+<main id="main">
+<h1>New models and mistakes</h1>
+<p class="lead">New speech models appear every month. This page shows the ones I looked at last, what I still want to test, and where I was wrong before.</p><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#tiny">Tiny ASR from Telegram</a></li><li><a href="#survey">Others that could fill a gap</a></li><li><a href="#mistakes">What I got wrong, and what did not work</a></li></ul></nav>
+
+<h2 id="tiny">Tiny ASR from Telegram</h2>
+<p><a href="https://github.com/dkaraush/tinyasr">TinyASR</a> is a family of small speech models. Telegram <a href="https://huggingface.co/TelegramMessenger/TinyASR">publishes it</a> and uses it in its own Android app. One download is 29 to 38 MB and covers 1 to 7 languages. ASR means automatic speech recognition.</p>
+<div class="scroll" role="region" tabindex="0" aria-label="Tiny ASR on my recordings: letters wrong"><table class=""><caption>Tiny ASR on my recordings: letters wrong. On a PC only. <span class="ev tested">Tested by me</span></caption>
+<thead><tr><th scope="col">Language</th><th scope="col" class="n">Recordings</th><th scope="col" class="n">Whole sentences</th><th scope="col" class="n">Pieces up to 5 s</th><th scope="col" class="n">Whole recording</th><th scope="col">The models in the app</th></tr></thead>
+<tbody>
+<tr><th scope="row">Hindi, read</th><td class="n">1</td><td class="n">5.3%</td><td class="n">9.4%</td><td class="n">5.1%</td><td>Omnilingual 12.5</td></tr>
+<tr><th scope="row">Tamil, read</th><td class="n">1</td><td class="n">8.9%</td><td class="n">10.9%</td><td class="n">11.3%</td><td>Omnilingual 18.0</td></tr>
+<tr><th scope="row">Japanese, read</th><td class="n">2</td><td class="n">6.4%</td><td class="n">9.4%</td><td class="n">6.4%</td><td>SenseVoice 6.8</td></tr>
+<tr><th scope="row">Japanese, conversations</th><td class="n">10</td><td class="n">6.6%</td><td class="n">7.7%</td><td class="n">20.9%</td><td>SenseVoice 8.7</td></tr>
+<tr><th scope="row">English, read</th><td class="n">2</td><td class="n">3.0%</td><td class="n">4.9%</td><td class="n">2.4%</td><td>Parakeet 3.1, SenseVoice 3.8</td></tr>
+<tr><th scope="row">English, conversations</th><td class="n">7</td><td class="n">1.4%</td><td class="n">1.7%</td><td class="n">1.4%</td><td>Parakeet 1.9</td></tr>
+<tr><th scope="row">Russian, read</th><td class="n">1</td><td class="n">2.2%</td><td class="n">5.6%</td><td class="n">2.5%</td><td>Parakeet 3.2</td></tr>
+<tr><th scope="row">Ukrainian, read</th><td class="n">1</td><td class="n">3.0%</td><td class="n">5.6%</td><td class="n">3.1%</td><td>Parakeet 5.4</td></tr>
+</tbody></table></div><details><summary>Its live mode</summary>
+<div class="scroll" role="region" tabindex="0" aria-label="Its own live mode: letters wrong"><table class=""><caption>Its own live mode: letters wrong. <span class="ev tested">Tested by me</span></caption>
+<thead><tr><th scope="col">Language</th><th scope="col" class="n">Recordings</th><th scope="col" class="n">Tiny ASR live</th><th scope="col">The models in the app</th></tr></thead>
+<tbody>
+<tr><th scope="row">Hindi</th><td class="n">1</td><td class="n">5.5%</td><td>Omnilingual 12.5</td></tr>
+<tr><th scope="row">Tamil</th><td class="n">1</td><td class="n">11.7%</td><td>Omnilingual 18.0</td></tr>
+<tr><th scope="row">Japanese, read</th><td class="n">2</td><td class="n">6.4%</td><td>SenseVoice 6.8</td></tr>
+<tr><th scope="row">Japanese, conversations</th><td class="n">6</td><td class="n">19.1%</td><td>SenseVoice 9.1</td></tr>
+<tr><th scope="row">English, conversations</th><td class="n">6</td><td class="n">1.3%</td><td>Parakeet 2.2, SenseVoice 2.8</td></tr>
+<tr><th scope="row">Russian</th><td class="n">1</td><td class="n">3.3%</td><td>Parakeet 3.2</td></tr>
+<tr><th scope="row">Ukrainian</th><td class="n">1</td><td class="n">3.1%</td><td>Parakeet 5.4</td></tr>
+</tbody></table></div>
+</details>
+<p>On my one Hindi and one Tamil recording it made far fewer mistakes than Omnilingual. So it looks worth adding, first for Indian languages. But please read these numbers with care:</p>
+<ul>
+<li>There is only one recording each for Hindi, Tamil, Russian and Ukrainian. Only the Hindi and Tamil gaps are large. The others can be luck.</li>
+<li>The columns "Whole sentences" and "Pieces" flatter it. I cut the sound at the true sentence times, which the app does not know. The whole recording and the live mode had no such help.</li>
+<li>In quick Japanese conversations it dropped whole replies when it heard the recording in one go: 20.9% of letters wrong, against 6.6% when cut into sentences.</li>
+<li>I ran it on a PC only. Nothing was tried on a phone.</li>
+</ul>
+<p>The licence was GPL-3.0 at first, which does not fit an app with the MIT licence. Since 29 December 2026 it is Apache-2.0, for the code and the models.</p>
+<p>It cannot go into LiveSub yet. The speech library I use is too old for it, and no released version of that library has it. There are also no converted files for Hindi or Tamil.</p>
+
+<h2 id="survey">Others that could fill a gap</h2>
+<p>The weakest languages in the app are the Indian ones. So I searched for models that could help there, and for better versions of what I have. The numbers come from different tests, so do not compare one row with another. "Words wrong" is usually higher than "letters wrong".</p>
+<div class="scroll" role="region" tabindex="0" aria-label="Models I read about in January 2027"><table class="wide"><caption>Models I read about in January 2027. I have not run any of them for this list. <span class="ev untested">Not tested</span></caption>
+<thead><tr><th scope="col">Model</th><th scope="col">What it could help with</th><th scope="col">Download</th><th scope="col">Live</th><th scope="col">Punctuation</th><th scope="col">Licence</th><th scope="col">Published numbers</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="https://huggingface.co/csndhanasekar/sherpa-onnx-indicconformer-ta-int8">IndicConformer 120M</a></th><td>22 Indian languages, one model each, Urdu too</td><td>138 MB</td><td>no</td><td>no</td><td>MIT</td><td><span class="ev claimed">Claimed by the makers</span> Words wrong: Telugu 23.4%, Tamil 33.5% (Omnilingual 42.4% and 57.9% in the same test, by the person who converted it)</td></tr>
+<tr><th scope="row"><a href="https://huggingface.co/moondream/parakeet-ultra">Parakeet Ultra</a></th><td>The 25 languages of Parakeet v3</td><td>487 MB</td><td>no</td><td>yes</td><td>CC-BY-4.0</td><td><span class="ev claimed">Claimed by the makers</span> Words wrong: 9.55% against 11.62% for v3, over 25 languages. An independent user also measured it better: 11.4% against 13.4%</td></tr>
+<tr><th scope="row"><a href="https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b">Nemotron 3.5 ASR streaming 0.6B</a></th><td>Hindi, Arabic, Turkish, Vietnamese, Korean</td><td>475 MB</td><td>yes</td><td>yes</td><td>OpenMDW-1.1</td><td><span class="ev claimed">Claimed by the makers</span> Words wrong: Hindi 6.8%, Arabic 12.0%, Turkish 11.2%, Vietnamese 11.2%. One outside test of Hindi: 18.4% read aloud, 44.4% in noise</td></tr>
+<tr><th scope="row"><a href="https://huggingface.co/ARTPARK-IISc/SraVaani-1.5">SraVaani 1.5</a></th><td>67 Indian languages in one model</td><td>502 MB on disk</td><td>no</td><td>not said</td><td>MIT</td><td><span class="ev claimed">Claimed by the makers</span> Words wrong: Hindi 9.6%, Telugu 22.8%, Tamil 25.7%, Urdu 45.0%</td></tr>
+<tr><th scope="row"><a href="https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano">Cohere Transcribe 2.0 Nano</a></th><td>Arabic, Vietnamese, Japanese, Korean</td><td>515 MB</td><td>no</td><td>yes</td><td>Apache-2.0</td><td><span class="ev claimed">Claimed by the makers</span> Words wrong: Arabic 4.4%, Vietnamese 5.5%. Letters wrong: Japanese 4.2%, Korean 2.7%</td></tr>
+<tr><th scope="row"><a href="https://huggingface.co/Reson8/Rumble-2-Flash">Rumble-2-Flash</a></th><td>45 languages, also Bosnian</td><td>559 MB</td><td>no</td><td>not known</td><td>Apache-2.0</td><td><span class="ev claimed">Claimed by the makers</span> Words wrong: Hindi 14.1%, Arabic 14.2%, Vietnamese 6.9%</td></tr>
+<tr><th scope="row"><a href="https://huggingface.co/oayk/zipformer-asr-turkish-v1">Turkish Zipformer 20M</a></th><td>Live Turkish</td><td>23 MB for the main part</td><td>yes</td><td>no</td><td>Apache-2.0</td><td><span class="ev claimed">Claimed by the makers</span> Words wrong: 8.1% read aloud, 10.2% television and web</td></tr>
+<tr><th scope="row"><a href="https://huggingface.co/moondream/parakeet-redux">Parakeet Redux int4</a></th><td>Parakeet for small phones</td><td>182 MB</td><td>no</td><td>yes</td><td>CC-BY-4.0</td><td><span class="ev claimed">Claimed by the makers</span> Words wrong: 10.56% for the full model, but worse in noise. Nothing published for this small version</td></tr>
+</tbody></table></div>
+<p>I want to test three of them first: IndicConformer, then Parakeet Ultra, then Nemotron. A model goes into the app only if it makes at least 2 points and a quarter fewer mistakes than what is there, in my own test.</p>
+<p>Some others are simply too big for a phone, or their licence does not allow commercial use.</p>
+
+<h2 id="mistakes">What I got wrong, and what did not work</h2>
+<p>In bold is what I thought, or what the app did. After it comes what the tests showed.</p>
+<dl class="mistakes">
+<div><dt>Whole clips tell me how good a model is in the app.</dt><dd>They do not. Dolphin had 11.2% of letters wrong in Hindi on whole clips, and 29.4% on short pieces. Since then I test with the app&#x27;s own cutting.</dd></div>
+<div><dt>Cut the sound every 2 to 4 seconds.</dt><dd>It broke words and lost text. The app now cuts at the speaker&#x27;s own pauses.</dd></div>
+<div><dt>Pick models by reading about them.</dt><dd>From reading, I chose Cohere Nano for Arabic and Dolphin for Indian languages. In the test the first gave empty text, and the second got worse on short pieces.</dd></div>
+<div><dt>The newest file is the best one.</dt><dd>The newer SenseVoice file wrote Japanese as Chinese. The app uses the older one.</dd></div>
+<div><dt>Whisper Small is too slow for my phone.</dt><dd>I had measured a slow test build: 1.0 to 1.46 of real time. The build that people get does it in 0.74.</dd></div>
+<div><dt>Cutting a sentence in two costs little.</dt><dd>That was true for tidy sentences cut once: 54.4 whole, 52.4 cut. In real speech a sentence is cut several times, and the damage is much bigger.</dd></div>
+<div><dt>A better translator at the end of a sentence is only good.</dt><dd>In version 1.7.0 it rewrote lines people had already read: 87 changed words per 100 at the end of a sentence, against 11 before. Version 1.7.1 fixed it.</dd></div>
+<div><dt>Hearing whole sentences has no price.</dt><dd>It has one. With SenseVoice, lines of two people in a fast conversation are glued together more often: 1 to 8 per 100 sentences on new recordings, up to 15 on the ones I used while building. I have not solved this.</dd></div>
+<div><dt>A model always stops.</dt><dd>One Firefox model repeated a word 14 times in a Korean line. The app now drops such a line and asks the next translator.</dd></div>
+<div><dt>The first letter decides the reading direction.</dt><dd>An Arabic line can begin with a Latin word, and then it stood on the wrong side. Now most of the letters decide.</dd></div>
+<div><dt>One working model means that two work.</dt><dd>Firefox&#x27;s engine allows only one service in an app. I had opened one per model, so every pair without English, which needs two models, would have failed. A test with random language pairs found it before the release of 1.8.0.</dd></div>
+<div><dt>The app always uses the translator I picked for the test.</dt><dd>While VoxNexus was still loading, the app let Google answer the first 75 lines, and I nearly counted them for VoxNexus. I ran that test again with VoxNexus alone.</dd></div>
+</dl>
+<p class="next">Next: <a href="method.html">Method and limits</a></p>
+</main>
+</div>
+<footer><div class="in">
+<p>By Dilipkumar R, developer of <a href="https://github.com/R-Dilipkumar/LiveSub-Offline-Translator">LiveSub</a>, a free Android app for live subtitles. <a href="https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/tree/main/docs/research">Data and source of this site</a>.</p>
+<p>Code and text: MIT. Recordings keep their own licences, see <a href="recordings.html#sources">the sources</a>.</p>
+</div></footer>
+</body>
+</html>

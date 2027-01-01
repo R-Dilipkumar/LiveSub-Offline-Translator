@@ -1,0 +1,66 @@
+{
+ "date": "2026-12-21 and 2026-12-23",
+ "evidence": "tested",
+ "rows": [
+  [
+   "SenseVoice",
+   "English",
+   2.7,
+   3.2
+  ],
+  [
+   "SenseVoice",
+   "Japanese",
+   4.6,
+   13.8
+  ],
+  [
+   "SenseVoice",
+   "Korean",
+   10.5,
+   13.9
+  ],
+  [
+   "Dolphin small",
+   "Arabic",
+   9.1,
+   18.1
+  ],
+  [
+   "Dolphin small",
+   "Hindi",
+   11.2,
+   29.4
+  ],
+  [
+   "Dolphin small",
+   "Tamil",
+   12.6,
+   29.1
+  ],
+  [
+   "Whisper Base",
+   "English",
+   4.0,
+   6.6
+  ],
+  [
+   "Whisper Base",
+   "Arabic",
+   16.1,
+   28.1
+  ],
+  [
+   "Whisper Base",
+   "Japanese",
+   26.6,
+   40.3
+  ],
+  [
+   "Whisper Base",
+   "Korean",
+   26.8,
+   31.7
+  ]
+ ]
+}

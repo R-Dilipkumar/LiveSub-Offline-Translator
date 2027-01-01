@@ -1,0 +1,29 @@
+{
+ "rows": [
+  [
+   "Words appear",
+   "one after another, 30 letters a second; a long sentence goes faster, so its last word is never more than 5 seconds late",
+   "Before, 7 to 18 words jumped in at once."
+  ],
+  [
+   "Lines move",
+   "up in a glide of 0.25 seconds",
+   "Before, all lines jumped up in a single frame."
+  ],
+  [
+   "Text stays",
+   "for the chosen time, or as long as it takes to read at 15 letters a second, whichever is longer",
+   "A review of 117 eye-tracking studies says 12 to 16 letters a second is easy to read."
+  ],
+  [
+   "The window grows",
+   "up to 4 lines longer at the bottom",
+   "The lines you are reading stay where they are."
+  ],
+  [
+   "Page turn",
+   "once, when the window cannot grow any more",
+   "The newest lines move to the top in one step."
+  ]
+ ]
+}

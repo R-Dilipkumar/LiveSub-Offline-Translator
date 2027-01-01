@@ -1,0 +1,52 @@
+{
+ "rows": [
+  [
+   "Whole clips tell me how good a model is in the app.",
+   "They do not. Dolphin had 11.2% of letters wrong in Hindi on whole clips, and 29.4% on short pieces. Since then I test with the app's own cutting."
+  ],
+  [
+   "Cut the sound every 2 to 4 seconds.",
+   "It broke words and lost text. The app now cuts at the speaker's own pauses."
+  ],
+  [
+   "Pick models by reading about them.",
+   "From reading, I chose Cohere Nano for Arabic and Dolphin for Indian languages. In the test the first gave empty text, and the second got worse on short pieces."
+  ],
+  [
+   "The newest file is the best one.",
+   "The newer SenseVoice file wrote Japanese as Chinese. The app uses the older one."
+  ],
+  [
+   "Whisper Small is too slow for my phone.",
+   "I had measured a slow test build: 1.0 to 1.46 of real time. The build that people get does it in 0.74."
+  ],
+  [
+   "Cutting a sentence in two costs little.",
+   "That was true for tidy sentences cut once: 54.4 whole, 52.4 cut. In real speech a sentence is cut several times, and the damage is much bigger."
+  ],
+  [
+   "A better translator at the end of a sentence is only good.",
+   "In version 1.7.0 it rewrote lines people had already read: 87 changed words per 100 at the end of a sentence, against 11 before. Version 1.7.1 fixed it."
+  ],
+  [
+   "Hearing whole sentences has no price.",
+   "It has one. With SenseVoice, lines of two people in a fast conversation are glued together more often: 1 to 8 per 100 sentences on new recordings, up to 15 on the ones I used while building. I have not solved this."
+  ],
+  [
+   "A model always stops.",
+   "One Firefox model repeated a word 14 times in a Korean line. The app now drops such a line and asks the next translator."
+  ],
+  [
+   "The first letter decides the reading direction.",
+   "An Arabic line can begin with a Latin word, and then it stood on the wrong side. Now most of the letters decide."
+  ],
+  [
+   "One working model means that two work.",
+   "Firefox's engine allows only one service in an app. I had opened one per model, so every pair without English, which needs two models, would have failed. A test with random language pairs found it before the release of 1.8.0."
+  ],
+  [
+   "The app always uses the translator I picked for the test.",
+   "While VoxNexus was still loading, the app let Google answer the first 75 lines, and I nearly counted them for VoxNexus. I ran that test again with VoxNexus alone."
+  ]
+ ]
+}

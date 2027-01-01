@@ -1,0 +1,195 @@
+{
+ "evidence": "tested",
+ "rows": [
+  {
+   "name": "Multilingual Zipformer",
+   "languages": "8: Japanese, Chinese, English, Russian, Arabic, Thai, Vietnamese, Indonesian",
+   "size_mb": 247,
+   "how": "live",
+   "punctuation": "no",
+   "licence": "Apache-2.0",
+   "verdict": "used",
+   "why": "The only live model here for Japanese, Arabic, Thai, Vietnamese and Indonesian. Writes capital letters only."
+  },
+  {
+   "name": "Kroko English, French, German",
+   "languages": "1 each",
+   "size_mb": "55 each",
+   "how": "live",
+   "punctuation": "yes",
+   "licence": "CC-BY-SA",
+   "verdict": "used",
+   "why": "Live words with punctuation. Best French score in my test: 5.9% of letters wrong."
+  },
+  {
+   "name": "Kroko Spanish",
+   "languages": "1",
+   "size_mb": 119,
+   "how": "live",
+   "punctuation": "yes",
+   "licence": "CC-BY-SA",
+   "verdict": "used",
+   "why": "The lowest number in the whole test: 1.4% of letters wrong."
+  },
+  {
+   "name": "X-ASR",
+   "languages": "2: Chinese, English",
+   "size_mb": 128,
+   "how": "live",
+   "punctuation": "yes",
+   "licence": "Apache-2.0",
+   "verdict": "used",
+   "why": "Best English score: 3.5% of letters wrong."
+  },
+  {
+   "name": "Vosk Russian",
+   "languages": "1",
+   "size_mb": 86,
+   "how": "live",
+   "punctuation": "no",
+   "licence": "Apache-2.0",
+   "verdict": "used",
+   "why": "A small live model for Russian: 12.2% of letters wrong."
+  },
+  {
+   "name": "Vosk Bengali",
+   "languages": "1",
+   "size_mb": 83,
+   "how": "live",
+   "punctuation": "no",
+   "licence": "Apache-2.0",
+   "verdict": "used",
+   "why": "Best Bengali score: 4.5% of letters wrong."
+  },
+  {
+   "name": "SenseVoice Small (2024-07-17)",
+   "languages": "5: Japanese, Chinese, English, Korean, Cantonese",
+   "size_mb": 155,
+   "how": "whole phrases",
+   "punctuation": "yes",
+   "licence": "FunASR model licence",
+   "verdict": "used",
+   "why": "Best for Chinese and Korean, and fast: about 0.05 of real time on the phone."
+  },
+  {
+   "name": "Moonshine v2",
+   "languages": "6, one model each: English, Spanish, Arabic, Vietnamese, Ukrainian, Korean",
+   "size_mb": "47 to 114",
+   "how": "whole phrases",
+   "punctuation": "yes",
+   "licence": "Moonshine Community (all but English: non-commercial only)",
+   "verdict": "used",
+   "why": "Small and quick. Best Vietnamese score: 11.4% of letters wrong."
+  },
+  {
+   "name": "Parakeet v3",
+   "languages": "24 European languages",
+   "size_mb": 465,
+   "how": "whole phrases",
+   "punctuation": "yes",
+   "licence": "CC-BY-4.0",
+   "verdict": "used",
+   "why": "Best in most European languages, for example German with 2.1% of letters wrong."
+  },
+  {
+   "name": "GigaAM v3",
+   "languages": "1: Russian",
+   "size_mb": 162,
+   "how": "whole phrases",
+   "punctuation": "yes",
+   "licence": "MIT",
+   "verdict": "used",
+   "why": "Best Russian score: 2.8% of letters wrong."
+  },
+  {
+   "name": "Omnilingual 300M v2",
+   "languages": "57 languages",
+   "size_mb": 279,
+   "how": "whole phrases",
+   "punctuation": "no",
+   "licence": "Apache-2.0",
+   "verdict": "used",
+   "why": "Opens many languages that no other model here hears, like Hindi, Tamil and Persian. Writes no punctuation and no digits."
+  },
+  {
+   "name": "Whisper Base",
+   "languages": "12",
+   "size_mb": 198,
+   "how": "whole phrases",
+   "punctuation": "yes",
+   "licence": "MIT",
+   "verdict": "used",
+   "why": "Weak outside big languages. In Hindi it wrote another alphabet, so the text could not be translated."
+  },
+  {
+   "name": "Whisper Small",
+   "languages": "17",
+   "size_mb": 610,
+   "how": "whole phrases",
+   "punctuation": "yes",
+   "licence": "MIT",
+   "verdict": "used",
+   "why": "Better than Base, but heavy: 0.74 of real time on the phone."
+  },
+  {
+   "name": "Moonshine Japanese, Chinese",
+   "languages": "1 each",
+   "size_mb": "99 and 95",
+   "how": "whole phrases",
+   "punctuation": "yes",
+   "licence": "Moonshine Community (non-commercial only)",
+   "verdict": "dropped",
+   "why": "Too many mistakes on short pieces: Japanese 21.0% of letters wrong, Chinese 48.4%. SenseVoice had 13.8% and 4.3% there."
+  },
+  {
+   "name": "Zipformer Korean",
+   "languages": "1",
+   "size_mb": 399,
+   "how": "live",
+   "punctuation": "no",
+   "licence": "Apache-2.0",
+   "verdict": "dropped",
+   "why": "Missed whole sentences: 35.3% of letters wrong."
+  },
+  {
+   "name": "SenseVoice (2025-09-09)",
+   "languages": "5",
+   "size_mb": null,
+   "how": "whole phrases",
+   "punctuation": "no",
+   "licence": "FunASR model licence",
+   "verdict": "dropped",
+   "why": "A newer file, trained more on Cantonese. It wrote Japanese speech as Chinese."
+  },
+  {
+   "name": "Dolphin small",
+   "languages": "many, mostly Asian",
+   "size_mb": null,
+   "how": "whole phrases",
+   "punctuation": null,
+   "licence": "Apache-2.0",
+   "verdict": "dropped",
+   "why": "Good on whole clips, poor on short pieces: Hindi went from 11.2% to 29.4% of letters wrong."
+  },
+  {
+   "name": "Qwen3-ASR 0.6B",
+   "languages": "tried in 5",
+   "size_mb": 878,
+   "how": "whole phrases",
+   "punctuation": null,
+   "licence": "Apache-2.0",
+   "verdict": "dropped",
+   "why": "Big, and not clearly better: on whole clips 15.1% of letters wrong in Hindi, 2.2% in English."
+  },
+  {
+   "name": "Cohere Transcribe 2.0 Nano",
+   "languages": "14",
+   "size_mb": 515,
+   "how": "whole phrases",
+   "punctuation": "yes",
+   "licence": "Apache-2.0",
+   "verdict": "dropped",
+   "why": "Gave empty text in the two versions of the speech library I tried. A fix was made later, but it is not in a release yet."
+  }
+ ]
+}

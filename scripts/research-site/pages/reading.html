@@ -1,0 +1,36 @@
+<h1>Easy to read</h1>
+<p class="lead">Good text is not enough. If words jump, change or leave too early, nobody can read them. This page is about how subtitles move.</p>
+
+<h2 id="problem">What was wrong</h2>
+<p>I recorded the app on my phone and looked at it picture by picture. In version 1.6.1, 7 to 18 words came in at once, and every new line pushed all others up in a single frame.</p>
+
+<h2 id="pace">Pace and movement</h2>
+{{reading}}
+<p>I checked the growing window frame by frame on the phone: no flicker, and the text moved only at page turns.</p>
+
+<h2 id="changing">Words that change while you read</h2>
+<p>A translation can change while someone is still speaking, because the end of a sentence can change its beginning. A quick draft helps you follow, but every changed word pulls your eye back.</p>
+<p>With the setting "Smooth", a word is shown when two drafts in a row agree on it. The final translation must then continue from the words already shown.</p>
+{{changing_words}}
+<p>A number above 100 means that, on average, every word changed more than once. In this test "Smooth" changed nothing and kept the same quality. Its price is the wait. So there is also "Fast", which shows drafts at once.</p>
+
+<h2 id="studies">What studies say</h2>
+<ul>
+<li>{{ev_claimed}} In a <a href="https://www.olwal.com/projects/research/text_stability/liu_text_stability_chi_2023.pdf">study by Google</a> with 123 people, stable captions that scroll smoothly got better ratings than raw ones on 5 of 6 questions.</li>
+<li>{{ev_claimed}} In a <a href="https://aclanthology.org/2022.wmt-1.9.pdf">study of live translated subtitles</a>, people who know some of the language understood less when the text waited until it was final: 49% against 58%.</li>
+<li>{{ev_claimed}} A <a href="https://www.mdpi.com/1995-8692/19/6/140">review of 117 eye-tracking studies</a> found 12 to 16 letters a second easy to read, and three lines harder than two.</li>
+</ul>
+<p>The studies pull in two directions: calm text is nicer, and waiting too long costs understanding. That is why both settings exist.</p>
+
+<h2 id="rtl">Languages written from right to left</h2>
+<p>Arabic, Hebrew, Persian, Urdu and Uyghur run from right to left. Their lines stand on the right side by themselves, and you can also choose left, centre or right.</p>
+<p>At first the first letter decided the direction. That went wrong for an Arabic line that begins with a Latin word, such as a product name. Now most of the letters decide. This is fixed from version 1.8.0 on.</p>
+<div class="shots">
+<figure><img src="img/rtl-ar.png" width="560" height="291" loading="lazy" alt="The subtitle window with an Arabic line that begins with iPhone 17. The line starts on the right."><figcaption>Arabic, with a Latin name and numbers</figcaption></figure>
+<figure><img src="img/rtl-he.png" width="560" height="291" loading="lazy" alt="The subtitle window with a Hebrew line that begins with OpenAI and has a version number in brackets."><figcaption>Hebrew, with brackets and a question mark</figcaption></figure>
+<figure><img src="img/rtl-fa.png" width="560" height="291" loading="lazy" alt="The subtitle window with a Persian line with quotation marks and the time 7:30."><figcaption>Persian, with a quote and a time</figcaption></figure>
+<figure><img src="img/rtl-ur.png" width="560" height="291" loading="lazy" alt="The subtitle window with an Urdu line over two lines of text."><figcaption>Urdu, over two lines</figcaption></figure>
+</div>
+
+<h2 id="open">Still open</h2>
+<p>I have not tested this with a group of readers. The numbers show that the text holds still, not that everybody likes it.</p>

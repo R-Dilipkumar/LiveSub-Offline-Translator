@@ -1,0 +1,20 @@
+{
+ "date": "2026-12-27",
+ "evidence": "tested",
+ "languages": 12,
+ "lines": 12,
+ "rows": [
+  [
+   "Google ML Kit",
+   40.9
+  ],
+  [
+   "VoxNexus",
+   46.3
+  ],
+  [
+   "Hy-MT3 1.8B",
+   47.4
+  ]
+ ]
+}

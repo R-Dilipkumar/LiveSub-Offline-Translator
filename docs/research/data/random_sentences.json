@@ -1,0 +1,378 @@
+{
+ "status": "done",
+ "waiting": [],
+ "translators": [
+  "VoxNexus",
+  "Firefox",
+  "Google"
+ ],
+ "lines": 1360,
+ "scored": 1300,
+ "counts": [
+  {
+   "translator": "VoxNexus",
+   "translated": 717,
+   "failed": 0,
+   "skipped": 643,
+   "repeating": 0,
+   "median_ms": 234
+  },
+  {
+   "translator": "Firefox",
+   "translated": 1359,
+   "failed": 1,
+   "skipped": 0,
+   "repeating": 0,
+   "median_ms": 101
+  },
+  {
+   "translator": "Google",
+   "translated": 929,
+   "failed": 0,
+   "skipped": 431,
+   "repeating": 0,
+   "median_ms": 60
+  }
+ ],
+ "rows": [
+  {
+   "language": "Albanian",
+   "into": [
+    null,
+    81.4,
+    null
+   ],
+   "from": [
+    null,
+    78.4,
+    null
+   ]
+  },
+  {
+   "language": "Arabic",
+   "into": [
+    62.4,
+    67.1,
+    51.8
+   ],
+   "from": [
+    52.0,
+    50.3,
+    45.6
+   ]
+  },
+  {
+   "language": "Chinese",
+   "into": [
+    60.2,
+    48.7,
+    47.7
+   ],
+   "from": [
+    24.6,
+    25.8,
+    25.4
+   ]
+  },
+  {
+   "language": "Danish",
+   "into": [
+    null,
+    88.7,
+    78.5
+   ],
+   "from": [
+    null,
+    84.6,
+    75.3
+   ]
+  },
+  {
+   "language": "Finnish",
+   "into": [
+    null,
+    66.6,
+    58.9
+   ],
+   "from": [
+    null,
+    69.2,
+    61.6
+   ]
+  },
+  {
+   "language": "French",
+   "into": [
+    75.8,
+    70.3,
+    76.5
+   ],
+   "from": [
+    75.0,
+    69.1,
+    69.2
+   ]
+  },
+  {
+   "language": "German",
+   "into": [
+    76.7,
+    76.1,
+    67.5
+   ],
+   "from": [
+    70.8,
+    70.8,
+    70.7
+   ]
+  },
+  {
+   "language": "Greek",
+   "into": [
+    null,
+    77.4,
+    70.9
+   ],
+   "from": [
+    null,
+    68.2,
+    66.9
+   ]
+  },
+  {
+   "language": "Gujarati",
+   "into": [
+    65.3,
+    61.7,
+    null
+   ],
+   "from": [
+    56.2,
+    53.8,
+    null
+   ]
+  },
+  {
+   "language": "Hebrew",
+   "into": [
+    61.1,
+    62.3,
+    null
+   ],
+   "from": [
+    51.9,
+    57.5,
+    null
+   ]
+  },
+  {
+   "language": "Hindi",
+   "into": [
+    71.9,
+    66.3,
+    59.0
+   ],
+   "from": [
+    54.5,
+    52.2,
+    50.2
+   ]
+  },
+  {
+   "language": "Hungarian",
+   "into": [
+    null,
+    67.0,
+    52.7
+   ],
+   "from": [
+    null,
+    63.2,
+    49.3
+   ]
+  },
+  {
+   "language": "Japanese",
+   "into": [
+    52.5,
+    53.8,
+    41.1
+   ],
+   "from": [
+    26.2,
+    27.2,
+    23.7
+   ]
+  },
+  {
+   "language": "Kannada",
+   "into": [
+    null,
+    53.1,
+    45.2
+   ],
+   "from": [
+    null,
+    43.9,
+    38.0
+   ]
+  },
+  {
+   "language": "Korean",
+   "into": [
+    63.9,
+    56.0,
+    52.1
+   ],
+   "from": [
+    36.4,
+    38.8,
+    31.3
+   ]
+  },
+  {
+   "language": "Malayalam",
+   "into": [
+    null,
+    62.9,
+    null
+   ],
+   "from": [
+    null,
+    62.8,
+    null
+   ]
+  },
+  {
+   "language": "Norwegian",
+   "into": [
+    null,
+    80.7,
+    77.4
+   ],
+   "from": [
+    null,
+    72.9,
+    71.3
+   ]
+  },
+  {
+   "language": "Romanian",
+   "into": [
+    null,
+    74.7,
+    68.4
+   ],
+   "from": [
+    null,
+    70.9,
+    69.4
+   ]
+  },
+  {
+   "language": "Russian",
+   "into": [
+    71.6,
+    64.0,
+    59.8
+   ],
+   "from": [
+    56.7,
+    57.1,
+    50.7
+   ]
+  },
+  {
+   "language": "Serbian",
+   "into": [
+    null,
+    73.4,
+    null
+   ],
+   "from": [
+    null,
+    48.1,
+    null
+   ]
+  },
+  {
+   "language": "Spanish",
+   "into": [
+    74.2,
+    72.1,
+    69.6
+   ],
+   "from": [
+    83.3,
+    78.7,
+    71.8
+   ]
+  },
+  {
+   "language": "Swedish",
+   "into": [
+    null,
+    83.7,
+    75.6
+   ],
+   "from": [
+    null,
+    84.9,
+    79.8
+   ]
+  },
+  {
+   "language": "Tamil",
+   "into": [
+    77.8,
+    65.2,
+    60.4
+   ],
+   "from": [
+    59.1,
+    60.8,
+    54.3
+   ]
+  },
+  {
+   "language": "Telugu",
+   "into": [
+    72.7,
+    53.5,
+    null
+   ],
+   "from": [
+    48.2,
+    47.9,
+    null
+   ]
+  },
+  {
+   "language": "Thai",
+   "into": [
+    71.3,
+    69.6,
+    null
+   ],
+   "from": [
+    65.6,
+    76.3,
+    null
+   ]
+  },
+  {
+   "language": "Uyghur",
+   "into": [
+    null,
+    47.2,
+    null
+   ],
+   "from": [
+    null,
+    50.0,
+    null
+   ]
+  }
+ ],
+ "summary": "Firefox scored higher than Google in 34 of 36 directions. VoxNexus scored higher than Firefox in 17 of 28. Google's packs for Albanian, Gujarati, Hebrew, Telugu and Thai were not on the test device, so Google has no score there."
+}

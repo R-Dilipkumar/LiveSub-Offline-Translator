@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Method and limits | LiveSub research</title>
+<meta name="description" content="Two simple scores are behind almost every number on this site. Both compare letters, and neither of them understands meaning. Here is how they work and what they miss.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body class="method">
+<a class="skip" href="#main">Skip to the text</a>
+<header><div class="in"><a class="home" href="index.html">LiveSub research</a>
+<nav aria-label="Pages"><ul><li><a href="index.html">Overview</a></li><li><a href="speech.html">Speech models</a></li><li><a href="translation.html">Translation</a></li><li><a href="recordings.html">Recordings</a></li><li><a href="reading.html">Reading</a></li><li><a href="new-models.html">New models</a></li><li><a href="method.html" aria-current="page">Method</a></li></ul></nav></div></header>
+<div class="in">
+<main id="main">
+<h1>Method and limits</h1>
+<p class="lead">Two simple scores are behind almost every number on this site. Both compare letters, and neither of them understands meaning. Here is how they work and what they miss.</p><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#letters">Letters wrong</a></li><li><a href="#chrf">Translation score (chrF)</a></li><li><a href="#samples">How many samples</a></li><li><a href="#phone">Phone against emulator</a></li><li><a href="#untested">What I did not test</a></li><li><a href="#data">The data</a></li></ul></nav>
+
+<h2 id="letters">Letters wrong</h2>
+<p>I compare what the model wrote with what was really said. I count the letters that must be changed, added or removed to make both texts equal, and divide by the number of letters in the correct text. Capitals, spaces and punctuation do not count.</p>
+<p><strong>Example:</strong> said "the cat sat", heard "the cat sad". One of 9 letters is wrong, so 11%.</p>
+<p>Lower is better. It can go above 100%, when a model writes a lot of text that nobody said. Research papers often count wrong words instead. One wrong letter makes the whole word wrong, so that number is usually much higher.</p>
+
+<h2 id="chrf">Translation score (chrF)</h2>
+<p>The score compares a translation with one made by a person. It counts how many short groups of letters, 1 to 6 letters long, both texts share. 0 means nothing in common, 100 means the same text. I use my own small version of it, which ignores spaces.</p>
+<p>It has clear limits:</p>
+<ul>
+<li>A good translation with other words gets a lower score than it deserves.</li>
+<li>A small mistake that turns the meaning around costs almost nothing.</li>
+<li>Scores can only be compared inside one row: the same sentences, the same languages.</li>
+</ul>
+
+<h2 id="samples">How many samples</h2>
+<ul>
+<li><strong>Speech per language:</strong> 10 recordings in the accuracy table, 15 in the tests of short pieces.</li>
+<li><strong>Whole sentences:</strong> 14 read sentences per language, or 90 to 164 sentences of conversation, in each of the 20 groups.</li>
+<li><strong>Translation:</strong> 40 lines per language in the 16-language test, 740 lines in the test with heard text, 10 to 15 sentences in the smaller ones.</li>
+</ul>
+<p>These are small numbers. They are enough to see big differences, not small ones.</p>
+<p>The same model can also get very different numbers from other recordings. Omnilingual in Hindi had between 10% and 24.9% of letters wrong in my tests, depending on the sentences and how they were cut.</p>
+
+<h2 id="phone">Phone against emulator</h2>
+<p>The emulator runs the real app on my PC. It gives the same kind of text, but its times are not the times of a phone. So every speed that matters was measured on the phone.</p>
+<p>The same recordings, played on the phone and given to the same app code on the emulator. Two runs on the phone differ from each other as much as the phone differs from the emulator, because a capture never starts at exactly the same moment. So the emulator can answer questions about quality, but not about speed: there is no fixed factor between the two.</p>
+<div class="scroll" role="region" tabindex="0" aria-label="The same test on both"><table class=""><caption>The same test on both. <span class="ev tested">Tested by me</span></caption>
+<thead><tr><th scope="col">Test</th><th scope="col" class="n">Emulator</th><th scope="col" class="n">Phone</th><th scope="col">Note</th></tr></thead>
+<tbody>
+<tr><th scope="row">Japanese, SenseVoice, one minute, letters wrong</th><td class="n">6.1 to 6.6 %</td><td class="n">3.0 to 6.6 %</td><td>8 runs on the phone</td></tr>
+<tr><th scope="row">German, Parakeet v3, one minute, letters wrong</th><td class="n">0.2 %</td><td class="n">2.5 to 3.4 %</td><td>2 runs on the phone</td></tr>
+<tr><th scope="row">Swedish, Parakeet v3, one minute, letters wrong</th><td class="n">6.8 to 7.7 %</td><td class="n">2.4 to 7.8 %</td><td>2 runs on the phone</td></tr>
+<tr><th scope="row">Firefox, Swedish to English, one line</th><td class="n">101 ms</td><td class="n">24 ms</td><td>emulator: middle time over 26 languages</td></tr>
+<tr><th scope="row">VoxNexus, one line</th><td class="n">234 to 598 ms</td><td class="n">300 to 1300 ms</td><td>emulator: middle times of two tests</td></tr>
+</tbody></table></div>
+
+<h2 id="untested">What I did not test</h2>
+<ul>
+<li>Real voices into the microphone.</li>
+<li>Battery use over a long time.</li>
+<li>Films with music and fast talk, per language.</li>
+<li>Most of the spoken languages on the phone itself. They were measured on the PC.</li>
+<li>Phones other than my own.</li>
+<li>Google ML Kit's time per line on the phone.</li>
+<li>What native speakers think. Nobody who speaks these languages has judged the translations.</li>
+</ul>
+
+<h2 id="data">The data</h2>
+<p>Every table on this site is made from a small data file. You can find them all in the <a href="https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/tree/main/docs/research/data">data folder</a>. If you see a mistake, please <a href="https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/issues">open an issue</a>.</p>
+
+</main>
+</div>
+<footer><div class="in">
+<p>By Dilipkumar R, developer of <a href="https://github.com/R-Dilipkumar/LiveSub-Offline-Translator">LiveSub</a>, a free Android app for live subtitles. <a href="https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/tree/main/docs/research">Data and source of this site</a>.</p>
+<p>Code and text: MIT. Recordings keep their own licences, see <a href="recordings.html#sources">the sources</a>.</p>
+</div></footer>
+</body>
+</html>

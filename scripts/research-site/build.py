@@ -1,0 +1,412 @@
+"""Builds the research site: pages/*.html here + docs/research/data/*.json -> docs/research/*.html. Needs only Python 3.
+
+    python scripts/research-site/build.py
+    python scripts/research-site/build.py --data OTHER_FOLDER --out OTHER_FOLDER     to try new data without touching docs/
+"""
+import html
+import json
+import re
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+SITE = HERE.parent.parent / "docs" / "research"
+PAGES = [
+    ("index", "Overview", "Which speech and translation models work on a phone"),
+    ("speech", "Speech models", "Speech models"),
+    ("translation", "Translation", "Translation"),
+    ("recordings", "Recordings", "Recordings and samples"),
+    ("reading", "Reading", "Easy to read"),
+    ("new-models", "New models", "New models and mistakes"),
+    ("method", "Method", "Method and limits"),
+]
+EVIDENCE = {"tested": "Tested by me", "claimed": "Claimed by the makers", "untested": "Not tested"}
+DATA = {}
+e = html.escape
+
+
+def evidence(kind):
+    return f'<span class="ev {kind}">{EVIDENCE[kind]}</span>'
+
+
+def number(value, unit="", digits=1):
+    if value is None:
+        return '<span class="none">none</span>'
+    return f"{value:.{digits}f}{unit}" if isinstance(value, float) else f"{value}{unit}"
+
+
+def bar(value, top, best=False, unit="", digits=1):
+    """A number with its bar under it: the number is the information, the bar only helps the eye."""
+    if value is None:
+        return number(value)
+    shown = f"<b>{number(value, unit, digits)}</b>" if best else number(value, unit, digits)
+    return f'{shown}<span class="bar{" best" if best else ""}" aria-hidden="true"><i style="width:{min(100, 100 * value / top):.1f}%"></i></span>'
+
+
+def table(caption, heads, rows, numeric=(), cls=""):
+    """heads: column titles. rows: ready HTML cells, the first one names the row."""
+    side = lambda i: ' class="n"' if i in numeric else ""
+    label = next((evidence(k) for k in EVIDENCE if evidence(k) in caption), "")
+    caption = " ".join(f"{caption.replace(label, '') if label else caption} {label}".split())
+    head = "".join(f'<th scope="col"{side(i)}>{h}</th>' for i, h in enumerate(heads))
+    body = "\n".join("<tr>" + "".join(f'<th scope="row">{c}</th>' if i == 0 else f"<td{side(i)}>{c}</td>" for i, c in enumerate(r)) + "</tr>" for r in rows)
+    name = e(re.sub(r"<[^>]+>", "", caption).split(". ")[0], quote=True)
+    return (f'<div class="scroll" role="region" tabindex="0" aria-label="{name}"><table class="{cls}"><caption>{caption}</caption>\n'
+            f"<thead><tr>{head}</tr></thead>\n<tbody>\n{body}\n</tbody></table></div>")
+
+
+def scores_table(caption, first, translators, rows, top=100.0):
+    """rows: (name cells, scores). The highest score of a row is bold."""
+    out = []
+    for names, values in rows:
+        known = [v for v in values if v is not None]
+        best = max(known) if len(known) > 1 else None
+        out.append([*names, *(bar(v, top, v is not None and v == best) for v in values)])
+    k = len(first)
+    return table(caption, [*first, *translators], out, range(k, k + len(translators)), "scores")
+
+
+def more(title, content):
+    return f"<details><summary>{title}</summary>\n{content}\n</details>"
+
+
+def running(text, waiting=()):
+    names = f' Still to come: {e(", ".join(waiting))}.' if waiting else ""
+    return f'<p class="running"><strong>Running, results follow.</strong> {text}{names}</p>'
+
+
+# ---- Overview
+
+def findings():
+    return '<ol class="findings">\n' + "\n".join(f'<li>{e(t)} <a href="{link}">See the numbers</a></li>' for t, link in DATA["findings"]["rows"]) + "\n</ol>"
+
+
+def still_running():
+    what = {"cross_languages": ("12 spoken languages against 16 caption languages", "translation.html#cross"),
+            "random_sentences": ("random everyday sentences in 26 languages", "translation.html#random"),
+            "phone_emulator": ("the phone against the emulator", "method.html#phone"),
+            "tiny_asr": ("Tiny ASR from Telegram", "new-models.html#tiny")}
+    left = [f'<a href="{link}">{text}</a>' for key, (text, link) in what.items() if DATA[key]["status"] == "running"]
+    return f'<p class="running"><strong>Tests still running:</strong> {"; ".join(left)}.</p>' if left else ""
+
+
+def lines(s):
+    shown = "".join(f"<div><dt>{n}</dt><dd>{e(t)}</dd></div>" for n, t in s["translations"].items())
+    return (f'<div><dt>Said</dt><dd lang="{s["code"]}">{e(s["said"])}</dd></div>'
+            f'<div><dt>Heard</dt><dd lang="{s["code"]}">{e(s["heard"])}</dd></div>{shown}'
+            f'<div><dt>A person wrote</dt><dd>{e(s["human"])}</dd></div>')
+
+
+def player(s):
+    return f'<audio controls preload="none" src="audio/{s["id"]}.mp3" aria-label="{s["language"]} recording, {s["seconds"]} seconds"></audio>'
+
+
+def hero_sample():
+    s = next(x for x in DATA["samples"]["samples"] if x["id"] == "ja-village")
+    return f'<figure class="caption-box"><dl>{lines(s)}</dl>{player(s)}<figcaption>{e(s["note"])} Recording: FLEURS, CC BY 4.0.</figcaption></figure>'
+
+
+# ---- Speech
+
+def speech_models():
+    rows = [[e(m["name"]), e(m["languages"]), f'{m["size_mb"]} MB'.replace(" each MB", " MB each") if m["size_mb"] else "not noted", m["how"].capitalize(),
+             {"yes": "yes", "no": "no", None: "not noted"}[m["punctuation"]], e(m["licence"]),
+             f'<span class="verdict {m["verdict"]}">{m["verdict"].capitalize()}</span> {e(m["why"])}'] for m in DATA["speech_models"]["rows"]]
+    return table(f'Every speech model I tried. {evidence("tested")} Sizes are downloads.',
+                 ["Model", "Languages in the app", "Size", "How it works", "Punctuation", "Licence", "Verdict and why"], rows, cls="wide")
+
+
+def letters_by_language():
+    d = DATA["letters_by_language"]
+    rows = []
+    for language, best in d["rows"]:
+        other = ", ".join(f"{e(m)} {v}" for m, v in best[1:])
+        rows.append([language, e(best[0][0]), bar(best[0][1], 25, unit="%"), other or "no other one good enough"])
+    find = '<p class="find" hidden><label>Find a language <input type="search" data-filter="letters"></label> <span role="status"></span></p>'
+    main = table(f'Letters wrong per language, best model first. {evidence("tested")} 10 recordings per language. Lower is better.',
+                 ["Language", "Best model", "Letters wrong", "Next best, in %"], rows, [2], "letters")
+    l = d["later"]
+    later = table(f'Six more languages with Omnilingual, {l["clips"]} recordings each. {evidence("tested")}', ["Language", "Letters wrong", "In the app?"],
+                  [[n, bar(v, 40, unit="%"), "yes" if v <= l["limit"] else "no, over the limit"] for n, v in l["rows"]], [1])
+    return f'{find}<div id="letters">{main}</div>\n{later}'
+
+
+def whole_vs_pieces():
+    return table(f'The same 15 recordings per language, heard whole and in short pieces. {evidence("tested")} Letters wrong.', ["Model and language", "Whole", "Short pieces"],
+                 [[f"{m}, {l}", bar(a, 45, unit="%"), bar(b, 45, unit="%")] for m, l, a, b in DATA["whole_vs_pieces"]["rows"]], [1, 2])
+
+
+def earlier_speech():
+    d = DATA["earlier_speech"]
+    make = lambda name, rows: table(f'{name}: letters wrong without and with 3 seconds of earlier speech. {evidence("tested")} The better number is bold.', ["Language", "Without", "With"],
+                                    [[l, bar(a, 35, a < b, "%"), bar(b, 35, b < a, "%")] for l, a, b in rows], [1, 2])
+    better = sum(b < a for _, a, b in d["parakeet"])
+    picked = [r for r in d["omnilingual"] if r[0] in ("Kannada", "Belarusian", "Lithuanian", "Persian", "German", "Korean", "French")]
+    return (make("Omnilingual, 7 of 47 languages", picked) + more(f'All 47 languages with Omnilingual', make("Omnilingual", d["omnilingual"]))
+            + more(f'Parakeet: better in {better} of {len(d["parakeet"])} languages', make("Parakeet", d["parakeet"])))
+
+
+def whole_sentences():
+    rows = DATA["whole_sentences"]["rows"]
+
+    def make(picked, caption):
+        out = []
+        for r in picked:
+            (s0, s1), (l0, l1), (g0, g1), (d0, d1) = r["split"], r["letters"], r["two_people"], r["delay"]
+            out.append([f'{r["language"]}, {r["kind"]}<small>{r["model"]}, {r["sentences"]} sentences</small>', bar(s0, 225), bar(s1, 225, True), bar(l0, 16, unit="%"), bar(l1, 16, True, "%"),
+                        f"{g0} to {g1}" if r["kind"] == "conversation" else "one speaker", f"{d1 - d0:+.1f} s"])
+        return table(caption, ["Recordings", "Wrong breaks before", "Wrong breaks after", "Letters wrong before", "Letters wrong after", "Two people in one line", "Finished line comes"], out, range(1, 7))
+    new, known = ([r for r in rows if r["set"] == s] for s in ("new", "known"))
+    return (make(new, f'New recordings, not used while building. {evidence("tested")} Breaks and glued lines are counted per 100 sentences.')
+            + more("The recordings I used while building", make(known, f'Recordings used while building. {evidence("tested")} Counted per 100 sentences.')))
+
+
+# ---- Translation
+
+def translators():
+    return table("The three translators in LiveSub.", ["Translator", "Languages", "Download", "Licence", "What it does in the app"],
+                 [[f'<a href="{t["link"]}">{e(t["name"])}</a>', *(e(t[k]) for k in ("languages", "size", "licence", "role"))] for t in DATA["translators"]["rows"]], cls="wide")
+
+
+def heard_or_translated():
+    d = DATA["heard_or_translated"]
+    rows = [[l, bar(a, 100, a > b), bar(b, 100, b > a)] for l, a, b in d["rows"]] + [["Mean", bar(d["means"][0], 100, True), bar(d["means"][1], 100)]]
+    return table(f'Google ML Kit into English, {d["sentences"]} sentences per language. {evidence("tested")} Score 0 to 100, higher is better.', ["Spoken", "Correct text", "Text the app heard"], rows, [1, 2], "scores")
+
+
+def sixteen_languages():
+    d = DATA["sixteen_languages"]
+
+    def make(key, caption):
+        rows = []
+        for r in d[key]:
+            lo, hi = r["range"]
+            rows.append([r["language"], bar(r["google"], 100, r["google"] > r["firefox"]), bar(r["firefox"], 100, r["firefox"] > r["google"]),
+                         f'{r["difference"]:+.1f}<small>{lo:+.1f} to {hi:+.1f}</small>', r["clear"] or "not clear"])
+        g, f = d["means"][key]
+        rows.append(["Mean", bar(g, 100), bar(f, 100, True), f"{f - g:+.1f}", ""])
+        return table(caption, ["Language", "Google ML Kit", "Firefox", "Difference and range", "Clearly higher"], rows, [1, 2, 3], "scores")
+    return (make("into", f'Into English, {d["lines"]} everyday lines per language. {evidence("tested")} Score 0 to 100.')
+            + make("from", f'From English, the same {d["lines"]} lines. {evidence("tested")} Score 0 to 100.'))
+
+
+def heard_lines():
+    d = DATA["heard_lines"]
+    rows = [([f'{r["from"]} to {r["to"]}, {r["kind"]}<small>{r["lines"]} lines from {r["recordings"]} recording{"s" if r["recordings"] > 1 else ""}</small>'], r["scores"]) for r in d["rows"]]
+    return scores_table(f'{d["lines"]} lines as the app heard them. {evidence("tested")} Score 0 to 100, the highest in each row is bold.', ["Speech"], d["translators"], rows)
+
+
+def example_lines():
+    out = []
+    for r in DATA["example_lines"]["rows"]:
+        shown = "".join(f"<div><dt>{n}</dt><dd>{e(r[n])}</dd></div>" for n in ("VoxNexus", "Firefox", "Google"))
+        out.append(f'<li><dl class="lines"><div><dt>Heard, {r["language"]}</dt><dd lang="{r["code"]}">{e(r["heard"])}</dd></div>{shown}'
+                   f'<div><dt>A person wrote</dt><dd>{e(r["human"])}</dd></div></dl><p>{e(r["note"])}</p></li>')
+    return '<ul class="examples">\n' + "\n".join(out) + "\n</ul>"
+
+
+def speed():
+    return table(f'Time and memory on the phone. {evidence("tested")} 1,000 ms are 1 second.', ["Translator", "When", "Time per line", "Memory"],
+                 [[e(t), e(w), e(s or "no number"), e(m or "no number")] for t, _, w, s, m in DATA["speed"]["rows"]], cls="wide")
+
+
+def other_translators():
+    rows = [[e(n), f"{s} MB".replace(" each MB", " MB each"), f"{t} s", f"{m:,} MB", e(l), e(li), e(v)] for n, s, t, m, l, li, v in DATA["other_translators"]["rows"]]
+    return table(f'Seven models on my PC, 134 lines each. {evidence("tested")} Two processor threads, Firefox one. Other programs were running, so the times are rough.',
+                 ["Model", "Size on disk", "Middle time per line", "Most memory", "Languages", "Licence", "Result"], rows, [1, 2, 3], "wide")
+
+
+def casual_lines():
+    d = DATA["casual_lines"]
+    top = max(v for _, v in d["rows"])
+    return table(f'Casual lines into English, mean of {d["languages"]} languages with {d["lines"]} lines each. {evidence("tested")}', ["Translator", "Score"], [[n, bar(v, 100, v == top)] for n, v in d["rows"]], [1], "scores")
+
+
+def pairs_470():
+    rows = DATA["pairs_470"]["rows"]
+    total = sum(v for _, v in rows)
+    return table(f'VoxNexus against Hy-MT3 in {total} language pairs, 12 sentences each. {evidence("tested")}', ["Result", "Pairs"], [[n, bar(v, total)] for n, v in rows], [1])
+
+
+def central_asia():
+    d = DATA["central_asia"]
+    return scores_table(f'Four Central Asian languages into English, {d["lines"]} sentences each. {evidence("tested")} Score 0 to 100.', ["Language"], d["models"], [([r[0]], r[1:]) for r in d["rows"]])
+
+
+def counts_table(rows):
+    return table("How the lines came out.", ["Translator", "Translated", "Failed", "Skipped", "Repeated itself", "Middle time, emulator"],
+                 [[r["translator"], r["translated"], r["failed"], r["skipped"], r["repeating"], f'{r["median_ms"]} ms'] for r in rows], range(1, 6))
+
+
+def random_sentences():
+    d = DATA["random_sentences"]
+    text = "25 random everyday sentences per language, in 26 languages, in both directions."
+    out = [running(text, d.get("waiting", ())) if d["status"] == "running" else ""]
+    if d.get("summary"):
+        out.append(f'<p>{e(d["summary"])}</p>')
+    if d.get("rows"):
+        have = [i for i in range(len(d["translators"])) if any(v[i] is not None for r in d["rows"] for v in (r["into"], r["from"]))]
+        names = [d["translators"][i] for i in have]
+        for key, title in (("into", "Into English"), ("from", "From English")):
+            out.append(scores_table(f'{title}, 25 random sentences per language. {evidence("tested")} Score 0 to 100.', ["Language"], names, [([r["language"]], [r[key][i] for i in have]) for r in d["rows"]]))
+        out.append(counts_table(d["counts"]))
+    return "\n".join(out)
+
+
+def cross_languages():
+    d = DATA["cross_languages"]
+    names, out = d["translators"], []
+    if d["status"] == "running":
+        out.append(running("12 spoken languages, each translated into the main caption languages.", d.get("waiting", ())))
+    if d.get("summary"):
+        out.append(f'<p>{e(d["summary"])}</p>')
+    if not d["scores"]:
+        return "\n".join(out)
+    have = [i for i in range(len(names)) if any(v[i] is not None for row in d["scores"].values() for v in row.values())]
+    wins, pairs = [0] * len(names), 0
+
+    def best(values):
+        nonlocal pairs
+        known = [i for i in have if values and values[i] is not None]
+        if not known:
+            return '<span class="none">none</span>'
+        top = max(known, key=lambda i: values[i])
+        if len(known) == len(have):
+            pairs += 1
+            wins[top] += 1
+        return f"{values[top]:.1f}<small>{names[top]}</small>"
+    grid = lambda cell: [[s, *("" if s == c else cell(d["scores"][s].get(c)) for c in d["captions"])] for s in d["spoken"]]
+    span = range(1, len(d["captions"]) + 1)
+    if len(have) > 1:
+        rows = grid(best)
+        out.append("<p>" + "; ".join(f"{names[i]} scored highest in {wins[i]}" for i in have) + f" of the {pairs} pairs that all of them can do.</p>")
+        out.append(table(f'The highest score for each pair, and who got it. {evidence("tested")} Compare scores only within one caption language.', ["Spoken"] + d["captions"], rows, span, "matrix"))
+    for i in have:
+        out.append(more(f"All scores of {names[i]}", table(f'{names[i]}: score 0 to 100. {evidence("tested")}', ["Spoken"] + d["captions"], grid(lambda v: number(v[i] if v else None)), span, "matrix")))
+    if d.get("counts"):
+        out.append(counts_table(d["counts"]))
+    return "\n".join(out)
+
+
+# ---- Recordings
+
+def samples():
+    out = []
+    for s in DATA["samples"]["samples"]:
+        out.append(f'<li><h3 id="{s["id"]}">{s["language"]}<small>heard by {s["model"]}</small></h3>{player(s)}<dl class="lines">{lines(s)}</dl><p>{e(s["note"])}</p></li>')
+    return '<ul class="samples">\n' + "\n".join(out) + "\n</ul>"
+
+
+def recordings():
+    rows = [[f'<a href="{r["link"]}">{e(r["name"])}</a>', e(r["what"]), e(r["used"]), f'<a href="{r["licence_link"]}">{e(r["licence"])}</a>', e(r["here"])] for r in DATA["recordings"]["rows"]]
+    return table("Every source of recordings and sentences.", ["Source", "What it is", "How I used it", "Licence", "On this site"], rows, cls="wide")
+
+
+# ---- Reading
+
+def reading():
+    return table("What the default style does.", ["What", "How", "Why"], [[e(c) for c in r] for r in DATA["reading"]["rows"]], cls="wide")
+
+
+def changing_words():
+    d = DATA["changing_words"]
+    rows = [[e(n), bar(c, 180), f"{w:.1f} s", f"{m:.1f} s", number(q)] for n, c, w, m, q in d["rows"]]
+    return table(f'{d["sentences"]} long sentences in Japanese, German and Korean. {evidence("tested")} Quality is the score against a human translation.',
+                 ["What is shown", "Words that changed, per 100", "Wait for the first words", "Longest wait", "Quality"], rows, [1, 2, 3, 4])
+
+
+# ---- New models
+
+def tiny_asr():
+    d = DATA["tiny_asr"]
+    if d["status"] == "running":
+        return running("I am looking at Tiny ASR, a small speech model from Telegram.")
+    cell = lambda v: number(v, "%")
+    main = table(f'Tiny ASR on my recordings: letters wrong. {evidence("tested")} On a PC only.', ["Language", "Recordings", "Whole sentences", "Pieces up to 5 s", "Whole recording", "The models in the app"],
+                 [[a, n, cell(s), cell(p), cell(w), e(o)] for a, n, s, p, w, o in d["rows"]], [1, 2, 3, 4])
+    live = table(f'Its own live mode: letters wrong. {evidence("tested")}', ["Language", "Recordings", "Tiny ASR live", "The models in the app"], [[a, n, cell(v), e(o)] for a, n, v, o in d["live"]], [1, 2])
+    return main + more("Its live mode", live)
+
+
+def new_models():
+    rows = [[f'<a href="{r["link"]}">{e(r["model"])}</a>', e(r["gap"]), e(r["size"]), r["live"], r["punctuation"], r["licence"], f'{evidence("claimed")} {e(r["claim"])}'] for r in DATA["new_models"]["rows"]]
+    return table(f'Models I read about in January 2027. I have not run any of them for this list. {evidence("untested")}', ["Model", "What it could help with", "Download", "Live", "Punctuation", "Licence", "Published numbers"], rows, cls="wide")
+
+
+def mistakes():
+    return '<dl class="mistakes">\n' + "\n".join(f"<div><dt>{e(a)}</dt><dd>{e(b)}</dd></div>" for a, b in DATA["mistakes"]["rows"]) + "\n</dl>"
+
+
+# ---- Method
+
+def phone_emulator():
+    d = DATA["phone_emulator"]
+    out = [running("The same lines on the phone and on the emulator.")] if d["status"] == "running" else []
+    if d.get("summary"):
+        out.append(f'<p>{e(d["summary"])}</p>')
+    if d["rows"]:
+        rows = [[e(r["what"]), e(f'{r["emulator"]} {r["unit"]}'), e(f'{r["phone"]} {r["unit"]}'), e(r.get("note", ""))] for r in d["rows"]]
+        out.append(table(f'The same test on both. {evidence("tested")}', ["Test", "Emulator", "Phone", "Note"], rows, [1, 2]))
+    return "\n".join(out)
+
+
+BLOCKS = {f.__name__: f for f in (findings, still_running, hero_sample, speech_models, letters_by_language, whole_vs_pieces, earlier_speech, whole_sentences, translators,
+                                  heard_or_translated, sixteen_languages, heard_lines, example_lines, speed, other_translators, casual_lines, pairs_470, central_asia, random_sentences,
+                                  cross_languages, samples, recordings, reading, changing_words, tiny_asr, new_models, mistakes, phone_emulator)}
+
+
+def page(name, nav, title, body):
+    body = re.sub(r"\{\{(\w+)\}\}", lambda m: evidence(m[1][3:]) if m[1].startswith("ev_") else BLOCKS[m[1]](), body)
+    menu = "".join(f'<li><a href="{n}.html"{" aria-current=" + chr(34) + "page" + chr(34) if n == name else ""}>{t}</a></li>' for n, t, _ in PAGES)
+    parts = re.findall(r'<h2 id="([\w-]+)">(.+?)</h2>', body)
+    toc = '<nav class="toc" aria-label="On this page"><p>On this page</p><ul>' + "".join(f'<li><a href="#{i}">{t}</a></li>' for i, t in parts) + "</ul></nav>" if name != "index" else ""
+    body = re.sub(r'(<p class="lead">.+?</p>)', lambda m: m[1] + toc, body, count=1, flags=re.S)
+    number_now = [n for n, _, _ in PAGES].index(name)
+    following = PAGES[number_now + 1] if number_now + 1 < len(PAGES) else None
+    after = f'<p class="next">Next: <a href="{following[0]}.html">{following[2]}</a></p>' if following else ""
+    summary = e(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", re.search(r'<p class="lead">(.+?)</p>', body, re.S)[1])).strip(), quote=True)
+    full = "LiveSub research" if name == "index" else f"{title} | LiveSub research"
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>{full}</title>
+<meta name="description" content="{summary}">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body class="{name}">
+<a class="skip" href="#main">Skip to the text</a>
+<header><div class="in"><a class="home" href="index.html">LiveSub research</a>
+<nav aria-label="Pages"><ul>{menu}</ul></nav></div></header>
+<div class="in">
+<main id="main">
+{body.strip()}
+{after}
+</main>
+</div>
+<footer><div class="in">
+<p>By Dilipkumar R, developer of <a href="https://github.com/R-Dilipkumar/LiveSub-Offline-Translator">LiveSub</a>, a free Android app for live subtitles. <a href="https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/tree/main/docs/research">Data and source of this site</a>.</p>
+<p>Code and text: MIT. Recordings keep their own licences, see <a href="recordings.html#sources">the sources</a>.</p>
+</div></footer>
+</body>
+</html>
+"""
+
+
+def main():
+    option = lambda name, default: Path(sys.argv[sys.argv.index(name) + 1]) if name in sys.argv else default
+    data, out = option("--data", SITE / "data"), option("--out", SITE)
+    DATA.update({p.stem: json.loads(p.read_text(encoding="utf-8")) for p in sorted(data.glob("*.json"))})
+    out.mkdir(parents=True, exist_ok=True)
+    for name, nav, title in PAGES:
+        text = page(name, nav, title, (HERE / "pages" / f"{name}.html").read_text(encoding="utf-8"))
+        (out / f"{name}.html").write_text(text, encoding="utf-8", newline="\n")
+    print(f"{len(PAGES)} pages written to {out}")
+
+
+if __name__ == "__main__":
+    main()

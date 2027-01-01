@@ -1,0 +1,1564 @@
+{
+ "status": "done",
+ "waiting": [],
+ "translators": [
+  "VoxNexus",
+  "Firefox",
+  "Google"
+ ],
+ "lines": 5261,
+ "counts": [
+  {
+   "translator": "VoxNexus",
+   "translated": 4811,
+   "failed": 3,
+   "skipped": 447,
+   "repeating": 1,
+   "median_ms": 691
+  },
+  {
+   "translator": "Firefox",
+   "translated": 5261,
+   "failed": 0,
+   "skipped": 0,
+   "repeating": 0,
+   "median_ms": 317
+  },
+  {
+   "translator": "Google",
+   "translated": 3031,
+   "failed": 0,
+   "skipped": 2230,
+   "repeating": 1,
+   "median_ms": 178
+  }
+ ],
+ "spoken": [
+  "German",
+  "English",
+  "Spanish",
+  "French",
+  "Hindi",
+  "Japanese",
+  "Korean",
+  "Russian",
+  "Swedish",
+  "Tamil",
+  "Ukrainian",
+  "Chinese",
+  "Arabic",
+  "Persian",
+  "Hebrew",
+  "Indonesian",
+  "Portuguese",
+  "Turkish"
+ ],
+ "captions": [
+  "English",
+  "Arabic",
+  "Spanish",
+  "French",
+  "German",
+  "Hindi",
+  "Japanese",
+  "Korean",
+  "Portuguese",
+  "Russian",
+  "Chinese",
+  "Indonesian",
+  "Turkish",
+  "Tamil",
+  "Persian",
+  "Hebrew",
+  "Urdu"
+ ],
+ "scores": {
+  "German": {
+   "Arabic": [
+    57.6,
+    53.0,
+    47.8
+   ],
+   "English": [
+    70.2,
+    69.8,
+    66.1
+   ],
+   "Spanish": [
+    57.0,
+    56.0,
+    56.0
+   ],
+   "Persian": [
+    51.7,
+    51.3,
+    null
+   ],
+   "French": [
+    67.8,
+    65.2,
+    63.7
+   ],
+   "Hebrew": [
+    53.2,
+    54.8,
+    null
+   ],
+   "Hindi": [
+    50.1,
+    55.1,
+    50.5
+   ],
+   "Indonesian": [
+    61.4,
+    58.6,
+    null
+   ],
+   "Japanese": [
+    35.6,
+    32.2,
+    28.4
+   ],
+   "Korean": [
+    33.8,
+    32.4,
+    27.3
+   ],
+   "Portuguese": [
+    64.1,
+    63.0,
+    61.2
+   ],
+   "Russian": [
+    58.7,
+    57.2,
+    52.3
+   ],
+   "Tamil": [
+    57.7,
+    57.8,
+    55.5
+   ],
+   "Turkish": [
+    59.6,
+    57.4,
+    55.0
+   ],
+   "Urdu": [
+    48.9,
+    50.0,
+    null
+   ],
+   "Chinese": [
+    28.8,
+    25.7,
+    22.7
+   ]
+  },
+  "English": {
+   "Arabic": [
+    53.7,
+    54.2,
+    48.6
+   ],
+   "German": [
+    66.5,
+    65.2,
+    63.2
+   ],
+   "Spanish": [
+    55.1,
+    56.3,
+    54.7
+   ],
+   "Persian": [
+    54.8,
+    53.7,
+    null
+   ],
+   "French": [
+    73.9,
+    74.1,
+    69.8
+   ],
+   "Hebrew": [
+    59.8,
+    58.2,
+    null
+   ],
+   "Hindi": [
+    51.5,
+    57.1,
+    51.8
+   ],
+   "Indonesian": [
+    64.8,
+    66.6,
+    null
+   ],
+   "Japanese": [
+    38.5,
+    36.1,
+    28.2
+   ],
+   "Korean": [
+    32.2,
+    35.7,
+    29.2
+   ],
+   "Portuguese": [
+    70.6,
+    72.1,
+    69.0
+   ],
+   "Russian": [
+    63.5,
+    60.5,
+    58.7
+   ],
+   "Tamil": [
+    66.7,
+    65.6,
+    56.4
+   ],
+   "Turkish": [
+    58.4,
+    55.0,
+    53.1
+   ],
+   "Urdu": [
+    51.6,
+    57.1,
+    null
+   ],
+   "Chinese": [
+    23.6,
+    25.1,
+    22.0
+   ]
+  },
+  "Spanish": {
+   "Arabic": [
+    51.4,
+    48.2,
+    43.8
+   ],
+   "German": [
+    61.4,
+    57.0,
+    55.7
+   ],
+   "English": [
+    64.1,
+    62.2,
+    61.5
+   ],
+   "Persian": [
+    53.4,
+    49.1,
+    null
+   ],
+   "French": [
+    64.2,
+    62.5,
+    60.3
+   ],
+   "Hebrew": [
+    50.5,
+    52.8,
+    null
+   ],
+   "Hindi": [
+    52.6,
+    54.6,
+    51.3
+   ],
+   "Indonesian": [
+    63.3,
+    60.0,
+    null
+   ],
+   "Japanese": [
+    38.2,
+    33.5,
+    25.4
+   ],
+   "Korean": [
+    32.7,
+    31.9,
+    26.6
+   ],
+   "Portuguese": [
+    65.2,
+    61.0,
+    59.7
+   ],
+   "Russian": [
+    59.4,
+    58.5,
+    56.5
+   ],
+   "Tamil": [
+    59.6,
+    60.5,
+    58.8
+   ],
+   "Turkish": [
+    61.6,
+    57.2,
+    53.7
+   ],
+   "Urdu": [
+    44.7,
+    44.9,
+    null
+   ],
+   "Chinese": [
+    27.1,
+    28.8,
+    22.3
+   ]
+  },
+  "French": {
+   "Arabic": [
+    56.5,
+    54.6,
+    50.2
+   ],
+   "German": [
+    62.3,
+    61.7,
+    55.6
+   ],
+   "English": [
+    69.8,
+    72.6,
+    66.9
+   ],
+   "Spanish": [
+    62.4,
+    60.3,
+    56.4
+   ],
+   "Persian": [
+    55.7,
+    53.9,
+    null
+   ],
+   "Hebrew": [
+    56.8,
+    56.6,
+    null
+   ],
+   "Hindi": [
+    51.2,
+    51.1,
+    48.2
+   ],
+   "Indonesian": [
+    66.8,
+    65.5,
+    null
+   ],
+   "Japanese": [
+    38.2,
+    41.5,
+    29.4
+   ],
+   "Korean": [
+    28.9,
+    32.3,
+    25.1
+   ],
+   "Portuguese": [
+    66.9,
+    64.9,
+    62.2
+   ],
+   "Russian": [
+    61.3,
+    56.7,
+    51.0
+   ],
+   "Tamil": [
+    59.9,
+    58.9,
+    54.3
+   ],
+   "Turkish": [
+    57.4,
+    57.3,
+    49.7
+   ],
+   "Urdu": [
+    48.6,
+    47.4,
+    null
+   ],
+   "Chinese": [
+    27.1,
+    26.6,
+    24.0
+   ]
+  },
+  "Hindi": {
+   "Arabic": [
+    44.7,
+    40.8,
+    37.5
+   ],
+   "German": [
+    50.4,
+    46.4,
+    43.3
+   ],
+   "English": [
+    54.5,
+    52.3,
+    47.3
+   ],
+   "Spanish": [
+    49.3,
+    44.9,
+    42.3
+   ],
+   "Persian": [
+    42.8,
+    39.9,
+    null
+   ],
+   "French": [
+    55.6,
+    48.3,
+    42.7
+   ],
+   "Hebrew": [
+    41.1,
+    40.6,
+    null
+   ],
+   "Indonesian": [
+    54.6,
+    46.9,
+    null
+   ],
+   "Japanese": [
+    28.5,
+    22.9,
+    18.5
+   ],
+   "Korean": [
+    23.6,
+    20.0,
+    17.7
+   ],
+   "Portuguese": [
+    53.3,
+    47.7,
+    43.4
+   ],
+   "Russian": [
+    43.9,
+    40.5,
+    36.6
+   ],
+   "Tamil": [
+    54.3,
+    53.8,
+    45.3
+   ],
+   "Turkish": [
+    48.5,
+    44.9,
+    41.4
+   ],
+   "Urdu": [
+    48.4,
+    44.2,
+    null
+   ],
+   "Chinese": [
+    20.2,
+    15.9,
+    13.6
+   ]
+  },
+  "Japanese": {
+   "Arabic": [
+    50.4,
+    49.0,
+    43.0
+   ],
+   "German": [
+    55.5,
+    53.4,
+    49.5
+   ],
+   "English": [
+    57.7,
+    57.2,
+    51.6
+   ],
+   "Spanish": [
+    53.1,
+    52.0,
+    48.4
+   ],
+   "Persian": [
+    45.3,
+    46.8,
+    null
+   ],
+   "French": [
+    59.9,
+    57.9,
+    51.6
+   ],
+   "Hebrew": [
+    43.9,
+    45.1,
+    null
+   ],
+   "Hindi": [
+    45.5,
+    50.5,
+    44.6
+   ],
+   "Indonesian": [
+    59.3,
+    58.3,
+    null
+   ],
+   "Korean": [
+    29.2,
+    29.0,
+    25.4
+   ],
+   "Portuguese": [
+    55.8,
+    55.0,
+    50.8
+   ],
+   "Russian": [
+    53.1,
+    53.5,
+    44.6
+   ],
+   "Tamil": [
+    56.1,
+    56.5,
+    51.6
+   ],
+   "Turkish": [
+    54.2,
+    52.1,
+    45.0
+   ],
+   "Urdu": [
+    46.2,
+    46.1,
+    null
+   ],
+   "Chinese": [
+    24.2,
+    23.5,
+    18.3
+   ]
+  },
+  "Korean": {
+   "Arabic": [
+    48.9,
+    47.3,
+    42.6
+   ],
+   "German": [
+    56.0,
+    55.6,
+    52.3
+   ],
+   "English": [
+    57.2,
+    61.0,
+    54.9
+   ],
+   "Spanish": [
+    55.0,
+    54.1,
+    49.6
+   ],
+   "Persian": [
+    50.0,
+    50.6,
+    null
+   ],
+   "French": [
+    59.1,
+    57.3,
+    52.3
+   ],
+   "Hebrew": [
+    50.2,
+    48.9,
+    null
+   ],
+   "Hindi": [
+    47.5,
+    48.4,
+    46.0
+   ],
+   "Indonesian": [
+    58.3,
+    58.7,
+    null
+   ],
+   "Japanese": [
+    33.3,
+    31.1,
+    27.5
+   ],
+   "Portuguese": [
+    54.3,
+    55.1,
+    49.8
+   ],
+   "Russian": [
+    51.3,
+    51.1,
+    47.2
+   ],
+   "Tamil": [
+    56.6,
+    59.6,
+    54.9
+   ],
+   "Turkish": [
+    55.0,
+    54.9,
+    49.0
+   ],
+   "Urdu": [
+    44.3,
+    46.5,
+    null
+   ],
+   "Chinese": [
+    24.4,
+    25.1,
+    20.8
+   ]
+  },
+  "Russian": {
+   "Arabic": [
+    56.3,
+    58.1,
+    47.5
+   ],
+   "German": [
+    61.2,
+    60.3,
+    54.1
+   ],
+   "English": [
+    62.9,
+    63.3,
+    60.2
+   ],
+   "Spanish": [
+    54.8,
+    54.0,
+    51.8
+   ],
+   "Persian": [
+    48.9,
+    49.9,
+    null
+   ],
+   "French": [
+    61.4,
+    56.8,
+    53.7
+   ],
+   "Hebrew": [
+    53.4,
+    53.1,
+    null
+   ],
+   "Hindi": [
+    48.4,
+    48.2,
+    45.8
+   ],
+   "Indonesian": [
+    62.8,
+    62.7,
+    null
+   ],
+   "Japanese": [
+    38.7,
+    35.5,
+    28.6
+   ],
+   "Korean": [
+    27.8,
+    31.2,
+    25.3
+   ],
+   "Portuguese": [
+    59.5,
+    59.6,
+    55.8
+   ],
+   "Tamil": [
+    57.0,
+    59.9,
+    55.3
+   ],
+   "Turkish": [
+    56.2,
+    54.6,
+    53.8
+   ],
+   "Urdu": [
+    48.4,
+    47.6,
+    null
+   ],
+   "Chinese": [
+    25.5,
+    25.7,
+    20.0
+   ]
+  },
+  "Swedish": {
+   "Arabic": [
+    null,
+    47.7,
+    45.9
+   ],
+   "German": [
+    null,
+    58.7,
+    55.0
+   ],
+   "English": [
+    null,
+    64.2,
+    60.9
+   ],
+   "Spanish": [
+    null,
+    54.0,
+    51.0
+   ],
+   "Persian": [
+    null,
+    48.0,
+    null
+   ],
+   "French": [
+    null,
+    59.0,
+    55.5
+   ],
+   "Hebrew": [
+    null,
+    53.5,
+    null
+   ],
+   "Hindi": [
+    null,
+    47.8,
+    44.0
+   ],
+   "Indonesian": [
+    null,
+    59.9,
+    null
+   ],
+   "Japanese": [
+    null,
+    27.4,
+    25.8
+   ],
+   "Korean": [
+    null,
+    32.1,
+    26.8
+   ],
+   "Portuguese": [
+    null,
+    59.3,
+    56.8
+   ],
+   "Russian": [
+    null,
+    50.9,
+    46.9
+   ],
+   "Tamil": [
+    null,
+    56.3,
+    53.5
+   ],
+   "Turkish": [
+    null,
+    52.1,
+    50.8
+   ],
+   "Urdu": [
+    null,
+    48.3,
+    null
+   ],
+   "Chinese": [
+    null,
+    21.5,
+    20.1
+   ]
+  },
+  "Tamil": {
+   "Arabic": [
+    35.4,
+    37.4,
+    26.3
+   ],
+   "German": [
+    42.7,
+    45.7,
+    39.7
+   ],
+   "English": [
+    50.7,
+    50.1,
+    40.2
+   ],
+   "Spanish": [
+    44.5,
+    44.7,
+    36.7
+   ],
+   "Persian": [
+    42.0,
+    38.8,
+    null
+   ],
+   "French": [
+    49.2,
+    46.6,
+    35.8
+   ],
+   "Hebrew": [
+    35.6,
+    40.6,
+    null
+   ],
+   "Hindi": [
+    39.4,
+    40.0,
+    32.4
+   ],
+   "Indonesian": [
+    51.2,
+    52.1,
+    null
+   ],
+   "Japanese": [
+    24.8,
+    21.4,
+    14.9
+   ],
+   "Korean": [
+    24.3,
+    19.8,
+    16.3
+   ],
+   "Portuguese": [
+    47.5,
+    46.0,
+    36.4
+   ],
+   "Russian": [
+    44.9,
+    44.4,
+    33.7
+   ],
+   "Turkish": [
+    48.4,
+    42.8,
+    37.6
+   ],
+   "Urdu": [
+    39.2,
+    41.1,
+    null
+   ],
+   "Chinese": [
+    14.1,
+    13.8,
+    9.8
+   ]
+  },
+  "Ukrainian": {
+   "Arabic": [
+    51.2,
+    49.8,
+    null
+   ],
+   "German": [
+    59.8,
+    58.3,
+    null
+   ],
+   "English": [
+    62.7,
+    63.3,
+    null
+   ],
+   "Spanish": [
+    53.3,
+    52.1,
+    null
+   ],
+   "Persian": [
+    53.3,
+    51.2,
+    null
+   ],
+   "French": [
+    64.3,
+    62.6,
+    null
+   ],
+   "Hebrew": [
+    47.0,
+    49.9,
+    null
+   ],
+   "Hindi": [
+    47.4,
+    49.0,
+    null
+   ],
+   "Indonesian": [
+    62.6,
+    61.4,
+    null
+   ],
+   "Japanese": [
+    36.5,
+    31.0,
+    null
+   ],
+   "Korean": [
+    32.1,
+    29.0,
+    null
+   ],
+   "Portuguese": [
+    62.6,
+    61.7,
+    null
+   ],
+   "Russian": [
+    55.9,
+    56.0,
+    null
+   ],
+   "Tamil": [
+    58.5,
+    59.7,
+    null
+   ],
+   "Turkish": [
+    55.2,
+    54.7,
+    null
+   ],
+   "Urdu": [
+    48.2,
+    50.3,
+    null
+   ],
+   "Chinese": [
+    23.2,
+    22.0,
+    null
+   ]
+  },
+  "Chinese": {
+   "Arabic": [
+    46.5,
+    46.6,
+    40.4
+   ],
+   "German": [
+    51.4,
+    55.7,
+    49.1
+   ],
+   "English": [
+    53.1,
+    53.7,
+    48.9
+   ],
+   "Spanish": [
+    51.8,
+    52.1,
+    47.1
+   ],
+   "Persian": [
+    49.5,
+    45.7,
+    null
+   ],
+   "French": [
+    57.0,
+    54.8,
+    49.1
+   ],
+   "Hebrew": [
+    43.5,
+    44.4,
+    null
+   ],
+   "Hindi": [
+    43.9,
+    44.1,
+    39.6
+   ],
+   "Indonesian": [
+    60.1,
+    59.0,
+    null
+   ],
+   "Japanese": [
+    38.2,
+    32.1,
+    29.3
+   ],
+   "Korean": [
+    25.5,
+    23.8,
+    22.5
+   ],
+   "Portuguese": [
+    52.5,
+    52.4,
+    46.9
+   ],
+   "Russian": [
+    49.6,
+    50.3,
+    43.4
+   ],
+   "Tamil": [
+    54.0,
+    55.7,
+    52.0
+   ],
+   "Turkish": [
+    49.7,
+    48.3,
+    43.6
+   ],
+   "Urdu": [
+    43.2,
+    44.7,
+    null
+   ]
+  },
+  "Arabic": {
+   "German": [
+    52.8,
+    54.9,
+    48.2
+   ],
+   "English": [
+    58.3,
+    60.0,
+    52.4
+   ],
+   "Spanish": [
+    54.3,
+    50.6,
+    47.6
+   ],
+   "Persian": [
+    49.6,
+    47.8,
+    null
+   ],
+   "French": [
+    57.2,
+    55.0,
+    50.3
+   ],
+   "Hebrew": [
+    46.2,
+    47.4,
+    null
+   ],
+   "Hindi": [
+    42.0,
+    45.1,
+    41.5
+   ],
+   "Indonesian": [
+    56.3,
+    56.8,
+    null
+   ],
+   "Japanese": [
+    26.0,
+    21.9,
+    17.0
+   ],
+   "Korean": [
+    22.9,
+    26.5,
+    21.0
+   ],
+   "Portuguese": [
+    53.3,
+    55.3,
+    49.0
+   ],
+   "Russian": [
+    50.1,
+    45.2,
+    45.4
+   ],
+   "Tamil": [
+    52.8,
+    56.4,
+    49.8
+   ],
+   "Turkish": [
+    50.4,
+    51.2,
+    48.2
+   ],
+   "Urdu": [
+    42.1,
+    45.8,
+    null
+   ],
+   "Chinese": [
+    18.5,
+    17.5,
+    16.0
+   ]
+  },
+  "Persian": {
+   "Arabic": [
+    44.5,
+    44.1,
+    null
+   ],
+   "German": [
+    50.4,
+    47.8,
+    null
+   ],
+   "English": [
+    53.6,
+    50.1,
+    null
+   ],
+   "Spanish": [
+    53.9,
+    51.4,
+    null
+   ],
+   "French": [
+    55.4,
+    49.9,
+    null
+   ],
+   "Hebrew": [
+    40.8,
+    39.8,
+    null
+   ],
+   "Hindi": [
+    43.7,
+    41.7,
+    null
+   ],
+   "Indonesian": [
+    53.4,
+    51.5,
+    null
+   ],
+   "Japanese": [
+    26.4,
+    21.5,
+    null
+   ],
+   "Korean": [
+    24.1,
+    22.0,
+    null
+   ],
+   "Portuguese": [
+    51.0,
+    48.4,
+    null
+   ],
+   "Russian": [
+    47.8,
+    44.9,
+    null
+   ],
+   "Tamil": [
+    52.9,
+    51.7,
+    null
+   ],
+   "Turkish": [
+    49.7,
+    47.2,
+    null
+   ],
+   "Urdu": [
+    42.6,
+    44.2,
+    null
+   ],
+   "Chinese": [
+    16.1,
+    14.6,
+    null
+   ]
+  },
+  "Hebrew": {
+   "Arabic": [
+    39.3,
+    37.8,
+    null
+   ],
+   "German": [
+    42.6,
+    44.5,
+    null
+   ],
+   "English": [
+    49.9,
+    46.4,
+    null
+   ],
+   "Spanish": [
+    45.3,
+    43.3,
+    null
+   ],
+   "Persian": [
+    40.6,
+    36.9,
+    null
+   ],
+   "French": [
+    47.2,
+    44.7,
+    null
+   ],
+   "Hindi": [
+    35.6,
+    34.2,
+    null
+   ],
+   "Indonesian": [
+    50.8,
+    51.6,
+    null
+   ],
+   "Japanese": [
+    22.6,
+    20.9,
+    null
+   ],
+   "Korean": [
+    19.4,
+    18.3,
+    null
+   ],
+   "Portuguese": [
+    48.5,
+    43.2,
+    null
+   ],
+   "Russian": [
+    42.4,
+    40.8,
+    null
+   ],
+   "Tamil": [
+    45.6,
+    46.1,
+    null
+   ],
+   "Turkish": [
+    44.3,
+    41.2,
+    null
+   ],
+   "Urdu": [
+    41.2,
+    40.9,
+    null
+   ],
+   "Chinese": [
+    12.9,
+    12.5,
+    null
+   ]
+  },
+  "Indonesian": {
+   "Arabic": [
+    46.6,
+    43.3,
+    null
+   ],
+   "German": [
+    54.0,
+    50.4,
+    null
+   ],
+   "English": [
+    58.3,
+    55.1,
+    null
+   ],
+   "Spanish": [
+    52.4,
+    47.2,
+    null
+   ],
+   "Persian": [
+    50.1,
+    45.3,
+    null
+   ],
+   "French": [
+    57.3,
+    53.3,
+    null
+   ],
+   "Hebrew": [
+    45.0,
+    42.1,
+    null
+   ],
+   "Hindi": [
+    47.8,
+    45.9,
+    null
+   ],
+   "Japanese": [
+    28.6,
+    27.2,
+    null
+   ],
+   "Korean": [
+    22.8,
+    20.3,
+    null
+   ],
+   "Portuguese": [
+    53.6,
+    49.9,
+    null
+   ],
+   "Russian": [
+    48.7,
+    46.9,
+    null
+   ],
+   "Tamil": [
+    56.7,
+    57.3,
+    null
+   ],
+   "Turkish": [
+    52.0,
+    43.9,
+    null
+   ],
+   "Urdu": [
+    45.5,
+    46.7,
+    null
+   ],
+   "Chinese": [
+    22.6,
+    22.4,
+    null
+   ]
+  },
+  "Portuguese": {
+   "Arabic": [
+    51.5,
+    54.4,
+    48.7
+   ],
+   "German": [
+    62.1,
+    59.2,
+    59.2
+   ],
+   "English": [
+    66.7,
+    68.8,
+    66.4
+   ],
+   "Spanish": [
+    56.0,
+    56.2,
+    52.5
+   ],
+   "Persian": [
+    51.0,
+    54.8,
+    null
+   ],
+   "French": [
+    66.7,
+    61.7,
+    61.0
+   ],
+   "Hebrew": [
+    54.5,
+    52.7,
+    null
+   ],
+   "Hindi": [
+    46.4,
+    53.1,
+    47.7
+   ],
+   "Indonesian": [
+    63.7,
+    64.1,
+    null
+   ],
+   "Japanese": [
+    38.8,
+    36.6,
+    30.5
+   ],
+   "Korean": [
+    30.0,
+    30.2,
+    25.3
+   ],
+   "Russian": [
+    53.4,
+    54.2,
+    46.4
+   ],
+   "Tamil": [
+    55.2,
+    58.6,
+    56.2
+   ],
+   "Turkish": [
+    58.9,
+    56.7,
+    50.2
+   ],
+   "Urdu": [
+    46.4,
+    52.8,
+    null
+   ],
+   "Chinese": [
+    27.2,
+    25.2,
+    21.7
+   ]
+  },
+  "Turkish": {
+   "Arabic": [
+    44.0,
+    40.3,
+    34.9
+   ],
+   "German": [
+    51.2,
+    48.7,
+    44.9
+   ],
+   "English": [
+    53.5,
+    48.8,
+    47.3
+   ],
+   "Spanish": [
+    48.4,
+    49.2,
+    45.0
+   ],
+   "Persian": [
+    44.1,
+    39.4,
+    null
+   ],
+   "French": [
+    50.5,
+    49.0,
+    47.4
+   ],
+   "Hebrew": [
+    40.6,
+    38.5,
+    null
+   ],
+   "Hindi": [
+    38.0,
+    37.6,
+    36.0
+   ],
+   "Indonesian": [
+    52.0,
+    52.5,
+    null
+   ],
+   "Japanese": [
+    24.8,
+    20.9,
+    17.5
+   ],
+   "Korean": [
+    22.0,
+    18.4,
+    17.6
+   ],
+   "Portuguese": [
+    50.3,
+    48.3,
+    46.9
+   ],
+   "Russian": [
+    44.0,
+    42.2,
+    38.4
+   ],
+   "Tamil": [
+    52.4,
+    51.8,
+    42.3
+   ],
+   "Urdu": [
+    42.5,
+    41.9,
+    null
+   ],
+   "Chinese": [
+    16.5,
+    13.3,
+    11.6
+   ]
+  }
+ },
+ "summary": "VoxNexus and Firefox are very close: VoxNexus scored higher in 182 of the 273 pairs both can do, and the averages are 48.3 and 47.3. Firefox scored higher than Google in 166 of 169 pairs. Where the speech model hears a language badly, as in Tamil and Hebrew, every caption language suffers. \"none\" means that the translator does not have the language, or that its pack was not on the test device (Google's for Hebrew, Indonesian, Persian, Ukrainian and Urdu)."
+}

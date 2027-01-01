@@ -1,0 +1,49 @@
+{
+ "rows": [
+  {
+   "name": "FLEURS",
+   "link": "https://huggingface.co/datasets/google/fleurs",
+   "licence": "CC-BY-4.0",
+   "licence_link": "https://creativecommons.org/licenses/by/4.0/",
+   "what": "Short written sentences read aloud, the same sentences in 102 languages. By Google.",
+   "used": "15 recordings per language for the speech models, 10 per language for the accuracy table, and 276 sentences joined into 19 longer recordings (50 minutes) in 15 languages. Its text was also used for translation tests.",
+   "here": "The 8 samples on this page"
+  },
+  {
+   "name": "SpeechBSD",
+   "link": "https://github.com/ku-nlp/speechBSD",
+   "licence": "CC-BY-NC-SA-4.0",
+   "licence_link": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+   "what": "Business conversations between two people in Japanese and English, spoken by many voices. Made from the Business Scene Dialogue texts.",
+   "used": "10 conversations in both languages: 264 sentences in each, 32 minutes together.",
+   "here": "Nothing. The licence does not allow commercial use, so I only used it for testing."
+  },
+  {
+   "name": "Business Scene Dialogue",
+   "link": "https://github.com/tsuruoka-lab/BSD",
+   "licence": "CC-BY-NC-SA-4.0",
+   "licence_link": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+   "what": "The written conversations behind SpeechBSD, with Japanese and English.",
+   "used": "As the correct text for the conversations above.",
+   "here": "Nothing"
+  },
+  {
+   "name": "WMT24++",
+   "link": "https://huggingface.co/datasets/google/wmt24pp",
+   "licence": "Apache-2.0",
+   "licence_link": "https://www.apache.org/licenses/LICENSE-2.0",
+   "what": "Text only. English lines from speeches, social media, stories and news, translated by people into 55 languages. By Google.",
+   "used": "Speech, social and story lines: 40 per language in the 16-language test, 12 per pair for 46 languages, 12 per language for the casual lines.",
+   "here": "Only scores"
+  },
+  {
+   "name": "Tatoeba",
+   "link": "https://tatoeba.org",
+   "licence": "CC-BY-2.0 FR for the text; each speaker picks the licence of the sound",
+   "licence_link": "https://tatoeba.org/en/terms_of_use",
+   "what": "Short everyday sentences written, translated and sometimes spoken by volunteers.",
+   "used": "25 random sentences per language in 26 languages, in the random test.",
+   "here": "Only scores"
+  }
+ ]
+}

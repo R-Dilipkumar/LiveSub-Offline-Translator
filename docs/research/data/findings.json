@@ -1,0 +1,36 @@
+{
+ "rows": [
+  [
+   "Hearing a sentence again as a whole cut the wrong sentence breaks by more than half in all 20 test groups. In new Japanese recordings they went from 171 to 0 per 100 sentences.",
+   "speech.html#again"
+  ],
+  [
+   "No speech model is best everywhere. In German, Parakeet got 2.1% of the letters wrong. In Hindi, the best model I had got 22.5% wrong.",
+   "speech.html#languages"
+  ],
+  [
+   "Small models lose the language on short pieces of sound. Three seconds of earlier speech before each piece brought Omnilingual from 17.2% to 10.6% of letters wrong, on average over 47 languages.",
+   "speech.html#pieces"
+  ],
+  [
+   "Mishearing can cost more than the translator. With the correct Hindi text, Google's translator scored 60.8 out of 100. With the text the app had heard, 31.9.",
+   "translation.html#heard"
+  ],
+  [
+   "Firefox's small models scored clearly higher than Google ML Kit in 28 of 32 directions, and clearly lower in none.",
+   "translation.html#sixteen"
+  ],
+  [
+   "On 740 lines that the app really heard, VoxNexus scored highest in 7 of 11 groups and Firefox in 4. Google ML Kit was the fastest in that test.",
+   "translation.html#heard-lines"
+  ],
+  [
+   "With speech in one language and captions in another, VoxNexus and Firefox are very close: 48.3 against 47.3 over 273 language pairs. Firefox needs much less memory.",
+   "translation.html#cross"
+  ],
+  [
+   "A translation that settles first changes no word you have read, in 57 long test sentences. The price is a wait of 4.1 seconds on average.",
+   "reading.html#changing"
+  ]
+ ]
+}

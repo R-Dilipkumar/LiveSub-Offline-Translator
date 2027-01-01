@@ -1,0 +1,55 @@
+{
+ "date": "2026-12-27",
+ "evidence": "tested",
+ "rows": [
+  [
+   "VoxNexus",
+   "phone",
+   "one line alone, 17 tokens (about a short sentence)",
+   "0.48 to 0.50 s",
+   "600 to 680 MB"
+  ],
+  [
+   "VoxNexus",
+   "phone",
+   "while Whisper Small was listening",
+   "0.46 to 0.74 s",
+   "600 to 680 MB"
+  ],
+  [
+   "VoxNexus",
+   "phone",
+   "the first line, because the model has to load",
+   "about 4 s",
+   "600 to 680 MB"
+  ],
+  [
+   "Firefox's models",
+   "phone",
+   "one line alone: Kannada, Swedish, Finnish",
+   "20, 24, 36 ms",
+   "40 to 140 MB"
+  ],
+  [
+   "Firefox's models",
+   "phone",
+   "while Parakeet was listening: two models",
+   "28 and 41 ms",
+   "40 to 140 MB"
+  ],
+  [
+   "Firefox's models",
+   "phone",
+   "while Whisper Small was listening: two models",
+   "37 and 54 ms",
+   "40 to 140 MB"
+  ],
+  [
+   "Google ML Kit",
+   "phone",
+   "not timed",
+   null,
+   null
+  ]
+ ]
+}

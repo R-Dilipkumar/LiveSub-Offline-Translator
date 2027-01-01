@@ -1,0 +1,86 @@
+{
+ "date": "2027-01-01",
+ "evidence": "claimed",
+ "rows": [
+  {
+   "model": "IndicConformer 120M",
+   "gap": "22 Indian languages, one model each, Urdu too",
+   "size": "138 MB",
+   "live": "no",
+   "punctuation": "no",
+   "licence": "MIT",
+   "claim": "Words wrong: Telugu 23.4%, Tamil 33.5% (Omnilingual 42.4% and 57.9% in the same test, by the person who converted it)",
+   "link": "https://huggingface.co/csndhanasekar/sherpa-onnx-indicconformer-ta-int8"
+  },
+  {
+   "model": "Parakeet Ultra",
+   "gap": "The 25 languages of Parakeet v3",
+   "size": "487 MB",
+   "live": "no",
+   "punctuation": "yes",
+   "licence": "CC-BY-4.0",
+   "claim": "Words wrong: 9.55% against 11.62% for v3, over 25 languages. An independent user also measured it better: 11.4% against 13.4%",
+   "link": "https://huggingface.co/moondream/parakeet-ultra"
+  },
+  {
+   "model": "Nemotron 3.5 ASR streaming 0.6B",
+   "gap": "Hindi, Arabic, Turkish, Vietnamese, Korean",
+   "size": "475 MB",
+   "live": "yes",
+   "punctuation": "yes",
+   "licence": "OpenMDW-1.1",
+   "claim": "Words wrong: Hindi 6.8%, Arabic 12.0%, Turkish 11.2%, Vietnamese 11.2%. One outside test of Hindi: 18.4% read aloud, 44.4% in noise",
+   "link": "https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b"
+  },
+  {
+   "model": "SraVaani 1.5",
+   "gap": "67 Indian languages in one model",
+   "size": "502 MB on disk",
+   "live": "no",
+   "punctuation": "not said",
+   "licence": "MIT",
+   "claim": "Words wrong: Hindi 9.6%, Telugu 22.8%, Tamil 25.7%, Urdu 45.0%",
+   "link": "https://huggingface.co/ARTPARK-IISc/SraVaani-1.5"
+  },
+  {
+   "model": "Cohere Transcribe 2.0 Nano",
+   "gap": "Arabic, Vietnamese, Japanese, Korean",
+   "size": "515 MB",
+   "live": "no",
+   "punctuation": "yes",
+   "licence": "Apache-2.0",
+   "claim": "Words wrong: Arabic 4.4%, Vietnamese 5.5%. Letters wrong: Japanese 4.2%, Korean 2.7%",
+   "link": "https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano"
+  },
+  {
+   "model": "Rumble-2-Flash",
+   "gap": "45 languages, also Bosnian",
+   "size": "559 MB",
+   "live": "no",
+   "punctuation": "not known",
+   "licence": "Apache-2.0",
+   "claim": "Words wrong: Hindi 14.1%, Arabic 14.2%, Vietnamese 6.9%",
+   "link": "https://huggingface.co/Reson8/Rumble-2-Flash"
+  },
+  {
+   "model": "Turkish Zipformer 20M",
+   "gap": "Live Turkish",
+   "size": "23 MB for the main part",
+   "live": "yes",
+   "punctuation": "no",
+   "licence": "Apache-2.0",
+   "claim": "Words wrong: 8.1% read aloud, 10.2% television and web",
+   "link": "https://huggingface.co/oayk/zipformer-asr-turkish-v1"
+  },
+  {
+   "model": "Parakeet Redux int4",
+   "gap": "Parakeet for small phones",
+   "size": "182 MB",
+   "live": "no",
+   "punctuation": "yes",
+   "licence": "CC-BY-4.0",
+   "claim": "Words wrong: 10.56% for the full model, but worse in noise. Nothing published for this small version",
+   "link": "https://huggingface.co/moondream/parakeet-redux"
+  }
+ ]
+}

@@ -1,0 +1,149 @@
+{
+ "date": "2026-12-28",
+ "evidence": "tested",
+ "lines": 740,
+ "translators": [
+  "VoxNexus",
+  "Firefox",
+  "Google"
+ ],
+ "median_ms_emulator": [
+  342,
+  101,
+  47
+ ],
+ "rows": [
+  {
+   "from": "Chinese",
+   "to": "English",
+   "kind": "read aloud",
+   "recordings": 1,
+   "lines": 18,
+   "scores": [
+    53.1,
+    53.7,
+    48.9
+   ]
+  },
+  {
+   "from": "French",
+   "to": "English",
+   "kind": "read aloud",
+   "recordings": 1,
+   "lines": 15,
+   "scores": [
+    69.8,
+    72.6,
+    66.9
+   ]
+  },
+  {
+   "from": "German",
+   "to": "English",
+   "kind": "read aloud",
+   "recordings": 2,
+   "lines": 45,
+   "scores": [
+    70.6,
+    69.2,
+    66.4
+   ]
+  },
+  {
+   "from": "Hindi",
+   "to": "English",
+   "kind": "read aloud",
+   "recordings": 1,
+   "lines": 15,
+   "scores": [
+    54.5,
+    52.3,
+    47.3
+   ]
+  },
+  {
+   "from": "Japanese",
+   "to": "English",
+   "kind": "read aloud",
+   "recordings": 2,
+   "lines": 33,
+   "scores": [
+    58.8,
+    58.1,
+    51.2
+   ]
+  },
+  {
+   "from": "Korean",
+   "to": "English",
+   "kind": "read aloud",
+   "recordings": 2,
+   "lines": 35,
+   "scores": [
+    57.4,
+    59.8,
+    53.2
+   ]
+  },
+  {
+   "from": "Russian",
+   "to": "English",
+   "kind": "read aloud",
+   "recordings": 1,
+   "lines": 25,
+   "scores": [
+    62.9,
+    63.3,
+    60.2
+   ]
+  },
+  {
+   "from": "Spanish",
+   "to": "English",
+   "kind": "read aloud",
+   "recordings": 1,
+   "lines": 17,
+   "scores": [
+    64.1,
+    62.2,
+    61.5
+   ]
+  },
+  {
+   "from": "Tamil",
+   "to": "English",
+   "kind": "read aloud",
+   "recordings": 1,
+   "lines": 17,
+   "scores": [
+    50.7,
+    50.1,
+    40.2
+   ]
+  },
+  {
+   "from": "English",
+   "to": "Japanese",
+   "kind": "conversation",
+   "recordings": 10,
+   "lines": 235,
+   "scores": [
+    32.2,
+    29.3,
+    25.9
+   ]
+  },
+  {
+   "from": "Japanese",
+   "to": "English",
+   "kind": "conversation",
+   "recordings": 10,
+   "lines": 285,
+   "scores": [
+    52.6,
+    50.2,
+    45.8
+   ]
+  }
+ ]
+}

@@ -39,6 +39,10 @@ LiveSub hears the phone's sound or the microphone, turns speech into text, trans
 
 `VoxNexusModel` ([translate/VoxNexusModel.kt](app/src/main/java/com/example/translate/VoxNexusModel.kt)) is a `DownloadableModel` like the speech models, so it shares their installer, trial and crash guard. `VoxNexusLoader` decides if it may be loaded, and tells the user when it can't. No sherpa-onnx release can run it yet, so `app/src/main/jniLibs/*/libsherpa-onnx-mt.so` holds only that part of the library. `scripts/translator-library/build.sh` builds it from one fixed commit, for the `libonnxruntime.so` that the app already has, with one addition of ours (`target-prefix.patch`): a translation can be made to go on from given words. If the sherpa-onnx package changes, build it again for the new version, or drop it once a release contains machine translation.
 
+## Research site
+
+[docs/research](docs/research) is the [public research site](https://r-dilipkumar.github.io/LiveSub-Offline-Translator/research/), made by [scripts/research-site](scripts/research-site/README.md). Every new test or piece of research updates it.
+
 ## Firefox's models
 
 - **Add one:** add one line to [firefox-models.tsv](app/src/main/assets/firefox-models.tsv), tab-separated: id (like `sv-en`), folder on Mozilla's storage, download bytes, then "name size SHA-256" of each unpacked file. A language the app doesn't know yet also goes into `Languages.kt`, and an id that differs from the app's code into `FirefoxCatalog`.

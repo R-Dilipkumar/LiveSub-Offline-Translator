@@ -1,0 +1,41 @@
+{
+ "status": "done",
+ "summary": "The same recordings, played on the phone and given to the same app code on the emulator. Two runs on the phone differ from each other as much as the phone differs from the emulator, because a capture never starts at exactly the same moment. So the emulator can answer questions about quality, but not about speed: there is no fixed factor between the two.",
+ "rows": [
+  {
+   "what": "Japanese, SenseVoice, one minute, letters wrong",
+   "emulator": "6.1 to 6.6",
+   "phone": "3.0 to 6.6",
+   "unit": "%",
+   "note": "8 runs on the phone"
+  },
+  {
+   "what": "German, Parakeet v3, one minute, letters wrong",
+   "emulator": "0.2",
+   "phone": "2.5 to 3.4",
+   "unit": "%",
+   "note": "2 runs on the phone"
+  },
+  {
+   "what": "Swedish, Parakeet v3, one minute, letters wrong",
+   "emulator": "6.8 to 7.7",
+   "phone": "2.4 to 7.8",
+   "unit": "%",
+   "note": "2 runs on the phone"
+  },
+  {
+   "what": "Firefox, Swedish to English, one line",
+   "emulator": 101,
+   "phone": 24,
+   "unit": "ms",
+   "note": "emulator: middle time over 26 languages"
+  },
+  {
+   "what": "VoxNexus, one line",
+   "emulator": "234 to 598",
+   "phone": "300 to 1300",
+   "unit": "ms",
+   "note": "emulator: middle times of two tests"
+  }
+ ]
+}

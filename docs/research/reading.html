@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Easy to read | LiveSub research</title>
+<meta name="description" content="Good text is not enough. If words jump, change or leave too early, nobody can read them. This page is about how subtitles move.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body class="reading">
+<a class="skip" href="#main">Skip to the text</a>
+<header><div class="in"><a class="home" href="index.html">LiveSub research</a>
+<nav aria-label="Pages"><ul><li><a href="index.html">Overview</a></li><li><a href="speech.html">Speech models</a></li><li><a href="translation.html">Translation</a></li><li><a href="recordings.html">Recordings</a></li><li><a href="reading.html" aria-current="page">Reading</a></li><li><a href="new-models.html">New models</a></li><li><a href="method.html">Method</a></li></ul></nav></div></header>
+<div class="in">
+<main id="main">
+<h1>Easy to read</h1>
+<p class="lead">Good text is not enough. If words jump, change or leave too early, nobody can read them. This page is about how subtitles move.</p><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#problem">What was wrong</a></li><li><a href="#pace">Pace and movement</a></li><li><a href="#changing">Words that change while you read</a></li><li><a href="#studies">What studies say</a></li><li><a href="#rtl">Languages written from right to left</a></li><li><a href="#open">Still open</a></li></ul></nav>
+
+<h2 id="problem">What was wrong</h2>
+<p>I recorded the app on my phone and looked at it picture by picture. In version 1.6.1, 7 to 18 words came in at once, and every new line pushed all others up in a single frame.</p>
+
+<h2 id="pace">Pace and movement</h2>
+<div class="scroll" role="region" tabindex="0" aria-label="What the default style does."><table class="wide"><caption>What the default style does.</caption>
+<thead><tr><th scope="col">What</th><th scope="col">How</th><th scope="col">Why</th></tr></thead>
+<tbody>
+<tr><th scope="row">Words appear</th><td>one after another, 30 letters a second; a long sentence goes faster, so its last word is never more than 5 seconds late</td><td>Before, 7 to 18 words jumped in at once.</td></tr>
+<tr><th scope="row">Lines move</th><td>up in a glide of 0.25 seconds</td><td>Before, all lines jumped up in a single frame.</td></tr>
+<tr><th scope="row">Text stays</th><td>for the chosen time, or as long as it takes to read at 15 letters a second, whichever is longer</td><td>A review of 117 eye-tracking studies says 12 to 16 letters a second is easy to read.</td></tr>
+<tr><th scope="row">The window grows</th><td>up to 4 lines longer at the bottom</td><td>The lines you are reading stay where they are.</td></tr>
+<tr><th scope="row">Page turn</th><td>once, when the window cannot grow any more</td><td>The newest lines move to the top in one step.</td></tr>
+</tbody></table></div>
+<p>I checked the growing window frame by frame on the phone: no flicker, and the text moved only at page turns.</p>
+
+<h2 id="changing">Words that change while you read</h2>
+<p>A translation can change while someone is still speaking, because the end of a sentence can change its beginning. A quick draft helps you follow, but every changed word pulls your eye back.</p>
+<p>With the setting "Smooth", a word is shown when two drafts in a row agree on it. The final translation must then continue from the words already shown.</p>
+<div class="scroll" role="region" tabindex="0" aria-label="57 long sentences in Japanese, German and Korean"><table class=""><caption>57 long sentences in Japanese, German and Korean. Quality is the score against a human translation. <span class="ev tested">Tested by me</span></caption>
+<thead><tr><th scope="col">What is shown</th><th scope="col" class="n">Words that changed, per 100</th><th scope="col" class="n">Wait for the first words</th><th scope="col" class="n">Longest wait</th><th scope="col" class="n">Quality</th></tr></thead>
+<tbody>
+<tr><th scope="row">1.6.1: Google&#x27;s translator only</th><td class="n">101<span class="bar" aria-hidden="true"><i style="width:56.1%"></i></span></td><td class="n">0.0 s</td><td class="n">0.0 s</td><td class="n">56.9</td></tr>
+<tr><th scope="row">1.7.0: Google while speaking, VoxNexus at the end</th><td class="n">174<span class="bar" aria-hidden="true"><i style="width:96.7%"></i></span></td><td class="n">0.0 s</td><td class="n">0.0 s</td><td class="n">62.0</td></tr>
+<tr><th scope="row">Only finished sentences</th><td class="n">0<span class="bar" aria-hidden="true"><i style="width:0.0%"></i></span></td><td class="n">5.5 s</td><td class="n">23.2 s</td><td class="n">62.0</td></tr>
+<tr><th scope="row">1.7.1, Smooth: whole sentences, settled words after 3 seconds</th><td class="n">0<span class="bar" aria-hidden="true"><i style="width:0.0%"></i></span></td><td class="n">4.1 s</td><td class="n">9.5 s</td><td class="n">62.1</td></tr>
+</tbody></table></div>
+<p>A number above 100 means that, on average, every word changed more than once. In this test "Smooth" changed nothing and kept the same quality. Its price is the wait. So there is also "Fast", which shows drafts at once.</p>
+
+<h2 id="studies">What studies say</h2>
+<ul>
+<li><span class="ev claimed">Claimed by the makers</span> In a <a href="https://www.olwal.com/projects/research/text_stability/liu_text_stability_chi_2023.pdf">study by Google</a> with 123 people, stable captions that scroll smoothly got better ratings than raw ones on 5 of 6 questions.</li>
+<li><span class="ev claimed">Claimed by the makers</span> In a <a href="https://aclanthology.org/2022.wmt-1.9.pdf">study of live translated subtitles</a>, people who know some of the language understood less when the text waited until it was final: 49% against 58%.</li>
+<li><span class="ev claimed">Claimed by the makers</span> A <a href="https://www.mdpi.com/1995-8692/19/6/140">review of 117 eye-tracking studies</a> found 12 to 16 letters a second easy to read, and three lines harder than two.</li>
+</ul>
+<p>The studies pull in two directions: calm text is nicer, and waiting too long costs understanding. That is why both settings exist.</p>
+
+<h2 id="rtl">Languages written from right to left</h2>
+<p>Arabic, Hebrew, Persian, Urdu and Uyghur run from right to left. Their lines stand on the right side by themselves, and you can also choose left, centre or right.</p>
+<p>At first the first letter decided the direction. That went wrong for an Arabic line that begins with a Latin word, such as a product name. Now most of the letters decide. This is fixed from version 1.8.0 on.</p>
+<div class="shots">
+<figure><img src="img/rtl-ar.png" width="560" height="291" loading="lazy" alt="The subtitle window with an Arabic line that begins with iPhone 17. The line starts on the right."><figcaption>Arabic, with a Latin name and numbers</figcaption></figure>
+<figure><img src="img/rtl-he.png" width="560" height="291" loading="lazy" alt="The subtitle window with a Hebrew line that begins with OpenAI and has a version number in brackets."><figcaption>Hebrew, with brackets and a question mark</figcaption></figure>
+<figure><img src="img/rtl-fa.png" width="560" height="291" loading="lazy" alt="The subtitle window with a Persian line with quotation marks and the time 7:30."><figcaption>Persian, with a quote and a time</figcaption></figure>
+<figure><img src="img/rtl-ur.png" width="560" height="291" loading="lazy" alt="The subtitle window with an Urdu line over two lines of text."><figcaption>Urdu, over two lines</figcaption></figure>
+</div>
+
+<h2 id="open">Still open</h2>
+<p>I have not tested this with a group of readers. The numbers show that the text holds still, not that everybody likes it.</p>
+<p class="next">Next: <a href="new-models.html">New models and mistakes</a></p>
+</main>
+</div>
+<footer><div class="in">
+<p>By Dilipkumar R, developer of <a href="https://github.com/R-Dilipkumar/LiveSub-Offline-Translator">LiveSub</a>, a free Android app for live subtitles. <a href="https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/tree/main/docs/research">Data and source of this site</a>.</p>
+<p>Code and text: MIT. Recordings keep their own licences, see <a href="recordings.html#sources">the sources</a>.</p>
+</div></footer>
+</body>
+</html>

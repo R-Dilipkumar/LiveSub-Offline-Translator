@@ -1,0 +1,35 @@
+{
+ "date": "2026-12-27",
+ "evidence": "tested",
+ "sentences": 57,
+ "rows": [
+  [
+   "1.6.1: Google's translator only",
+   101,
+   0.0,
+   0.0,
+   56.9
+  ],
+  [
+   "1.7.0: Google while speaking, VoxNexus at the end",
+   174,
+   0.0,
+   0.0,
+   62.0
+  ],
+  [
+   "Only finished sentences",
+   0,
+   5.5,
+   23.2,
+   62.0
+  ],
+  [
+   "1.7.1, Smooth: whole sentences, settled words after 3 seconds",
+   0,
+   4.1,
+   9.5,
+   62.1
+  ]
+ ]
+}

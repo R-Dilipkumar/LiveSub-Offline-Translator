@@ -1,0 +1,49 @@
+<h1>Translation</h1>
+<p class="lead">From version 1.8.0 on, LiveSub has three translators to choose from: VoxNexus, Firefox's models and Google ML Kit. All three work without internet. I compared them on clean text, and on the text the app really heard.</p>
+
+<h2 id="three">The three translators</h2>
+{{translators}}
+<p>The setting "Best" uses VoxNexus first, then Firefox, then Google. If one cannot do a line in time, the next one takes it.</p>
+
+<h2 id="heard">Heard wrong, or translated wrong?</h2>
+<p>I gave the same translator two versions of each sentence: the correct text, and the text the app had heard. The score says how close a translation is to one made by a person. 100 would be exactly the same text. <a href="method.html#chrf">How the score works</a></p>
+{{heard_or_translated}}
+<p>For Hindi, Tamil and Turkish the speech model loses the most. For Chinese and Spanish it hardly matters. So a better translator alone is not enough.</p>
+
+<h2 id="sixteen">Firefox's models and Google ML Kit in 16 languages</h2>
+<p>The range shows how much luck is in the result: I drew the 40 lines again 1,000 times, and 95% of the differences fell inside it. If the range does not touch zero, I call the result clear.</p>
+{{sixteen_languages}}
+<p>Firefox was clearly higher in 28 of 32 directions, Google in none, and 4 were not clear. In an earlier test with 60 lines in 9 languages I also removed capitals and punctuation, like a speech model that writes none. Then the lead was smaller.</p>
+<p>Scores of different languages cannot be compared. Japanese and Chinese get low numbers from every translator, because they have many more different characters.</p>
+
+<h2 id="heard-lines">Lines the app really heard</h2>
+<p>Clean text is the easy case. Here the app listened to recordings, and its own lines went through all three translators. The mistakes of the speech model are in there.</p>
+{{heard_lines}}
+<p>Most languages here have only one or two recordings of 14 sentences. A gap of one or two points is not a real difference. VoxNexus and Firefox are close to each other, and Google is the lowest in every row.</p>
+
+<h2 id="examples">Lines where they differ</h2>
+<p>These come from the FLEURS recordings. I picked them to show typical differences, so they do not show how often each one is right.</p>
+{{example_lines}}
+
+<h2 id="speed">Speed</h2>
+{{speed}}
+<p>On the emulator, in the test with 740 lines, the middle time per line was 342 ms for VoxNexus, 101 ms for Firefox and 47 ms for Google. Firefox's library is made for phone processors, so the emulator has to translate its code, which makes it slower there.</p>
+
+<h2 id="random">Random everyday sentences</h2>
+<p>A fixed set of sentences can favour one translator by chance. So I also took random sentences from Tatoeba, a site where volunteers write and translate everyday sentences.</p>
+{{random_sentences}}
+
+<h2 id="cross">Any spoken language to any caption language</h2>
+<p>Most tests above go into English. Here a recording in one language becomes captions in many others. Firefox and Google go through English when neither side is English, VoxNexus goes directly.</p>
+{{cross_languages}}
+
+<h2 id="others">Others I tried on the PC</h2>
+<p>Before choosing, I ran seven models on my PC.</p>
+{{other_translators}}
+<p>Hy-MT3 was the strongest rival. On casual lines it was slightly ahead of VoxNexus:</p>
+{{casual_lines}}
+<p>Over many language pairs they were about equal. The caption language matters more than the spoken one: Hy-MT3 was more often better into Japanese and Chinese, VoxNexus into Tamil and Spanish.</p>
+{{pairs_470}}
+<p>VoxNexus went into the app because it needs about a third of the memory and time. Hy-MT3 knows more languages. Some of them, like these four, none of the app's translators has:</p>
+{{central_asia}}
+<p>Going through English was better than going directly in 11 of 14 tests with such languages, for example from Uzbek to Tajik.</p>

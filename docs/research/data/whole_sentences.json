@@ -1,0 +1,546 @@
+{
+ "date": "2026-12-27",
+ "evidence": "tested",
+ "rows": [
+  {
+   "set": "known",
+   "language": "German",
+   "kind": "read aloud",
+   "model": "Parakeet v3",
+   "sentences": 14,
+   "split": [
+    143,
+    43
+   ],
+   "glued": [
+    7,
+    7
+   ],
+   "two_people": [
+    0,
+    0
+   ],
+   "letters": [
+    8.1,
+    3.5
+   ],
+   "delay": [
+    0.1,
+    0.8
+   ]
+  },
+  {
+   "set": "known",
+   "language": "English",
+   "kind": "read aloud",
+   "model": "Parakeet v3",
+   "sentences": 14,
+   "split": [
+    71,
+    14
+   ],
+   "glued": [
+    7,
+    7
+   ],
+   "two_people": [
+    0,
+    0
+   ],
+   "letters": [
+    15.5,
+    3.8
+   ],
+   "delay": [
+    -0.2,
+    1.2
+   ]
+  },
+  {
+   "set": "known",
+   "language": "English",
+   "kind": "read aloud",
+   "model": "SenseVoice",
+   "sentences": 14,
+   "split": [
+    157,
+    29
+   ],
+   "glued": [
+    7,
+    7
+   ],
+   "two_people": [
+    0,
+    0
+   ],
+   "letters": [
+    9.4,
+    4.1
+   ],
+   "delay": [
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "set": "known",
+   "language": "English",
+   "kind": "conversation",
+   "model": "Parakeet v3",
+   "sentences": 100,
+   "split": [
+    13,
+    4
+   ],
+   "glued": [
+    8,
+    5
+   ],
+   "two_people": [
+    4,
+    2
+   ],
+   "letters": [
+    9.9,
+    2.6
+   ],
+   "delay": [
+    0.2,
+    1.4
+   ]
+  },
+  {
+   "set": "known",
+   "language": "English",
+   "kind": "conversation",
+   "model": "SenseVoice",
+   "sentences": 100,
+   "split": [
+    29,
+    2
+   ],
+   "glued": [
+    6,
+    26
+   ],
+   "two_people": [
+    2,
+    15
+   ],
+   "letters": [
+    4.2,
+    2.3
+   ],
+   "delay": [
+    0.2,
+    1.3
+   ]
+  },
+  {
+   "set": "known",
+   "language": "Japanese",
+   "kind": "read aloud",
+   "model": "SenseVoice",
+   "sentences": 14,
+   "split": [
+    129,
+    14
+   ],
+   "glued": [
+    0,
+    0
+   ],
+   "two_people": [
+    0,
+    0
+   ],
+   "letters": [
+    9.3,
+    6.0
+   ],
+   "delay": [
+    -1.5,
+    -0.6
+   ]
+  },
+  {
+   "set": "known",
+   "language": "Japanese",
+   "kind": "conversation",
+   "model": "SenseVoice",
+   "sentences": 100,
+   "split": [
+    51,
+    7
+   ],
+   "glued": [
+    3,
+    8
+   ],
+   "two_people": [
+    2,
+    3
+   ],
+   "letters": [
+    10.1,
+    8.9
+   ],
+   "delay": [
+    0.2,
+    1.3
+   ]
+  },
+  {
+   "set": "known",
+   "language": "Korean",
+   "kind": "read aloud",
+   "model": "SenseVoice",
+   "sentences": 14,
+   "split": [
+    150,
+    0
+   ],
+   "glued": [
+    0,
+    0
+   ],
+   "two_people": [
+    0,
+    0
+   ],
+   "letters": [
+    13.9,
+    11.8
+   ],
+   "delay": [
+    -0.1,
+    0.8
+   ]
+  },
+  {
+   "set": "new",
+   "language": "German",
+   "kind": "read aloud",
+   "model": "Parakeet v3",
+   "sentences": 14,
+   "split": [
+    129,
+    57
+   ],
+   "glued": [
+    0,
+    7
+   ],
+   "two_people": [
+    0,
+    0
+   ],
+   "letters": [
+    11.7,
+    3.1
+   ],
+   "delay": [
+    0.1,
+    0.8
+   ]
+  },
+  {
+   "set": "new",
+   "language": "English",
+   "kind": "read aloud",
+   "model": "Parakeet v3",
+   "sentences": 14,
+   "split": [
+    93,
+    7
+   ],
+   "glued": [
+    0,
+    0
+   ],
+   "two_people": [
+    0,
+    0
+   ],
+   "letters": [
+    14.1,
+    2.4
+   ],
+   "delay": [
+    -0.4,
+    0.9
+   ]
+  },
+  {
+   "set": "new",
+   "language": "English",
+   "kind": "read aloud",
+   "model": "SenseVoice",
+   "sentences": 14,
+   "split": [
+    207,
+    21
+   ],
+   "glued": [
+    0,
+    0
+   ],
+   "two_people": [
+    0,
+    0
+   ],
+   "letters": [
+    8.0,
+    3.5
+   ],
+   "delay": [
+    -0.3,
+    0.9
+   ]
+  },
+  {
+   "set": "new",
+   "language": "English",
+   "kind": "conversation",
+   "model": "Parakeet v3",
+   "sentences": 90,
+   "split": [
+    31,
+    8
+   ],
+   "glued": [
+    9,
+    2
+   ],
+   "two_people": [
+    1,
+    1
+   ],
+   "letters": [
+    8.3,
+    1.4
+   ],
+   "delay": [
+    0.1,
+    1.6
+   ]
+  },
+  {
+   "set": "new",
+   "language": "English",
+   "kind": "conversation",
+   "model": "SenseVoice",
+   "sentences": 164,
+   "split": [
+    56,
+    16
+   ],
+   "glued": [
+    4,
+    19
+   ],
+   "two_people": [
+    1,
+    8
+   ],
+   "letters": [
+    4.5,
+    3.2
+   ],
+   "delay": [
+    0.1,
+    1.5
+   ]
+  },
+  {
+   "set": "new",
+   "language": "Spanish",
+   "kind": "read aloud",
+   "model": "Parakeet v3",
+   "sentences": 14,
+   "split": [
+    107,
+    7
+   ],
+   "glued": [
+    0,
+    0
+   ],
+   "two_people": [
+    0,
+    0
+   ],
+   "letters": [
+    6.2,
+    2.9
+   ],
+   "delay": [
+    0.1,
+    0.9
+   ]
+  },
+  {
+   "set": "new",
+   "language": "French",
+   "kind": "read aloud",
+   "model": "Parakeet v3",
+   "sentences": 14,
+   "split": [
+    129,
+    21
+   ],
+   "glued": [
+    7,
+    14
+   ],
+   "two_people": [
+    0,
+    0
+   ],
+   "letters": [
+    10.3,
+    6.8
+   ],
+   "delay": [
+    -0.0,
+    0.8
+   ]
+  },
+  {
+   "set": "new",
+   "language": "Japanese",
+   "kind": "read aloud",
+   "model": "SenseVoice",
+   "sentences": 14,
+   "split": [
+    171,
+    0
+   ],
+   "glued": [
+    0,
+    0
+   ],
+   "two_people": [
+    0,
+    0
+   ],
+   "letters": [
+    11.5,
+    7.8
+   ],
+   "delay": [
+    -1.8,
+    -0.7
+   ]
+  },
+  {
+   "set": "new",
+   "language": "Japanese",
+   "kind": "conversation",
+   "model": "SenseVoice",
+   "sentences": 164,
+   "split": [
+    101,
+    27
+   ],
+   "glued": [
+    4,
+    13
+   ],
+   "two_people": [
+    1,
+    7
+   ],
+   "letters": [
+    9.8,
+    8.6
+   ],
+   "delay": [
+    0.1,
+    1.0
+   ]
+  },
+  {
+   "set": "new",
+   "language": "Korean",
+   "kind": "read aloud",
+   "model": "SenseVoice",
+   "sentences": 14,
+   "split": [
+    107,
+    0
+   ],
+   "glued": [
+    0,
+    0
+   ],
+   "two_people": [
+    0,
+    0
+   ],
+   "letters": [
+    12.7,
+    8.5
+   ],
+   "delay": [
+    0.1,
+    0.9
+   ]
+  },
+  {
+   "set": "new",
+   "language": "Russian",
+   "kind": "read aloud",
+   "model": "Parakeet v3",
+   "sentences": 14,
+   "split": [
+    214,
+    71
+   ],
+   "glued": [
+    0,
+    0
+   ],
+   "two_people": [
+    0,
+    0
+   ],
+   "letters": [
+    11.8,
+    3.2
+   ],
+   "delay": [
+    0.1,
+    1.3
+   ]
+  },
+  {
+   "set": "new",
+   "language": "Chinese",
+   "kind": "read aloud",
+   "model": "SenseVoice",
+   "sentences": 14,
+   "split": [
+    221,
+    43
+   ],
+   "glued": [
+    0,
+    21
+   ],
+   "two_people": [
+    0,
+    0
+   ],
+   "letters": [
+    4.6,
+    2.8
+   ],
+   "delay": [
+    0.1,
+    1.5
+   ]
+  }
+ ]
+}

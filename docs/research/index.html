@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>LiveSub research</title>
+<meta name="description" content="LiveSub is my free Android app. It listens to a video, writes down what is said, and shows it in your language, all on the phone. I tested the models it can use, and this is what I found.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body class="index">
+<a class="skip" href="#main">Skip to the text</a>
+<header><div class="in"><a class="home" href="index.html">LiveSub research</a>
+<nav aria-label="Pages"><ul><li><a href="index.html" aria-current="page">Overview</a></li><li><a href="speech.html">Speech models</a></li><li><a href="translation.html">Translation</a></li><li><a href="recordings.html">Recordings</a></li><li><a href="reading.html">Reading</a></li><li><a href="new-models.html">New models</a></li><li><a href="method.html">Method</a></li></ul></nav></div></header>
+<div class="in">
+<main id="main">
+<div class="hero">
+<div>
+<h1>Which speech and translation models work on a phone?</h1>
+<p class="lead">LiveSub is my free Android app. It listens to a video, writes down what is said, and shows it in your language, all on the phone. I tested the models it can use, and this is what I found.</p>
+<p>The dark box shows one line from the tests, as it really came out. You can play the recording.</p>
+</div>
+<figure class="caption-box"><dl><div><dt>Said</dt><dd lang="ja">興味をそそられる村を30分ほど散策するのは価値があります。</dd></div><div><dt>Heard</dt><dd lang="ja">興味をそられる村を 30 分ほど散策するのは歌詞があります。</dd></div><div><dt>VoxNexus</dt><dd>There&#x27;s a lyrics to walking around a village that distracts you for about 30 minutes.</dd></div><div><dt>Firefox</dt><dd>There are lyrics for walking around the intriguing village for about 30 minutes.</dd></div><div><dt>Google</dt><dd>There are lyrics to explore about 30 minutes of the village that is interested.</dd></div><div><dt>A person wrote</dt><dd>It&#x27;s worth half an hour to stroll about the intriguing village.</dd></div></dl><audio controls preload="none" src="audio/ja-village.mp3" aria-label="Japanese recording, 5.9 seconds"></audio><figcaption>One misheard word changed the meaning. The speaker says kachi (worth); the speech model wrote kashi (lyrics). All three translators then write about lyrics. Recording: FLEURS, CC BY 4.0.</figcaption></figure>
+<div>
+
+
+<h2 id="findings">What I found</h2>
+<ol class="findings">
+<li>Hearing a sentence again as a whole cut the wrong sentence breaks by more than half in all 20 test groups. In new Japanese recordings they went from 171 to 0 per 100 sentences. <a href="speech.html#again">See the numbers</a></li>
+<li>No speech model is best everywhere. In German, Parakeet got 2.1% of the letters wrong. In Hindi, the best model I had got 22.5% wrong. <a href="speech.html#languages">See the numbers</a></li>
+<li>Small models lose the language on short pieces of sound. Three seconds of earlier speech before each piece brought Omnilingual from 17.2% to 10.6% of letters wrong, on average over 47 languages. <a href="speech.html#pieces">See the numbers</a></li>
+<li>Mishearing can cost more than the translator. With the correct Hindi text, Google&#x27;s translator scored 60.8 out of 100. With the text the app had heard, 31.9. <a href="translation.html#heard">See the numbers</a></li>
+<li>Firefox&#x27;s small models scored clearly higher than Google ML Kit in 28 of 32 directions, and clearly lower in none. <a href="translation.html#sixteen">See the numbers</a></li>
+<li>On 740 lines that the app really heard, VoxNexus scored highest in 7 of 11 groups and Firefox in 4. Google ML Kit was the fastest in that test. <a href="translation.html#heard-lines">See the numbers</a></li>
+<li>With speech in one language and captions in another, VoxNexus and Firefox are very close: 48.3 against 47.3 over 273 language pairs. Firefox needs much less memory. <a href="translation.html#cross">See the numbers</a></li>
+<li>A translation that settles first changes no word you have read, in 57 long test sentences. The price is a wait of 4.1 seconds on average. <a href="reading.html#changing">See the numbers</a></li>
+</ol>
+</div>
+</div>
+
+<h2 id="question">What I wanted to know</h2>
+<p>People watch videos in languages they do not speak. Many tools send the sound to a server. LiveSub does everything on the phone, so the models must be small and quick, and they must work on sound that arrives live.</p>
+<p>So I had three questions:</p>
+<ul>
+<li>Which speech model hears each language best, when the sound comes in short pieces?</li>
+<li>Which translator keeps the meaning, and is quick enough on a phone?</li>
+<li>How should subtitles appear, so that people can read them without effort?</li>
+</ul>
+
+<h2 id="path">How speech becomes a subtitle</h2>
+<ol class="path">
+<li><strong>Listen</strong><span>The phone's own sound, or the microphone.</span></li>
+<li><strong>Clean</strong><span>A small model takes background noise away.</span></li>
+<li><strong>Cut</strong><span>The sound is cut at the speaker's pauses.</span></li>
+<li><strong>Hear</strong><span>A speech model writes each piece as text. <a href="speech.html">Tested here</a></span></li>
+<li><strong>Join</strong><span>Pieces become whole sentences. <a href="speech.html#again">Tested here</a></span></li>
+<li><strong>Translate</strong><span>One of three translators does the line. <a href="translation.html">Tested here</a></span></li>
+<li><strong>Show</strong><span>Words flow into a box over the video. <a href="reading.html">Tested here</a></span></li>
+</ol>
+<p>A mistake early in this chain travels to the end. In the line at the top of this page, one wrong word in the "Hear" step spoiled all three translations.</p>
+
+<h2 id="where">Where I tested</h2>
+<ul>
+<li><strong>Phone:</strong> POCO X7 Pro with Android 16. All phone times come from it.</li>
+<li><strong>Emulator:</strong> an Android phone simulated on my PC, for long tests with the app's own code.</li>
+<li><strong>PC:</strong> for comparing many models quickly, before they go into the app.</li>
+</ul>
+<p>Every table says who measured the numbers:</p>
+<ul class="labels">
+<li><span class="ev tested">Tested by me</span> I ran it myself.</li>
+<li><span class="ev claimed">Claimed by the makers</span> I read it on the model's page or in a paper.</li>
+<li><span class="ev untested">Not tested</span> Nobody measured it here yet.</li>
+</ul>
+<p>How the scores work, and what they cannot tell you, is on the <a href="method.html">method page</a>.</p>
+<p class="next">Next: <a href="speech.html">Speech models</a></p>
+</main>
+</div>
+<footer><div class="in">
+<p>By Dilipkumar R, developer of <a href="https://github.com/R-Dilipkumar/LiveSub-Offline-Translator">LiveSub</a>, a free Android app for live subtitles. <a href="https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/tree/main/docs/research">Data and source of this site</a>.</p>
+<p>Code and text: MIT. Recordings keep their own licences, see <a href="recordings.html#sources">the sources</a>.</p>
+</div></footer>
+</body>
+</html>

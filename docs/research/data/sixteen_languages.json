@@ -1,0 +1,371 @@
+{
+ "date": "2026-12-28",
+ "evidence": "tested",
+ "lines": 40,
+ "means": {
+  "into": [
+   42.8,
+   47.8
+  ],
+  "from": [
+   39.2,
+   44.3
+  ]
+ },
+ "into": [
+  {
+   "language": "Swedish",
+   "google": 55.8,
+   "firefox": 58.6,
+   "difference": 2.7,
+   "range": [
+    0.6,
+    4.9
+   ],
+   "clear": "Firefox"
+  },
+  {
+   "language": "Greek",
+   "google": 46.4,
+   "firefox": 53.8,
+   "difference": 7.4,
+   "range": [
+    3.9,
+    10.9
+   ],
+   "clear": "Firefox"
+  },
+  {
+   "language": "Romanian",
+   "google": 52.1,
+   "firefox": 56.5,
+   "difference": 4.4,
+   "range": [
+    1.2,
+    7.5
+   ],
+   "clear": "Firefox"
+  },
+  {
+   "language": "Hungarian",
+   "google": 38.7,
+   "firefox": 44.2,
+   "difference": 5.5,
+   "range": [
+    3.0,
+    8.2
+   ],
+   "clear": "Firefox"
+  },
+  {
+   "language": "Finnish",
+   "google": 43.1,
+   "firefox": 52.0,
+   "difference": 8.8,
+   "range": [
+    5.0,
+    12.6
+   ],
+   "clear": "Firefox"
+  },
+  {
+   "language": "Danish",
+   "google": 49.5,
+   "firefox": 55.0,
+   "difference": 5.5,
+   "range": [
+    3.1,
+    7.8
+   ],
+   "clear": "Firefox"
+  },
+  {
+   "language": "Norwegian",
+   "google": 55.1,
+   "firefox": 59.3,
+   "difference": 4.2,
+   "range": [
+    1.5,
+    7.1
+   ],
+   "clear": "Firefox"
+  },
+  {
+   "language": "Kannada",
+   "google": 44.4,
+   "firefox": 48.8,
+   "difference": 4.3,
+   "range": [
+    0.9,
+    8.0
+   ],
+   "clear": "Firefox"
+  },
+  {
+   "language": "Arabic",
+   "google": 28.9,
+   "firefox": 34.6,
+   "difference": 5.7,
+   "range": [
+    3.2,
+    8.0
+   ],
+   "clear": "Firefox"
+  },
+  {
+   "language": "Spanish",
+   "google": 52.3,
+   "firefox": 55.8,
+   "difference": 3.5,
+   "range": [
+    1.0,
+    5.8
+   ],
+   "clear": "Firefox"
+  },
+  {
+   "language": "Hindi",
+   "google": 37.2,
+   "firefox": 40.5,
+   "difference": 3.3,
+   "range": [
+    1.3,
+    5.3
+   ],
+   "clear": "Firefox"
+  },
+  {
+   "language": "Japanese",
+   "google": 35.8,
+   "firefox": 39.7,
+   "difference": 3.9,
+   "range": [
+    1.8,
+    5.8
+   ],
+   "clear": "Firefox"
+  },
+  {
+   "language": "Korean",
+   "google": 35.8,
+   "firefox": 43.2,
+   "difference": 7.4,
+   "range": [
+    4.8,
+    10.1
+   ],
+   "clear": "Firefox"
+  },
+  {
+   "language": "Russian",
+   "google": 36.6,
+   "firefox": 38.1,
+   "difference": 1.4,
+   "range": [
+    -0.6,
+    3.3
+   ],
+   "clear": null
+  },
+  {
+   "language": "Tamil",
+   "google": 37.9,
+   "firefox": 45.1,
+   "difference": 7.1,
+   "range": [
+    4.1,
+    9.9
+   ],
+   "clear": "Firefox"
+  },
+  {
+   "language": "Chinese",
+   "google": 35.0,
+   "firefox": 39.2,
+   "difference": 4.2,
+   "range": [
+    2.4,
+    5.9
+   ],
+   "clear": "Firefox"
+  }
+ ],
+ "from": [
+  {
+   "language": "Swedish",
+   "google": 54.7,
+   "firefox": 59.8,
+   "difference": 5.1,
+   "range": [
+    2.7,
+    7.7
+   ],
+   "clear": "Firefox"
+  },
+  {
+   "language": "Greek",
+   "google": 47.0,
+   "firefox": 53.3,
+   "difference": 6.3,
+   "range": [
+    2.7,
+    10.0
+   ],
+   "clear": "Firefox"
+  },
+  {
+   "language": "Romanian",
+   "google": 52.6,
+   "firefox": 56.6,
+   "difference": 4.0,
+   "range": [
+    0.2,
+    7.9
+   ],
+   "clear": "Firefox"
+  },
+  {
+   "language": "Hungarian",
+   "google": 36.0,
+   "firefox": 45.0,
+   "difference": 9.0,
+   "range": [
+    5.8,
+    12.5
+   ],
+   "clear": "Firefox"
+  },
+  {
+   "language": "Finnish",
+   "google": 46.2,
+   "firefox": 54.5,
+   "difference": 8.4,
+   "range": [
+    5.5,
+    11.3
+   ],
+   "clear": "Firefox"
+  },
+  {
+   "language": "Danish",
+   "google": 47.2,
+   "firefox": 49.1,
+   "difference": 1.9,
+   "range": [
+    -0.0,
+    3.9
+   ],
+   "clear": null
+  },
+  {
+   "language": "Norwegian",
+   "google": 57.1,
+   "firefox": 60.8,
+   "difference": 3.7,
+   "range": [
+    1.3,
+    6.1
+   ],
+   "clear": "Firefox"
+  },
+  {
+   "language": "Kannada",
+   "google": 46.0,
+   "firefox": 52.8,
+   "difference": 6.8,
+   "range": [
+    4.1,
+    9.3
+   ],
+   "clear": "Firefox"
+  },
+  {
+   "language": "Arabic",
+   "google": 22.4,
+   "firefox": 24.3,
+   "difference": 1.9,
+   "range": [
+    0.1,
+    3.9
+   ],
+   "clear": "Firefox"
+  },
+  {
+   "language": "Spanish",
+   "google": 53.4,
+   "firefox": 58.7,
+   "difference": 5.3,
+   "range": [
+    3.2,
+    7.5
+   ],
+   "clear": "Firefox"
+  },
+  {
+   "language": "Hindi",
+   "google": 33.1,
+   "firefox": 34.8,
+   "difference": 1.6,
+   "range": [
+    -0.4,
+    3.9
+   ],
+   "clear": null
+  },
+  {
+   "language": "Japanese",
+   "google": 16.2,
+   "firefox": 23.1,
+   "difference": 6.9,
+   "range": [
+    3.9,
+    9.9
+   ],
+   "clear": "Firefox"
+  },
+  {
+   "language": "Korean",
+   "google": 20.3,
+   "firefox": 26.1,
+   "difference": 5.8,
+   "range": [
+    2.8,
+    9.3
+   ],
+   "clear": "Firefox"
+  },
+  {
+   "language": "Russian",
+   "google": 36.1,
+   "firefox": 37.3,
+   "difference": 1.2,
+   "range": [
+    -1.1,
+    3.3
+   ],
+   "clear": null
+  },
+  {
+   "language": "Tamil",
+   "google": 39.5,
+   "firefox": 48.9,
+   "difference": 9.4,
+   "range": [
+    6.8,
+    12.6
+   ],
+   "clear": "Firefox"
+  },
+  {
+   "language": "Chinese",
+   "google": 19.4,
+   "firefox": 23.1,
+   "difference": 3.7,
+   "range": [
+    1.3,
+    5.9
+   ],
+   "clear": "Firefox"
+  }
+ ]
+}
