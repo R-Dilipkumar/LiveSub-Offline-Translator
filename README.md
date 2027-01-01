@@ -41,7 +41,7 @@
 </p>
 
 <p align="center">
-  <sub>Latest release: <a href="https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/releases/latest">v1.7.1</a> — subtitles that hold still · <a href="#new-in-171-subtitles-that-hold-still">What's new</a></sub>
+  <sub>Latest release: <a href="https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/releases/latest">v1.8.0</a> — choose your translator, 68 languages · <a href="#new-in-180-choose-your-translator">What's new</a></sub>
 </p>
 
 ## Why LiveSub
@@ -105,6 +105,21 @@ Some apps don't let other apps hear them (Netflix and other protected video, for
 - **Audio clean-up tuned for speech**: rumble filter, a boost for quiet or husky voices, and an optional noise gate.
 - **Simple settings** for subtitles, plus **Developer settings** for recognition tuning (pause length, restart timing, shortest sentence, handling of one-character results) and a recorder that saves exactly what the speech engine hears.
 
+## New in 1.8.0: choose your translator
+
+```text
+ /\   /\
+(  o.o  )   The fox has arrived.
+ \  ^  /
+  `---`
+```
+
+- **Firefox's translation models**, made by Mozilla, now work in LiveSub: 57 languages plus English, quick and light, one pack per language for both directions.
+- **You choose:** VoxNexus, Firefox or Google, or **Best**, which uses the best one you have for each language. Pick it on the home screen or in Models. The home screen shows only the translators that have your languages, and one tap switches or downloads.
+- **Nine more subtitle languages:** Malayalam, Serbian, Bosnian, Basque, Azerbaijani, Uyghur, Khmer, Burmese and Traditional Chinese.
+- **Four more spoken languages:** Malayalam, Serbian, Azerbaijani and Burmese.
+- **The language list tells you more:** which speech models hear a language, and which translators have it.
+
 ## New in 1.7.1: subtitles that hold still
 
 - **Words you have read hardly ever change.** Before, a translation could be rewritten several times while someone was speaking. Now whole sentences are shown, and a long one starts with the words that have settled. This is the new default with the "About 1 second" models. Prefer speed? Choose **Fast** in Settings → Show the translation.
@@ -120,17 +135,6 @@ With the "About 1 second" models that write punctuation, such as SenseVoice and 
 For even better translations, open **Models** and get the new **VoxNexus** model (384 MB). It runs on your phone and covered 30 languages at launch (now 32 with Khmer and Burmese); your next Start uses it.
 
 **The subtitles are new too, and easy on your eyes.** Words flow in one by one at a steady pace, lines glide up instead of jumping, and text stays long enough to finish reading it, even in a fast conversation.
-
-## Coming soon: a new translation model
-
-```text
- /\   /\
-(  o.o  )   Something quick and clever is on its way.
- \  ^  /
-  `---`
-```
-
-Testing is underway, and support for more languages is being added.
 
 ## A note from the developer
 

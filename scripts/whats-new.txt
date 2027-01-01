@@ -1,7 +1,9 @@
 # Shown in the app's update box, from the version named below. One change per line.
 # "! " in front makes it a major change: big and bold, at the top.
-1.7.1
-! Subtitles hold still while you read them.
-Smooth is new: words you have read hardly ever change. Prefer speed? Settings, Show the translation, Fast.
-The subtitle box now grows at the bottom when there is more text, and the lines you are reading stay in place.
-More space between and around the lines, and long sentences come in at a calmer pace.
+1.8.0
+! New: Firefox's translation models, made by Mozilla. 57 languages, quick and light.
+! You choose the translator: VoxNexus, Firefox or Google, on the home screen or the Models page.
+Nine more subtitle languages: Malayalam, Serbian, Bosnian, Basque, Azerbaijani, Uyghur, Khmer, Burmese and Traditional Chinese.
+Four more spoken languages: Malayalam, Serbian, Azerbaijani and Burmese.
+The language list shows which speech models and translators have each language.
+Arabic, Hebrew, Persian and Urdu lines start on the right also when they begin with an English word.
