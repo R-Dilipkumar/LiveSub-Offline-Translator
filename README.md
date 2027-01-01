@@ -215,6 +215,10 @@ Translation packs are Google ML Kit models, about 30 MB each. They download from
 
 Firefox's models download from Mozilla's public storage over HTTPS. Each file is checked by SHA-256 before it is used.
 
+## How it was tested
+
+Every model in the app was measured first: with recordings in many languages, cut the way the app does it, and with three translators side by side. The numbers, the recordings and the mistakes are on the [LiveSub research site](https://r-dilipkumar.github.io/livesub-research/).
+
 ## How it works
 
 ```mermaid
