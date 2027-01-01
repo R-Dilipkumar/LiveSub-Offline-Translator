@@ -91,7 +91,10 @@ fun TranslatorLine(viewModel: AudioTranslatorViewModel) {
             Text(uiText(R.string.translator), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ChoiceChip(uiText(R.string.translator_best), isSelected = preferred == null, modifier = Modifier.testTag("translator_BEST")) { viewModel.preferTranslator(null) }
-                for ((translator, needs) in missing) TranslatorChip(viewModel, translator, needs, isSelected = preferred == translator)
+                // Always in the same place, whichever is chosen
+                for (translator in Translator.entries.filter { it in missing }) {
+                    TranslatorChip(viewModel, translator, missing[translator], isSelected = preferred == translator)
+                }
             }
             val error = missing[preferred]?.let { translationError(viewModel, it) }
             Text(

@@ -222,6 +222,8 @@ class AppScreensTest {
         compose.onNodeWithTag("choose_translator_GOOGLE").assertIsSelected()
         compose.onNodeWithTag("tab_translate").performClick()
         compose.onNodeWithTag("translator_GOOGLE").assertIsSelected()
+        fun left(tag: String) = compose.onNodeWithTag(tag).fetchSemanticsNode().positionInRoot
+        assertTrue("VoxNexus stays in front of Google", left("translator_VOXNEXUS").x < left("translator_GOOGLE").x || left("translator_VOXNEXUS").y < left("translator_GOOGLE").y)
         compose.onNodeWithTag("translator_BEST").performClick()
         waitFor("the best one is used again") { translator.choice.preferred.value == null }
     }
