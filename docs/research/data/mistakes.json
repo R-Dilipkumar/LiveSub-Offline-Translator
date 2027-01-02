@@ -71,6 +71,10 @@
   [
    "A wrong letter is a wrong letter.",
    "Serbian has two alphabets, and Omnilingual sometimes writes the other one. My score called that wrong: 25.8%. Counted in one alphabet it was 5.8%."
+  ],
+  [
+   "Parakeet Ultra is bad at Greek.",
+   "It had 14.4% of letters wrong because it can't write the letter ς and left a mark in its place. With the letter put back it has 7.9%, the fewest of the models in the app."
   ]
  ]
 }

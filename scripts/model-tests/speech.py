@@ -11,6 +11,7 @@
 Then: python scripts/model-tests/report.py
 """
 import json
+import re
 import sys
 import time
 import wave
@@ -126,11 +127,19 @@ def save(path, data):
     path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
 
 
+def fill_unknown_letters(text):
+    """SpeechText.fillUnknownLetters in the app: letters the model has no token for, put back where the place tells which one."""
+    text = re.sub("(?<=[\u0370-\u03ff\u1f00-\u1fff])<unk>(?![\u0370-\u03ff\u1f00-\u1fff])", "\u03c2", text)
+    return re.sub("(?<=[\u0e01-\u0e2e])<unk>", "\u0e34", text).replace("<unk>", "")
+
+
 def record(model_id, language, heard_by_mode, said, seconds):
     model, path = SPEECH_MODELS[model_id], RESULTS / f"{model_id}.json"
     result = load_json(path, {"id": model_id, "kind": "speech", "languages": {}})
     result |= {k: v for k, v in model.items() if k not in ("load", "languages", "tell_language")}
     entry, everything_said, everything_heard = result["languages"].setdefault(language, {}), said, heard_by_mode
+    # "pieces" is the model without the app's code
+    heard_by_mode = {mode: heard if mode == "pieces" else [fill_unknown_letters(text) for text in heard] for mode, heard in heard_by_mode.items()}
     scored = fair(language, said)
     said, heard_by_mode = [said[i] for i in scored], {mode: [heard[i] for i in scored] for mode, heard in heard_by_mode.items()}
     entry |= {"recordings": len(everything_said), "sentences": len(said), "seconds": round(seconds)}

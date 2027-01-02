@@ -209,6 +209,33 @@
    ]
   },
   {
+   "id": "missing-letters",
+   "name": "Puts back letters the model can't write",
+   "models": [
+    "parakeet-v3",
+    "parakeet-ultra",
+    "omnilingual"
+   ],
+   "what": "Parakeet has no letter for the Greek ς at the end of a word, and Omnilingual has none for two Thai vowels. They leave a gap marked <unk>. The app writes ς after a Greek letter at the end of a word and ิ after a Thai consonant, and removes the other gaps.",
+   "why": "Without it, subtitles show <unk> in the middle of the text.",
+   "where": "SpeechText.kt, fillUnknownLetters",
+   "settings": "The same for every language: the place of the gap tells which letter is missing.",
+   "effect": "Greek with Parakeet Ultra: 14.4% of letters wrong with the gaps left in, 7.9% with the letters put back. All 45 gaps that could be compared with the text were a ς. Thai with Omnilingual: 15.5% with the gaps removed, 14.2% with the vowel put back, which is right about two times in three. Two minutes of Greek through the app's own code: 22.6% of letters wrong before (phone), 14.1% after (emulator).",
+   "in_test": "Yes, in every result except the raw model's.",
+   "history": [
+    [
+     "2026-12-23",
+     "1.4.0",
+     "Removed the gaps, for Omnilingual only"
+    ],
+    [
+     "2027-01-02",
+     "next version",
+     "Puts the letters back, for every model that hears whole pieces"
+    ]
+   ]
+  },
+  {
    "id": "tidy",
    "name": "Tidying the text",
    "models": [
