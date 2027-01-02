@@ -51,7 +51,9 @@ class ModelPages:
 
     def status(self, model):
         """A model that only the next version has must not look as if people could use it today."""
-        next_one = self.data.get("upcoming", {"models": []})
+        next_one = self.data.get("upcoming", {"models": [], "hidden": []})
+        if model["id"] in next_one["hidden"]:
+            return f"no longer offered from version {next_one['version']}; people who have it keep it"
         return f"comes with version {next_one['version']}" if model["id"] in next_one["models"] else e(model["status"])
 
     def link(self, model_id, text=None):
@@ -88,7 +90,7 @@ class ModelPages:
             alone = " <small>the only one scored</small>" if len(found) == 1 else ""
             return "<br>".join(f"{self.link(i)} {score}{alone}" for _, i, score in equal_translators(found))
         rows = [[language(c), cell(self.into.get(c)), cell(self.out_of.get(c))] for c in sorted({*self.into, *self.out_of}, key=language)]
-        return self.table("Translation: the highest score per language, from 0 to 100. Google ML Kit knows most of these languages, but I scored it in 23 only.", ["Language", "Into English", "From English"], rows)
+        return self.table("Translation: the highest score per language, from 0 to 100.", ["Language", "Into English", "From English"], rows)
 
     def all_models(self):
         rows = [[self.link(m["id"]), kind, e(m.get("size") or f"{m['size_mb']} MB"), len(m["languages"]), self.status(m)]

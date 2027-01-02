@@ -285,12 +285,21 @@ def hard_section():
     if "hard_sound" not in DATA:
         return ""
     return f"""<h2 id="films" data-toc="Music and voices">Another voice is worse than music</h2>
-<p class="say">Films add music, and people talk over each other. I put both behind the same sentences, clearly quieter than the speaker, in every language.</p>
+<p class="say">Films add music, and people talk over each other. I put both behind the same sentences, clearly quieter than the speaker, in every language. Music hardly matters. A second voice does.</p>
 {BLOCKS["pic_hard"]()}
 <details class="deep"><summary>In depth: every language</summary>
-<p>Each language was heard by the best model the app has for it. The music and the other voice were {DATA["hard_sound"]["decibel"]} decibels below the speaker.</p>
+<p>Each language was heard by the best model the app has for it. The music and the other voice were {DATA["hard_sound"]["decibel"]} decibels below the speaker. TinyASR sometimes writes nothing at all when a second voice is there: that happened in 69 of 663 sentences. Parakeet Ultra copes well. The music is by Kevin MacLeod.</p>
 {hard_sound()}
 </details>"""
+
+
+def library_table():
+    from model_pages import language
+    from ranking import results
+    names, d = {i: m["name"] for i, m in results("speech").items()}, DATA["library"]
+    rows = [[f"{language(r['language'])}<small>{e(names[r['model']])}</small>", r["sentences"], bar(r["old"], 40, r["old"] < r["new"], "%"), bar(r["new"], 40, r["new"] < r["old"], "%"), r["nothing_old"] or "none", r["nothing_new"] or "none",
+             {"old": "the old one", "new": "the new one", None: "could be luck"}[r["clearly"]]] for r in d["rows"]]
+    return table(f'The same model files with two versions of the library. {evidence("tested")} On a PC.', ["Spoken, and the model", "Sentences", f"Letters wrong, {d['old']}", f"Letters wrong, {d['new']}", f"Nothing written, {d['old']}", f"Nothing written, {d['new']}", "Better"], rows, range(1, 6), "scores")
 
 
 def conversations():
@@ -468,7 +477,7 @@ def phone_emulator():
     return "\n".join(out)
 
 
-BLOCKS = {f.__name__: f for f in (feeding, noise, noise_real, stops, tiny_phone, tiny_phone_count, tiny_phone_mean, tiny_pc_mean, fewest_most, hard_sound, conversations, newer_tests, phone_speed, verb_cut, hard_section, hero_sample, speech_models, letters_by_language, whole_vs_pieces, earlier_speech, whole_sentences, translators,
+BLOCKS = {f.__name__: f for f in (feeding, noise, noise_real, stops, tiny_phone, tiny_phone_count, tiny_phone_mean, tiny_pc_mean, library_table, fewest_most, hard_sound, conversations, newer_tests, phone_speed, verb_cut, hard_section, hero_sample, speech_models, letters_by_language, whole_vs_pieces, earlier_speech, whole_sentences, translators,
                                   heard_or_translated, sixteen_languages, heard_lines, example_lines, speed, other_translators, casual_lines, pairs_470, central_asia, random_sentences,
                                   cross_languages, samples, recordings, reading, changing_words, tiny_asr, new_models, mistakes, phone_emulator)}
 

@@ -2,7 +2,7 @@
  "rows": [
   {
    "name": "VoxNexus-MT 0.6B",
-   "languages": "32",
+   "languages": "32, and Traditional Chinese from version 1.9.0",
    "size": "one download of 384 MB for all of them",
    "licence": "VoxNexus MT Community License 1.0 and Gemma Terms (free for non-commercial use)",
    "role": "Finished sentences. First choice when it is installed and has the language.",

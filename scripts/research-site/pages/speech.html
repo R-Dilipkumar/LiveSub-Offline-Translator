@@ -58,6 +58,15 @@
 <p>SenseVoice ran for 15 minutes without skipping anything, with 510 to 545 MB of memory, while the phone stayed at 41.6 °C on the charger. Japanese with talk and music in the background went much worse: 52% of the letters were wrong.</p>
 </details>
 
+<h2 id="library" data-toc="The library">The code that runs a model matters too</h2>
+<p class="say">A model is only a file. A library, sherpa-onnx, runs it. With a newer version most models hear about the same, but Moonshine stops losing whole sentences.</p>
+{{pic_library}}
+<details class="deep"><summary>In depth: every language, and what this means for the app</summary>
+<p>LiveSub uses version 1.12.38. My PC tests on this site used 2.0.4, so for Moonshine they are better than what the app gets before my code steps in. When a whole sentence comes back empty, the app hears the new piece alone.</p>
+<p>A change for very quiet sound in version 2.0.0 probably explains why Parakeet Ultra is so much better in Hungarian, where one speaker is very quiet. The newer library is planned for LiveSub 2.0.</p>
+{{library_table}}
+</details>
+
 <h2 id="older" data-toc="Older tests">The first round, December 2026</h2>
 <p class="say">These tests decided which models went into the app first. Newer numbers are on <a href="models.html">the models page</a>.</p>
 <details class="deep" id="models"><summary>Every model I tried, and why it is in the app or not</summary>

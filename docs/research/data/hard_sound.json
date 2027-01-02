@@ -1,0 +1,574 @@
+{
+ "date": "2027-01-02",
+ "evidence": "tested",
+ "decibel": 10,
+ "rows": [
+  {
+   "language": "af",
+   "model": "tinyasr",
+   "name": "TinyASR",
+   "sentences": 17,
+   "clean": 4.6,
+   "music": 5.2,
+   "talk": 24.0
+  },
+  {
+   "language": "ar",
+   "model": "tinyasr",
+   "name": "TinyASR",
+   "sentences": 18,
+   "clean": 4.0,
+   "music": 4.4,
+   "talk": 4.3
+  },
+  {
+   "language": "az",
+   "model": "tinyasr",
+   "name": "TinyASR",
+   "sentences": 13,
+   "clean": 2.6,
+   "music": 2.7,
+   "talk": 4.0
+  },
+  {
+   "language": "be",
+   "model": "tinyasr",
+   "name": "TinyASR",
+   "sentences": 17,
+   "clean": 3.0,
+   "music": 3.1,
+   "talk": 52.9
+  },
+  {
+   "language": "bg",
+   "model": "parakeet-ultra",
+   "name": "Parakeet TDT 0.6B Ultra",
+   "sentences": 19,
+   "clean": 1.4,
+   "music": 1.8,
+   "talk": 1.8
+  },
+  {
+   "language": "bn",
+   "model": "tinyasr",
+   "name": "TinyASR",
+   "sentences": 16,
+   "clean": 1.8,
+   "music": 2.0,
+   "talk": 13.5
+  },
+  {
+   "language": "bs",
+   "model": "tinyasr",
+   "name": "TinyASR",
+   "sentences": 16,
+   "clean": 2.1,
+   "music": 3.0,
+   "talk": 8.2
+  },
+  {
+   "language": "ca",
+   "model": "omnilingual",
+   "name": "Omnilingual 300M v2",
+   "sentences": 14,
+   "clean": 4.9,
+   "music": 6.1,
+   "talk": 6.2
+  },
+  {
+   "language": "cs",
+   "model": "tinyasr",
+   "name": "TinyASR",
+   "sentences": 16,
+   "clean": 3.5,
+   "music": 3.8,
+   "talk": 12.0
+  },
+  {
+   "language": "cy",
+   "model": "omnilingual",
+   "name": "Omnilingual 300M v2",
+   "sentences": 17,
+   "clean": 12.5,
+   "music": 14.0,
+   "talk": 16.9
+  },
+  {
+   "language": "da",
+   "model": "parakeet-ultra",
+   "name": "Parakeet TDT 0.6B Ultra",
+   "sentences": 20,
+   "clean": 5.2,
+   "music": 6.3,
+   "talk": 7.6
+  },
+  {
+   "language": "de",
+   "model": "parakeet-ultra",
+   "name": "Parakeet TDT 0.6B Ultra",
+   "sentences": 16,
+   "clean": 1.2,
+   "music": 1.5,
+   "talk": 3.9
+  },
+  {
+   "language": "el",
+   "model": "tinyasr",
+   "name": "TinyASR",
+   "sentences": 13,
+   "clean": 1.4,
+   "music": 1.7,
+   "talk": 7.6
+  },
+  {
+   "language": "en",
+   "model": "parakeet-ultra",
+   "name": "Parakeet TDT 0.6B Ultra",
+   "sentences": 16,
+   "clean": 1.2,
+   "music": 1.9,
+   "talk": 4.9
+  },
+  {
+   "language": "eo",
+   "model": "omnilingual",
+   "name": "Omnilingual 300M v2",
+   "sentences": 25,
+   "clean": 12.0,
+   "music": 18.0,
+   "talk": 24.8
+  },
+  {
+   "language": "es",
+   "model": "moonshine",
+   "name": "Moonshine v2",
+   "sentences": 16,
+   "clean": 0.8,
+   "music": 2.4,
+   "talk": 17.8
+  },
+  {
+   "language": "et",
+   "model": "parakeet-ultra",
+   "name": "Parakeet TDT 0.6B Ultra",
+   "sentences": 18,
+   "clean": 1.4,
+   "music": 1.7,
+   "talk": 1.9
+  },
+  {
+   "language": "fa",
+   "model": "tinyasr",
+   "name": "TinyASR",
+   "sentences": 16,
+   "clean": 2.1,
+   "music": 2.0,
+   "talk": 4.6
+  },
+  {
+   "language": "fi",
+   "model": "tinyasr",
+   "name": "TinyASR",
+   "sentences": 14,
+   "clean": 1.0,
+   "music": 0.9,
+   "talk": 5.8
+  },
+  {
+   "language": "fr",
+   "model": "parakeet-ultra",
+   "name": "Parakeet TDT 0.6B Ultra",
+   "sentences": 15,
+   "clean": 2.2,
+   "music": 3.6,
+   "talk": 5.0
+  },
+  {
+   "language": "gl",
+   "model": "omnilingual",
+   "name": "Omnilingual 300M v2",
+   "sentences": 18,
+   "clean": 3.9,
+   "music": 6.1,
+   "talk": 6.7
+  },
+  {
+   "language": "gu",
+   "model": "tinyasr",
+   "name": "TinyASR",
+   "sentences": 11,
+   "clean": 3.8,
+   "music": 4.7,
+   "talk": 41.4
+  },
+  {
+   "language": "he",
+   "model": "tinyasr",
+   "name": "TinyASR",
+   "sentences": 12,
+   "clean": 6.7,
+   "music": 8.6,
+   "talk": 20.0
+  },
+  {
+   "language": "hi",
+   "model": "tinyasr",
+   "name": "TinyASR",
+   "sentences": 24,
+   "clean": 5.5,
+   "music": 5.4,
+   "talk": 16.4
+  },
+  {
+   "language": "hr",
+   "model": "parakeet-ultra",
+   "name": "Parakeet TDT 0.6B Ultra",
+   "sentences": 14,
+   "clean": 1.4,
+   "music": 2.3,
+   "talk": 1.9
+  },
+  {
+   "language": "hu",
+   "model": "tinyasr",
+   "name": "TinyASR",
+   "sentences": 14,
+   "clean": 2.8,
+   "music": 3.4,
+   "talk": 19.4
+  },
+  {
+   "language": "id",
+   "model": "tinyasr",
+   "name": "TinyASR",
+   "sentences": 18,
+   "clean": 2.0,
+   "music": 2.4,
+   "talk": 2.4
+  },
+  {
+   "language": "is",
+   "model": "tinyasr",
+   "name": "TinyASR",
+   "sentences": 17,
+   "clean": 2.3,
+   "music": 3.3,
+   "talk": 65.7
+  },
+  {
+   "language": "it",
+   "model": "parakeet-ultra",
+   "name": "Parakeet TDT 0.6B Ultra",
+   "sentences": 15,
+   "clean": 0.4,
+   "music": 0.9,
+   "talk": 2.5
+  },
+  {
+   "language": "ja",
+   "model": "tinyasr",
+   "name": "TinyASR",
+   "sentences": 14,
+   "clean": 5.0,
+   "music": 6.8,
+   "talk": 14.9
+  },
+  {
+   "language": "ka",
+   "model": "tinyasr",
+   "name": "TinyASR",
+   "sentences": 14,
+   "clean": 1.9,
+   "music": 2.4,
+   "talk": 2.6
+  },
+  {
+   "language": "km",
+   "model": "tinyasr",
+   "name": "TinyASR",
+   "sentences": 15,
+   "clean": 3.8,
+   "music": 6.4,
+   "talk": 9.5
+  },
+  {
+   "language": "kn",
+   "model": "tinyasr",
+   "name": "TinyASR",
+   "sentences": 18,
+   "clean": 1.5,
+   "music": 2.4,
+   "talk": 37.1
+  },
+  {
+   "language": "ko",
+   "model": "tinyasr",
+   "name": "TinyASR",
+   "sentences": 14,
+   "clean": 1.1,
+   "music": 1.2,
+   "talk": 1.5
+  },
+  {
+   "language": "lt",
+   "model": "tinyasr",
+   "name": "TinyASR",
+   "sentences": 16,
+   "clean": 2.0,
+   "music": 2.3,
+   "talk": 4.4
+  },
+  {
+   "language": "lv",
+   "model": "tinyasr",
+   "name": "TinyASR",
+   "sentences": 16,
+   "clean": 2.2,
+   "music": 3.1,
+   "talk": 11.5
+  },
+  {
+   "language": "mk",
+   "model": "tinyasr",
+   "name": "TinyASR",
+   "sentences": 15,
+   "clean": 0.7,
+   "music": 0.8,
+   "talk": 1.7
+  },
+  {
+   "language": "ml",
+   "model": "tinyasr",
+   "name": "TinyASR",
+   "sentences": 19,
+   "clean": 3.4,
+   "music": 3.2,
+   "talk": 16.1
+  },
+  {
+   "language": "mr",
+   "model": "tinyasr",
+   "name": "TinyASR",
+   "sentences": 16,
+   "clean": 7.4,
+   "music": 5.6,
+   "talk": 17.5
+  },
+  {
+   "language": "ms",
+   "model": "tinyasr",
+   "name": "TinyASR",
+   "sentences": 15,
+   "clean": 2.8,
+   "music": 3.3,
+   "talk": 3.9
+  },
+  {
+   "language": "mt",
+   "model": "parakeet-ultra",
+   "name": "Parakeet TDT 0.6B Ultra",
+   "sentences": 18,
+   "clean": 4.7,
+   "music": 5.0,
+   "talk": 7.4
+  },
+  {
+   "language": "my",
+   "model": "tinyasr",
+   "name": "TinyASR",
+   "sentences": 14,
+   "clean": 5.0,
+   "music": 6.9,
+   "talk": 49.8
+  },
+  {
+   "language": "nl",
+   "model": "parakeet-ultra",
+   "name": "Parakeet TDT 0.6B Ultra",
+   "sentences": 14,
+   "clean": 1.9,
+   "music": 2.0,
+   "talk": 1.7
+  },
+  {
+   "language": "no",
+   "model": "tinyasr",
+   "name": "TinyASR",
+   "sentences": 13,
+   "clean": 0.9,
+   "music": 1.1,
+   "talk": 9.3
+  },
+  {
+   "language": "pl",
+   "model": "tinyasr",
+   "name": "TinyASR",
+   "sentences": 17,
+   "clean": 2.3,
+   "music": 3.0,
+   "talk": 6.0
+  },
+  {
+   "language": "pt",
+   "model": "parakeet-ultra",
+   "name": "Parakeet TDT 0.6B Ultra",
+   "sentences": 13,
+   "clean": 2.1,
+   "music": 2.4,
+   "talk": 5.1
+  },
+  {
+   "language": "ro",
+   "model": "parakeet-ultra",
+   "name": "Parakeet TDT 0.6B Ultra",
+   "sentences": 14,
+   "clean": 2.1,
+   "music": 3.3,
+   "talk": 4.4
+  },
+  {
+   "language": "ru",
+   "model": "gigaam",
+   "name": "GigaAM v3",
+   "sentences": 15,
+   "clean": 0.2,
+   "music": 0.6,
+   "talk": 0.8
+  },
+  {
+   "language": "sk",
+   "model": "tinyasr",
+   "name": "TinyASR",
+   "sentences": 15,
+   "clean": 1.7,
+   "music": 1.5,
+   "talk": 5.6
+  },
+  {
+   "language": "sl",
+   "model": "tinyasr",
+   "name": "TinyASR",
+   "sentences": 16,
+   "clean": 4.9,
+   "music": 5.1,
+   "talk": 36.0
+  },
+  {
+   "language": "sq",
+   "model": "tinyasr",
+   "name": "TinyASR",
+   "sentences": 25,
+   "clean": 3.1,
+   "music": 4.2,
+   "talk": 36.9
+  },
+  {
+   "language": "sr",
+   "model": "tinyasr",
+   "name": "TinyASR",
+   "sentences": 17,
+   "clean": 2.3,
+   "music": 2.3,
+   "talk": 4.2
+  },
+  {
+   "language": "sv",
+   "model": "parakeet-ultra",
+   "name": "Parakeet TDT 0.6B Ultra",
+   "sentences": 17,
+   "clean": 4.4,
+   "music": 4.9,
+   "talk": 6.1
+  },
+  {
+   "language": "sw",
+   "model": "omnilingual",
+   "name": "Omnilingual 300M v2",
+   "sentences": 17,
+   "clean": 4.2,
+   "music": 7.2,
+   "talk": 38.8
+  },
+  {
+   "language": "ta",
+   "model": "tinyasr",
+   "name": "TinyASR",
+   "sentences": 18,
+   "clean": 5.2,
+   "music": 6.9,
+   "talk": 23.4
+  },
+  {
+   "language": "te",
+   "model": "tinyasr",
+   "name": "TinyASR",
+   "sentences": 23,
+   "clean": 2.6,
+   "music": 2.3,
+   "talk": 28.3
+  },
+  {
+   "language": "th",
+   "model": "tinyasr",
+   "name": "TinyASR",
+   "sentences": 14,
+   "clean": 3.5,
+   "music": 4.8,
+   "talk": 5.0
+  },
+  {
+   "language": "tl",
+   "model": "omnilingual",
+   "name": "Omnilingual 300M v2",
+   "sentences": 16,
+   "clean": 5.7,
+   "music": 6.8,
+   "talk": 9.3
+  },
+  {
+   "language": "tr",
+   "model": "tinyasr",
+   "name": "TinyASR",
+   "sentences": 18,
+   "clean": 1.8,
+   "music": 2.2,
+   "talk": 11.2
+  },
+  {
+   "language": "uk",
+   "model": "tinyasr",
+   "name": "TinyASR",
+   "sentences": 16,
+   "clean": 1.5,
+   "music": 2.7,
+   "talk": 3.8
+  },
+  {
+   "language": "ur",
+   "model": "tinyasr",
+   "name": "TinyASR",
+   "sentences": 17,
+   "clean": 5.4,
+   "music": 6.1,
+   "talk": 13.9
+  },
+  {
+   "language": "vi",
+   "model": "tinyasr",
+   "name": "TinyASR",
+   "sentences": 16,
+   "clean": 2.1,
+   "music": 2.4,
+   "talk": 2.4
+  },
+  {
+   "language": "zh",
+   "model": "x-asr",
+   "name": "X-ASR (480 ms)",
+   "sentences": 14,
+   "clean": 4.2,
+   "music": 4.2,
+   "talk": 20.6
+  }
+ ]
+}

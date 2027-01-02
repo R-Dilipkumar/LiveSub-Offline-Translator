@@ -1,0 +1,115 @@
+{
+ "date": "2027-01-02",
+ "evidence": "tested",
+ "summary": "In quick conversations no model wins everywhere: SenseVoice made the fewest mistakes in Japanese, Parakeet Ultra and TinyASR in English. In street noise TinyASR made far fewer than Omnilingual, but noise still costs a lot: Tamil went from 6.2% to 16.9% on the same recordings.",
+ "rows": [
+  {
+   "language": "ja",
+   "what": "quick conversation",
+   "name": "TinyASR",
+   "sentences": 152,
+   "seconds": 582,
+   "letters": 11.2,
+   "best": false,
+   "missing": 5.7,
+   "lines": 133,
+   "cpu": 25.2
+  },
+  {
+   "language": "ja",
+   "what": "quick conversation",
+   "name": "SenseVoice Small (2024-07-17)",
+   "sentences": 152,
+   "seconds": 582,
+   "letters": 8.7,
+   "best": true,
+   "missing": 4.0,
+   "lines": 124,
+   "cpu": 19.0
+  },
+  {
+   "language": "en",
+   "what": "quick conversation",
+   "name": "TinyASR",
+   "sentences": 152,
+   "seconds": 441,
+   "letters": 2.6,
+   "best": false,
+   "missing": 0.8,
+   "lines": 154,
+   "cpu": 15.6
+  },
+  {
+   "language": "en",
+   "what": "quick conversation",
+   "name": "SenseVoice Small (2024-07-17)",
+   "sentences": 152,
+   "seconds": 441,
+   "letters": 3.4,
+   "best": false,
+   "missing": 1.4,
+   "lines": 116,
+   "cpu": 19.8
+  },
+  {
+   "language": "en",
+   "what": "quick conversation",
+   "name": "Parakeet TDT 0.6B Ultra",
+   "sentences": 152,
+   "seconds": 441,
+   "letters": 2.4,
+   "best": true,
+   "missing": 0.7,
+   "lines": 159,
+   "cpu": 29.0
+  },
+  {
+   "language": "hi",
+   "what": "street noise",
+   "name": "TinyASR",
+   "sentences": 10,
+   "seconds": 128,
+   "letters": 10.9,
+   "best": true,
+   "missing": 3.9,
+   "lines": 11,
+   "cpu": 17.5
+  },
+  {
+   "language": "hi",
+   "what": "street noise",
+   "name": "Omnilingual 300M v2",
+   "sentences": 10,
+   "seconds": 128,
+   "letters": 17.8,
+   "best": false,
+   "missing": 9.3,
+   "lines": 10,
+   "cpu": 87.4
+  },
+  {
+   "language": "ta",
+   "what": "street noise",
+   "name": "TinyASR",
+   "sentences": 10,
+   "seconds": 132,
+   "letters": 16.9,
+   "best": true,
+   "missing": 11.4,
+   "lines": 13,
+   "cpu": 15.5
+  },
+  {
+   "language": "ta",
+   "what": "street noise",
+   "name": "Omnilingual 300M v2",
+   "sentences": 10,
+   "seconds": 132,
+   "letters": 32.4,
+   "best": false,
+   "missing": 20.2,
+   "lines": 9,
+   "cpu": 86.2
+  }
+ ]
+}

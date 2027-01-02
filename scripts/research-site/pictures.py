@@ -151,6 +151,18 @@ class Pictures:
         mean = {k: round(sum(r[k] for r in rows) / len(rows), 1) for k in ("clean", "music", "talk")}
         return bars(f"Letters wrong, mean of {len(rows)} languages", [("Clean recording", mean["clean"], "new"), ("Music behind it", mean["music"], "w"), ("Somebody else talking", mean["talk"], "w")], max(mean.values()) * 1.1, cls="big")
 
+    def library(self):
+        groups = {}
+        for r in self.data["library"]["rows"]:
+            groups.setdefault(r["model"], []).append(r)
+        return groups
+
+    def pic_library(self):
+        """The same model files with the speech library of the app and with a newer one."""
+        mean = lambda rows, key: round(sum(r[key] for r in rows) / len(rows), 1)
+        rows = sorted(((self.models.link(m), mean(r, "old"), mean(r, "new")) for m, r in self.library().items()), key=lambda r: r[2] - r[1])
+        return change("Letters wrong, mean of the languages tested", rows, scale([v for r in rows for v in r[1:]]), f"sherpa-onnx {self.data['library']['old']}, in the app now", f"sherpa-onnx {self.data['library']['new']}")
+
     def pic_cost(self):
         """Processor time of every model in the app, one minute of speech on the phone."""
         rows = [(self.models.link(m["id"]), m["on_phone"]["app"]["processor_s_per_minute"], "new" if m["id"] == "tinyasr" else "") for m in self.models.speech.values() if m.get("on_phone") and m["status"] == "in the app"]
