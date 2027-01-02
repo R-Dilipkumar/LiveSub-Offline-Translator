@@ -1,0 +1,78 @@
+{
+ "date": "2027-01-02",
+ "evidence": "tested",
+ "rows": [
+  {
+   "language": "is",
+   "model": "tinyasr",
+   "sentences": 10,
+   "phone": 25.1,
+   "missing": 15.4,
+   "pc": 65.7,
+   "clean": 2.3
+  },
+  {
+   "language": "be",
+   "model": "tinyasr",
+   "sentences": 7,
+   "phone": 16.4,
+   "missing": 6.3,
+   "pc": 52.9,
+   "clean": 3.0
+  },
+  {
+   "language": "ta",
+   "model": "tinyasr",
+   "sentences": 9,
+   "phone": 11.3,
+   "missing": 3.2,
+   "pc": 23.4,
+   "clean": 5.2
+  },
+  {
+   "language": "gu",
+   "model": "tinyasr",
+   "sentences": 11,
+   "phone": 11.6,
+   "missing": 8.1,
+   "pc": 41.4,
+   "clean": 3.8
+  },
+  {
+   "language": "ko",
+   "model": "tinyasr",
+   "sentences": 10,
+   "phone": 5.4,
+   "missing": 0.4,
+   "pc": 1.5,
+   "clean": 1.1
+  },
+  {
+   "language": "hi",
+   "model": "tinyasr",
+   "sentences": 10,
+   "phone": 16.5,
+   "missing": 7.4,
+   "pc": 16.4,
+   "clean": 5.5
+  },
+  {
+   "language": "de",
+   "model": "parakeet-ultra",
+   "sentences": 10,
+   "phone": 8.9,
+   "missing": 0.2,
+   "pc": 3.9,
+   "clean": 1.2
+  },
+  {
+   "language": "en",
+   "model": "parakeet-ultra",
+   "sentences": 12,
+   "phone": 2.5,
+   "missing": 0.5,
+   "pc": 4.9,
+   "clean": 1.2
+  }
+ ]
+}

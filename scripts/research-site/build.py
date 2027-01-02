@@ -281,15 +281,27 @@ def hard_sound():
     return table(f'Letters wrong. {evidence("tested")} On a PC.', ["Spoken, and the model", "Sentences", "Clean", "With music", "With another voice"], rows, range(1, 5), "scores")
 
 
+def talk_phone():
+    from model_pages import language
+    from ranking import results
+    names = {i: m["name"] for i, m in results("speech").items()}
+    rows = [[f"{language(r['language'])}<small>{e(names[r['model']])}</small>", r["sentences"], bar(r["clean"], 70, False, "%"), bar(r["pc"], 70, False, "%"), bar(r["phone"], 70, False, "%"), f"{r['missing']}%"] for r in sorted(DATA["talk_phone"]["rows"], key=lambda r: -r["phone"])]
+    return table(f'A second voice behind the speaker. {evidence("tested")} The PC heard more sentences than the phone.', ["Spoken, and the model", "Sentences on the phone", "Without it, PC", "With it, PC", "With it, phone", "Letters missing, phone"], rows, range(1, 6), "scores")
+
+
 def hard_section():
     if "hard_sound" not in DATA:
         return ""
     return f"""<h2 id="films" data-toc="Music and voices">Another voice is worse than music</h2>
 <p class="say">Films add music, and people talk over each other. I put both behind the same sentences, clearly quieter than the speaker, in every language. Music hardly matters. A second voice does.</p>
 {BLOCKS["pic_hard"]()}
+<p>In the app on my phone it was less bad on average: 12.2% in eight languages, against 26.3% in the same ones on the PC. TinyASR got much more right in Icelandic, Belarusian, Gujarati and Tamil, probably because the app hears a new piece alone when a whole sentence comes back empty.</p>
+{BLOCKS["pic_talk_phone"]()}
 <details class="deep"><summary>In depth: every language</summary>
-<p>Each language was heard by the best model the app has for it. The music and the other voice were {DATA["hard_sound"]["decibel"]} decibels below the speaker. TinyASR sometimes writes nothing at all when a second voice is there: that happened in 69 of 663 sentences. Parakeet Ultra copes well. The music is by Kevin MacLeod.</p>
+<p>Each language was heard by the best model the app has for it. The music and the other voice were {DATA["hard_sound"]["decibel"]} decibels below the speaker. On the PC, TinyASR sometimes wrote nothing at all when a second voice was there: that happened in 69 of 663 sentences. Parakeet Ultra copes well. The music is by Kevin MacLeod.</p>
 {hard_sound()}
+<p>On the phone I tried eight languages, two minutes each. In German and Korean it did worse than the PC. Sometimes a model also writes down bits of what the second person says.</p>
+{talk_phone()}
 </details>"""
 
 
