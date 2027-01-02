@@ -1,10 +1,11 @@
 // Runs TinyASR's own web build over the fixed recordings and writes what it heard, for speech.py --heard.
-//   node scripts/model-tests/tinyasr.mjs test-files/model-tests/models/tinyasr test-files/recordings heard.json [hi,ta]
+//   node scripts/model-tests/tinyasr.mjs test-files/model-tests/models/tinyasr test-files/recordings heard.json [hi,ta] [sentence]
+// With "sentence" only the way the app does it, which is three times quicker.
 // Files: models/*.tzf and silero_vad.onnx from huggingface.co/TelegramMessenger/TinyASR, tinyasr-relaxed.wasm from its GitHub repo.
 import fs from 'node:fs';
 import path from 'node:path';
 
-const [models, recordings, target, only] = process.argv.slice(2);
+const [models, recordings, target, only, mode] = process.argv.slice(2);
 const PACKS = {
   ar: ['Arabic', 'ar'], bg: ['Bulgarian', 'bg-sr-hr-bs-sl-mk'], bn: ['Bengali', 'bn'], cs: ['Czech', 'pl-cs-sk'], da: ['Danish', 'nl-sv-no-da-is-af'],
   de: ['German', 'fr-de'], el: ['Greek', 'el'], en: ['English', 'en-ru-uk'], es: ['Spanish', 'en-es-it-pt'], fa: ['Persian', 'fa'], fi: ['Finnish', 'hu-fi-et'],
@@ -16,7 +17,7 @@ const PACKS = {
   uk: ['Ukrainian', 'en-ru-uk'], ur: ['Urdu', 'hi-mr-ur'], vi: ['Vietnamese', 'vi'], zh: ['Chinese', 'zh'],
   af: ['Afrikaans', 'nl-sv-no-da-is-af'], az: ['Azerbaijani', 'tr-az'], be: ['Belarusian', 'be'], et: ['Estonian', 'hu-fi-et'], is: ['Icelandic', 'nl-sv-no-da-is-af'],
   ka: ['Georgian', 'ka-hy'], lt: ['Lithuanian', 'lt-lv'], lv: ['Latvian', 'lt-lv'], mk: ['Macedonian', 'bg-sr-hr-bs-sl-mk'], ms: ['Malay', 'id-ms'], my: ['Burmese', 'my'],
-  sk: ['Slovak', 'pl-cs-sk'], sl: ['Slovenian', 'bg-sr-hr-bs-sl-mk'],
+  sk: ['Slovak', 'pl-cs-sk'], sl: ['Slovenian', 'bg-sr-hr-bs-sl-mk'], bs: ['Bosnian', 'bg-sr-hr-bs-sl-mk'], km: ['Khmer', 'en-km'], sq: ['Albanian', 'ro-sq'],
 };
 const RATE = 16000;
 
@@ -96,6 +97,12 @@ for (const language of only ? only.split(',') : Object.keys(PACKS).filter(l => !
   const [name, pack] = PACKS[language], folder = path.join(recordings, name, 'read-sentences');
   const model = loaded[pack] ??= load(pack), count = JSON.parse(fs.readFileSync(path.join(folder, 'texts.json'))).length;
   const sounds = Array.from({ length: count }, (_, i) => read(path.join(folder, `${String(i).padStart(2, '0')}.wav`)));
+  if (mode === 'sentence') {
+    heard[language] = { sentence: sounds.map(s => sentencesAgain(s).map(p => hear(model, language, p)).join(' ')) };
+    fs.writeFileSync(target, JSON.stringify(heard));
+    console.log(language);
+    continue;
+  }
   const began = performance.now();
   const whole = sounds.map(s => hear(model, language, s)), seconds = sounds.reduce((a, s) => a + s.length, 0) / RATE, share = (performance.now() - began) / 1000 / seconds;
   // A recording of up to 15 seconds is the same in "whole" and "sentence"

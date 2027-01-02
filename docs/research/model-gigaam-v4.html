@@ -7,39 +7,36 @@
 <title>GigaAM v4 | LiveSub research</title>
 <meta name="description" content="The successor of the app&amp;#x27;s Russian model, now also for English.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="font/atkinson-next.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<script>try { const c = localStorage.getItem("colours"); if (c) document.documentElement.dataset.theme = c } catch {}</script>
 <script src="site.js" defer></script>
 </head>
 <body class="model-gigaam-v4">
 <a class="skip" href="#main">Skip to the text</a>
-<header><div class="in"><a class="home" href="index.html">LiveSub research</a>
-<nav aria-label="Pages"><ul><li><a href="index.html">Overview</a></li><li><a href="models.html" aria-current="page">Which model</a></li><li><a href="speech.html">Speech models</a></li><li><a href="translation.html">Translation</a></li><li><a href="recordings.html">Recordings</a></li><li><a href="reading.html">Reading</a></li><li><a href="new-models.html">New models</a></li><li><a href="method.html">Method</a></li></ul></nav></div></header>
+<header><div class="in"><a class="home" href="index.html"><img src="icon.svg" alt="" width="27" height="27">LiveSub research</a>
+<label class="colours" hidden>Colours <select id="colours"><option value="">like my device</option><option value="light">light</option><option value="dark">dark</option></select></label>
+<nav aria-label="Pages"><ul><li><a href="index.html">Overview</a></li><li><a href="models.html" aria-current="page">Which model</a></li><li><a href="speech.html">Hearing</a></li><li><a href="translation.html">Translating</a></li><li><a href="reading.html">Reading</a></li><li><a href="new-models.html">New models</a></li><li><a href="recordings.html">Listen</a></li><li><a href="method.html">How I measure</a></li></ul></nav></div></header>
+<div class="coming"><div class="in"><p>These are the results for LiveSub 1.9.0, which is not out yet. You can download <a href="https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/releases/latest">version 1.8.0</a>.</p></div></div>
 <div class="in">
 <main id="main">
-<div class="hero">
-<div>
 <h1>GigaAM v4</h1>
 <p class="lead">The successor of the app&#x27;s Russian model, now also for English.</p>
-</div>
+<dl class="tiles"><div><dt>letters wrong, mean of its languages</dt><dd>1.3%</dd></div><div><dt>languages tested</dt><dd>2</dd></div><div><dt>download</dt><dd>158 MB</dd></div><div><dt>memory on my phone</dt><dd>338 MB</dd></div></dl>
 <figure class="caption-box"><dl><div><dt>Said</dt><dd lang="en" dir="auto">The Northern Marianas emergency management office said that there were no damages reported in the nation.</dd></div><div><dt>Raw model</dt><dd lang="en" dir="auto">The Northern Mariana&#x27;s Emergency Management Office said. <span class="gap"><span class="sr">missing: </span><span>that</span></span> There were no damages reported in the nation.</dd></div><div><dt>Fed the app's way</dt><dd lang="en" dir="auto">The Northern Marianas Emergency Management Office said that there were no damages reported in the nation.</dd></div></dl><figcaption>English: a sentence where the app's way of feeding helped about as much as it does on average. Wrong words are underlined, a gap is a missing word.</figcaption></figure>
 <div><ul class="verdicts"><li><strong>As good as the best one for</strong> Russian</li></ul></div>
-</div>
-<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#numbers">How well it hears</a></li><li><a href="#speed">How fast it is</a></li><li><a href="#about">About the model</a></li><li><a href="#code">What my code does around it</a></li><li><a href="#mistakes">What kind of mistakes it makes</a></li><li><a href="#examples">What it wrote</a></li></ul></nav>
-<h2 id="numbers">How well it hears</h2>
-<p>The raw model got live pieces of 3 to 5 seconds. With my code it heard speech in pieces, each heard together with the unfinished sentence before it.</p>
-<div class="scroll" role="region" tabindex="0" aria-label="Letters wrong per language"><table class="scores"><caption>Letters wrong per language. Lower is better. The last three columns are with my code.</caption>
+<nav class="toc" aria-label="On this page"><ul><li><a href="#numbers">Languages</a></li><li><a href="#speed">Speed</a></li><li><a href="#about">About the model</a></li><li><a href="#code">My code</a></li><li><a href="#mistakes">Mistakes</a></li><li><a href="#examples">Examples</a></li></ul></nav>
+<h2 id="numbers">How well it hears each language</h2>
+<figure class="chart"><figcaption>Letters wrong, best heard first</figcaption><p class="key"><span class="old">the raw model</span><span class="new">fed the app&#x27;s way</span><span class="off">beyond the picture</span></p><ul class="rows"><li><span class="who"><a href="language-ru.html">Russian</a></span><span class="track" aria-hidden="true" style="--a:20.7%;--b:62.1%"><i class="old" style="left:62.1%"></i><i class="new" style="left:20.7%"></i></span><span class="val"><span class="sr">the raw model: </span>1.5 <span aria-hidden="true">to</span> <span class="sr">, fed the app&#x27;s way: </span><b>0.5%</b></span></li><li><span class="who"><a href="language-en.html">English</a></span><span class="track" aria-hidden="true" style="--a:87.0%;--b:100.0%"><i class="old off" style="left:100.0%"></i><i class="new" style="left:87.0%"></i></span><span class="val"><span class="sr">the raw model: </span>6.9 <span aria-hidden="true">to</span> <span class="sr">, fed the app&#x27;s way: </span><b>2.1%</b></span></li></ul></figure>
+<details class="deep"><summary>In depth: whole words, perfect sentences, and the best model for each</summary>
+<p>The raw model got live pieces of 3 to 5 seconds. With my code it heard speech in pieces, each heard together with the unfinished sentence before it.</p><div class="scroll" role="region" tabindex="0" aria-label="Letters wrong per language"><table class="scores"><caption>Letters wrong per language. Lower is better. The last three columns are with my code.</caption>
 <thead><tr><th scope="col">Spoken</th><th scope="col" class="n">Raw model</th><th scope="col" class="n">Fed the app's way</th><th scope="col" class="n">Words wrong</th><th scope="col" class="n">Perfect sentences</th><th scope="col">Best of all I tested</th></tr></thead>
 <tbody>
-<tr><th scope="row">Russian</th><td class="n">1.5%<span class="bar" aria-hidden="true"><i style="width:21.7%"></i></span></td><td class="n"><b>0.6%</b><span class="bar best" aria-hidden="true"><i style="width:8.7%"></i></span></td><td class="n">3.0%</td><td class="n">10 of 16</td><td><a href="model-gigaam.html">GigaAM v3</a> 0.3%</td></tr>
+<tr><th scope="row">Russian</th><td class="n">1.5%<span class="bar" aria-hidden="true"><i style="width:21.7%"></i></span></td><td class="n"><b>0.5%</b><span class="bar best" aria-hidden="true"><i style="width:7.2%"></i></span></td><td class="n">2.4%</td><td class="n">10 of 15</td><td><a href="model-gigaam.html">GigaAM v3</a> 0.2%</td></tr>
 <tr><th scope="row">English</th><td class="n">6.9%<span class="bar" aria-hidden="true"><i style="width:100.0%"></i></span></td><td class="n"><b>2.1%</b><span class="bar best" aria-hidden="true"><i style="width:30.4%"></i></span></td><td class="n">4.2%</td><td class="n">7 of 16</td><td><a href="model-parakeet-ultra.html">Parakeet TDT 0.6B Ultra</a> 1.2%</td></tr>
-</tbody></table></div>
-<p>Measured on a PC, with one sentence per recording. In the app, where people go on talking, expect more mistakes.</p>
+</tbody></table></div><p>Measured on a PC, with one sentence per recording. In the app, where people go on talking, expect more mistakes.</p>
+</details>
 <h2 id="speed">How fast it is</h2>
-<div class="scroll" role="region" tabindex="0" aria-label="Time it needs for one second of speech"><table class=""><caption>Time it needs for one second of speech. Under 1 s it keeps up.</caption>
-<thead><tr><th scope="col">Where</th><th scope="col" class="n">Raw model</th><th scope="col" class="n">The way the app uses it</th></tr></thead>
-<tbody>
-<tr><th scope="row">My PC</th><td class="n">0.042 s</td><td class="n">0.083 s</td></tr>
-</tbody></table></div>
 <div class="scroll" role="region" tabindex="0" aria-label="About one minute of Russian on the POCO X7 Pro, 2027-01-02, with a test build of the app."><table class=""><caption>About one minute of Russian on the POCO X7 Pro, 2027-01-02, with a test build of the app.</caption>
 <thead><tr><th scope="col">What</th><th scope="col" class="n">Raw model</th><th scope="col" class="n">With my code</th></tr></thead>
 <tbody>
@@ -49,32 +46,40 @@
 <tr><th scope="row">Memory for the model</th><td class="n">325 MB</td><td class="n">338 MB</td></tr>
 <tr><th scope="row">Processor time per minute of speech, all cores together</th><td class="n">11.2 s</td><td class="n">18.9 s</td></tr>
 </tbody></table></div>
+<details class="deep"><summary>In depth: time for one second of speech</summary>
+<div class="scroll" role="region" tabindex="0" aria-label="Time it needs for one second of speech"><table class=""><caption>Time it needs for one second of speech. Under 1 s it keeps up.</caption>
+<thead><tr><th scope="col">Where</th><th scope="col" class="n">Raw model</th><th scope="col" class="n">The way the app uses it</th></tr></thead>
+<tbody>
+<tr><th scope="row">My PC</th><td class="n">0.042 s</td><td class="n">0.083 s</td></tr>
+</tbody></table></div>
+</details>
 <h2 id="about">About the model</h2>
 <dl class="facts"><div><dt>Made by</dt><dd><a href="https://github.com/salute-developers/GigaAM">Salute (Sber)</a></dd></div><div><dt>Licence</dt><dd>MIT</dd></div><div><dt>Status</dt><dd>tested, not in the app</dd></div><div><dt>Needed first</dt><dd>An entry in the app&#x27;s model list. It runs in the app&#x27;s speech library.</dd></div><div><dt>Download</dt><dd>158 MB</dd></div><div><dt>Punctuation</dt><dd>Yes</dd></div><div><dt>Words appear</dt><dd>After a short pause</dd></div><div><dt>Tested</dt><dd>2027-01-02</dd></div></dl>
 <h2 id="code">What my code does around it</h2>
-<p>The settings and reasons, for anyone who wants to build on this.</p>
 <p>Nothing yet: the app does not use this model.</p>
 <h2 id="mistakes">What kind of mistakes it makes</h2>
-<p>Letters it got wrong, left out or added. The other columns are the same recordings, cut in other ways.</p>
+<figure class="chart "><figcaption>Of 100 letters, mean of its languages</figcaption><ul class="rows"><li><span class="who">Heard as another letter</span><span class="track bars" aria-hidden="true"><i class="w" style="width:12.5%"></i></span><span class="val"><b>0.5</b></span></li><li><span class="who">Left out</span><span class="track bars" aria-hidden="true"><i class="" style="width:10.0%"></i></span><span class="val"><b>0.4</b></span></li><li><span class="who">Added</span><span class="track bars" aria-hidden="true"><i class="" style="width:7.5%"></i></span><span class="val"><b>0.3</b></span></li></ul></figure>
+<details class="deep"><summary>In depth: every language, and the same recordings cut in other ways</summary>
 <div class="scroll" role="region" tabindex="0" aria-label="Share of all letters."><table class=""><caption>Share of all letters.</caption>
 <thead><tr><th scope="col">Spoken</th><th scope="col" class="n">Wrong</th><th scope="col" class="n">Missing</th><th scope="col" class="n">Extra</th><th scope="col" class="n">Whole sentence at once</th><th scope="col" class="n">Live pieces, raw model</th><th scope="col" class="n">Sentence heard again</th><th scope="col" class="n">Recordings</th></tr></thead>
 <tbody>
 <tr><th scope="row">English</th><td class="n">0.8%</td><td class="n">0.6%</td><td class="n">0.6%</td><td class="n">2.1%</td><td class="n">6.9%</td><td class="n">2.1%</td><td class="n">16, 189 s</td></tr>
-<tr><th scope="row">Russian</th><td class="n">0.2%</td><td class="n">0.2%</td><td class="n">0.2%</td><td class="n">0.6%</td><td class="n">1.5%</td><td class="n">0.6%</td><td class="n">16, 238 s</td></tr>
+<tr><th scope="row">Russian</th><td class="n">0.2%</td><td class="n">0.2%</td><td class="n">0.1%</td><td class="n">0.6%</td><td class="n">1.5%</td><td class="n">0.5%</td><td class="n">15, 238 s</td></tr>
 </tbody></table></div>
+</details>
 <h2 id="examples">What it wrote</h2>
-<p>For each language the middle sentence, sorted by mistakes, and the worst one.</p>
-<details><summary>Show the sentences</summary>
+<p class="say">For each language the middle sentence, sorted by mistakes, and the worst one.</p>
+<details class="deep"><summary>In depth: the sentences</summary>
 <div class="scroll" role="region" tabindex="0" aria-label="Wrong words are underlined, a gap is a missing word."><table class=""><caption>Wrong words are underlined, a gap is a missing word.</caption>
 <thead><tr><th scope="col">Sentence</th><th scope="col">Said</th><th scope="col">Heard</th></tr></thead>
 <tbody>
 <tr><th scope="row">English, middle</th><td><span lang="en" dir="auto">The cabbage juice changes color depending on how acidic or basic (alkaline) the chemical is.</span></td><td><span lang="en" dir="auto">The cabbage juice changes color depending on how acidic <span class="gap"><span class="sr">missing: </span><span>or</span></span> basic alkaline the chemical is.</span></td></tr>
 <tr><th scope="row">English, worst</th><td><span lang="en" dir="auto">But there are a lot of things about birds that still look like a dinosaur.</span></td><td><span lang="en" dir="auto">But there are a lot of things about <mark>Earth</mark> that still look like a dinosaur.</span></td></tr>
-<tr><th scope="row">Russian, middle</th><td><span lang="ru" dir="auto">Энергия кундалини (энергия просветления) в кундалини-йоге пробуждается через позы йоги, дыхательные упражнения, мантры и визуализации.</span></td><td><span lang="ru" dir="auto">Энергия кундалини, энергия просветления в кундалини-йоге пробуждается через позы йоги, дыхательные упражнения, мантры и визуализации.</span></td></tr>
+<tr><th scope="row">Russian, middle</th><td><span lang="ru" dir="auto">Переносчиками являются свиньи, от которых через комаров болезнь затем передаётся человеку.</span></td><td><span lang="ru" dir="auto">Переносчиками являются свиньи, от которых через комаров болезнь затем передаётся человеку.</span></td></tr>
 <tr><th scope="row">Russian, worst</th><td><span lang="ru" dir="auto">Согласно ядерному управлению Японии, на заводе были обнаружены радиоактивный цезий и йод.</span></td><td><span lang="ru" dir="auto">Согласно ядерному управлению <mark>Японией,</mark> на заводе были обнаружены радиоактивный цезий и йод.</span></td></tr>
 </tbody></table></div>
 </details>
-<p><a href="models.html">Compare all models</a></p>
+<p class="next"><a href="models.html">Compare all models</a></p>
 
 </main>
 </div>

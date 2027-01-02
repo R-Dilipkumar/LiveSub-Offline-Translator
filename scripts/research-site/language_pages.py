@@ -2,11 +2,13 @@
 import html
 
 from model_pages import PC_NOTE, ModelPages, marked, nothing_to_use
-from common import NO_RECORDINGS, NO_SPACES, app_models, app_translators, language_name
+from common import COMMON_VOICE, NO_RECORDINGS, NO_SPACES, app_models, app_translators, language_name
+from pictures import deep, letter_field
 from ranking import equal_translators, speech_advice
 
 e = html.escape
 OLDER_NAMES = {"Filipino": "tl"}
+FIRST_SHOWN = "ja"
 # Tried in December 2026 and not offered: letters wrong with Omnilingual, 15 recordings
 TRIED_BEFORE = {"ga": 44}
 
@@ -28,7 +30,23 @@ class LanguagePages(ModelPages):
             self.older.setdefault(named.get(name), (later["date"], later["clips"], [["Omnilingual", value]]))
 
     def blocks(self):
-        return super().blocks() | {"languages": self.languages, "language_counts": self.language_counts}
+        return super().blocks() | {"picker": self.picker, "languages": self.languages, "language_counts": self.language_counts}
+
+    def picker(self):
+        """The question at the top of the first page. Another language comes from picker.json."""
+        options = "".join(f'<option value="{c}"{" selected" if c == FIRST_SHOWN else ""}>{e(language_name(c))}</option>' for c in self.codes if c in self.spoken)
+        return (f'<div class="start"><div><h1 class="ask"><label for="ask">How well does a phone hear</label> <select id="ask">{options}</select></h1>\n<p class="answer" aria-live="polite">{self.answer(FIRST_SHOWN)}</p></div>\n'
+                f'<div id="letters-wrong">{self.letters_wrong(FIRST_SHOWN)}</div></div>\n<div id="shown">{self.example(FIRST_SHOWN)}</div>')
+
+    def letters_wrong(self, code):
+        best = self.best(code)
+        return letter_field(best[1]) if best else ""
+
+    def answer(self, code):
+        return f'{self.summary(code)} <a href="language-{code.lower()}.html">Every result for {e(language_name(code))}</a>'
+
+    def picker_data(self):
+        return {c: [self.answer(c), self.example(c), self.letters_wrong(c)] for c in self.codes if c in self.spoken}
 
     def language_link(self, code):
         return f'<a href="language-{code.lower()}.html">{e(language_name(code))}</a>'
@@ -56,8 +74,7 @@ class LanguagePages(ModelPages):
             best = self.best(code)
             hears = f"{best[0]}{f' <small>{best[2]}</small>' if best[2] else ''}" if best else "Subtitles only" if code not in self.spoken else "Not tested yet"
             rows.append([self.language_link(code), hears, self.bar(best[1], 25, False, "%") if best else self.number(None), ", ".join(self.translator_names(code))])
-        find = '<p class="find" hidden><label>Find a language <input type="search" data-filter="all-languages"></label> <span role="status"></span></p>'
-        return f'{find}<div id="all-languages">' + self.table("Every language in the app. Choose one for all its results.", ["Language", "Hears it best", "Letters wrong", "Translators"], rows, [2], "scores") + "</div>"
+        return self.table("Every language in the app.", ["Language", "Hears it best", "Letters wrong", "Translators"], rows, [2], "scores")
 
     # ---- One page per language
 
@@ -65,7 +82,7 @@ class LanguagePages(ModelPages):
         yield from super().pages()
         for code in self.codes:
             name = language_name(code)
-            yield f"language-{code.lower()}", name, f'<div class="hero">\n<div>\n<h1>{e(name)}</h1>\n<p class="lead">{self.summary(code)}</p>\n</div>\n{self.example(code)}\n</div>\n{self.language_page(code)}\n<p><a href="index.html#languages">All languages</a></p>'
+            yield f"language-{code.lower()}", name, f'<div class="start">\n<div>\n<h1>{e(name)}</h1>\n<p class="lead">{self.summary(code)}</p>\n</div>\n{self.letters_wrong(code)}\n</div>\n{self.example(code)}\n{self.language_page(code)}\n<p class="next"><a href="index.html#languages">All languages</a></p>'
 
     def summary(self, code):
         best, name = self.best(code), e(language_name(code))
@@ -92,9 +109,12 @@ class LanguagePages(ModelPages):
                 f'<figcaption>{e(self.speech[advice["best"]["id"]]["name"])}: {"a sentence where my code helped about as much as on average" if "showcase" in entry else "the middle one of the test sentences, sorted by mistakes"}. Wrong words are underlined, a gap is a missing word.</figcaption>{audio}</figure>')
 
     def language_page(self, code):
-        parts = ['<h2 id="speech">Hearing it</h2>', self.speech_part(code), '<h2 id="translation">Translating it</h2>', self.translation_part(code),
-                 '<h2 id="code">What my code does only for this language</h2>', self.rules_part(code), '<h2 id="recordings">What was tested, and what was not</h2>', self.tested_part(code)]
-        return "\n".join(parts)
+        heard, hearing = self.pictures.pic_ranking(code), self.speech_part(code)
+        return "\n".join([
+            '<h2 id="speech" data-toc="Hearing">Hearing it</h2>', heard + deep("raw models, whole words, and earlier tests", hearing) if "<table" in hearing else hearing,
+            '<h2 id="translation" data-toc="Translating">Translating it</h2>', self.translation_part(code),
+            '<h2 id="code" data-toc="My code">What my code does only for this language</h2>', self.rules_part(code),
+            '<h2 id="recordings" data-toc="Tested or not">What was tested, and what was not</h2>', self.tested_part(code)])
 
     def speech_part(self, code):
         if code not in self.spoken and code not in self.ranking:
@@ -110,7 +130,7 @@ class LanguagePages(ModelPages):
             raw = entry["pieces"]["letters"] if "pieces" in entry and model["as_in_app"] != "pieces" else None
             words = '<span class="none">no spaces</span>' if code in NO_SPACES else self.number(score["words"], "%")
             rows.append([self.link(row["id"]), self.number(raw, "%") if raw is not None else '<span class="none">used as it is</span>', self.bar(row["letters"], 25, row["place"] == 1, "%"), words,
-                         f"{score['perfect']} of {entry['sentences']}", "Words appear while somebody speaks" if row["live"] else "After a short pause", e(model["status"])])
+                         f"{score['perfect']} of {entry['sentences']}", "Words appear while somebody speaks" if row["live"] else "After a short pause", self.status(model)])
         out = [self.table("Every model on the same recordings. Letters wrong, lower is better.", ["Model", "Raw model", "The way the app uses it", "Words wrong", "Perfect sentences", "How", "Status"], rows, [1, 2, 3, 4], "scores") + PC_NOTE] if rows else []
         waiting = [m for m, codes in app_models().items() if code in codes and code not in self.speech.get(m, {"languages": {}})["languages"]]
         if waiting and code not in NO_RECORDINGS:
@@ -128,6 +148,7 @@ class LanguagePages(ModelPages):
         cell = lambda t, d: self.bar(scores[t][d], 100, len([1 for s in scores.values() if s.get(d) is not None]) > 1 and any(r[1] == t for r in equal_translators((self.into if d == "into_english" else self.out_of)[code]))) if scores[t].get(d) is not None else '<span class="none">not scored</span>'
         rows = [[self.link(t), direction[known[code]] if code != "en" else "Yes", cell(t, "into_english"), cell(t, "from_english")] for t, known in self.translate.items() if code in known]
         out = [self.table("Translators in the app that know it. Score from 0 to 100 against a person's translation, higher is better.", ["Translator", "Directions", "Into English", "From English"], rows, [2, 3], "scores")]
+        first, out = out[0], []
         written = {m["name"]: m.get("written_texts", {}).get(code, {}) for m in self.translators.values()}
         if any(written.values()):
             out.append(self.table("Written texts, up to 40 sentences each way. Longer and harder than everyday talk, so don't compare it with the table above.", ["Translator", "Into English", "From English"],
@@ -141,7 +162,7 @@ class LanguagePages(ModelPages):
             targets = sorted({c for s in heard.values() if s for c in s}, key=language_name)
             out.append(self.more(f"Speech in {e(language_name(code))}, translated into {len(targets)} languages", self.table(
                 "Lines the app really heard, with the speech model's mistakes in them.", ["Into", *heard], [[language_name(c), *(self.number((s or {}).get(c)) for s in heard.values())] for c in targets], range(1, 1 + len(heard)))))
-        return "\n".join(out)
+        return first + (deep("written texts, earlier tests, and speech into other languages", "\n".join(out)) if out else "")
 
     def rules_part(self, code):
         rules = self.data["language_rules"]["rules"].get(code)
@@ -154,7 +175,7 @@ class LanguagePages(ModelPages):
         scored = any(m["languages"].get(code) or m.get("written_texts", {}).get(code) for m in self.translators.values())
         translations = ("Nobody who speaks the language has judged the translations. The score only compares them with one human translation." if scored
                         else "<strong>Translations:</strong> not tested yet in this language.")
-        recordings = f"<li><strong>Recordings:</strong> {entry['sentences']} read-aloud sentences, {entry['seconds']} seconds in all, from FLEURS by Google (CC BY 4.0). Every model heard the same ones.</li>" if entry else ""
-        return (f"<ul>{recordings}<li><strong>Not tested yet:</strong> a live voice into the microphone, films with music, and people talking over each other. Expect more mistakes there.</li>"
+        recordings = f"<li><strong>Recordings:</strong> {entry['sentences']} read-aloud sentences, {entry['seconds']} seconds in all, from {"Common Voice by Mozilla (CC0), each read by another person" if code in COMMON_VOICE else "FLEURS by Google (CC BY 4.0)"}. Every model heard the same ones.</li>" if entry else ""
+        return (f"<ul>{recordings}<li><strong>Not tested yet:</strong> a live voice into the microphone, and every model on the phone. Films with loud music are harder than these recordings.</li>"
                 f"<li>{translations}</li></ul>"
                 '<p>How the scores work is on the <a href="method.html">method page</a>.</p>')

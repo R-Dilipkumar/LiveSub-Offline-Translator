@@ -1071,14 +1071,14 @@
    "recordings": 20
   },
   "ru": {
-   "sentences": 16,
+   "sentences": 15,
    "seconds": 238,
    "whole": {
-    "letters": 3.8,
-    "replaced": 2.7,
+    "letters": 3.5,
+    "replaced": 2.5,
     "missing": 0.6,
-    "extra": 0.5,
-    "words": 11.9,
+    "extra": 0.4,
+    "words": 11.1,
     "perfect": 4,
     "wrong_by_sentence": [
      2,
@@ -1091,7 +1091,6 @@
      2,
      1,
      0,
-     9,
      3,
      23,
      1,
@@ -1100,11 +1099,11 @@
     ]
    },
    "pieces": {
-    "letters": 10.0,
+    "letters": 10.3,
     "replaced": 3.1,
-    "missing": 3.9,
-    "extra": 3.0,
-    "words": 25.2,
+    "missing": 4.0,
+    "extra": 3.2,
+    "words": 25.3,
     "perfect": 1,
     "wrong_by_sentence": [
      15,
@@ -1117,7 +1116,6 @@
      15,
      23,
      0,
-     5,
      6,
      55,
      2,
@@ -1136,7 +1134,6 @@
     64,
     138,
     78,
-    99,
     114,
     115,
     96,

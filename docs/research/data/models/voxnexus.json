@@ -12,7 +12,7 @@
  "phone": "0.5 to 0.75 s per line, 600 to 680 MB of memory",
  "tested": "2027-01-02",
  "lines": {
-  "translated": 5528,
+  "translated": 6428,
   "failed": 3,
   "stuck_repeating": 1
  },
@@ -52,6 +52,82 @@
      "human": "أنتِ منفعلة.",
      "translated": "أنت مضطرب.",
      "score": 13.3
+    }
+   ]
+  },
+  "bn": {
+   "into_english": 73.8,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "টম কী করার চেষ্টা করছে?",
+     "human": "What's Tom trying to do?",
+     "translated": "What is Tom trying to do?",
+     "score": 79.9
+    },
+    {
+     "which": "worst",
+     "said": "আমার শরীর ভালো লাগছে না।",
+     "human": "I'm not feeling well.",
+     "translated": "My body doesn't feel good.",
+     "score": 19.7
+    }
+   ],
+   "from_english": 54.7,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "There are differences in the cuisine of different regions of Bangladesh.",
+     "human": "বাংলাদেশের নানা অঞ্চলের খাবারদাবারে আছে ভিন্নতা।",
+     "translated": "বাংলাদেশের বিভিন্ন অঞ্চলের খাবারগুলোতে পার্থক্য রয়েছে।",
+     "score": 49.9
+    },
+    {
+     "which": "worst",
+     "said": "In the beginning was the Word, and the Word was with God, and the Word was God.",
+     "human": "আদিতে বাক্য ছিলেন, এবং বাক্য ঈশ্বরের কাছে ছিলেন, এবং বাক্য ঈশ্বর ছিলেন।",
+     "translated": "প্রারম্ভে ঈশ্বরের বাণী ছিল; আর সেই বাণীই ছিল ঈশ্বর।",
+     "score": 20.2
+    }
+   ]
+  },
+  "cs": {
+   "into_english": 66.9,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "Zapálíš oheň?",
+     "human": "Will you light the fire?",
+     "translated": "Will you light a fire?",
+     "score": 68.9
+    },
+    {
+     "which": "worst",
+     "said": "Nedělejte to kvůli Tomovi. On si to nezaslouží.",
+     "human": "Don't do it on Tom's account. He isn't worthy of that.",
+     "translated": "Don't do this for Tom. He doesn't deserve this.",
+     "score": 25.9
+    }
+   ],
+   "from_english": 72.0,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "They built a small village on an island.",
+     "human": "Postavili si na ostrově malou obec.",
+     "translated": "Postavili na ostrově malou vesnici.",
+     "score": 70.3
+    },
+    {
+     "which": "worst",
+     "said": "Will you light the fire?",
+     "human": "Zapálíš oheň?",
+     "translated": "Rozděláte oheň?",
+     "score": 25.6
     }
    ]
   },
@@ -128,6 +204,44 @@
      "human": "A bad beginning makes a bad ending.",
      "translated": "What starts badly will end badly.",
      "score": 14.2
+    }
+   ]
+  },
+  "fa": {
+   "into_english": 60.6,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "منتظر گوساله بودم، خدا بچه فرستاد.",
+     "human": "I was awaiting a calf. God sent a kid.",
+     "translated": "I was waiting for a calf. God sent a calf.",
+     "score": 63.1
+    },
+    {
+     "which": "worst",
+     "said": "از دیدن شما خوشوقتم.",
+     "human": "How do you do.",
+     "translated": "It's great to see you.",
+     "score": 11.2
+    }
+   ],
+   "from_english": 48.8,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "I was awaiting a calf. God sent a kid.",
+     "human": "منتظر گوساله بودم، خدا بچه فرستاد.",
+     "translated": "من منتظر تولد یک بچه بودم. خداوند یک بچه فرستاد.",
+     "score": 47.3
+    },
+    {
+     "which": "worst",
+     "said": "How do you do.",
+     "human": "از دیدن شما خوشوقتم.",
+     "translated": "چطور پیش می‌روید؟",
+     "score": 8.2
     }
    ]
   },
@@ -283,6 +397,82 @@
     }
    ]
   },
+  "id": {
+   "into_english": 64.5,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "Sami akan tahu apa yang terjadi kemudian.",
+     "human": "Sami will know what happened afterwards.",
+     "translated": "Sami will know what happens next.",
+     "score": 65.1
+    },
+    {
+     "which": "worst",
+     "said": "Aku pikir kamu akan senang.",
+     "human": "I thought you'd be pleased.",
+     "translated": "I think you'll be happy.",
+     "score": 18.4
+    }
+   ],
+   "from_english": 65.4,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "What good is it to learn other foreign languages when everyone speaks English?",
+     "human": "Apa gunanya belajar bahasa asing lainnya jika semua orang bisa berbahasa Inggris?",
+     "translated": "Apa manfaatnya mempelajari bahasa asing lainnya, jika semua orang berbicara bahasa Inggris?",
+     "score": 68.2
+    },
+    {
+     "which": "worst",
+     "said": "Like father, like son.",
+     "human": "Anak laki-laki mirip dengan ayahnya.",
+     "translated": "Seperti ayah, begitu pula anaknya.",
+     "score": 20.5
+    }
+   ]
+  },
+  "it": {
+   "into_english": 78.4,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "Lei pensa che troveremo mai Tom?",
+     "human": "Do you think we'll ever find Tom?",
+     "translated": "Does she think we'll ever find Tom?",
+     "score": 80.1
+    },
+    {
+     "which": "worst",
+     "said": "Non siate esasperate.",
+     "human": "Don't be provoked.",
+     "translated": "Don't get upset.",
+     "score": 21.9
+    }
+   ],
+   "from_english": 65.0,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "Have you ever been to Scotland?",
+     "human": "Siete mai state in Scozia?",
+     "translated": "Sei mai stato in Scozia?",
+     "score": 59.6
+    },
+    {
+     "which": "worst",
+     "said": "Don't be provoked.",
+     "human": "Non siate esasperate.",
+     "translated": "Non lasciarti provocare.",
+     "score": 16.5
+    }
+   ]
+  },
   "ja": {
    "from_english": 26.2,
    "from_english_sentences": 25,
@@ -321,6 +511,44 @@
     }
    ]
   },
+  "km": {
+   "into_english": 61.3,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "តើនាងមានអាវុធលើនាងដែរឬទេ?",
+     "human": "Did she have any weapons on her?",
+     "translated": "Does she have any weapons with her?",
+     "score": 68.4
+    },
+    {
+     "which": "worst",
+     "said": "គាត់អួតខ្លួនណាស់ ។",
+     "human": "He brags about himself so much!",
+     "translated": "He's really arrogant.",
+     "score": 8.2
+    }
+   ],
+   "from_english": 51.0,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "I can't sleep.",
+     "human": "ខ្ញុំ គេងអត់លក់ ។",
+     "translated": "ខ្ញុំគេងមិនលក់។",
+     "score": 54.9
+    },
+    {
+     "which": "worst",
+     "said": "It's over for me, for real.",
+     "human": "ចប់ហើយអញ ចប់មែនទែនហើយ",
+     "translated": "វាបានបញ្ចប់សម្រាប់ខ្ញុំហើយ ពិតប្រាកដ។",
+     "score": 13.2
+    }
+   ]
+  },
   "ko": {
    "from_english": 36.4,
    "from_english_sentences": 25,
@@ -356,6 +584,234 @@
      "human": "Is there something you want to tell me?",
      "translated": "Do you have anything to say?",
      "score": 18.2
+    }
+   ]
+  },
+  "mr": {
+   "into_english": 81.0,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "टॉमने स्वतःच्या हातांकडे पाहिलं.",
+     "human": "Tom looked at his hands.",
+     "translated": "Tom looked at his own hands.",
+     "score": 81.8
+    },
+    {
+     "which": "worst",
+     "said": "सूर्य मोठा आहे.",
+     "human": "The sun is big.",
+     "translated": "The Sun is huge.",
+     "score": 26.4
+    }
+   ],
+   "from_english": 67.2,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "You're very photogenic.",
+     "human": "तुम्ही अतिशय फोटोजेनिक आहात.",
+     "translated": "तुम्ही खूपच फोटोजेनिक आहात.",
+     "score": 66.5
+    },
+    {
+     "which": "worst",
+     "said": "Make it larger.",
+     "human": "अजून मोठी करा.",
+     "translated": "त्याला मोठे करा.",
+     "score": 23.3
+    }
+   ]
+  },
+  "ms": {
+   "into_english": 72.5,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "Tom sedang memakai topi biru yang awak berikan kepadanya dahulu.",
+     "human": "Tom is wearing the blue cap you gave him.",
+     "translated": "Tom is wearing the blue hat that you gave him earlier.",
+     "score": 74.0
+    },
+    {
+     "which": "worst",
+     "said": "ليڤت توالا.",
+     "human": "Fold the towel.",
+     "translated": "Leave it.",
+     "score": 5.6
+    }
+   ],
+   "from_english": 67.6,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "Tom is wearing the blue cap you gave him.",
+     "human": "Tom sedang memakai topi biru yang awak berikan kepadanya dahulu.",
+     "translated": "Tom memakai topi biru yang anda berikan kepadanya.",
+     "score": 65.6
+    },
+    {
+     "which": "worst",
+     "said": "Fold the towel.",
+     "human": "ليڤت توالا.",
+     "translated": "Lipat tuala.",
+     "score": 1.6
+    }
+   ]
+  },
+  "my": {
+   "into_english": 62.6,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "အရိပ်ထဲမှာနေပါ။",
+     "human": "Keep in the shade.",
+     "translated": "Stay in the shade.",
+     "score": 67.4
+    },
+    {
+     "which": "worst",
+     "said": "နင် ရူးနေလား။",
+     "human": "You're being silly.",
+     "translated": "Are you crazy?",
+     "score": 7.4
+    }
+   ],
+   "from_english": 45.3,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "It's better to feed wild ducks grain than bread.",
+     "human": "ဘာဖြစ်ဖြစ် ဘဲ ရိုင်း ကို ပေါင်မုန့် ကျွေးတာ ထက်တော့ ပိုကောင်းမှာ ကြီးပါပဲ။",
+     "translated": "တောရိုင်းဘဲများကို ပေါင်မုန့်ထက် ကောက်နှံကျွေးခြင်းက ပိုကောင်းပါသည်။",
+     "score": 46.1
+    },
+    {
+     "which": "worst",
+     "said": "You're being silly.",
+     "human": "နင် ရူးနေလား။",
+     "translated": "မင်းက မိုက်နေတာ။",
+     "score": 12.1
+    }
+   ]
+  },
+  "nl": {
+   "into_english": 79.6,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "Dit is hoe we rijst koken.",
+     "human": "This is how we cook rice.",
+     "translated": "This is how we cook rice.",
+     "score": 100.0
+    },
+    {
+     "which": "worst",
+     "said": "Op het einde bezweek Tom mentaal en gaf alles toe.",
+     "human": "Tom eventually broke down and confessed.",
+     "translated": "At the end, Tom gave up mentally and surrendered completely.",
+     "score": 21.7
+    }
+   ],
+   "from_english": 67.2,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "Take off your socks.",
+     "human": "Doe je sokken uit.",
+     "translated": "Trek je sokken uit.",
+     "score": 75.4
+    },
+    {
+     "which": "worst",
+     "said": "I'll give you this camera.",
+     "human": "Ik zal u dit fototoestel geven.",
+     "translated": "Ik geef je deze camera.",
+     "score": 9.5
+    }
+   ]
+  },
+  "pl": {
+   "into_english": 64.1,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "Jak wygląda sterowiec?",
+     "human": "What does an airship look like?",
+     "translated": "What does a airplane look like?",
+     "score": 61.1
+    },
+    {
+     "which": "worst",
+     "said": "Co kto lubi.",
+     "human": "Every man to his taste.",
+     "translated": "What everyone likes.",
+     "score": 18.3
+    }
+   ],
+   "from_english": 65.4,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "He longed for the winter to be over.",
+     "human": "Chciał już, aby zima się skończyła.",
+     "translated": "Pragnął, aby zima się skończyła.",
+     "score": 69.3
+    },
+    {
+     "which": "worst",
+     "said": "Every man to his taste.",
+     "human": "Co kto lubi.",
+     "translated": "Każdy ma swoje upodobania.",
+     "score": 7.9
+    }
+   ]
+  },
+  "pt": {
+   "into_english": 72.3,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "Eu não sei se é verdade.",
+     "human": "I don't know if it is true.",
+     "translated": "I don't know if it's true.",
+     "score": 80.1
+    },
+    {
+     "which": "worst",
+     "said": "Tom levantou o que estava certo.",
+     "human": "Tom stood up for what was right.",
+     "translated": "Tom raised what was correct.",
+     "score": 29.6
+    }
+   ],
+   "from_english": 66.2,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "I don't know if it is true.",
+     "human": "Eu não sei se é verdade.",
+     "translated": "Não sei se isso é verdade.",
+     "score": 63.7
+    },
+    {
+     "which": "worst",
+     "said": "I'll leave it at that.",
+     "human": "Eu vou deixar assim.",
+     "translated": "Vou parar por aqui.",
+     "score": 12.2
     }
    ]
   },
@@ -511,6 +967,196 @@
     }
    ]
   },
+  "tl": {
+   "into_english": 65.1,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "Kakainin mo ba ito?",
+     "human": "Would you eat this?",
+     "translated": "Will you eat this?",
+     "score": 65.4
+    },
+    {
+     "which": "worst",
+     "said": "Mabilis akong gumawa.",
+     "human": "I work fast.",
+     "translated": "I did it quickly.",
+     "score": 6.2
+    }
+   ],
+   "from_english": 62.0,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "Tom said that he hoped that Mary wouldn't do that.",
+     "human": "Sabi ni Tom, umasa siyang hindi iyan gagawin ni Mary.",
+     "translated": "Sinabi ni Tom na umaasa siyang hindi gagawin iyon ni Mary.",
+     "score": 67.0
+    },
+    {
+     "which": "worst",
+     "said": "His sister is very tall.",
+     "human": "Sobrang tangkad ng ate niya.",
+     "translated": "Ang kapatid niya ay napakatangkad.",
+     "score": 33.0
+    }
+   ]
+  },
+  "tr": {
+   "into_english": 63.9,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "Tom günde kaç saat yüzer?",
+     "human": "How many hours a day does Tom swim?",
+     "translated": "How many hours does Tom swim per day?",
+     "score": 73.1
+    },
+    {
+     "which": "worst",
+     "said": "Hastaymış gibi görünüyordu.",
+     "human": "He looked as if he had been ill.",
+     "translated": "He seemed sick.",
+     "score": 10.5
+    }
+   ],
+   "from_english": 65.8,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "Maybe this is a bad time.",
+     "human": "Belki bu kötü bir zaman.",
+     "translated": "Belki de şu an kötü bir zaman.",
+     "score": 70.7
+    },
+    {
+     "which": "worst",
+     "said": "I was too stunned to talk.",
+     "human": "Ben konuşmak için çok serseme dönmüştüm.",
+     "translated": "O kadar şaşkındım ki konuşamadım.",
+     "score": 15.2
+    }
+   ]
+  },
+  "uk": {
+   "into_english": 74.2,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "Хто б цим займався?",
+     "human": "Who would do that?",
+     "translated": "Who would do this?",
+     "score": 76.6
+    },
+    {
+     "which": "worst",
+     "said": "Вона не має рації.",
+     "human": "She is wrong.",
+     "translated": "She's not right.",
+     "score": 19.2
+    }
+   ],
+   "from_english": 59.8,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "I heard you scream.",
+     "human": "Я чула, як ти кричала.",
+     "translated": "Я чув, як ти кричав.",
+     "score": 55.9
+    },
+    {
+     "which": "worst",
+     "said": "She is wrong.",
+     "human": "Вона не має рації.",
+     "translated": "Вона помиляється.",
+     "score": 15.1
+    }
+   ]
+  },
+  "ur": {
+   "into_english": 65.4,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "ہم ناچے گے۔",
+     "human": "We'll dance.",
+     "translated": "We will dance.",
+     "score": 66.3
+    },
+    {
+     "which": "worst",
+     "said": "وہ سکون سے رہ رہا ہے۔",
+     "human": "He lives comfortably.",
+     "translated": "He is living in peace.",
+     "score": 12.7
+    }
+   ],
+   "from_english": 48.4,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "I have to get home before it gets dark.",
+     "human": "میں نے گھر پہنچنا ہے اس سے پہلے کہ اندھیرا ہو جائے۔",
+     "translated": "مجھے اندھیرا ہونے سے پہلے گھر پہنچنا ہوگا۔",
+     "score": 53.6
+    },
+    {
+     "which": "worst",
+     "said": "You need to study more.",
+     "human": "تمھیں زیادہ پڑھنا چاہئیے۔",
+     "translated": "آپ کو مزید مطالعہ کرنے کی ضرورت ہے۔",
+     "score": 10.8
+    }
+   ]
+  },
+  "vi": {
+   "into_english": 68.7,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "Người giàu nhất cũng không thể mua được mọi thứ.",
+     "human": "Even the richest man cannot buy everything.",
+     "translated": "Even the richest people can't buy everything.",
+     "score": 71.6
+    },
+    {
+     "which": "worst",
+     "said": "Chúa Jesus là người đã cứu rỗi tôi.",
+     "human": "Jesus Christ is my Savior.",
+     "translated": "Jesus is the one who saved me.",
+     "score": 22.5
+    }
+   ],
+   "from_english": 59.0,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "He's up there waiting for you.",
+     "human": "Anh ấy đang đợi bạn ở trên đó.",
+     "translated": "Anh ấy đang ở trên đó chờ bạn.",
+     "score": 57.8
+    },
+    {
+     "which": "worst",
+     "said": "There's something wrong with the printer.",
+     "human": "Có cái gì đó trục trặc trong cái máy in.",
+     "translated": "Có vấn đề với máy in.",
+     "score": 20.3
+    }
+   ]
+  },
   "zh": {
    "from_english": 24.6,
    "from_english_sentences": 25,
@@ -546,6 +1192,44 @@
      "human": "I gave you my word.",
      "translated": "I promise you.",
      "score": 18.3
+    }
+   ]
+  },
+  "zh-Hant": {
+   "into_english": 68.8,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "他們在不同的領域取得了卓越的成就。",
+     "human": "They have achieved excellent results in different fields.",
+     "translated": "They have achieved remarkable success in different fields.",
+     "score": 67.4
+    },
+    {
+     "which": "worst",
+     "said": "我們現在人手不足。",
+     "human": "We need more workers.",
+     "translated": "We're short on staff right now.",
+     "score": 12.9
+    }
+   ],
+   "from_english": 36.6,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "I like dogs, but my sister likes cats.",
+     "human": "我喜歡狗，但我姊喜歡貓。",
+     "translated": "我喜歡狗,但我妹妹喜歡貓。",
+     "score": 34.2
+    },
+    {
+     "which": "worst",
+     "said": "Which day do you learn Chinese?",
+     "human": "你星期幾學漢語？",
+     "translated": "你是在哪一天開始學習中文的?",
+     "score": 3.6
     }
    ]
   }

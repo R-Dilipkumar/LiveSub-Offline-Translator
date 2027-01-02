@@ -1,32 +1,38 @@
 <h1>Which model for which language</h1>
-<p class="lead">Every model gets the same recordings and the same sentences, so the numbers can be compared. These tables are made from the results of each model's own test, and change when a model is tested again.</p>
+<p class="lead">Find the language that is spoken, and use the model next to it. Every model heard the same recordings, so you can compare the numbers.</p>
 
-<h2 id="short">In short</h2>
-<p>Pick the language that is spoken, and use this model in the app.</p>
+<h2 id="short" data-toc="Speech models">Use this model to hear</h2>
 {{best_in_short}}
-
-<h2 id="speech">Speech, language by language</h2>
-<p>The numbers are letters wrong, lower is better. A live model writes words while somebody is speaking, which is quicker but usually less exact. "As good" means the difference could be luck with 20 to 30 recordings.</p>
+<details class="deep" id="speech"><summary>In depth: numbers per language, live models, and close seconds</summary>
+<p>The numbers are letters wrong, so lower is better. Live models write while somebody is still speaking, which is quicker and usually less exact. "As good" means that with 20 to 30 recordings the difference could be luck.</p>
 {{best_speech}}
 {{full_ranking}}
+</details>
 
-<h2 id="translation">Translation, language by language</h2>
-<p>Here higher is better. When two models are less than 2 points apart, I name both.</p>
+<h2 id="translation" data-toc="Translators">Use this one to translate</h2>
+<p class="say">VoxNexus and Firefox are close. VoxNexus knows fewer languages and needs more memory; Firefox needs one small download per direction.</p>
+{{pic_translators}}
+<details class="deep"><summary>In depth: the best translator per language</summary>
+<p>Here higher is better. I name two models when they are less than 2 points apart.</p>
 {{best_translation}}
+</details>
 
-<h2 id="code">A model alone is not enough</h2>
-<p>I did not build these models, but the app does not use them raw either. It decides where to cut the sound, lets a model hear an unfinished sentence again, and adds full stops a model forgot. Each model's page lists what I add, with the settings and the reason.</p>
+<h2 id="code" data-toc="With my code">What my code adds to them</h2>
+<p class="say">I did not build these models. The app decides where to cut the sound, lets a model hear an unfinished sentence again, and adds full stops that it forgot.</p>
+{{pic_code}}
+<details class="deep"><summary>In depth: the same as a table</summary>
+<p>What exactly I add, with settings and reasons, is on each model's page.</p>
 {{our_code_gain}}
+</details>
 
-<h2 id="models">All models</h2>
-<p>Each page starts with the short answer and ends with the details: kinds of mistakes, speed and example sentences.</p>
+<h2 id="models" data-toc="All models">All models</h2>
+<p class="say">Each one has a page with its numbers, its mistakes, and the code around it.</p>
 {{all_models}}
 
-<h2 id="how">How they are tested</h2>
-<ul>
-<li><strong>Recordings:</strong> 20 to 30 read-aloud sentences per language, 59 languages, from <a href="https://huggingface.co/datasets/google/fleurs">FLEURS</a> by Google (CC BY 4.0). Always the same ones.</li>
-<li><strong>Letters wrong:</strong> letters that are wrong, missing or extra, compared with what was said.</li>
-<li><strong>Equal or better:</strong> I draw the sentences again at random 1,000 times. A model only counts as better if it wins at least 95% of the time.</li>
-<li><strong>Translation:</strong> everyday sentences from <a href="https://tatoeba.org">Tatoeba</a>, or written texts from FLEURS in a language where I had none, scored with chrF, which compares groups of letters with a translation by a person.</li>
-</ul>
-<p>All of this ran on a PC, with one sentence per recording. The recordings are clean. Films, music, noise and people talking over each other are harder, and the numbers would be worse. The <a href="https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/tree/main/scripts/model-tests">test scripts</a> are public, so anyone can run them again.</p>
+<h2 id="how" data-toc="How I tested">How I tested them</h2>
+<p class="say">The same sentences for every model, and a model counts as better only if luck cannot explain it.</p>
+<details class="deep"><summary>In depth: recordings, scores and chance</summary>
+<p>Each language has 20 to 30 read-aloud sentences from <a href="https://huggingface.co/datasets/google/fleurs">FLEURS</a> by Google (CC BY 4.0), the same ones for every model, in 61 languages. Albanian and Esperanto are not in FLEURS, so there the sentences are from <a href="https://commonvoice.mozilla.org">Common Voice</a>. I count the letters that are wrong, missing or extra. Then I draw the sentences again at random 1,000 times, and a model counts as better only if it wins at least 95% of the draws.</p>
+<p>For translation I use everyday sentences from <a href="https://tatoeba.org">Tatoeba</a>, or written texts from FLEURS where I had none. They are scored with chrF, which compares groups of letters with a translation made by a person.</p>
+<p>All of this ran on a PC, on clean recordings with one sentence each. Films, music and people talking over each other are harder, so expect worse numbers there. The <a href="https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/tree/main/scripts/model-tests">test scripts</a> are public, and anyone can run them again.</p>
+</details>

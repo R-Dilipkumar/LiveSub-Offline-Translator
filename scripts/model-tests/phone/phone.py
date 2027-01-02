@@ -5,6 +5,7 @@
     python scripts/model-tests/phone/phone.py run   [-s SERIAL] [MODEL ...]
     python scripts/model-tests/phone/phone.py feeding [-s SERIAL] MODEL LANGUAGES WAYS      tries other ways to feed a model on two minutes of speech
                                                                     e.g. feeding omnilingual hi,ta app 0,3,0 (app: its own settings; or seconds heard again, earlier speech, silence after)
+    python scripts/model-tests/phone/phone.py publish               writes TinyASR's "feeding" results for the research site
     python scripts/model-tests/phone/phone.py clean [-s SERIAL]     removes the test app and its files from the phone
 
 The test app is LiveSub under another name (see README), so an installed LiveSub and its data stay untouched.
@@ -50,6 +51,11 @@ MODELS = {
     "vosk_ru": ("vosk-russian", "vosk_ru", "ru"),
     "zipformer_bn": ("vosk-bengali", "vosk_bn", "bn"),
 }
+# One small file per pack; the language is the one "run" uses
+TINY_ASR = {"ta-te-kn-ml": "ta", "hi-mr-ur": "hi", "ja": "ja", "ko": "ko", "en-ru-uk": "en", "el": "el", "ar": "ar", "nl-sv-no-da-is-af": "sv", "bg-sr-hr-bs-sl-mk": "bs", "en-km": "km",
+            "bn": "bn", "fa": "fa", "tr-az": "tr", "th-lo": "th", "vi": "vi", "lt-lv": "lv", "zh": "zh", "fr-de": "de", "en-es-it-pt": "es", "gu-bn-pa-si-or-as": "gu", "he": "he",
+            "id-ms": "id", "my": "my", "pl-cs-sk": "sk", "ro-sq": "ro", "hu-fi-et": "hu", "be": "be", "ka-hy": "ka"}
+MODELS |= {"tinyasr_" + pack.replace("-", "_"): ("tinyasr", f"tinyasr/{pack}.tzf", language) for pack, language in TINY_ASR.items()}
 NOT_NEEDED = {"bpe.model", "README.md", "LICENSE", "vocab.txt", "unigram_500.vocab"}
 
 
@@ -96,12 +102,17 @@ def safe_tokens(tokens):
 
 def push(serial, models):
     adb(serial, "shell", "mkdir", "-p", DEVICE)
-    adb(serial, "push", str(next(WORK.parent.rglob("silero_vad.onnx"))), f"{DEVICE}/silero_vad.onnx")
+    adb(serial, "push", str(WORK / "tinyasr-phone" / "app_vad.onnx"), f"{DEVICE}/silero_vad.onnx")
     for language in {MODELS[m][2] for m in models}:
         adb(serial, "push", str(CLIPS / f"{language}.wav"), f"{DEVICE}/{language}.wav")
     for model in models:
         source = WORK / "models" / MODELS[model][1]
         adb(serial, "shell", "mkdir", "-p", f"{DEVICE}/{model}")
+        if source.is_file():
+            adb(serial, "push", str(source), f"{DEVICE}/{model}/{source.name}")
+            adb(serial, "push", str(source.parent / "silero_vad.onnx"), f"{DEVICE}/tinyasr_vad.onnx")
+            print(model, "copied", flush=True)
+            continue
         for file in (f for f in source.rglob("*") if f.is_file() and f.name not in NOT_NEEDED and f.suffix in (".onnx", ".ort", ".txt", ".weights")):
             name = file.name
             if model.startswith("indic_"):
@@ -170,6 +181,18 @@ def try_feeding(serial, model, languages, ways):
                 print(f"{model} {language} {way:10} {score['letters']}% letters, {score['words']}% words, {len(heard)} lines for {len(said)} sentences, {row['processor_s_per_minute']} processor s a minute", flush=True)
 
 
+def publish():
+    """TinyASR's results in the app's own way, for the research site."""
+    found, rows = json.loads((WORK / "feeding" / "phone.json").read_text(encoding="utf-8")), []
+    on_pc = json.loads((RESULTS / "tinyasr.json").read_text(encoding="utf-8"))["languages"]
+    for model, languages in found.items():
+        for language, ways in languages.items():
+            if model.startswith("tinyasr_") and "app" in ways:
+                rows.append({"language": language, **{k: ways["app"][k] for k in ("sentences", "letters", "words", "missing", "lines", "processor_s_per_minute")}, "pc": on_pc[language]["sentence"]["letters"]})
+    (RESULTS.parent / "tiny_phone.json").write_text(json.dumps({"date": time.strftime("%Y-%m-%d"), "evidence": "tested", "rows": rows}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+    print(len(rows), "languages")
+
+
 def clean(serial):
     for package in (PACKAGE, f"{PACKAGE}.test"):
         adb(serial, "uninstall", package, check=False)
@@ -190,6 +213,8 @@ if __name__ == "__main__":
         {"push": push, "run": run}[what](phone, chosen)
     elif what == "feeding":
         try_feeding(phone, arguments[1], arguments[2].split(","), arguments[3:])
+    elif what == "publish":
+        publish()
     elif what == "clean":
         clean(phone)
     else:

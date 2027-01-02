@@ -1,49 +1,71 @@
-<h1>Speech models</h1>
-<p class="lead">A speech model turns sound into text. I tried them with real recordings, cut into short pieces like the app does it. What a model's own page promises was often not what I measured.</p>
+<h1>How a phone hears</h1>
+<p class="lead">A speech model turns sound into text. Live subtitles cannot wait for the end of a sentence, and that makes the job harder than it looks.</p>
 
-<h2 id="models">Every model I tried</h2>
-<p>There are two kinds. A <strong>live</strong> model writes words while someone is speaking. A <strong>whole phrases</strong> model waits for a short pause, then writes the phrase at once. It is slower to appear, but it usually gets more right.</p>
-<p>These are the models of the app and the ones I tried before. Newer ones are on the page <a href="models.html">Which model</a>. All of them run through <a href="https://github.com/k2-fsa/sherpa-onnx">sherpa-onnx</a>, an open library for speech on small devices. I did not build any of these models. Other people made and shared them.</p>
-{{speech_models}}
-<p>The app also uses two small helpers: Silero finds where somebody is speaking, and GTCRN takes noise away. Both have the MIT licence.</p>
-
-<h2 id="languages">How well each language is heard</h2>
-<p>"Letters wrong" compares the written text with what was really said, letter by letter. 5% means 1 letter in 20 is wrong, missing or extra. I offer a language in the app only if about a quarter of the letters or fewer are wrong.</p>
-<p>These are clear, read-aloud sentences. A film with music is harder. With 10 recordings per language, a gap of one or two points can be luck.</p>
-{{letters_by_language}}
-<p>Irish and Urdu failed with every model I had in December, so the app offers them only as caption languages.</p>
-
-<h2 id="pieces">Why short pieces change the result</h2>
-<p>Live subtitles cannot wait for the end of a long recording. The app hears a few seconds at a time. Some models lose the language on such short pieces, and the winner changes.</p>
+<h2 id="pieces" data-toc="Short pieces">Short pieces confuse a model</h2>
+<p class="say">The app hears a few seconds at a time. Some models then lose the language, although they hear the whole recording well.</p>
+{{pic_pieces}}
+<details class="deep"><summary>In depth: whole recordings against pieces, and 3 seconds of earlier speech</summary>
 {{whole_vs_pieces}}
-<p>One thing helps a lot: let the model hear about 3 seconds of earlier speech before each piece, then throw that part of the text away. In December this was better with Omnilingual in all 47 languages I tried. With Parakeet it helps some languages and hurts others: French went from 5.0% to 19.3%. So the app decides it per model and language.</p>
+<p>It helps to let the model hear about 3 seconds of earlier speech before each piece and to throw that part of the text away. In December 2026 this was better with Omnilingual in all 47 languages I tried. With Parakeet it helps some languages and hurts others: French went from 5.0% to 19.3%. So the app decides it per model and language.</p>
 {{earlier_speech}}
+</details>
 
-<h2 id="again">Hearing the whole sentence again</h2>
-<p>Models that write punctuation put a full stop after almost every piece, even in the middle of a sentence. That broke sentences, and broken sentences translate badly.</p>
-<p>Now each new piece is heard again together with the unfinished sentence before it, up to 15 seconds of sound. The model then hears the whole sentence and says itself where it ends. A "wrong break" is a line that ends inside a sentence.</p>
+<h2 id="again" data-toc="Hearing it again">So the app lets it hear the sentence again</h2>
+<p class="say">Each new piece is heard together with the unfinished sentence before it. Lines that break in the middle of a sentence fall by more than half.</p>
+{{pic_breaks}}
+<details class="deep"><summary>In depth: all 20 test groups, the price, and what did not work</summary>
+<p>Models that write punctuation put a full stop after almost every piece, even in the middle of a sentence, and a broken sentence translates badly. With up to 15 seconds of sound the model itself says where the sentence ends.</p>
 {{whole_sentences}}
-<p>Wrong breaks fell by more than half in all 20 groups, and fewer letters were wrong in all of them.</p>
-<p>It has a price. Finished lines come about one second later. And in quick conversations with SenseVoice, the words of two people land in one line more often. I have not solved that yet.</p>
-<p>I also tried rules with word lists, such as "a line cannot end with <em>and</em>". They barely helped: English went from 157 to 143 wrong breaks per 100 sentences. A ready-made model that finds sentence ends, called SaT, is 400 to 470 MB, too big to run next to a speech model.</p>
+<p>Wrong breaks fell by more than half in all 20 groups, and fewer letters were wrong in all of them. The price is that finished lines come about one second later. In quick conversations with SenseVoice, the words of two people also land in one line more often, and I have not solved that yet.</p>
+<p>Rules with word lists, such as "a line cannot end with <em>and</em>", barely helped: English went from 157 to 143 wrong breaks per 100 sentences. SaT, a ready-made model that finds sentence ends, is 400 to 470 MB, too big to run next to a speech model.</p>
+</details>
 
-<h2 id="feeding">A model without full stops needs the same help</h2>
-<p>Up to and including version 1.8.0 only models that write punctuation hear a sentence again. Omnilingual, which hears 57 languages in the app, writes none, so it decides about each piece with only 3 seconds of earlier speech and never hears what comes after.</p>
-<p>In the next version it hears a sentence again with each new piece, up to 6 seconds, with the 3 seconds before in front. On the phone this made fewer mistakes in all six languages I tried. It costs about a third more processor time. On a phone that is too slow or too busy for that, the app goes back to hearing each piece once, because otherwise speech would get lost.</p>
+<h2 id="feeding" data-toc="Omnilingual">It helps models without full stops too</h2>
+<p class="say">Omnilingual hears more languages than any other model in the app, but it writes no punctuation. It made fewer mistakes in all six languages I tried on my phone.</p>
+{{pic_feeding}}
+<details class="deep"><summary>In depth: processor time, and when the app goes back</summary>
+<p>Until version 1.8.0 only models that write punctuation heard a sentence again. Omnilingual had to decide about each piece with only 3 seconds of earlier speech, never knowing what comes after.</p>
+<p>From version 1.9.0 it hears a sentence again with each new piece, up to 6 seconds, with the 3 seconds before in front. That takes about a third more processor time. A phone that is too slow or too busy for it goes back to hearing each piece once, because otherwise speech would get lost.</p>
 {{feeding}}
-<p>How long the pieces are and how often they are heard again has to fit the model. In a small test on a PC, a little silence after each piece helped Omnilingual in Hindi and hurt Parakeet in German, which then invented words. So the next version has one table of settings per model, and per language where a test shows a difference.</p>
+<p>The same trick does not suit every model. In a small test on a PC, a little silence after each piece helped Omnilingual in Hindi and hurt Parakeet in German, which then invented words. So the app has one table of settings per model, and per language where a test shows a difference.</p>
+</details>
 
-<h2 id="noise">Does removing noise help?</h2>
-<p>The app can take noise away before the speech model hears anything. I mixed three kinds of noise into clean recordings and tried its settings.</p>
+<h2 id="stops" data-toc="Full stops">Raw models scatter full stops</h2>
+<p class="say">I counted every full stop that stands inside a sentence. My code removes most of them, and about half with Whisper Base.</p>
+{{pic_stops}}
+<details class="deep"><summary>In depth: full stops that are missing, and every language</summary>
+<p>Live models and Whisper Small are left out, because my code does not let them hear a sentence again.</p>
+{{stops}}
+</details>
+
+<h2 id="noise" data-toc="Noise">Removing noise rarely helps</h2>
+<p class="say">In real noise, speech models heard about as well or better without it. From version 1.9.0 noise removal is off unless you switch it on.</p>
+{{pic_noise}}
+<details class="deep"><summary>In depth: which noise, which model</summary>
+<p>The first test used real noise. Some of it is people in meetings, recorded by one microphone far away. The rest is rain, wind, engines, trains, dogs and babies, mixed into the recordings. Strong was never the best.</p>
+{{noise_real}}
+<p>An earlier test mixed noise I had made myself into clean recordings.</p>
 {{noise}}
-<p>Real streets and real films sound different from my mix, so this is not the last word.</p>
+</details>
+{{hard_section}}
 
-<h2 id="phone">On the phone</h2>
-<p>{{ev_tested}} On the phone, the speech models needed this share of real time. 0.5 means one second of sound takes half a second.</p>
-<ul>
-<li>SenseVoice: about 0.05</li>
-<li>Omnilingual: 0.39 to 0.45</li>
-<li>Whisper Small: 0.74</li>
-</ul>
-<p>SenseVoice ran for 15 minutes without skipping anything, with 510 to 545 MB of memory. The phone stayed at 41.6 °C while charging.</p>
-<p>Noise is a different story. Japanese with talk and music in the background had 52% of the letters wrong.</p>
+<h2 id="phone" data-toc="Speed">All of this has to fit in a phone</h2>
+<p class="say">The fewer seconds of work a model needs, the less it slows down everything else.</p>
+{{pic_cost}}
+<details class="deep"><summary>In depth: memory, loading time, and 15 minutes without a break</summary>
+<p>{{ev_tested}} A model keeps up with speech when it needs less than 1 second for 1 second of sound.</p>
+{{phone_speed}}
+<p>SenseVoice ran for 15 minutes without skipping anything, with 510 to 545 MB of memory, while the phone stayed at 41.6 °C on the charger. Japanese with talk and music in the background went much worse: 52% of the letters were wrong.</p>
+</details>
+
+<h2 id="older" data-toc="Older tests">The first round, December 2026</h2>
+<p class="say">These tests decided which models went into the app first. Newer numbers are on <a href="models.html">the models page</a>.</p>
+<details class="deep" id="models"><summary>Every model I tried, and why it is in the app or not</summary>
+<p>A <strong>live</strong> model writes words while someone is speaking. A <strong>whole phrases</strong> model waits for a short pause and then writes the phrase at once, which takes longer but usually gets more right. All of them run through <a href="https://github.com/k2-fsa/sherpa-onnx">sherpa-onnx</a>, an open library for speech on small devices.</p>
+{{speech_models}}
+<p>Two small helpers work beside them. Silero finds where somebody is speaking, and GTCRN takes noise away. Both have the MIT licence.</p>
+</details>
+<details class="deep" id="first-languages"><summary>How well each language was heard then</summary>
+<p>I offer a language in the app only if fewer than about a quarter of its letters are wrong. With 10 recordings per language, a gap of one or two points can be luck. Irish and Urdu failed with every model I had. <a href="model-tinyasr.html">TinyASR</a> now hears Urdu, Bosnian and Khmer, while Irish is still only a caption language.</p>
+{{letters_by_language}}
+</details>

@@ -13,17 +13,18 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from language_pages import LanguagePages  # noqa: E402
 from model_pages import not_tested_yet  # noqa: E402
+from pictures import Pictures  # noqa: E402
 
 SITE = HERE.parent.parent / "docs" / "research"
 PAGES = [
-    ("index", "Overview", "Which speech and translation models work on a phone"),
+    ("index", "Overview", "How well a phone hears your language"),
     ("models", "Which model", "Which model for which language"),
-    ("speech", "Speech models", "Speech models"),
-    ("translation", "Translation", "Translation"),
-    ("recordings", "Recordings", "Recordings and samples"),
+    ("speech", "Hearing", "How a phone hears"),
+    ("translation", "Translating", "How it translates"),
     ("reading", "Reading", "Easy to read"),
     ("new-models", "New models", "New models and mistakes"),
-    ("method", "Method", "Method and limits"),
+    ("recordings", "Listen", "Listen for yourself"),
+    ("method", "How I measure", "How I measure"),
 ]
 EVIDENCE = {"tested": "Tested by me", "claimed": "Claimed by the makers", "untested": "Not tested"}
 DATA = {}
@@ -81,19 +82,6 @@ def running(text, waiting=()):
 
 
 # ---- Overview
-
-def findings():
-    return '<ol class="findings">\n' + "\n".join(f'<li>{e(t.format(**DATA["counts"]) if "{" in t else t)} <a href="{link}">See the numbers</a></li>' for t, link in DATA["findings"]["rows"]) + "\n</ol>"
-
-
-def still_running():
-    what = {"cross_languages": ("12 spoken languages against 16 caption languages", "translation.html#cross"),
-            "random_sentences": ("random everyday sentences in 26 languages", "translation.html#random"),
-            "phone_emulator": ("the phone against the emulator", "method.html#phone"),
-            "tiny_asr": ("Tiny ASR from Telegram", "new-models.html#tiny")}
-    left = [f'<a href="{link}">{text}</a>' for key, (text, link) in what.items() if DATA[key]["status"] == "running"]
-    return f'<p class="running"><strong>Tests still running:</strong> {"; ".join(left)}.</p>' if left else ""
-
 
 def lines(s):
     shown = "".join(f"<div><dt>{n}</dt><dd>{e(t)}</dd></div>" for n, t in s["translations"].items())
@@ -226,8 +214,106 @@ def noise():
         out.append([f"{e(r['model'])}, {language(r['language'])}", names[r["noise"]] + ("" if r["decibel"] is None else ", clearly behind the speaker" if r["decibel"] == 10 else ", nearly as loud"),
                     *(bar(r[k], 40, r[k] == best, "%") for k in ("Off", "Normal", "Strong"))])
     mean = {k: round(sum(r[k] for r in rows if r["decibel"]) / max(1, sum(1 for r in rows if r["decibel"])), 1) for k in ("Off", "Normal", "Strong")}
-    short = f"<p>Over all {sum(1 for r in rows if r['decibel'])} noisy tests the mean was {mean['Off']}% of letters wrong with noise removal off, {mean['Normal']}% with Normal and {mean['Strong']}% with Strong. Normal is what the app uses when you change nothing.</p>"
+    short = f"<p>Over all {sum(1 for r in rows if r['decibel'])} noisy tests the mean was {mean['Off']}% of letters wrong with noise removal off, {mean['Normal']}% with Normal and {mean['Strong']}% with Strong.</p>"
     return short + more("Every test", table(f'Letters wrong with the app\'s three settings. {evidence("tested")} 12 sentences each, on a PC.', ["Model", "Noise", "Off", "Normal", "Strong"], out, [2, 3, 4], "scores"))
+
+
+def noise_real():
+    from model_pages import language
+    names = {"meetings": "Meetings, one far-away microphone", "street 10 dB": "Street and household noise, clearly behind", "street 3 dB": "Street and household noise, nearly as loud"}
+    rows = []
+    for r in sorted(DATA["noise_real"]["rows"], key=lambda r: (list(names).index(r["set"]), r["model"], r["language"])):
+        best = min(r[k] for k in ("Off", "Normal", "Strong"))
+        rows.append([f"{names[r['set']]}<small>{e(r['name'])}, {language(r['language'])}, {r['sentences']} sentences</small>", *(bar(r[k], 20, r[k] == best, "%") for k in ("Off", "Normal", "Strong"))])
+    return table(f'Real noise: letters wrong with the app\'s three settings. {evidence("tested")} On a PC.', ["Sound", "Off", "Normal", "Strong"], rows, [1, 2, 3], "scores")
+
+
+def stops():
+    from model_pages import language
+    groups = {}
+    for r in DATA["stops"]["rows"]:
+        if "raw" in r and "ours" in r and r["raw"] != r["ours"]:
+            groups.setdefault(r["model"], []).append(r)
+    mean = lambda rows, way, what: round(sum(r[way][what] for r in rows) / len(rows))
+    from ranking import results
+    names = {i: m["name"] for i, m in results("speech").items()}
+    main = table(f'Full stops in the wrong place, before and after my code. {evidence("tested")} Mean of all languages, per 100 sentences.', ["Model", "Languages", "Too many, raw", "Too many, with my code", "Missing at the end, raw", "Missing, with my code"],
+                 [[f'<a href="model-{m}.html">{e(names[m])}</a>', len(rows), bar(mean(rows, "raw", "extra"), 180), bar(mean(rows, "ours", "extra"), 180, True), f"{mean(rows, 'raw', 'missing')}%", f"{mean(rows, 'ours', 'missing')}%"]
+                  for m, rows in sorted(groups.items(), key=lambda x: mean(x[1], "ours", "extra"))], range(1, 6), "scores")
+    every = [[f"{language(r['language'])}<small>{e(names[m])}</small>", r["sentences"], r["raw"]["extra"], r["ours"]["extra"], f"{r['raw']['missing']}%", f"{r['ours']['missing']}%"] for m, rows in sorted(groups.items()) for r in rows]
+    return main + more("Every model and language", table("Per 100 sentences.", ["Spoken", "Sentences", "Too many, raw", "With my code", "Missing, raw", "With my code"], every, range(1, 6)))
+
+
+def tiny_phone():
+    from model_pages import language
+    d = DATA["tiny_phone"]
+    rows = [[language(r["language"]), f"{r['sentences']}", bar(r["letters"], 25, True, "%"), "no spaces" if r["words"] is None else f"{r['words']}%", f"{r['processor_s_per_minute']} s", number(r["pc"], "%")] for r in sorted(d["rows"], key=lambda r: language(r["language"]))]
+    return table(f'TinyASR on the phone, through the app\'s own code. {evidence("tested")} Two minutes of speech per language, at the speed of real speech.',
+                 ["Spoken", "Sentences", "Letters wrong", "Words wrong", "Processor time per minute", "Letters wrong on the PC"], rows, range(1, 6), "scores")
+
+
+def fewest_most():
+    from ranking import results
+    n = [x["sentences"] for m in results("speech").values() for x in m["languages"].values()]
+    return f"{min(n)} to {max(n)}"
+
+
+def tiny_mean(key):
+    rows = [r for r in DATA["tiny_phone"]["rows"] if r["pc"] is not None]
+    return f"{sum(r[key] for r in rows) / len(rows):.1f}%"
+
+
+def tiny_phone_mean():
+    return tiny_mean("letters")
+
+
+def tiny_pc_mean():
+    return tiny_mean("pc")
+
+
+def tiny_phone_count():
+    return str(len(DATA["tiny_phone"]["rows"]))
+
+
+def hard_sound():
+    from model_pages import language
+    rows = [[f"{language(r['language'])}<small>{e(r['name'])}</small>", r["sentences"], *(bar(r[k], 40, False, "%") for k in ("clean", "music", "talk"))] for r in sorted(DATA["hard_sound"]["rows"], key=lambda r: language(r["language"]))]
+    return table(f'Letters wrong. {evidence("tested")} On a PC.', ["Spoken, and the model", "Sentences", "Clean", "With music", "With another voice"], rows, range(1, 5), "scores")
+
+
+def hard_section():
+    if "hard_sound" not in DATA:
+        return ""
+    return f"""<h2 id="films" data-toc="Music and voices">Another voice is worse than music</h2>
+<p class="say">Films add music, and people talk over each other. I put both behind the same sentences, clearly quieter than the speaker, in every language.</p>
+{BLOCKS["pic_hard"]()}
+<details class="deep"><summary>In depth: every language</summary>
+<p>Each language was heard by the best model the app has for it. The music and the other voice were {DATA["hard_sound"]["decibel"]} decibels below the speaker.</p>
+{hard_sound()}
+</details>"""
+
+
+def conversations():
+    if "conversations" not in DATA:
+        return ""
+    from model_pages import language
+    rows = [[f"{language(r['language'])}, {e(r['what'])}<small>{e(r['name'])}</small>", f"{r['sentences']} in {r['seconds'] // 60} min", bar(r["letters"], 45, r["best"], "%"), f"{r['missing']}%", r["lines"], f"{r['cpu']} s"] for r in DATA["conversations"]["rows"]]
+    return (f"<p>{e(DATA['conversations']['summary'])}</p>" + table(f'Quick talk and street noise on the phone, through the app. {evidence("tested")}', ["Speech, and the model", "Sentences", "Letters wrong", "Letters missing", "Lines", "Processor time per minute"], rows, range(1, 6), "scores"))
+
+
+def newer_tests():
+    if "newer_tests" not in DATA:
+        return "<p>I have only read about these. The numbers come from different tests, so don't compare one row with another. \"Words wrong\" is usually higher than \"letters wrong\".</p>"
+    return f"<p>{e(DATA['newer_tests']['summary'])}</p>"
+
+
+def phone_speed():
+    from ranking import results
+    rows = []
+    for m in sorted((m for m in results("speech").values() if m.get("on_phone") and m["status"] == "in the app"), key=lambda m: m["on_phone"]["app"]["processor_s_per_minute"]):
+        p = m["on_phone"]["app"]
+        rows.append([f'<a href="model-{m["id"]}.html">{e(m["name"])}</a>', f"{p['processor_s_per_minute']} s", f"{m['phone']} s" if m.get("phone") else "not timed on its own", f"{p['memory_mb']} MB", f"{p['load_s']} s"])
+    return table("Every model in the app, with my code, on the POCO X7 Pro.", ["Model", "Processor time for a minute of speech, all cores together", "Time for 1 second of sound", "Memory", "Loading"], rows, range(1, 5), "scores")
 
 
 def verb_cut():
@@ -382,23 +468,32 @@ def phone_emulator():
     return "\n".join(out)
 
 
-BLOCKS = {f.__name__: f for f in (feeding, noise, verb_cut, findings, still_running, hero_sample, speech_models, letters_by_language, whole_vs_pieces, earlier_speech, whole_sentences, translators,
+BLOCKS = {f.__name__: f for f in (feeding, noise, noise_real, stops, tiny_phone, tiny_phone_count, tiny_phone_mean, tiny_pc_mean, fewest_most, hard_sound, conversations, newer_tests, phone_speed, verb_cut, hard_section, hero_sample, speech_models, letters_by_language, whole_vs_pieces, earlier_speech, whole_sentences, translators,
                                   heard_or_translated, sixteen_languages, heard_lines, example_lines, speed, other_translators, casual_lines, pairs_470, central_asia, random_sentences,
                                   cross_languages, samples, recordings, reading, changing_words, tiny_asr, new_models, mistakes, phone_emulator)}
+
+
+def coming():
+    """The site can be ahead of the app that people can download."""
+    if "upcoming" not in DATA:
+        return ""
+    return f"""<div class="coming"><div class="in"><p>These are the results for LiveSub {DATA["upcoming"]["version"]}, which is not out yet. You can download <a href="https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/releases/latest">version {DATA["upcoming"]["current"]}</a>.</p></div></div>
+"""
 
 
 def page(name, title, body):
     body = re.sub(r"\{\{(\w+)\}\}", lambda m: evidence(m[1][3:]) if m[1].startswith("ev_") else BLOCKS[m[1]](), body)
     menu = "".join(f'<li><a href="{n}.html"{" aria-current=" + chr(34) + "page" + chr(34) if n == (name if not name.startswith(("model-", "language-")) else "models" if name.startswith("model-") else "index") else ""}>{t}</a></li>' for n, t, _ in PAGES)
-    parts = re.findall(r'<h2 id="([\w-]+)">(.+?)</h2>', body)
-    toc = '<nav class="toc" aria-label="On this page"><p>On this page</p><ul>' + "".join(f'<li><a href="#{i}">{t}</a></li>' for i, t in parts) + "</ul></nav>" if name != "index" else ""
+    parts = re.findall(r'<h2 id="([\w-]+)"(?: data-toc="([^"]+)")?>(.+?)</h2>', body)
+    toc = '<nav class="toc" aria-label="On this page"><ul>' + "".join(f'<li><a href="#{i}">{short or t}</a></li>' for i, short, t in parts) + "</ul></nav>" if name != "index" else ""
+    body = re.sub(r' data-toc="[^"]+"', "", body)
     if name.startswith(("model-", "language-")):
         body = body.replace("<h2", toc + "\n<h2", 1)
     else:
         body = re.sub(r'(<p class="lead">.+?</p>)', lambda m: m[1] + toc, body, count=1, flags=re.S)
     following = next((after for now, after in zip(PAGES, PAGES[1:]) if now[0] == name), None)
     after = f'<p class="next">Next: <a href="{following[0]}.html">{following[2]}</a></p>' if following else ""
-    summary = e(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", re.search(r'<p class="lead">(.+?)</p>', body, re.S)[1])).strip(), quote=True)
+    summary = e(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", re.search(r'<p class="(?:lead|answer)"[^>]*>(.+?)</p>', body, re.S)[1])).strip(), quote=True)
     full = "LiveSub research" if name == "index" else f"{title} | LiveSub research"
     return f"""<!doctype html>
 <html lang="en">
@@ -409,14 +504,17 @@ def page(name, title, body):
 <title>{full}</title>
 <meta name="description" content="{summary}">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="font/atkinson-next.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<script>try {{ const c = localStorage.getItem("colours"); if (c) document.documentElement.dataset.theme = c }} catch {{}}</script>
 <script src="site.js" defer></script>
 </head>
 <body class="{name}">
 <a class="skip" href="#main">Skip to the text</a>
-<header><div class="in"><a class="home" href="index.html">LiveSub research</a>
+<header><div class="in"><a class="home" href="index.html"><img src="icon.svg" alt="" width="27" height="27">LiveSub research</a>
+<label class="colours" hidden>Colours <select id="colours"><option value="">like my device</option><option value="light">light</option><option value="dark">dark</option></select></label>
 <nav aria-label="Pages"><ul>{menu}</ul></nav></div></header>
-<div class="in">
+{coming()}<div class="in">
 <main id="main">
 {body.strip()}
 {after}
@@ -441,11 +539,13 @@ def main():
         sys.exit("Not built: the app offers models that are not tested yet in "
                  + "; ".join(f"{code} ({', '.join(ids)})" for code, ids in sorted(gaps.items())) + ". Test them, or use --draft --out FOLDER to look at it.")
     models = LanguagePages(DATA, table, bar, number, more)
-    BLOCKS.update(models.blocks())
-    DATA["counts"] = models.counts()
+    models.pictures = Pictures(DATA, models)
+    counts = models.counts()
+    BLOCKS.update(models.blocks() | models.pictures.blocks() | {k: lambda k=k: str(counts[k]) for k in counts})
     pages = [(name, title, (HERE / "pages" / f"{name}.html").read_text(encoding="utf-8")) for name, _, title in PAGES] + list(models.pages())
     for name, title, body in pages:
         (out / f"{name}.html").write_text(page(name, title, body), encoding="utf-8", newline="\n")
+    (out / "picker.json").write_text(json.dumps(models.picker_data(), ensure_ascii=False), encoding="utf-8", newline="\n")
     print(f"{len(pages)} pages written to {out}")
 
 

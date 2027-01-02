@@ -1,43 +1,47 @@
-<h1>Method and limits</h1>
-<p class="lead">Two simple scores are behind almost every number on this site. Both compare letters, and neither of them understands meaning. Here is how they work and what they miss.</p>
+<h1>How I measure</h1>
+<p class="lead">Two scores are behind almost every number on this site. Both compare letters, and neither understands what a sentence means.</p>
 
-<h2 id="letters">Letters wrong</h2>
-<p>I compare what the model wrote with what was really said. I count the letters that must be changed, added or removed to make both texts equal, and divide by the number of letters in the correct text. Capitals, spaces and punctuation do not count.</p>
-<p><strong>Example:</strong> said "the cat sat", heard "the cat sad". One of 9 letters is wrong, so 11%.</p>
-<p>Lower is better. It can go above 100%, when a model writes a lot of text that nobody said. Research papers often count wrong words instead. One wrong letter makes the whole word wrong, so that number is usually much higher.</p>
+<h2 id="letters" data-toc="Letters wrong">Letters wrong: lower is better</h2>
+<p class="say">I count the letters that must be changed, added or removed until the text is what was really said.</p>
+<div class="caption-box"><dl><div><dt>Said</dt><dd>the cat sat</dd></div><div><dt>Heard</dt><dd>the cat sa<mark>d</mark></dd></div></dl><p>1 of 9 letters is wrong, so 11%.</p></div>
+<details class="deep"><summary>In depth: what counts, and why papers show higher numbers</summary>
+<p>The count is divided by the letters in the correct text. Capitals, spaces and punctuation do not count. It can go above 100%, when a model writes a lot of text that nobody said.</p>
+<p>Research papers often count wrong words instead. One wrong letter makes the whole word wrong, so that number is usually much higher.</p>
+</details>
 
-<h2 id="chrf">Translation score (chrF)</h2>
-<p>The score compares a translation with one made by a person. It counts how many short groups of letters, 1 to 6 letters long, both texts share. 0 means nothing in common, 100 means the same text. I use my own small version of it, which ignores spaces.</p>
-<p>It has clear limits:</p>
+<h2 id="chrf" data-toc="Translation score">Translation score: higher is better</h2>
+<p class="say">It compares a translation with one made by a person. 0 means nothing in common, 100 means the same text.</p>
+<details class="deep"><summary>In depth: how chrF works, and where it is unfair</summary>
+<p>The score, called chrF, counts how many short groups of letters, 1 to 6 letters long, both translations share. I use my own small version of it, which ignores spaces.</p>
+<p>A good translation with other words gets a lower score than it deserves, and a small mistake that turns the meaning around costs almost nothing. Scores can also be compared only inside one row, for the same sentences and the same languages.</p>
+</details>
+
+<h2 id="samples" data-toc="How many">How many sentences</h2>
+<p class="say">Enough to see large differences, too few for fine ones. So a gap of one or two points can be luck.</p>
+<details class="deep"><summary>In depth: the number of recordings in each test</summary>
 <ul>
-<li>A good translation with other words gets a lower score than it deserves.</li>
-<li>A small mistake that turns the meaning around costs almost nothing.</li>
-<li>Scores can only be compared inside one row: the same sentences, the same languages.</li>
-</ul>
-
-<h2 id="samples">How many samples</h2>
-<ul>
-<li><strong>Speech per language, since January 2027:</strong> 20 to 30 recordings per language, the same ones for every model. I leave out sentences with digits, because some models write "2011" and others write it in words, and both are right. That leaves 11 to 26 sentences per language.</li>
+<li><strong>Speech per language, since January 2027:</strong> 20 to 30 recordings per language, the same ones for every model. I leave out sentences that can be written in two right ways: with digits ("2011" or in words), and with a foreign name in Latin letters in a language that has its own. That leaves {{fewest_most}} sentences per language.</li>
 <li><strong>Speech per language, before:</strong> 10 recordings in the older accuracy table, 15 in the tests of short pieces.</li>
 <li><strong>Whole sentences:</strong> 14 read sentences per language, or 90 to 164 sentences of conversation, in each of the 20 groups.</li>
-<li><strong>Translation:</strong> 40 lines per language in the 16-language test, 740 lines in the test with heard text, 10 to 15 sentences in the smaller ones.</li>
+<li><strong>Translation:</strong> 25 everyday sentences per language in each direction, 40 lines per language in the 16-language test, 740 lines in the test with heard text, 10 to 15 sentences in the smaller ones.</li>
 </ul>
-<p>These are small numbers. They are enough to see big differences, not small ones.</p>
-<p>The same model can also get very different numbers from other recordings. Omnilingual in Hindi had between 6.7% and 24.9% of letters wrong in my tests, depending on the sentences and how they were cut.</p>
+<p>Other recordings can also give the same model very different results: Omnilingual in Hindi had between 6.7% and 24.9% of letters wrong in my tests, depending on the sentences and how they were cut.</p>
+</details>
 
-<h2 id="phone">Phone against emulator</h2>
-<p>The emulator runs the real app on my PC. It gives the same kind of text, but its times are not the times of a phone. So every speed that matters was measured on the phone.</p>
+<h2 id="phone" data-toc="Phone or emulator">Phone and emulator</h2>
+<p class="say">The emulator gives the same kind of text as my phone, but its times are not the times of a phone. So I measured every speed that matters on the phone.</p>
+<details class="deep"><summary>In depth: the same test on both</summary>
 {{phone_emulator}}
+</details>
 
-<h2 id="untested">What I did not test</h2>
+<h2 id="untested" data-toc="Not tested">What I did not test</h2>
 <ul>
-<li>Real voices into the microphone.</li>
-<li>Battery use over a long time.</li>
-<li>Films with music and fast talk, per language.</li>
-<li>Most of the spoken languages on the phone itself. They were measured on the PC. On the phone I tried almost every model of the app in one language, IndicConformer in four, Omnilingual in six and Parakeet v3 in eight. TinyASR and Nemotron never ran on a phone.</li>
-<li>Phones other than my own.</li>
-<li>What native speakers think. Nobody who speaks these languages has judged the translations.</li>
+<li><strong>A live voice into the microphone.</strong> All tests use recordings.</li>
+<li><strong>Battery</strong> over a long time.</li>
+<li><strong>Every model in every language on the phone.</strong> Most were measured on the PC. On the phone I tried almost every model of the app in one language, IndicConformer in four, Omnilingual in six, Parakeet v3 in eight and TinyASR in {{tiny_phone_count}}. Nemotron never ran on a phone.</li>
+<li><strong>Other phones,</strong> and phones with a 32-bit processor.</li>
+<li><strong>What native speakers think.</strong> Nobody who speaks these languages has judged the translations.</li>
 </ul>
 
-<h2 id="data">The data</h2>
-<p>Every table on this site is made from a small data file. You can find them all in the <a href="https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/tree/main/docs/research/data">data folder</a>. If you see a mistake, please <a href="https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/issues">open an issue</a>.</p>
+<h2 id="data" data-toc="The data">The data is open</h2>
+<p class="say">Every picture and table here is made from a small file in the <a href="https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/tree/main/docs/research/data">data folder</a>. If you find a mistake, please <a href="https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/issues">open an issue</a>.</p>

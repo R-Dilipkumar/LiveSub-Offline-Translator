@@ -7,36 +7,41 @@
 <title>Basque | LiveSub research</title>
 <meta name="description" content="LiveSub can write subtitles in Basque, but it cannot hear Basque speech yet.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="font/atkinson-next.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<script>try { const c = localStorage.getItem("colours"); if (c) document.documentElement.dataset.theme = c } catch {}</script>
 <script src="site.js" defer></script>
 </head>
 <body class="language-eu">
 <a class="skip" href="#main">Skip to the text</a>
-<header><div class="in"><a class="home" href="index.html">LiveSub research</a>
-<nav aria-label="Pages"><ul><li><a href="index.html" aria-current="page">Overview</a></li><li><a href="models.html">Which model</a></li><li><a href="speech.html">Speech models</a></li><li><a href="translation.html">Translation</a></li><li><a href="recordings.html">Recordings</a></li><li><a href="reading.html">Reading</a></li><li><a href="new-models.html">New models</a></li><li><a href="method.html">Method</a></li></ul></nav></div></header>
+<header><div class="in"><a class="home" href="index.html"><img src="icon.svg" alt="" width="27" height="27">LiveSub research</a>
+<label class="colours" hidden>Colours <select id="colours"><option value="">like my device</option><option value="light">light</option><option value="dark">dark</option></select></label>
+<nav aria-label="Pages"><ul><li><a href="index.html" aria-current="page">Overview</a></li><li><a href="models.html">Which model</a></li><li><a href="speech.html">Hearing</a></li><li><a href="translation.html">Translating</a></li><li><a href="reading.html">Reading</a></li><li><a href="new-models.html">New models</a></li><li><a href="recordings.html">Listen</a></li><li><a href="method.html">How I measure</a></li></ul></nav></div></header>
+<div class="coming"><div class="in"><p>These are the results for LiveSub 1.9.0, which is not out yet. You can download <a href="https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/releases/latest">version 1.8.0</a>.</p></div></div>
 <div class="in">
 <main id="main">
-<div class="hero">
+<div class="start">
 <div>
 <h1>Basque</h1>
 <p class="lead">LiveSub can write subtitles in Basque, but it cannot hear Basque speech yet.</p>
 </div>
 
 </div>
-<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#speech">Hearing it</a></li><li><a href="#translation">Translating it</a></li><li><a href="#code">What my code does only for this language</a></li><li><a href="#recordings">What was tested, and what was not</a></li></ul></nav>
+
+<nav class="toc" aria-label="On this page"><ul><li><a href="#speech">Hearing</a></li><li><a href="#translation">Translating</a></li><li><a href="#code">My code</a></li><li><a href="#recordings">Tested or not</a></li></ul></nav>
 <h2 id="speech">Hearing it</h2>
 <p>I have not tested a speech model for it.</p>
 <h2 id="translation">Translating it</h2>
 <div class="scroll" role="region" tabindex="0" aria-label="Translators in the app that know it"><table class="scores"><caption>Translators in the app that know it. Score from 0 to 100 against a person's translation, higher is better.</caption>
 <thead><tr><th scope="col">Translator</th><th scope="col">Directions</th><th scope="col" class="n">Into English</th><th scope="col" class="n">From English</th></tr></thead>
 <tbody>
-<tr><th scope="row"><a href="model-firefox.html">Firefox&#x27;s models</a></th><td>To and from English</td><td class="n"><span class="none">not scored</span></td><td class="n"><span class="none">not scored</span></td></tr>
+<tr><th scope="row"><a href="model-firefox.html">Firefox&#x27;s models</a></th><td>To and from English</td><td class="n">63.1<span class="bar" aria-hidden="true"><i style="width:63.1%"></i></span></td><td class="n">65.9<span class="bar" aria-hidden="true"><i style="width:65.9%"></i></span></td></tr>
 </tbody></table></div>
 <h2 id="code">What my code does only for this language</h2>
 <p>Nothing of its own. The general code around each model does the work, see the page of the model.</p>
 <h2 id="recordings">What was tested, and what was not</h2>
-<ul><li><strong>Not tested yet:</strong> a live voice into the microphone, films with music, and people talking over each other. Expect more mistakes there.</li><li><strong>Translations:</strong> not tested yet in this language.</li></ul><p>How the scores work is on the <a href="method.html">method page</a>.</p>
-<p><a href="index.html#languages">All languages</a></p>
+<ul><li><strong>Not tested yet:</strong> a live voice into the microphone, and every model on the phone. Films with loud music are harder than these recordings.</li><li>Nobody who speaks the language has judged the translations. The score only compares them with one human translation.</li></ul><p>How the scores work is on the <a href="method.html">method page</a>.</p>
+<p class="next"><a href="index.html#languages">All languages</a></p>
 
 </main>
 </div>

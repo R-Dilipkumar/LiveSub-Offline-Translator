@@ -4,13 +4,13 @@
  "languages": {
   "zh": {
    "recordings": 20,
-   "sentences": 15,
+   "sentences": 14,
    "seconds": 215,
    "live": {
-    "letters": 4.8,
-    "replaced": 2.8,
-    "missing": 1.2,
-    "extra": 0.9,
+    "letters": 3.7,
+    "replaced": 2.7,
+    "missing": 0.0,
+    "extra": 1.0,
     "words": null,
     "perfect": 7,
     "wrong_by_sentence": [
@@ -21,7 +21,6 @@
      0,
      0,
      1,
-     6,
      2,
      0,
      3,
@@ -39,7 +38,6 @@
     29,
     38,
     17,
-    30,
     18,
     25,
     48,
@@ -56,8 +54,8 @@
     },
     {
      "which": "worst",
-     "said": "执政党西南非洲人民组织 (SWAPO) 也在议会选举中保持了多数席位。",
-     "heard": "执政党西南非洲人民组织也在议会选组中保持了多数席位"
+     "said": "摩尔多瓦的首都是基希讷乌。当地语言是罗马尼亚语，但俄语也被广泛使用。",
+     "heard": "摩尔多瓦的首都是新基纳乌， 当地的语言是罗马尼亚语， 但俄语也被广泛使用"
     }
    ]
   },

@@ -1,0 +1,116 @@
+{
+ "date": "2027-01-02",
+ "evidence": "tested",
+ "rows": [
+  {
+   "set": "street 10 dB",
+   "model": "sensevoice",
+   "language": "en",
+   "sentences": 16,
+   "Off": 4.5,
+   "Normal": 4.5,
+   "Strong": 5.5,
+   "name": "SenseVoice Small (2024-07-17)"
+  },
+  {
+   "set": "street 3 dB",
+   "model": "sensevoice",
+   "language": "en",
+   "sentences": 16,
+   "Off": 6.4,
+   "Normal": 7.6,
+   "Strong": 7.9,
+   "name": "SenseVoice Small (2024-07-17)"
+  },
+  {
+   "set": "meetings",
+   "model": "sensevoice",
+   "language": "en",
+   "sentences": 60,
+   "Off": 14.4,
+   "Normal": 14.4,
+   "Strong": 16.9,
+   "name": "SenseVoice Small (2024-07-17)"
+  },
+  {
+   "set": "meetings",
+   "model": "parakeet-ultra",
+   "language": "en",
+   "sentences": 60,
+   "Off": 10.3,
+   "Normal": 10.2,
+   "Strong": 13.0,
+   "name": "Parakeet TDT 0.6B Ultra"
+  },
+  {
+   "set": "street 10 dB",
+   "model": "sensevoice",
+   "language": "ko",
+   "sentences": 15,
+   "Off": 5.4,
+   "Normal": 5.7,
+   "Strong": 6.5,
+   "name": "SenseVoice Small (2024-07-17)"
+  },
+  {
+   "set": "street 10 dB",
+   "model": "parakeet-ultra",
+   "language": "de",
+   "sentences": 16,
+   "Off": 1.5,
+   "Normal": 1.4,
+   "Strong": 1.5,
+   "name": "Parakeet TDT 0.6B Ultra"
+  },
+  {
+   "set": "street 3 dB",
+   "model": "sensevoice",
+   "language": "ko",
+   "sentences": 15,
+   "Off": 6.7,
+   "Normal": 7.8,
+   "Strong": 8.1,
+   "name": "SenseVoice Small (2024-07-17)"
+  },
+  {
+   "set": "street 10 dB",
+   "model": "sensevoice",
+   "language": "zh",
+   "sentences": 15,
+   "Off": 6.5,
+   "Normal": 6.9,
+   "Strong": 7.9,
+   "name": "SenseVoice Small (2024-07-17)"
+  },
+  {
+   "set": "street 3 dB",
+   "model": "parakeet-ultra",
+   "language": "de",
+   "sentences": 16,
+   "Off": 2.9,
+   "Normal": 3.5,
+   "Strong": 5.6,
+   "name": "Parakeet TDT 0.6B Ultra"
+  },
+  {
+   "set": "street 3 dB",
+   "model": "sensevoice",
+   "language": "zh",
+   "sentences": 15,
+   "Off": 5.8,
+   "Normal": 7.2,
+   "Strong": 9.7,
+   "name": "SenseVoice Small (2024-07-17)"
+  },
+  {
+   "set": "street 10 dB",
+   "model": "sensevoice",
+   "language": "ja",
+   "sentences": 14,
+   "Off": 6.5,
+   "Normal": 6.0,
+   "Strong": 7.8,
+   "name": "SenseVoice Small (2024-07-17)"
+  }
+ ]
+}

@@ -1,0 +1,5 @@
+{
+ "version": "1.9.0",
+ "current": "1.8.0",
+ "models": ["tinyasr", "parakeet-ultra"]
+}

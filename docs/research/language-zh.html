@@ -5,36 +5,42 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Chinese | LiveSub research</title>
-<meta name="description" content="X-ASR (480 ms) hears Chinese best in the app, with 5.5% of letters wrong.">
+<meta name="description" content="X-ASR (480 ms) hears Chinese best in the app, with 4.2% of letters wrong.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="font/atkinson-next.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<script>try { const c = localStorage.getItem("colours"); if (c) document.documentElement.dataset.theme = c } catch {}</script>
 <script src="site.js" defer></script>
 </head>
 <body class="language-zh">
 <a class="skip" href="#main">Skip to the text</a>
-<header><div class="in"><a class="home" href="index.html">LiveSub research</a>
-<nav aria-label="Pages"><ul><li><a href="index.html" aria-current="page">Overview</a></li><li><a href="models.html">Which model</a></li><li><a href="speech.html">Speech models</a></li><li><a href="translation.html">Translation</a></li><li><a href="recordings.html">Recordings</a></li><li><a href="reading.html">Reading</a></li><li><a href="new-models.html">New models</a></li><li><a href="method.html">Method</a></li></ul></nav></div></header>
+<header><div class="in"><a class="home" href="index.html"><img src="icon.svg" alt="" width="27" height="27">LiveSub research</a>
+<label class="colours" hidden>Colours <select id="colours"><option value="">like my device</option><option value="light">light</option><option value="dark">dark</option></select></label>
+<nav aria-label="Pages"><ul><li><a href="index.html" aria-current="page">Overview</a></li><li><a href="models.html">Which model</a></li><li><a href="speech.html">Hearing</a></li><li><a href="translation.html">Translating</a></li><li><a href="reading.html">Reading</a></li><li><a href="new-models.html">New models</a></li><li><a href="recordings.html">Listen</a></li><li><a href="method.html">How I measure</a></li></ul></nav></div></header>
+<div class="coming"><div class="in"><p>These are the results for LiveSub 1.9.0, which is not out yet. You can download <a href="https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/releases/latest">version 1.8.0</a>.</p></div></div>
 <div class="in">
 <main id="main">
-<div class="hero">
+<div class="start">
 <div>
 <h1>Chinese</h1>
-<p class="lead"><a href="model-x-asr.html">X-ASR (480 ms)</a> hears Chinese best in the app, with 5.5% of letters wrong.</p>
+<p class="lead"><a href="model-x-asr.html">X-ASR (480 ms)</a> hears Chinese best in the app, with 4.2% of letters wrong.</p>
+</div>
+<figure class="field"><div role="img" aria-label="4.2 of 100 letters are wrong"><i class="w"></i><i class="w"></i><i class="w"></i><i class="w"></i><i class="w" style="--part:0.20"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><figcaption>One square is one letter. <b>4.2 of 100</b> are wrong.</figcaption></figure>
 </div>
 <figure class="caption-box"><dl><div><dt>Said</dt><dd lang="zh" dir="auto">有些人认为他是对的，但也有很多人持相反意见；他们认为太阳系是围绕着地球运转的，太阳也是（甚至其他恒星也是）。</dd></div><div><dt>Heard</dt><dd lang="zh" dir="auto">有些人认为他是对的，但也有很多人持<span class="gap"><span class="sr">missing: </span><span>相</span></span>反<mark>对</mark>意见<mark>，</mark>他们认为太阳系是围绕着地球运转的，太阳也是<mark>，</mark>甚至其他恒星也是<span class="gap"><span class="sr">missing: </span><span>）。</span></span></dd></div></dl><figcaption>X-ASR (480 ms): the middle one of the test sentences, sorted by mistakes. Wrong words are underlined, a gap is a missing word.</figcaption><p>A recording from the same collection:</p><audio controls preload="none" src="audio/zh-canaan.mp3" aria-label="Chinese recording"></audio></figure>
-</div>
-<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#speech">Hearing it</a></li><li><a href="#translation">Translating it</a></li><li><a href="#code">What my code does only for this language</a></li><li><a href="#recordings">What was tested, and what was not</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><ul><li><a href="#speech">Hearing</a></li><li><a href="#translation">Translating</a></li><li><a href="#code">My code</a></li><li><a href="#recordings">Tested or not</a></li></ul></nav>
 <h2 id="speech">Hearing it</h2>
+<figure class="chart "><figcaption>Letters wrong with each model, the way the app uses it</figcaption><ul class="rows"><li><span class="who"><a href="model-x-asr-960.html">X-ASR (960 ms)</a><small>not in the app</small></span><span class="track bars" aria-hidden="true"><i class="new" style="width:14.2%"></i></span><span class="val"><b>3.7%</b></span></li><li><span class="who"><a href="model-x-asr-phrases.html">X-ASR for whole phrases</a><small>not in the app</small></span><span class="track bars" aria-hidden="true"><i class="" style="width:15.3%"></i></span><span class="val"><b>4.0%</b></span></li><li><span class="who"><a href="model-x-asr.html">X-ASR (480 ms)</a></span><span class="track bars" aria-hidden="true"><i class="" style="width:16.1%"></i></span><span class="val"><b>4.2%</b></span></li><li><span class="who"><a href="model-sensevoice.html">SenseVoice Small (2024-07-17)</a></span><span class="track bars" aria-hidden="true"><i class="" style="width:19.9%"></i></span><span class="val"><b>5.2%</b></span></li><li><span class="who"><a href="model-tinyasr.html">TinyASR</a></span><span class="track bars" aria-hidden="true"><i class="" style="width:27.6%"></i></span><span class="val"><b>7.2%</b></span></li><li><span class="who"><a href="model-nemotron-3.5.html">Nemotron 3.5 ASR streaming 0.6B</a><small>not in the app</small></span><span class="track bars" aria-hidden="true"><i class="" style="width:59.8%"></i></span><span class="val"><b>15.6%</b></span></li><li><span class="who"><a href="model-multilingual-zipformer.html">Multilingual Zipformer</a></span><span class="track bars" aria-hidden="true"><i class="" style="width:100.0%"></i></span><span class="val"><b>26.1%</b></span></li></ul></figure><details class="deep"><summary>In depth: raw models, whole words, and earlier tests</summary>
 <div class="scroll" role="region" tabindex="0" aria-label="Every model on the same recordings"><table class="scores"><caption>Every model on the same recordings. Letters wrong, lower is better.</caption>
 <thead><tr><th scope="col">Model</th><th scope="col" class="n">Raw model</th><th scope="col" class="n">The way the app uses it</th><th scope="col" class="n">Words wrong</th><th scope="col" class="n">Perfect sentences</th><th scope="col">How</th><th scope="col">Status</th></tr></thead>
 <tbody>
-<tr><th scope="row"><a href="model-x-asr-960.html">X-ASR (960 ms)</a></th><td class="n"><span class="none">used as it is</span></td><td class="n"><b>4.8%</b><span class="bar best" aria-hidden="true"><i style="width:19.2%"></i></span></td><td class="n"><span class="none">no spaces</span></td><td class="n">7 of 15</td><td>Words appear while somebody speaks</td><td>tested, not in the app</td></tr>
-<tr><th scope="row"><a href="model-x-asr-phrases.html">X-ASR for whole phrases</a></th><td class="n">5.5%</td><td class="n">5.1%<span class="bar" aria-hidden="true"><i style="width:20.4%"></i></span></td><td class="n"><span class="none">no spaces</span></td><td class="n">6 of 15</td><td>After a short pause</td><td>tested, not in the app</td></tr>
-<tr><th scope="row"><a href="model-x-asr.html">X-ASR (480 ms)</a></th><td class="n"><span class="none">used as it is</span></td><td class="n">5.5%<span class="bar" aria-hidden="true"><i style="width:22.0%"></i></span></td><td class="n"><span class="none">no spaces</span></td><td class="n">6 of 15</td><td>Words appear while somebody speaks</td><td>in the app</td></tr>
-<tr><th scope="row"><a href="model-sensevoice.html">SenseVoice Small (2024-07-17)</a></th><td class="n">8.1%</td><td class="n">6.2%<span class="bar" aria-hidden="true"><i style="width:24.8%"></i></span></td><td class="n"><span class="none">no spaces</span></td><td class="n">5 of 15</td><td>After a short pause</td><td>in the app</td></tr>
-<tr><th scope="row"><a href="model-tinyasr.html">TinyASR</a></th><td class="n">9.2%</td><td class="n">9.0%<span class="bar" aria-hidden="true"><i style="width:36.0%"></i></span></td><td class="n"><span class="none">no spaces</span></td><td class="n">4 of 15</td><td>After a short pause</td><td>tested, not in the app</td></tr>
-<tr><th scope="row"><a href="model-nemotron-3.5.html">Nemotron 3.5 ASR streaming 0.6B</a></th><td class="n"><span class="none">used as it is</span></td><td class="n">16.2%<span class="bar" aria-hidden="true"><i style="width:64.8%"></i></span></td><td class="n"><span class="none">no spaces</span></td><td class="n">1 of 15</td><td>Words appear while somebody speaks</td><td>tested, not in the app</td></tr>
-<tr><th scope="row"><a href="model-multilingual-zipformer.html">Multilingual Zipformer</a></th><td class="n"><span class="none">used as it is</span></td><td class="n">26.1%<span class="bar" aria-hidden="true"><i style="width:100.0%"></i></span></td><td class="n"><span class="none">no spaces</span></td><td class="n">1 of 15</td><td>Words appear while somebody speaks</td><td>in the app</td></tr>
+<tr><th scope="row"><a href="model-x-asr-960.html">X-ASR (960 ms)</a></th><td class="n"><span class="none">used as it is</span></td><td class="n"><b>3.7%</b><span class="bar best" aria-hidden="true"><i style="width:14.8%"></i></span></td><td class="n"><span class="none">no spaces</span></td><td class="n">7 of 14</td><td>Words appear while somebody speaks</td><td>tested, not in the app</td></tr>
+<tr><th scope="row"><a href="model-x-asr-phrases.html">X-ASR for whole phrases</a></th><td class="n">4.5%</td><td class="n">4.0%<span class="bar" aria-hidden="true"><i style="width:16.0%"></i></span></td><td class="n"><span class="none">no spaces</span></td><td class="n">6 of 14</td><td>After a short pause</td><td>tested, not in the app</td></tr>
+<tr><th scope="row"><a href="model-x-asr.html">X-ASR (480 ms)</a></th><td class="n"><span class="none">used as it is</span></td><td class="n">4.2%<span class="bar" aria-hidden="true"><i style="width:16.8%"></i></span></td><td class="n"><span class="none">no spaces</span></td><td class="n">6 of 14</td><td>Words appear while somebody speaks</td><td>in the app</td></tr>
+<tr><th scope="row"><a href="model-sensevoice.html">SenseVoice Small (2024-07-17)</a></th><td class="n">6.7%</td><td class="n">5.2%<span class="bar" aria-hidden="true"><i style="width:20.8%"></i></span></td><td class="n"><span class="none">no spaces</span></td><td class="n">5 of 14</td><td>After a short pause</td><td>in the app</td></tr>
+<tr><th scope="row"><a href="model-tinyasr.html">TinyASR</a></th><td class="n">7.2%</td><td class="n">7.2%<span class="bar" aria-hidden="true"><i style="width:28.8%"></i></span></td><td class="n"><span class="none">no spaces</span></td><td class="n">4 of 14</td><td>After a short pause</td><td>comes with version 1.9.0</td></tr>
+<tr><th scope="row"><a href="model-nemotron-3.5.html">Nemotron 3.5 ASR streaming 0.6B</a></th><td class="n"><span class="none">used as it is</span></td><td class="n">15.6%<span class="bar" aria-hidden="true"><i style="width:62.4%"></i></span></td><td class="n"><span class="none">no spaces</span></td><td class="n">1 of 14</td><td>Words appear while somebody speaks</td><td>tested, not in the app</td></tr>
+<tr><th scope="row"><a href="model-multilingual-zipformer.html">Multilingual Zipformer</a></th><td class="n"><span class="none">used as it is</span></td><td class="n">26.1%<span class="bar" aria-hidden="true"><i style="width:100.0%"></i></span></td><td class="n"><span class="none">no spaces</span></td><td class="n">1 of 14</td><td>Words appear while somebody speaks</td><td>in the app</td></tr>
 </tbody></table></div><p>Measured on a PC, with one sentence per recording. In the app, where people go on talking, expect more mistakes.</p>
 <div class="scroll" role="region" tabindex="0" aria-label="An earlier test (2026-12-24), with 10 other recordings and without hearing whole sentences again."><table class="scores"><caption>An earlier test (2026-12-24), with 10 other recordings and without hearing whole sentences again.</caption>
 <thead><tr><th scope="col">Model</th><th scope="col" class="n">Letters wrong</th></tr></thead>
@@ -43,6 +49,7 @@
 <tr><th scope="row">X-ASR</th><td class="n">5.2%<span class="bar" aria-hidden="true"><i style="width:20.8%"></i></span></td></tr>
 <tr><th scope="row">Multilingual Zipformer</th><td class="n">22.7%<span class="bar" aria-hidden="true"><i style="width:90.8%"></i></span></td></tr>
 </tbody></table></div>
+</details>
 <h2 id="translation">Translating it</h2>
 <div class="scroll" role="region" tabindex="0" aria-label="Translators in the app that know it"><table class="scores"><caption>Translators in the app that know it. Score from 0 to 100 against a person's translation, higher is better.</caption>
 <thead><tr><th scope="col">Translator</th><th scope="col">Directions</th><th scope="col" class="n">Into English</th><th scope="col" class="n">From English</th></tr></thead>
@@ -50,7 +57,7 @@
 <tr><th scope="row"><a href="model-voxnexus.html">VoxNexus-MT 0.6B</a></th><td>To and from English</td><td class="n"><b>60.2</b><span class="bar best" aria-hidden="true"><i style="width:60.2%"></i></span></td><td class="n"><b>24.6</b><span class="bar best" aria-hidden="true"><i style="width:24.6%"></i></span></td></tr>
 <tr><th scope="row"><a href="model-firefox.html">Firefox&#x27;s models</a></th><td>To and from English</td><td class="n">48.7<span class="bar" aria-hidden="true"><i style="width:48.7%"></i></span></td><td class="n"><b>25.8</b><span class="bar best" aria-hidden="true"><i style="width:25.8%"></i></span></td></tr>
 <tr><th scope="row"><a href="model-google-mlkit.html">Google ML Kit</a></th><td>To and from English</td><td class="n">47.7<span class="bar" aria-hidden="true"><i style="width:47.7%"></i></span></td><td class="n"><b>25.4</b><span class="bar best" aria-hidden="true"><i style="width:25.4%"></i></span></td></tr>
-</tbody></table></div>
+</tbody></table></div><details class="deep"><summary>In depth: written texts, earlier tests, and speech into other languages</summary>
 <div class="scroll" role="region" tabindex="0" aria-label="Written texts, up to 40 sentences each way"><table class="scores"><caption>Written texts, up to 40 sentences each way. Longer and harder than everyday talk, so don't compare it with the table above.</caption>
 <thead><tr><th scope="col">Translator</th><th scope="col" class="n">Into English</th><th scope="col" class="n">From English</th></tr></thead>
 <tbody>
@@ -85,11 +92,12 @@
 <tr><th scope="row">Urdu</th><td class="n">44.7</td><td class="n"><span class="none">none</span></td><td class="n">43.2</td></tr>
 </tbody></table></div>
 </details>
+</details>
 <h2 id="code">What my code does only for this language</h2>
 <ul><li>Pieces are joined without spaces, and spaces that a model writes between characters are removed. <small>SpeechText.kt</small></li></ul>
 <h2 id="recordings">What was tested, and what was not</h2>
-<ul><li><strong>Recordings:</strong> 15 read-aloud sentences, 215 seconds in all, from FLEURS by Google (CC BY 4.0). Every model heard the same ones.</li><li><strong>Not tested yet:</strong> a live voice into the microphone, films with music, and people talking over each other. Expect more mistakes there.</li><li>Nobody who speaks the language has judged the translations. The score only compares them with one human translation.</li></ul><p>How the scores work is on the <a href="method.html">method page</a>.</p>
-<p><a href="index.html#languages">All languages</a></p>
+<ul><li><strong>Recordings:</strong> 14 read-aloud sentences, 215 seconds in all, from FLEURS by Google (CC BY 4.0). Every model heard the same ones.</li><li><strong>Not tested yet:</strong> a live voice into the microphone, and every model on the phone. Films with loud music are harder than these recordings.</li><li>Nobody who speaks the language has judged the translations. The score only compares them with one human translation.</li></ul><p>How the scores work is on the <a href="method.html">method page</a>.</p>
+<p class="next"><a href="index.html#languages">All languages</a></p>
 
 </main>
 </div>

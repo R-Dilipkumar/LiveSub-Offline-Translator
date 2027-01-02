@@ -5,38 +5,45 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Telugu | LiveSub research</title>
-<meta name="description" content="Omnilingual 300M v2 is the only model in the app that hears Telugu, with 8.5% of letters wrong.">
+<meta name="description" content="TinyASR hears Telugu best in the app, with 2.6% of letters wrong.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="font/atkinson-next.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<script>try { const c = localStorage.getItem("colours"); if (c) document.documentElement.dataset.theme = c } catch {}</script>
 <script src="site.js" defer></script>
 </head>
 <body class="language-te">
 <a class="skip" href="#main">Skip to the text</a>
-<header><div class="in"><a class="home" href="index.html">LiveSub research</a>
-<nav aria-label="Pages"><ul><li><a href="index.html" aria-current="page">Overview</a></li><li><a href="models.html">Which model</a></li><li><a href="speech.html">Speech models</a></li><li><a href="translation.html">Translation</a></li><li><a href="recordings.html">Recordings</a></li><li><a href="reading.html">Reading</a></li><li><a href="new-models.html">New models</a></li><li><a href="method.html">Method</a></li></ul></nav></div></header>
+<header><div class="in"><a class="home" href="index.html"><img src="icon.svg" alt="" width="27" height="27">LiveSub research</a>
+<label class="colours" hidden>Colours <select id="colours"><option value="">like my device</option><option value="light">light</option><option value="dark">dark</option></select></label>
+<nav aria-label="Pages"><ul><li><a href="index.html" aria-current="page">Overview</a></li><li><a href="models.html">Which model</a></li><li><a href="speech.html">Hearing</a></li><li><a href="translation.html">Translating</a></li><li><a href="reading.html">Reading</a></li><li><a href="new-models.html">New models</a></li><li><a href="recordings.html">Listen</a></li><li><a href="method.html">How I measure</a></li></ul></nav></div></header>
+<div class="coming"><div class="in"><p>These are the results for LiveSub 1.9.0, which is not out yet. You can download <a href="https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/releases/latest">version 1.8.0</a>.</p></div></div>
 <div class="in">
 <main id="main">
-<div class="hero">
+<div class="start">
 <div>
 <h1>Telugu</h1>
-<p class="lead"><a href="model-omnilingual.html">Omnilingual 300M v2</a> is the only model in the app that hears Telugu, with 8.5% of letters wrong.</p>
+<p class="lead"><a href="model-tinyasr.html">TinyASR</a> hears Telugu best in the app, with 2.6% of letters wrong.</p>
 </div>
-<figure class="caption-box"><dl><div><dt>Said</dt><dd lang="te" dir="auto">ఈ దృశ్యాలు పిరమిడ్లపై ప్రదర్శించబడతాయి మరియు వేరే పిరమిడ్లను వెలిగించబడ్డాయి.</dd></div><div><dt>Raw model</dt><dd lang="te" dir="auto">ఈ <mark>దృష్ట్యాలు పిరమిడ్ల పే</mark> ప్రదర్శించబడతాయి మరియు వేరే పిరమిడ్లను <mark>వెలగించబడ్ dاي</mark></dd></div><div><dt>With my code</dt><dd lang="te" dir="auto">ఈ <mark>దృష్ట్యాలు పిరమిడ్ల పే</mark> ప్రదర్శించబడతాయి మరియు వేరే పిరమిడ్లను <mark>వెలగించబడ్ డాయి</mark></dd></div></dl><figcaption>Omnilingual 300M v2: a sentence where my code helped about as much as on average. Wrong words are underlined, a gap is a missing word.</figcaption></figure>
+<figure class="field"><div role="img" aria-label="2.6 of 100 letters are wrong"><i class="w"></i><i class="w"></i><i class="w" style="--part:0.60"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><figcaption>One square is one letter. <b>2.6 of 100</b> are wrong.</figcaption></figure>
 </div>
-<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#speech">Hearing it</a></li><li><a href="#translation">Translating it</a></li><li><a href="#code">What my code does only for this language</a></li><li><a href="#recordings">What was tested, and what was not</a></li></ul></nav>
+<figure class="caption-box"><dl><div><dt>Said</dt><dd lang="te" dir="auto">ఇరాక్ పట్ల కార్యనిర్వాహక వర్గం యొక్క ప్రస్తుత విధానం యొక్క దాదాపు ప్రతి అంశాన్ని ఈ నివేదిక తీవ్రంగా విమర్శిస్తుంది మరియు ఇది తక్షణం దిశను మార్చాలని కోరుకుంది.</dd></div><div><dt>Raw model</dt><dd lang="te" dir="auto">ఇరాక్ పట్ల కార్యనిర్వాహక వర్గం యొక్క ప్రస్తుత విధానం యొక్క.&#x27; <mark>ఒక</mark> దాదాపు ప్రతి అంశాన్ని ఈ నివేదిక తీవ్రంగా విమర్శిస్తుంది మరియు ఇది తక్షణం దిశను మార్చాలని కోరుకుంది.&#x27;</dd></div><div><dt>With my code</dt><dd lang="te" dir="auto">ఇరాక్ పట్ల కార్యనిర్వాహక వర్గం యొక్క ప్రస్తుత విధానం యొక్క దాదాపు ప్రతి అంశాన్ని ఈ నివేదిక తీవ్రంగా విమర్శిస్తుంది మరియు ఇది తక్షణం దిశను మార్చాలని కోరుకుంది.</dd></div></dl><figcaption>TinyASR: a sentence where my code helped about as much as on average. Wrong words are underlined, a gap is a missing word.</figcaption></figure>
+<nav class="toc" aria-label="On this page"><ul><li><a href="#speech">Hearing</a></li><li><a href="#translation">Translating</a></li><li><a href="#code">My code</a></li><li><a href="#recordings">Tested or not</a></li></ul></nav>
 <h2 id="speech">Hearing it</h2>
+<figure class="chart "><figcaption>Letters wrong with each model, the way the app uses it</figcaption><ul class="rows"><li><span class="who"><a href="model-indicconformer.html">IndicConformer 120M</a><small>not in the app</small></span><span class="track bars" aria-hidden="true"><i class="new" style="width:33.3%"></i></span><span class="val"><b>1.8%</b></span></li><li><span class="who"><a href="model-tinyasr.html">TinyASR</a></span><span class="track bars" aria-hidden="true"><i class="" style="width:48.1%"></i></span><span class="val"><b>2.6%</b></span></li><li><span class="who"><a href="model-omnilingual.html">Omnilingual 300M v2</a></span><span class="track bars" aria-hidden="true"><i class="" style="width:100.0%"></i></span><span class="val"><b>5.4%</b></span></li></ul></figure><details class="deep"><summary>In depth: raw models, whole words, and earlier tests</summary>
 <div class="scroll" role="region" tabindex="0" aria-label="Every model on the same recordings"><table class="scores"><caption>Every model on the same recordings. Letters wrong, lower is better.</caption>
 <thead><tr><th scope="col">Model</th><th scope="col" class="n">Raw model</th><th scope="col" class="n">The way the app uses it</th><th scope="col" class="n">Words wrong</th><th scope="col" class="n">Perfect sentences</th><th scope="col">How</th><th scope="col">Status</th></tr></thead>
 <tbody>
-<tr><th scope="row"><a href="model-indicconformer.html">IndicConformer 120M</a></th><td class="n">7.4%</td><td class="n"><b>2.6%</b><span class="bar best" aria-hidden="true"><i style="width:10.4%"></i></span></td><td class="n">15.0%</td><td class="n">5 of 26</td><td>After a short pause</td><td>tested, not in the app</td></tr>
-<tr><th scope="row"><a href="model-tinyasr.html">TinyASR</a></th><td class="n">5.0%</td><td class="n">2.7%<span class="bar" aria-hidden="true"><i style="width:10.8%"></i></span></td><td class="n">15.3%</td><td class="n">7 of 26</td><td>After a short pause</td><td>tested, not in the app</td></tr>
-<tr><th scope="row"><a href="model-omnilingual.html">Omnilingual 300M v2</a></th><td class="n">13.9%</td><td class="n">8.5%<span class="bar" aria-hidden="true"><i style="width:34.0%"></i></span></td><td class="n">37.0%</td><td class="n">1 of 26</td><td>After a short pause</td><td>in the app</td></tr>
+<tr><th scope="row"><a href="model-indicconformer.html">IndicConformer 120M</a></th><td class="n">6.8%</td><td class="n"><b>1.8%</b><span class="bar best" aria-hidden="true"><i style="width:7.2%"></i></span></td><td class="n">14.5%</td><td class="n">5 of 23</td><td>After a short pause</td><td>tested, not in the app</td></tr>
+<tr><th scope="row"><a href="model-tinyasr.html">TinyASR</a></th><td class="n">5.1%</td><td class="n">2.6%<span class="bar" aria-hidden="true"><i style="width:10.4%"></i></span></td><td class="n">15.6%</td><td class="n">7 of 23</td><td>After a short pause</td><td>comes with version 1.9.0</td></tr>
+<tr><th scope="row"><a href="model-omnilingual.html">Omnilingual 300M v2</a></th><td class="n">13.8%</td><td class="n">5.4%<span class="bar" aria-hidden="true"><i style="width:21.6%"></i></span></td><td class="n">34.0%</td><td class="n">1 of 23</td><td>After a short pause</td><td>in the app</td></tr>
 </tbody></table></div><p>Measured on a PC, with one sentence per recording. In the app, where people go on talking, expect more mistakes.</p>
 <div class="scroll" role="region" tabindex="0" aria-label="An earlier test (2026-12-24), with 10 other recordings and without hearing whole sentences again."><table class="scores"><caption>An earlier test (2026-12-24), with 10 other recordings and without hearing whole sentences again.</caption>
 <thead><tr><th scope="col">Model</th><th scope="col" class="n">Letters wrong</th></tr></thead>
 <tbody>
 <tr><th scope="row">Omnilingual</th><td class="n">16.8%<span class="bar" aria-hidden="true"><i style="width:67.2%"></i></span></td></tr>
 </tbody></table></div>
+</details>
 <h2 id="translation">Translating it</h2>
 <div class="scroll" role="region" tabindex="0" aria-label="Translators in the app that know it"><table class="scores"><caption>Translators in the app that know it. Score from 0 to 100 against a person's translation, higher is better.</caption>
 <thead><tr><th scope="col">Translator</th><th scope="col">Directions</th><th scope="col" class="n">Into English</th><th scope="col" class="n">From English</th></tr></thead>
@@ -44,18 +51,19 @@
 <tr><th scope="row"><a href="model-voxnexus.html">VoxNexus-MT 0.6B</a></th><td>To and from English</td><td class="n"><b>72.7</b><span class="bar best" aria-hidden="true"><i style="width:72.7%"></i></span></td><td class="n"><b>48.2</b><span class="bar best" aria-hidden="true"><i style="width:48.2%"></i></span></td></tr>
 <tr><th scope="row"><a href="model-firefox.html">Firefox&#x27;s models</a></th><td>To and from English</td><td class="n">53.5<span class="bar" aria-hidden="true"><i style="width:53.5%"></i></span></td><td class="n"><b>47.9</b><span class="bar best" aria-hidden="true"><i style="width:47.9%"></i></span></td></tr>
 <tr><th scope="row"><a href="model-google-mlkit.html">Google ML Kit</a></th><td>To and from English</td><td class="n"><span class="none">not scored</span></td><td class="n"><span class="none">not scored</span></td></tr>
-</tbody></table></div>
+</tbody></table></div><details class="deep"><summary>In depth: written texts, earlier tests, and speech into other languages</summary>
 <div class="scroll" role="region" tabindex="0" aria-label="Written texts, up to 40 sentences each way"><table class="scores"><caption>Written texts, up to 40 sentences each way. Longer and harder than everyday talk, so don't compare it with the table above.</caption>
 <thead><tr><th scope="col">Translator</th><th scope="col" class="n">Into English</th><th scope="col" class="n">From English</th></tr></thead>
 <tbody>
 <tr><th scope="row">Firefox&#x27;s models</th><td class="n">60.7<span class="bar" aria-hidden="true"><i style="width:60.7%"></i></span></td><td class="n">59.1<span class="bar" aria-hidden="true"><i style="width:59.1%"></i></span></td></tr>
 <tr><th scope="row">VoxNexus-MT 0.6B</th><td class="n">62.4<span class="bar" aria-hidden="true"><i style="width:62.4%"></i></span></td><td class="n">59.0<span class="bar" aria-hidden="true"><i style="width:59.0%"></i></span></td></tr>
 </tbody></table></div>
+</details>
 <h2 id="code">What my code does only for this language</h2>
 <p>Nothing of its own. The general code around each model does the work, see the page of the model.</p>
 <h2 id="recordings">What was tested, and what was not</h2>
-<ul><li><strong>Recordings:</strong> 26 read-aloud sentences, 334 seconds in all, from FLEURS by Google (CC BY 4.0). Every model heard the same ones.</li><li><strong>Not tested yet:</strong> a live voice into the microphone, films with music, and people talking over each other. Expect more mistakes there.</li><li>Nobody who speaks the language has judged the translations. The score only compares them with one human translation.</li></ul><p>How the scores work is on the <a href="method.html">method page</a>.</p>
-<p><a href="index.html#languages">All languages</a></p>
+<ul><li><strong>Recordings:</strong> 23 read-aloud sentences, 334 seconds in all, from FLEURS by Google (CC BY 4.0). Every model heard the same ones.</li><li><strong>Not tested yet:</strong> a live voice into the microphone, and every model on the phone. Films with loud music are harder than these recordings.</li><li>Nobody who speaks the language has judged the translations. The score only compares them with one human translation.</li></ul><p>How the scores work is on the <a href="method.html">method page</a>.</p>
+<p class="next"><a href="index.html#languages">All languages</a></p>
 
 </main>
 </div>

@@ -8,6 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "model-tests"))
 from common import NO_SPACES, app_models, letters, one_alphabet  # noqa: E402
 from common import language_name as language  # noqa: E402
 from report import nothing_to_use  # noqa: E402
+from pictures import deep  # noqa: E402
 from ranking import before_and_after, equal_translators, not_tested_yet, our_code, results, speech_advice, speech_ranking, translation_ranking  # noqa: E402
 
 e = html.escape
@@ -15,6 +16,7 @@ e = html.escape
 PC_NOTE = "<p>Measured on a PC, with one sentence per recording. In the app, where people go on talking, expect more mistakes.</p>"
 MODES = {"whole": "Whole sentence at once", "pieces": "Live pieces, raw model", "context": "Pieces with 3 seconds before", "long": "Longer pieces, 6 to 8 seconds", "sentence": "Sentence heard again", "live": "Live, in small steps"}
 HOW = {"pieces": "in pieces of 3 to 5 seconds", "context": "in pieces, each with the 3 seconds of speech before it", "live": "live, in small steps",
+       "long": "in pieces of 6 to 8 seconds, each with the 2 seconds before it, which is close to what the app does",
        "sentence": "in pieces, each heard together with the unfinished sentence before it"}
 
 
@@ -46,6 +48,11 @@ class ModelPages:
 
     def blocks(self):
         return {f.__name__: f for f in (self.tiny_against_ours, self.ultra_against_v3, self.best_in_short, self.best_speech, self.best_translation, self.all_models, self.full_ranking, self.our_code_gain)}
+
+    def status(self, model):
+        """A model that only the next version has must not look as if people could use it today."""
+        next_one = self.data.get("upcoming", {"models": []})
+        return f"comes with version {next_one['version']}" if model["id"] in next_one["models"] else e(model["status"])
 
     def link(self, model_id, text=None):
         name = (self.speech.get(model_id) or self.translators[model_id])["name"]
@@ -84,7 +91,7 @@ class ModelPages:
         return self.table("Translation: the highest score per language, from 0 to 100. Google ML Kit knows most of these languages, but I scored it in 23 only.", ["Language", "Into English", "From English"], rows)
 
     def all_models(self):
-        rows = [[self.link(m["id"]), kind, e(m.get("size") or f"{m['size_mb']} MB"), len(m["languages"]), e(m["status"])]
+        rows = [[self.link(m["id"]), kind, e(m.get("size") or f"{m['size_mb']} MB"), len(m["languages"]), self.status(m)]
                 for kind, group in (("Speech", self.speech), ("Translation", self.translators)) for m in group.values()]
         return self.table("Every model with a page of its own.", ["Model", "Kind", "Download", "Languages tested", "Status"], rows, [3])
 
@@ -97,21 +104,21 @@ class ModelPages:
         rows = []
         for code, found in self.ranking.items():
             new = next((r for r in found if r["id"] == model_id), None)
-            old = next((r for r in found if (r["id"] == ours if ours else r["in_app"] and code in self.offered)), None)
+            old = next((r for r in found if (r["id"] == ours if ours else r["in_app"] and r["id"] != model_id)), None)
             if new:
                 rows.append([language(code), self.bar(new["letters"], top, not old or new["letters"] < old["letters"], "%"), self.bar(old["letters"], top, old["letters"] < new["letters"], "%") if old else self.number(None),
-                             self.link(old["id"]) if old else "no model in the app"])
+                             self.link(old["id"]) if old else "no other model in the app"])
         rows.sort(key=lambda r: r[0])
-        return self.table(caption, ["Spoken", self.speech[model_id]["name"], "Letters wrong in the app", "With"], rows, [1, 2], "scores")
+        return self.table(caption, ["Spoken", self.speech[model_id]["name"], "Letters wrong with the other", "Which one"], rows, [1, 2], "scores")
 
     def counts(self):
         """Numbers that the first page quotes."""
-        pairs = [(next(r["letters"] for r in found if r["id"] == "tinyasr"), next(r["letters"] for r in found if r["in_app"]))
-                 for code, found in self.ranking.items() if code in self.offered and any(r["id"] == "tinyasr" for r in found)]
-        return {"tiny_lower": sum(new < old for new, old in pairs), "tiny_all": len(pairs)}
+        pairs = [(next(r["letters"] for r in found if r["id"] == "tinyasr"), next(r["letters"] for r in found if r["in_app"] and r["id"] != "tinyasr"))
+                 for code, found in self.ranking.items() if {"tinyasr"} < {r["id"] for r in found if r["in_app"]}]
+        return {"tiny_lower": sum(new < old for new, old in pairs), "tiny_all": len(pairs), "tiny_all_languages": len(app_models()["tinyasr"])}
 
     def tiny_against_ours(self):
-        return self.against("TinyASR and the best model in the app, on the same recordings. Letters wrong, lower is better.", "tinyasr", None, 25)
+        return self.against("TinyASR and the best other model in the app, on the same recordings. Letters wrong, lower is better.", "tinyasr", None, 25)
 
     def ultra_against_v3(self):
         return self.more("Parakeet Ultra and v3, language by language", self.against("The same recordings, letters wrong.", "parakeet-ultra", "parakeet-v3", 20))
@@ -123,7 +130,7 @@ class ModelPages:
             if found and model["status"] == "in the app":
                 mean = lambda k: round(sum(r[k] for r in found) / len(found), 1)
                 rows.append([self.link(model["id"]), len(found), self.bar(mean(1), 25, False, "%"), self.bar(mean(2), 25, True, "%")])
-        return self.table("The same recordings, before and after my code. Mean of all languages, letters wrong.", ["Model", "Languages", "Raw model", "With my code"], rows, [1, 2, 3], "scores")
+        return self.table("Letters wrong with the raw model and with my code around it. Mean of all languages, on the same recordings.", ["Model", "Languages", "Raw model", "With my code"], rows, [1, 2, 3], "scores")
 
     # ---- One page per model: the answer first, the numbers next, the details last
 
@@ -133,10 +140,10 @@ class ModelPages:
             top = self.speech_top(model) if speech else self.translation_top(model)
             body = self.speech_page(model) if speech else self.translation_page(model)
             yield (f"model-{model['id']}", model["name"],
-                   f'<div class="hero">\n<div>\n<h1>{e(model["name"])}</h1>\n<p class="lead">{e(model["about"])}</p>\n</div>\n{top}\n</div>\n{body}\n<p><a href="models.html">Compare all models</a></p>')
+                   f'<h1>{e(model["name"])}</h1>\n<p class="lead">{e(model["about"])}</p>\n{self.pictures.tiles(model)}\n{top}\n{body}\n<p class="next"><a href="models.html">Compare all models</a></p>')
 
     def facts(self, model):
-        rows = [["Made by", f'<a href="{e(model["link"], quote=True)}">{e(model["maker"])}</a>'], ["Licence", e(model["licence"])], ["Status", e(model["status"])]]
+        rows = [["Made by", f'<a href="{e(model["link"], quote=True)}">{e(model["maker"])}</a>'], ["Licence", e(model["licence"])], ["Status", self.status(model)]]
         if model.get("missing"):
             rows.append(["Needed first", e(model["missing"])])
         rows.append(["Download", e(model.get("size") or f"{model['size_mb']} MB")])
@@ -192,7 +199,8 @@ class ModelPages:
             details = [("Why", row["why"]), ("Measured", effect), ("Settings", row["settings"]), ("On in this test", row["in_test"]), ("Code", row["where"]), ("History", history)]
             points = "".join(f"<div><dt>{k}</dt><dd>{e(v) if k != 'History' else v}</dd></div>" for k, v in details if v)
             parts.append(f'<section class="part"><h3>{e(row["name"])}</h3>\n<p>{e(row["what"])}</p>\n<dl class="facts">{points}</dl></section>')
-        return "\n".join(parts)
+        short = "<ul>" + "".join(f"<li><strong>{e(row['name'])}.</strong> {e(row['what'])}</li>" for row in rows) + "</ul>"
+        return short + deep("settings, reasons and measurements, for anyone who wants to build on this", "\n".join(parts))
 
     def speech_numbers(self, model):
         """One row per language: raw, with the app's code, and the best model for it."""
@@ -216,8 +224,7 @@ class ModelPages:
             return "<p>Not measured on the phone yet.</p>"
         raw, ours = p["raw"], p["app"]
         row = lambda what, key, unit: [what, f"{raw[key]}{unit}", f"{ours[key]}{unit}"]
-        note = " \"With my code\" is the next version here." if model["id"] in ("omnilingual", "parakeet-ultra") else ""
-        return self.table(f"About one minute of {language(p['language'])} on the {e(p['device'])}, {p['date']}, with a test build of the app.{note}", ["What", "Raw model", "With my code"], [
+        return self.table(f"About one minute of {language(p['language'])} on the {e(p['device'])}, {p['date']}, with a test build of the app.", ["What", "Raw model", "With my code"], [
             row("Letters wrong", "letters", "%"), row("Lines on screen", "lines", ""), row("Loading the model", "load_s", " s"),
             row("Memory for the model", "memory_mb", " MB"), row("Processor time per minute of speech, all cores together", "processor_s_per_minute", " s")], [1, 2])
 
@@ -243,14 +250,15 @@ class ModelPages:
         intro = (f"<p>The raw model got live pieces of 3 to 5 seconds. With my code it heard speech {HOW[model['as_in_app']]}.</p>" if changed
                  else f"<p>The model heard speech {HOW[model['as_in_app']]}.</p>")
         return "\n".join([
-            '<h2 id="numbers">How well it hears</h2>', intro, self.speech_numbers(model), PC_NOTE,
-            '<h2 id="speed">How fast it is</h2>', self.speed(model), self.on_phone(model),
+            '<h2 id="numbers" data-toc="Languages">How well it hears each language</h2>', self.pictures.pic_model(model),
+            deep("whole words, perfect sentences, and the best model for each", intro + self.speech_numbers(model) + PC_NOTE),
+            '<h2 id="speed" data-toc="Speed">How fast it is</h2>', self.on_phone(model), deep("time for one second of speech", self.speed(model)),
             '<h2 id="about">About the model</h2>', self.facts(model),
-            '<h2 id="code">What my code does around it</h2>', "<p>The settings and reasons, for anyone who wants to build on this.</p>", self.our_code(model),
-            '<h2 id="mistakes">What kind of mistakes it makes</h2>', "<p>Letters it got wrong, left out or added. The other columns are the same recordings, cut in other ways.</p>",
-            self.table("Share of all letters.", ["Spoken", "Wrong", "Missing", "Extra", *(MODES[m] for m in model["modes"]), "Recordings"], details, range(1, 5 + len(model["modes"]))),
-            '<h2 id="examples">What it wrote</h2>', "<p>For each language the middle sentence, sorted by mistakes, and the worst one.</p>",
-            self.more("Show the sentences", self.table("Wrong words are underlined, a gap is a missing word.", ["Sentence", "Said", "Heard"], samples))])
+            '<h2 id="code" data-toc="My code">What my code does around it</h2>', self.our_code(model),
+            '<h2 id="mistakes" data-toc="Mistakes">What kind of mistakes it makes</h2>', self.pictures.mistakes(model),
+            deep("every language, and the same recordings cut in other ways", self.table("Share of all letters.", ["Spoken", "Wrong", "Missing", "Extra", *(MODES[m] for m in model["modes"]), "Recordings"], details, range(1, 5 + len(model["modes"])))),
+            '<h2 id="examples" data-toc="Examples">What it wrote</h2>', '<p class="say">For each language the middle sentence, sorted by mistakes, and the worst one.</p>',
+            deep("the sentences", self.table("Wrong words are underlined, a gap is a missing word.", ["Sentence", "Said", "Heard"], samples))])
 
     def translation_top(self, model):
         scores = {c: x for c, x in model["languages"].items() if x.get("into_english_examples")}
@@ -285,13 +293,13 @@ class ModelPages:
                    for c, entry in model["languages"].items() for x in entry.get("into_english_examples", [])]
         lines = model["lines"]
         return "\n".join([
-            '<h2 id="numbers">How well it translates</h2>', "<p>Everyday sentences, compared with a translation by a person. 100 would be the same words, and blue means the highest score of all models.</p>",
+            '<h2 id="numbers" data-toc="Languages">How well it translates</h2>', '<p class="say">Everyday sentences, compared with a translation by a person. 100 would be the same words. Blue is the highest score of all my translators.</p>',
             self.table("Score from 0 to 100. Higher is better.", ["Language", "Into English", "From English", "Sentences"], rows, [1, 2, 3], "scores"),
-            self.written(model),
-            '<h2 id="speed">How fast it is</h2>', f"<p>On the phone (POCO X7 Pro): {e(model['phone'])}.</p>",
-            '<h2 id="heard">With speech the app really heard</h2>', "<p>These lines still have the speech model's mistakes in them, as in real use. Each spoken language went into up to 17 caption languages.</p>",
+            deep("written texts", self.written(model)),
+            '<h2 id="speed" data-toc="Speed">How fast it is</h2>', f"<p>On the phone (POCO X7 Pro): {e(model['phone'])}.</p>",
+            '<h2 id="heard" data-toc="With mishearing">With speech the app really heard</h2>', "<p>These lines still have the speech model's mistakes in them, as in real use. Each spoken language went into up to 17 caption languages.</p>",
             self.table("Mean score over all caption languages.", ["Spoken", "Mean", "Best", "Worst"], heard, [1], "scores"),
             '<h2 id="about">About the model</h2>', self.facts(model), f"<p>In the tests {lines['translated']:,} lines were translated, {lines['failed']} failed and {lines['stuck_repeating']} got stuck repeating words.</p>",
-            '<h2 id="code">What my code does around it</h2>', self.our_code(model),
-            '<h2 id="examples">What it wrote</h2>', "<p>For each language the middle sentence, sorted by score, and the worst one. Texts and human translations: Tatoeba, CC BY 2.0 FR.</p>",
-            self.more("Show the sentences", self.table("Into English.", ["Sentence", "Said", "A person", "The model", "Score"], samples, [4]))])
+            '<h2 id="code" data-toc="My code">What my code does around it</h2>', self.our_code(model),
+            '<h2 id="examples" data-toc="Examples">What it wrote</h2>', "<p>For each language the middle sentence, sorted by score, and the worst one. Texts and human translations: Tatoeba, CC BY 2.0 FR.</p>",
+            deep("the sentences", self.table("Into English.", ["Sentence", "Said", "A person", "The model", "Score"], samples, [4]))])

@@ -1,35 +1,50 @@
 <h1>New models and mistakes</h1>
-<p class="lead">New speech models appear every month. This page shows the ones I looked at last, what I still want to test, and where I was wrong before.</p>
+<p class="lead">New speech models appear every month. These are the ones I looked at last, and the things I had wrong before.</p>
 
-<h2 id="tiny">Tiny ASR from Telegram</h2>
-<p><a href="https://github.com/dkaraush/tinyasr">TinyASR</a> is a family of small speech models. Telegram <a href="https://huggingface.co/TelegramMessenger/TinyASR">publishes it</a> and uses it in its own Android app. One download is 29 to 38 MB and covers 1 to 7 languages. ASR means automatic speech recognition.</p>
-<p>It is the best find of this round. On the same recordings, on a PC, it made far fewer mistakes than the models in my app in most of the languages where the app is weak, such as Tamil, Hindi, Telugu and Norwegian. It also hears Urdu, which the app cannot.</p>
-{{tiny_against_ours}}
-<p>It is not in LiveSub yet, for three reasons:</p>
-<ul>
-<li>It needs its own library, written in Rust, which I would have to build into the app. For the library I already use there are converted files for 15 languages, none of them Indian. The English one worked in my test; the Japanese, Korean and Thai ones repeated words.</li>
-<li>Somebody who read its code <a href="https://github.com/dkaraush/tinyasr/issues/176">reported security problems</a> in it. That has to be looked at first.</li>
-<li>I ran it on a PC only, with its makers' own web build. Nothing was tried on a phone.</li>
-</ul>
-<p>And these are clear, read-aloud sentences. In an earlier test with quick Japanese conversations it dropped whole replies when it heard the recording in one go: 20.9% of letters wrong, against 6.6% when cut into sentences.</p>
-{{tiny_asr}}
+<h2 id="tiny" data-toc="TinyASR">TinyASR changed the app more than any other model</h2>
+<p class="say">Telegram made this family of small models for its own app. They hear {{tiny_all_languages}} languages in LiveSub, and three of them nothing else here could hear well enough: Urdu, Bosnian and Khmer.</p>
+{{pic_tiny_languages}}
+<details class="deep"><summary>In depth: on the phone, language by language</summary>
+<p>TinyASR comes with version 1.9.0, with 28 packs for 56 languages. On the phone, where speech goes on without a break, {{tiny_phone_mean}} of the letters were wrong on average, against {{tiny_pc_mean}} on the PC. In Hungarian it lost half a sentence, and I am still looking for the reason.</p>
+{{tiny_phone}}
+{{conversations}}
+</details>
+<details class="deep" id="tiny-safe"><summary>In depth: is it safe, and how it got into the app</summary>
+<p><a href="https://github.com/dkaraush/tinyasr">TinyASR</a> needs its own library, written in Rust. I build it from one fixed state of its source and add a small bridge, which makes the app about 1 MB bigger for each type of processor. Telegram <a href="https://huggingface.co/TelegramMessenger/TinyASR">publishes the models</a>. One download is 29 to 38 MB and covers 1 to 7 languages.</p>
+<p>Somebody who read its code <a href="https://github.com/dkaraush/tinyasr/issues/176">reported problems</a>: a memory error in the language detector, and crashes with files made to break it. LiveSub does not use the detector, and it refuses every model file that is not exactly the one I tested. I also gave it 1,010 sounds nobody would speak, such as silence, loud noise and cut words, and it did not crash.</p>
+<p>Without the detector it cannot tell which language it hears, so the app asks for the spoken language when a pack has several.</p>
 <p>The licence was GPL-3.0 at first, which does not fit an app with the MIT licence. Since 29 December 2026 it is Apache-2.0, for the code and the models.</p>
+</details>
+<details class="deep" id="tiny-first"><summary>In depth: my first test, and the full comparison</summary>
+<p>On the PC it dropped whole replies of quick Japanese conversations when it heard the recording in one go: 20.9% of letters wrong, against 6.6% when cut into sentences. The app always cuts.</p>
+{{tiny_asr}}
+{{tiny_against_ours}}
+</details>
 
-<h2 id="better">Newer versions of models I already use</h2>
-<p><a href="model-parakeet-ultra.html">Parakeet Ultra</a> is Parakeet v3, trained further, with the same size and the same languages. It made fewer mistakes in 22 of 24 languages. In 12 of them the gap is too big to be luck. It comes with the next version of the app.</p>
-<p>Two others are not clearly better than what the app has, so they stay out: <a href="model-gigaam-v4.html">GigaAM v4</a> for Russian and English, and <a href="model-x-asr-960.html">X-ASR with longer steps</a> for Chinese and English.</p>
+<h2 id="better" data-toc="Parakeet Ultra">Parakeet Ultra replaces Parakeet v3</h2>
+<p class="say">It is the same model, trained further, with the same size and the same languages. It made fewer mistakes in 22 of 24.</p>
+{{pic_ultra}}
+<details class="deep"><summary>In depth: how sure that is, and two updates that stay out</summary>
+<p>In 12 of the 22 languages the gap is too big to be luck. <a href="model-parakeet-ultra.html">Parakeet Ultra</a> comes with version 1.9.0.</p>
+<p><a href="model-gigaam-v4.html">GigaAM v4</a> for Russian and English and <a href="model-x-asr-960.html">X-ASR with longer steps</a> for Chinese and English are not clearly better than what the app has, so they stay out.</p>
 {{ultra_against_v3}}
+</details>
 
-<h2 id="indic">IndicConformer and Nemotron</h2>
-<p><a href="model-indicconformer.html">IndicConformer</a> has one model for each of 22 Indian languages. Given short pieces it is poor, because it loses the last words of a piece. When it hears the whole sentence again, it was better than Omnilingual in all four languages I tried on the PC. On the phone it was better in Tamil, with 6.7% of letters wrong against 12.3%, and worse in Hindi, with 14.5% against 7.5%. It would run in the app today. What is missing is a safe place to download it from: the ready files are on private people's pages.</p>
-<p><a href="model-nemotron-3.5.html">Nemotron 3.5</a> writes live and with punctuation. It is strong in Hindi and Turkish, but it needs a newer version of the speech library in the app.</p>
+<h2 id="indic" data-toc="Left out">Good models I left out</h2>
+<p class="say">IndicConformer and Nemotron 3.5 are strong in Indian languages. TinyASR came close or did better with about 35 MB.</p>
+<details class="deep"><summary>In depth: why not</summary>
+<p><a href="model-indicconformer.html">IndicConformer</a> has one model for each of 22 Indian languages. It loses the last words of a short piece. When it hears the whole sentence again, it was better than Omnilingual in all four languages I tried on the PC. On the phone it was better in Tamil, with 6.7% of letters wrong against 12.3%, and worse in Hindi, with 14.5% against 7.5%. I left it out, because TinyASR is about as good in these languages, much smaller, and comes from its makers' own page.</p>
+<p><a href="model-nemotron-3.5.html">Nemotron 3.5</a> writes live and with punctuation. It is strong in Hindi and Turkish, but it is 453 MB and needs a newer version of the speech library in the app.</p>
+</details>
 
-<h2 id="survey">Others that could fill a gap</h2>
-<p>I have not tested these, except for Cohere, which gave empty text in the version of the library I have. The numbers come from different tests, so do not compare one row with another. "Words wrong" is usually higher than "letters wrong".</p>
+<h2 id="survey" data-toc="Maybe next">What could come next</h2>
+<p class="say">A new model must make at least 2 points and a quarter fewer mistakes than what is there, in my own test, or replace an older version of the same model.</p>
+<details class="deep"><summary>In depth: models I have only read about</summary>
+{{newer_tests}}
 {{new_models}}
-<p>A model goes into the app only if it makes at least 2 points and a quarter fewer mistakes than what is there, in my own test, or if it replaces an older version of the same model.</p>
-<p>Some others are simply too big for a phone, or their licence does not allow commercial use.</p>
+<p>Some others are too big for a phone, or their licence does not allow commercial use.</p>
+</details>
 
-<h2 id="mistakes">What I got wrong, and what did not work</h2>
-<p>In bold is what I thought, or what the app did. After it comes what the tests showed.</p>
+<h2 id="mistakes" data-toc="My mistakes">What I got wrong</h2>
+<p class="say">In bold is what I thought, or what the app did. Under it is what the tests showed.</p>
 {{mistakes}}

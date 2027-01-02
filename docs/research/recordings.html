@@ -4,23 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>Recordings and samples | LiveSub research</title>
-<meta name="description" content="Here you can listen to eight of the test sentences, and see what the app heard and how each translator wrote it in English. Below is every source I used, with its licence.">
+<title>Listen for yourself | LiveSub research</title>
+<meta name="description" content="Play eight of the test sentences, and see what the app heard and how each translator put it into English.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="font/atkinson-next.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<script>try { const c = localStorage.getItem("colours"); if (c) document.documentElement.dataset.theme = c } catch {}</script>
 <script src="site.js" defer></script>
 </head>
 <body class="recordings">
 <a class="skip" href="#main">Skip to the text</a>
-<header><div class="in"><a class="home" href="index.html">LiveSub research</a>
-<nav aria-label="Pages"><ul><li><a href="index.html">Overview</a></li><li><a href="models.html">Which model</a></li><li><a href="speech.html">Speech models</a></li><li><a href="translation.html">Translation</a></li><li><a href="recordings.html" aria-current="page">Recordings</a></li><li><a href="reading.html">Reading</a></li><li><a href="new-models.html">New models</a></li><li><a href="method.html">Method</a></li></ul></nav></div></header>
+<header><div class="in"><a class="home" href="index.html"><img src="icon.svg" alt="" width="27" height="27">LiveSub research</a>
+<label class="colours" hidden>Colours <select id="colours"><option value="">like my device</option><option value="light">light</option><option value="dark">dark</option></select></label>
+<nav aria-label="Pages"><ul><li><a href="index.html">Overview</a></li><li><a href="models.html">Which model</a></li><li><a href="speech.html">Hearing</a></li><li><a href="translation.html">Translating</a></li><li><a href="reading.html">Reading</a></li><li><a href="new-models.html">New models</a></li><li><a href="recordings.html" aria-current="page">Listen</a></li><li><a href="method.html">How I measure</a></li></ul></nav></div></header>
+<div class="coming"><div class="in"><p>These are the results for LiveSub 1.9.0, which is not out yet. You can download <a href="https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/releases/latest">version 1.8.0</a>.</p></div></div>
 <div class="in">
 <main id="main">
-<h1>Recordings and samples</h1>
-<p class="lead">Here you can listen to eight of the test sentences, and see what the app heard and how each translator wrote it in English. Below is every source I used, with its licence.</p><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#samples">Eight samples</a></li><li><a href="#sources">Where the recordings and sentences come from</a></li></ul></nav>
+<h1>Listen for yourself</h1>
+<p class="lead">Play eight of the test sentences, and see what the app heard and how each translator put it into English.</p><nav class="toc" aria-label="On this page"><ul><li><a href="#samples">Eight samples</a></li><li><a href="#sources">Sources</a></li></ul></nav>
 
 <h2 id="samples">Eight samples</h2>
-<p>I picked them to show typical cases, good and bad. They are not an average. Next to each language is the speech model that heard it.</p>
+<p class="say">I picked typical cases, good and bad, so they are not an average. Next to each language is the speech model that heard it.</p>
 <ul class="samples">
 <li><h3 id="ja-village">Japanese<small>heard by SenseVoice</small></h3><audio controls preload="none" src="audio/ja-village.mp3" aria-label="Japanese recording, 5.9 seconds"></audio><dl class="lines"><div><dt>Said</dt><dd lang="ja">興味をそそられる村を30分ほど散策するのは価値があります。</dd></div><div><dt>Heard</dt><dd lang="ja">興味をそられる村を 30 分ほど散策するのは歌詞があります。</dd></div><div><dt>VoxNexus</dt><dd>There&#x27;s a lyrics to walking around a village that distracts you for about 30 minutes.</dd></div><div><dt>Firefox</dt><dd>There are lyrics for walking around the intriguing village for about 30 minutes.</dd></div><div><dt>Google</dt><dd>There are lyrics to explore about 30 minutes of the village that is interested.</dd></div><div><dt>A person wrote</dt><dd>It&#x27;s worth half an hour to stroll about the intriguing village.</dd></div></dl><p>One misheard word changed the meaning. The speaker says kachi (worth); the speech model wrote kashi (lyrics). All three translators then write about lyrics.</p></li>
 <li><h3 id="zh-canaan">Chinese<small>heard by SenseVoice</small></h3><audio controls preload="none" src="audio/zh-canaan.mp3" aria-label="Chinese recording, 3.8 seconds"></audio><dl class="lines"><div><dt>Said</dt><dd lang="zh">迦南没有大森林，所以木材非常昂贵。</dd></div><div><dt>Heard</dt><dd lang="zh">家南没有大森林，所以木材非常昂贵。</dd></div><div><dt>VoxNexus</dt><dd>There are no large forests in the south, so wood is very expensive.</dd></div><div><dt>Firefox</dt><dd>There are no big forests in the south, so wood is very expensive.</dd></div><div><dt>Google</dt><dd>There is no big forest in Jianan, so wood is very expensive.</dd></div><div><dt>A person wrote</dt><dd>There were no large forests in the land of Canaan, so wood was extremely expensive.</dd></div></dl><p>The name Canaan was heard as another word. VoxNexus and Firefox read it as &#x27;the south&#x27;, Google kept it as a name. The rest is right.</p></li>
@@ -34,19 +38,27 @@
 <p class="credit">All eight recordings and their texts are from <a href="https://huggingface.co/datasets/google/fleurs">FLEURS</a> by Google (Conneau and others, 2022), licence <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. I cut out single sentences, made them equally loud and saved them as MP3. In the longer test recordings a trace of noise was added.</p>
 
 <h2 id="sources">Where the recordings and sentences come from</h2>
-<p>Each licence was checked on its own page on 1 January 2027.</p>
+<p class="say">Each source keeps its own licence, and only recordings from FLEURS can be played here.</p>
+<details class="deep"><summary>In depth: every source, and how I used it</summary>
+<p>I checked each licence on its own page on 1 January 2027, and those of AMI and ESC-50 a day later.</p>
 <div class="scroll" role="region" tabindex="0" aria-label="Every source of recordings and sentences."><table class="wide"><caption>Every source of recordings and sentences.</caption>
 <thead><tr><th scope="col">Source</th><th scope="col">What it is</th><th scope="col">How I used it</th><th scope="col">Licence</th><th scope="col">On this site</th></tr></thead>
 <tbody>
-<tr><th scope="row"><a href="https://huggingface.co/datasets/google/fleurs">FLEURS</a></th><td>Short written sentences read aloud, the same sentences in 102 languages. By Google.</td><td>20 to 30 recordings per language in 59 languages for the newer speech test, 10 to 15 per language for the older ones, and 276 sentences joined into 19 longer recordings (50 minutes) in 15 languages. Its text was also used for translation tests, up to 40 sentences per language in 58 languages.</td><td><a href="https://creativecommons.org/licenses/by/4.0/">CC-BY-4.0</a></td><td>The 8 samples on this page, and example sentences on the pages of the models and languages</td></tr>
+<tr><th scope="row"><a href="https://huggingface.co/datasets/google/fleurs">FLEURS</a></th><td>Short written sentences read aloud, the same sentences in 102 languages. By Google.</td><td>20 to 30 recordings per language in 61 languages for the newer speech test, 10 to 15 per language for the older ones, and 276 sentences joined into 19 longer recordings (50 minutes) in 15 languages. Its text was also used for translation tests, up to 40 sentences per language in 58 languages.</td><td><a href="https://creativecommons.org/licenses/by/4.0/">CC-BY-4.0</a></td><td>The 8 samples on this page, and example sentences on the pages of the models and languages</td></tr>
 <tr><th scope="row"><a href="https://github.com/ku-nlp/speechBSD">SpeechBSD</a></th><td>Business conversations between two people in Japanese and English, spoken by many voices. Made from the Business Scene Dialogue texts.</td><td>10 conversations in both languages: 264 sentences in each, 32 minutes together.</td><td><a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC-BY-NC-SA-4.0</a></td><td>Nothing. The licence does not allow commercial use, so I only used it for testing.</td></tr>
 <tr><th scope="row"><a href="https://github.com/tsuruoka-lab/BSD">Business Scene Dialogue</a></th><td>The written conversations behind SpeechBSD, with Japanese and English.</td><td>As the correct text for the conversations above.</td><td><a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC-BY-NC-SA-4.0</a></td><td>Nothing</td></tr>
 <tr><th scope="row"><a href="https://huggingface.co/datasets/google/wmt24pp">WMT24++</a></th><td>Text only. English lines from speeches, social media, stories and news, translated by people into 55 languages. By Google.</td><td>Speech, social and story lines: 40 per language in the 16-language test, 12 per pair for 46 languages, 12 per language for the casual lines.</td><td><a href="https://www.apache.org/licenses/LICENSE-2.0">Apache-2.0</a></td><td>Only scores</td></tr>
 <tr><th scope="row"><a href="https://tatoeba.org">Tatoeba</a></th><td>Short everyday sentences written, translated and sometimes spoken by volunteers.</td><td>25 random sentences per language in 26 languages, in the random test.</td><td><a href="https://tatoeba.org/en/terms_of_use">CC-BY-2.0 FR for the text; each speaker picks the licence of the sound</a></td><td>Example sentences on the pages of the three translators (CC BY 2.0 FR, by the volunteers of Tatoeba)</td></tr>
+<tr><th scope="row"><a href="https://groups.inf.ed.ac.uk/ami/corpus/">AMI Meeting Corpus</a></th><td>Real meetings in English, here the recordings of one microphone in the middle of the table.</td><td>60 lines from 13 meetings, for the noise test.</td><td><a href="https://creativecommons.org/licenses/by/4.0/">CC-BY-4.0</a></td><td>Nothing</td></tr>
+<tr><th scope="row"><a href="https://github.com/karolpiczak/ESC-50">ESC-50</a></th><td>Short recordings of everyday sounds, by Karol J. Piczak.</td><td>30 sounds such as rain, wind, engines, dogs and babies, mixed into speech for the noise test.</td><td><a href="https://creativecommons.org/licenses/by-nc/3.0/">CC-BY-NC-3.0</a></td><td>Nothing. The licence does not allow commercial use, so I only used it for testing.</td></tr>
+<tr><th scope="row"><a href="https://github.com/facebookresearch/flores">FLORES-200</a></th><td>The same written sentences translated by people into 200 languages. By Meta.</td><td>60 sentences in Traditional Chinese, to compare VoxNexus and Firefox there.</td><td><a href="https://creativecommons.org/licenses/by-sa/4.0/">CC-BY-SA-4.0</a></td><td>Nothing</td></tr>
+<tr><th scope="row"><a href="https://commonvoice.mozilla.org">Common Voice 17</a></th><td>Sentences read by volunteers, each with their own microphone. By Mozilla.</td><td>25 sentences each in Albanian and Esperanto, which FLEURS does not have, every one read by another person.</td><td><a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0-1.0</a></td><td>Example sentences on the pages of the models and languages</td></tr>
+<tr><th scope="row"><a href="https://incompetech.com">Music by Kevin MacLeod</a></th><td>Background music that many videos use. I took &quot;Exciting Trailer&quot;, &quot;Impending Boom&quot; and &quot;Love Song&quot; from Wikimedia Commons.</td><td>Put behind the speech in the test with music.</td><td><a href="https://creativecommons.org/licenses/by/3.0/">CC-BY-3.0</a></td><td>Nothing</td></tr>
 </tbody></table></div>
-<p>Albanian and Esperanto are not in FLEURS. I tested them with other recordings, which seem to be audiobooks, and I did not write down where they came from. So treat these two numbers with care.</p>
-<p>Some lines were also tested with videos on my phone. Those videos belong to others, so they are not shown here.</p>
-<p class="next">Next: <a href="reading.html">Easy to read</a></p>
+<p>Albanian and Esperanto are not in FLEURS, so their recordings are from Common Voice. For the older test of December 2026 I used others, which seem to be audiobooks, and did not write down where they came from.</p>
+<p>Some lines were also tested with videos on my phone. Those videos belong to others and are not shown here.</p>
+</details>
+<p class="next">Next: <a href="method.html">How I measure</a></p>
 </main>
 </div>
 <footer><div class="in">

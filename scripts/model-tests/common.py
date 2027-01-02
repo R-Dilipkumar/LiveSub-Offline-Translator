@@ -1,9 +1,12 @@
 """Shared by the model tests: folders, language names, and how mistakes are counted."""
+import os
 import re
 import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
+# The app whose lists are read; another copy of it while a version is being prepared
+APP = Path(os.environ.get("LIVESUB_APP", ROOT))
 # Recordings, models and everything that was heard stay on this PC; only the results are published
 WORK = ROOT / "test-files" / "model-tests"
 RECORDINGS = ROOT / "test-files" / "recordings"
@@ -20,33 +23,45 @@ LANGUAGES = {
     "sv": "Swedish", "ta": "Tamil", "te": "Telugu", "th": "Thai", "tr": "Turkish", "uk": "Ukrainian", "ur": "Urdu", "vi": "Vietnamese", "zh": "Chinese",
     "af": "Afrikaans", "az": "Azerbaijani", "be": "Belarusian", "ca": "Catalan", "cy": "Welsh", "et": "Estonian", "gl": "Galician", "is": "Icelandic", "ka": "Georgian",
     "lt": "Lithuanian", "lv": "Latvian", "mk": "Macedonian", "ms": "Malay", "mt": "Maltese", "my": "Burmese", "sk": "Slovak", "sl": "Slovenian", "sw": "Swahili", "tl": "Filipino",
+    "bs": "Bosnian", "km": "Khmer", "sq": "Albanian", "eo": "Esperanto",
 }
-# The app offers these too, but FLEURS has no recordings of them
-NO_RECORDINGS = {"eo": "Esperanto", "sq": "Albanian"}
+# The app offers these too, but there are no recordings of them
+NO_RECORDINGS = {}
+# Not in FLEURS: these recordings are from Common Voice, read by many people with their own microphones
+COMMON_VOICE = {"sq", "eo"}
 # Only as subtitles
-MORE_NAMES = {"bs": "Bosnian", "eu": "Basque", "ga": "Irish", "ht": "Haitian Creole", "km": "Khmer", "ug": "Uyghur", "ur": "Urdu", "zh-Hant": "Chinese (Traditional)"}
+MORE_NAMES = {"eu": "Basque", "ga": "Irish", "ht": "Haitian Creole", "ug": "Uyghur", "ur": "Urdu", "zh-Hant": "Chinese (Traditional)"}
 
 
 # Written without spaces between words, so "words wrong" means nothing there
-NO_SPACES = {"ja", "my", "th", "zh"}
+NO_SPACES = {"ja", "km", "my", "th", "zh"}
 
 
 # Result id of each model in the app's own list; the app has one entry per language for some
 APP_IDS = {
-    "sensevoice": "sensevoice", "parakeet_v3": "parakeet-v3", "gigaam_ru": "gigaam", "omnilingual": "omnilingual", "whisper_base": "whisper-base", "whisper_small": "whisper-small",
+    "sensevoice": "sensevoice", "parakeet_v3": "parakeet-v3", "parakeet_ultra": "parakeet-ultra", "gigaam_ru": "gigaam", "omnilingual": "omnilingual", "whisper_base": "whisper-base", "whisper_small": "whisper-small",
     "zipformer_multilingual_universal": "multilingual-zipformer", "xasr_zh_en": "x-asr", "vosk_ru": "vosk-russian", "zipformer_bn": "vosk-bengali",
 }
 
 
+def tiny_asr_packs(app=APP):
+    """{language: app id of the TinyASR pack that hears it}, from the app's own TinyAsrModels.kt."""
+    source = (Path(app) / "app/src/main/java/com/example/asr/TinyAsrModels.kt").read_text(encoding="utf-8")
+    return {code: "tinyasr_" + file.replace("-", "_") for file, codes in re.findall(r'tinyAsr\("([\w-]+)", "[^"]*", listOf\((.*?)\)', source) for code in re.findall(r'"(\w+)"', codes)}
+
+
 def app_models():
     """{result id: languages} as the app offers them, read from its own ModelCatalog.kt."""
-    source = (ROOT / "app/src/main/java/com/example/asr/ModelCatalog.kt").read_text(encoding="utf-8")
-    offered = {}
-    for entry in re.split(r"\n        (?=AsrModelConfig\(|kroko\(|moonshine\()", source[source.index("val models: List"):source.index("fun modelsFor")])[1:]:
+    source = (APP / "app/src/main/java/com/example/asr/ModelCatalog.kt").read_text(encoding="utf-8")
+    offered = {"tinyasr": set(tiny_asr_packs())}
+    european = set(re.findall(r'"(\w+)"', re.search(r"private fun parakeet\(.*?spokenCodes = listOf\((.*?)\)", source, re.S)[1]))
+    for entry in re.split(r"\n        (?=AsrModelConfig\(|kroko\(|moonshine\(|parakeet\()", source[source.index("val models: List"):source.index("fun modelsFor")])[1:]:
         if "isRetired = true" in entry:
             continue
         one_language = re.match(r'(kroko|moonshine)\("(\w+)"', entry)
-        if one_language:
+        if entry.startswith("parakeet("):
+            offered[APP_IDS[re.search(r'"(\w+)"', entry)[1]]] = european
+        elif one_language:
             offered.setdefault(one_language[1], set()).add(one_language[2])
         else:
             app_id = re.search(r'id = "(\w+)"', entry)[1]
@@ -62,7 +77,7 @@ ML_KIT = set("""af ar be bg bn ca cs cy da de el en eo es et fa fi fr ga gl gu h
 
 def app_translators():
     """{translator id: {language: "both", "into" or "from" English}}, read from the app's own lists."""
-    main = ROOT / "app/src/main"
+    main = APP / "app/src/main"
     codes = re.search(r"languageCodes = setOf\((.*?)\)", (main / "java/com/example/translate/VoxNexusModel.kt").read_text(encoding="utf-8"), re.S)[1]
     firefox = {}
     for line in (main / "assets/firefox-models.tsv").read_text(encoding="utf-8").splitlines():
@@ -84,9 +99,15 @@ def language_name(code):
 SAID_TWICE = {"ta": {2}, "te": {12}}
 
 
+# Serbian is compared in one alphabet, see one_alphabet
+OWN_SCRIPT = set("ar be bg bn el fa gu he hi ja ka km kn ko mk ml mr my ru ta te th uk ur zh".split())
+
+
 def fair(language, said):
-    """Numbers of the sentences that can be scored: some models write "2011" and others "two thousand eleven", and both are right."""
-    return [i for i, text in enumerate(said) if not re.search(r"\d", text) and i not in SAID_TWICE.get(language, ())]
+    """Numbers of the sentences that can be scored. Left out is what can be written in two right ways: "2011" or "two thousand eleven", and
+    a foreign name in Latin letters or in the language's own."""
+    two_ways = re.compile(r"\d|[A-Za-z]{2,}" if language in OWN_SCRIPT else r"\d")
+    return [i for i, text in enumerate(said) if not two_ways.search(text) and i not in SAID_TWICE.get(language, ())]
 
 
 SERBIAN = dict(zip("абвгдђежзијклљмнњопрстћуфхцчџш", "a b v g d đ e ž z i j k l lj m n nj o p r s t ć u f h c č dž š".split()))

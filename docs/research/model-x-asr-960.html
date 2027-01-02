@@ -7,39 +7,36 @@
 <title>X-ASR (960 ms) | LiveSub research</title>
 <meta name="description" content="X-ASR with longer steps: words come half a second later. In my test the difference to the quicker one could be luck.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="font/atkinson-next.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<script>try { const c = localStorage.getItem("colours"); if (c) document.documentElement.dataset.theme = c } catch {}</script>
 <script src="site.js" defer></script>
 </head>
 <body class="model-x-asr-960">
 <a class="skip" href="#main">Skip to the text</a>
-<header><div class="in"><a class="home" href="index.html">LiveSub research</a>
-<nav aria-label="Pages"><ul><li><a href="index.html">Overview</a></li><li><a href="models.html" aria-current="page">Which model</a></li><li><a href="speech.html">Speech models</a></li><li><a href="translation.html">Translation</a></li><li><a href="recordings.html">Recordings</a></li><li><a href="reading.html">Reading</a></li><li><a href="new-models.html">New models</a></li><li><a href="method.html">Method</a></li></ul></nav></div></header>
+<header><div class="in"><a class="home" href="index.html"><img src="icon.svg" alt="" width="27" height="27">LiveSub research</a>
+<label class="colours" hidden>Colours <select id="colours"><option value="">like my device</option><option value="light">light</option><option value="dark">dark</option></select></label>
+<nav aria-label="Pages"><ul><li><a href="index.html">Overview</a></li><li><a href="models.html" aria-current="page">Which model</a></li><li><a href="speech.html">Hearing</a></li><li><a href="translation.html">Translating</a></li><li><a href="reading.html">Reading</a></li><li><a href="new-models.html">New models</a></li><li><a href="recordings.html">Listen</a></li><li><a href="method.html">How I measure</a></li></ul></nav></div></header>
+<div class="coming"><div class="in"><p>These are the results for LiveSub 1.9.0, which is not out yet. You can download <a href="https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/releases/latest">version 1.8.0</a>.</p></div></div>
 <div class="in">
 <main id="main">
-<div class="hero">
-<div>
 <h1>X-ASR (960 ms)</h1>
 <p class="lead">X-ASR with longer steps: words come half a second later. In my test the difference to the quicker one could be luck.</p>
-</div>
+<dl class="tiles"><div><dt>letters wrong, mean of its languages</dt><dd>3.5%</dd></div><div><dt>languages tested</dt><dd>2</dd></div><div><dt>download</dt><dd>127 MB</dd></div><div><dt>memory on my phone</dt><dd>263 MB</dd></div></dl>
 <figure class="caption-box"><dl><div><dt>Said</dt><dd lang="en" dir="auto">The hospital has followed protocol for infection control, including separating the patient from others to prevent possible infection of others.</dd></div><div><dt>What it wrote</dt><dd lang="en" dir="auto">The hospital has <mark>filed</mark> protocol for infection control, including separating the patient from others to prevent possible infection of others</dd></div></dl><figcaption>The middle one of the English test sentences, sorted by mistakes. Wrong words are underlined, a gap is a missing word.</figcaption></figure>
 <div><ul class="verdicts"><li><strong>Fewest mistakes of all models I tested for</strong> Chinese</li></ul></div>
-</div>
-<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#numbers">How well it hears</a></li><li><a href="#speed">How fast it is</a></li><li><a href="#about">About the model</a></li><li><a href="#code">What my code does around it</a></li><li><a href="#mistakes">What kind of mistakes it makes</a></li><li><a href="#examples">What it wrote</a></li></ul></nav>
-<h2 id="numbers">How well it hears</h2>
-<p>The model heard speech live, in small steps.</p>
-<div class="scroll" role="region" tabindex="0" aria-label="Letters wrong per language"><table class="scores"><caption>Letters wrong per language. Lower is better.</caption>
+<nav class="toc" aria-label="On this page"><ul><li><a href="#numbers">Languages</a></li><li><a href="#speed">Speed</a></li><li><a href="#about">About the model</a></li><li><a href="#code">My code</a></li><li><a href="#mistakes">Mistakes</a></li><li><a href="#examples">Examples</a></li></ul></nav>
+<h2 id="numbers">How well it hears each language</h2>
+<figure class="chart "><figcaption>Letters wrong</figcaption><ul class="rows"><li><span class="who"><a href="language-en.html">English</a></span><span class="track bars" aria-hidden="true"><i class="new" style="width:68.0%"></i></span><span class="val"><b>3.4%</b></span></li><li><span class="who"><a href="language-zh.html">Chinese</a></span><span class="track bars" aria-hidden="true"><i class="new" style="width:74.0%"></i></span><span class="val"><b>3.7%</b></span></li></ul></figure>
+<details class="deep"><summary>In depth: whole words, perfect sentences, and the best model for each</summary>
+<p>The model heard speech live, in small steps.</p><div class="scroll" role="region" tabindex="0" aria-label="Letters wrong per language"><table class="scores"><caption>Letters wrong per language. Lower is better.</caption>
 <thead><tr><th scope="col">Spoken</th><th scope="col" class="n">Letters wrong</th><th scope="col" class="n">Words wrong</th><th scope="col" class="n">Perfect sentences</th><th scope="col">Best of all I tested</th></tr></thead>
 <tbody>
 <tr><th scope="row">English</th><td class="n"><b>3.4%</b><span class="bar best" aria-hidden="true"><i style="width:68.0%"></i></span></td><td class="n">6.5%</td><td class="n">5 of 16</td><td><a href="model-parakeet-ultra.html">Parakeet TDT 0.6B Ultra</a> 1.2%</td></tr>
-<tr><th scope="row">Chinese</th><td class="n"><b>4.8%</b><span class="bar best" aria-hidden="true"><i style="width:96.0%"></i></span></td><td class="n"><span class="none">no spaces</span></td><td class="n">7 of 15</td><td>This one</td></tr>
-</tbody></table></div>
-<p>Measured on a PC, with one sentence per recording. In the app, where people go on talking, expect more mistakes.</p>
+<tr><th scope="row">Chinese</th><td class="n"><b>3.7%</b><span class="bar best" aria-hidden="true"><i style="width:74.0%"></i></span></td><td class="n"><span class="none">no spaces</span></td><td class="n">7 of 14</td><td>This one</td></tr>
+</tbody></table></div><p>Measured on a PC, with one sentence per recording. In the app, where people go on talking, expect more mistakes.</p>
+</details>
 <h2 id="speed">How fast it is</h2>
-<div class="scroll" role="region" tabindex="0" aria-label="Time it needs for one second of speech"><table class=""><caption>Time it needs for one second of speech. Under 1 s it keeps up.</caption>
-<thead><tr><th scope="col">Where</th><th scope="col" class="n">Raw model</th><th scope="col" class="n">The way the app uses it</th></tr></thead>
-<tbody>
-<tr><th scope="row">My PC</th><td class="n">0.038 s</td><td class="n">0.038 s</td></tr>
-</tbody></table></div>
 <div class="scroll" role="region" tabindex="0" aria-label="About one minute of English on the POCO X7 Pro, 2027-01-02, with a test build of the app."><table class=""><caption>About one minute of English on the POCO X7 Pro, 2027-01-02, with a test build of the app.</caption>
 <thead><tr><th scope="col">What</th><th scope="col" class="n">Raw model</th><th scope="col" class="n">With my code</th></tr></thead>
 <tbody>
@@ -49,32 +46,40 @@
 <tr><th scope="row">Memory for the model</th><td class="n">262 MB</td><td class="n">263 MB</td></tr>
 <tr><th scope="row">Processor time per minute of speech, all cores together</th><td class="n">9.8 s</td><td class="n">10.1 s</td></tr>
 </tbody></table></div>
+<details class="deep"><summary>In depth: time for one second of speech</summary>
+<div class="scroll" role="region" tabindex="0" aria-label="Time it needs for one second of speech"><table class=""><caption>Time it needs for one second of speech. Under 1 s it keeps up.</caption>
+<thead><tr><th scope="col">Where</th><th scope="col" class="n">Raw model</th><th scope="col" class="n">The way the app uses it</th></tr></thead>
+<tbody>
+<tr><th scope="row">My PC</th><td class="n">0.038 s</td><td class="n">0.038 s</td></tr>
+</tbody></table></div>
+</details>
 <h2 id="about">About the model</h2>
 <dl class="facts"><div><dt>Made by</dt><dd><a href="https://github.com/Gilgamesh-J/X-ASR">Gilgamesh-J</a></dd></div><div><dt>Licence</dt><dd>Apache-2.0</dd></div><div><dt>Status</dt><dd>tested, not in the app</dd></div><div><dt>Needed first</dt><dd>An entry in the app&#x27;s model list.</dd></div><div><dt>Download</dt><dd>127 MB</dd></div><div><dt>Punctuation</dt><dd>Yes</dd></div><div><dt>Words appear</dt><dd>While somebody speaks</dd></div><div><dt>Tested</dt><dd>2027-01-02</dd></div></dl>
 <h2 id="code">What my code does around it</h2>
-<p>The settings and reasons, for anyone who wants to build on this.</p>
 <p>Nothing yet: the app does not use this model.</p>
 <h2 id="mistakes">What kind of mistakes it makes</h2>
-<p>Letters it got wrong, left out or added. The other columns are the same recordings, cut in other ways.</p>
+<figure class="chart "><figcaption>Of 100 letters, mean of its languages</figcaption><ul class="rows"><li><span class="who">Heard as another letter</span><span class="track bars" aria-hidden="true"><i class="w" style="width:50.0%"></i></span><span class="val"><b>2.0</b></span></li><li><span class="who">Left out</span><span class="track bars" aria-hidden="true"><i class="" style="width:15.0%"></i></span><span class="val"><b>0.6</b></span></li><li><span class="who">Added</span><span class="track bars" aria-hidden="true"><i class="" style="width:22.5%"></i></span><span class="val"><b>0.9</b></span></li></ul></figure>
+<details class="deep"><summary>In depth: every language, and the same recordings cut in other ways</summary>
 <div class="scroll" role="region" tabindex="0" aria-label="Share of all letters."><table class=""><caption>Share of all letters.</caption>
 <thead><tr><th scope="col">Spoken</th><th scope="col" class="n">Wrong</th><th scope="col" class="n">Missing</th><th scope="col" class="n">Extra</th><th scope="col" class="n">Live, in small steps</th><th scope="col" class="n">Recordings</th></tr></thead>
 <tbody>
-<tr><th scope="row">Chinese</th><td class="n">2.8%</td><td class="n">1.2%</td><td class="n">0.9%</td><td class="n">4.8%</td><td class="n">15, 215 s</td></tr>
+<tr><th scope="row">Chinese</th><td class="n">2.7%</td><td class="n">0.0%</td><td class="n">1.0%</td><td class="n">3.7%</td><td class="n">14, 215 s</td></tr>
 <tr><th scope="row">English</th><td class="n">1.3%</td><td class="n">1.1%</td><td class="n">0.9%</td><td class="n">3.4%</td><td class="n">16, 189 s</td></tr>
 </tbody></table></div>
+</details>
 <h2 id="examples">What it wrote</h2>
-<p>For each language the middle sentence, sorted by mistakes, and the worst one.</p>
-<details><summary>Show the sentences</summary>
+<p class="say">For each language the middle sentence, sorted by mistakes, and the worst one.</p>
+<details class="deep"><summary>In depth: the sentences</summary>
 <div class="scroll" role="region" tabindex="0" aria-label="Wrong words are underlined, a gap is a missing word."><table class=""><caption>Wrong words are underlined, a gap is a missing word.</caption>
 <thead><tr><th scope="col">Sentence</th><th scope="col">Said</th><th scope="col">Heard</th></tr></thead>
 <tbody>
 <tr><th scope="row">Chinese, middle</th><td><span lang="zh" dir="auto">就像月球对地球施加拉力，引起潮汐一样，银河系也对人马座星系施加着作用力。</span></td><td><span lang="zh" dir="auto">就像月球对地球施加拉力，引起潮汐一样，银河系也对人马<mark>作</mark>星系施加着作用力<span class="gap"><span class="sr">missing: </span><span>。</span></span></span></td></tr>
-<tr><th scope="row">Chinese, worst</th><td><span lang="zh" dir="auto">执政党西南非洲人民组织 (SWAPO) 也在议会选举中保持了多数席位。</span></td><td><span lang="zh" dir="auto">执政党西南非洲人民组织<span class="gap"><span class="sr">missing: </span><span>(SWAPO)</span></span>也在议会选<mark>组</mark>中保持了多数席位<span class="gap"><span class="sr">missing: </span><span>。</span></span></span></td></tr>
+<tr><th scope="row">Chinese, worst</th><td><span lang="zh" dir="auto">摩尔多瓦的首都是基希讷乌。当地语言是罗马尼亚语，但俄语也被广泛使用。</span></td><td><span lang="zh" dir="auto">摩尔多瓦的首都是<mark>新</mark>基<mark>纳</mark>乌<mark>，</mark>当地<mark>的</mark>语言是罗马尼亚语，但俄语也被广泛使用<span class="gap"><span class="sr">missing: </span><span>。</span></span></span></td></tr>
 <tr><th scope="row">English, middle</th><td><span lang="en" dir="auto">The hospital has followed protocol for infection control, including separating the patient from others to prevent possible infection of others.</span></td><td><span lang="en" dir="auto">The hospital has <mark>filed</mark> protocol for infection control, including separating the patient from others to prevent possible infection of others</span></td></tr>
 <tr><th scope="row">English, worst</th><td><span lang="en" dir="auto">But there are a lot of things about birds that still look like a dinosaur.</span></td><td><span lang="en" dir="auto">But there are a lot of things about <mark>the snow</mark> look like a dinosaur</span></td></tr>
 </tbody></table></div>
 </details>
-<p><a href="models.html">Compare all models</a></p>
+<p class="next"><a href="models.html">Compare all models</a></p>
 
 </main>
 </div>

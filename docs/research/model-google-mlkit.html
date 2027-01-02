@@ -7,26 +7,27 @@
 <title>Google ML Kit | LiveSub research</title>
 <meta name="description" content="A pack per language. Between two languages other than English it goes through English.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="font/atkinson-next.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<script>try { const c = localStorage.getItem("colours"); if (c) document.documentElement.dataset.theme = c } catch {}</script>
 <script src="site.js" defer></script>
 </head>
 <body class="model-google-mlkit">
 <a class="skip" href="#main">Skip to the text</a>
-<header><div class="in"><a class="home" href="index.html">LiveSub research</a>
-<nav aria-label="Pages"><ul><li><a href="index.html">Overview</a></li><li><a href="models.html" aria-current="page">Which model</a></li><li><a href="speech.html">Speech models</a></li><li><a href="translation.html">Translation</a></li><li><a href="recordings.html">Recordings</a></li><li><a href="reading.html">Reading</a></li><li><a href="new-models.html">New models</a></li><li><a href="method.html">Method</a></li></ul></nav></div></header>
+<header><div class="in"><a class="home" href="index.html"><img src="icon.svg" alt="" width="27" height="27">LiveSub research</a>
+<label class="colours" hidden>Colours <select id="colours"><option value="">like my device</option><option value="light">light</option><option value="dark">dark</option></select></label>
+<nav aria-label="Pages"><ul><li><a href="index.html">Overview</a></li><li><a href="models.html" aria-current="page">Which model</a></li><li><a href="speech.html">Hearing</a></li><li><a href="translation.html">Translating</a></li><li><a href="reading.html">Reading</a></li><li><a href="new-models.html">New models</a></li><li><a href="recordings.html">Listen</a></li><li><a href="method.html">How I measure</a></li></ul></nav></div></header>
+<div class="coming"><div class="in"><p>These are the results for LiveSub 1.9.0, which is not out yet. You can download <a href="https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/releases/latest">version 1.8.0</a>.</p></div></div>
 <div class="in">
 <main id="main">
-<div class="hero">
-<div>
 <h1>Google ML Kit</h1>
 <p class="lead">A pack per language. Between two languages other than English it goes through English.</p>
-</div>
+<dl class="tiles"><div><dt>languages tested</dt><dd>18</dd></div><div><dt>download</dt><dd>about 30 MB per language</dd></div></dl>
 <figure class="caption-box"><dl><div><dt>Said</dt><dd lang="es">Ir a pie es un buen ejercicio.</dd></div><div><dt>A person</dt><dd>Going by foot is good exercise.</dd></div><div><dt>The model</dt><dd>Going on foot is a good exercise.</dd></div></dl><figcaption>The middle one of the Spanish test sentences, sorted by score. Text and human translation: Tatoeba, CC BY 2.0 FR.</figcaption></figure>
 <div><ul class="verdicts"><li><strong>Best, or as good as the best, into English from</strong> French, Georgian, Macedonian, Maltese, Swahili, Welsh</li><li><strong>And from English into</strong> Chinese, Georgian, German, Greek, Macedonian, Maltese, Norwegian, Romanian, Swahili, Welsh</li></ul></div>
-</div>
-<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#numbers">How well it translates</a></li><li><a href="#speed">How fast it is</a></li><li><a href="#heard">With speech the app really heard</a></li><li><a href="#about">About the model</a></li><li><a href="#code">What my code does around it</a></li><li><a href="#examples">What it wrote</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><ul><li><a href="#numbers">Languages</a></li><li><a href="#speed">Speed</a></li><li><a href="#heard">With mishearing</a></li><li><a href="#about">About the model</a></li><li><a href="#code">My code</a></li><li><a href="#examples">Examples</a></li></ul></nav>
 <h2 id="numbers">How well it translates</h2>
-<p>Everyday sentences, compared with a translation by a person. 100 would be the same words, and blue means the highest score of all models.</p>
+<p class="say">Everyday sentences, compared with a translation by a person. 100 would be the same words. Blue is the highest score of all my translators.</p>
 <div class="scroll" role="region" tabindex="0" aria-label="Score from 0 to 100"><table class="scores"><caption>Score from 0 to 100. Higher is better.</caption>
 <thead><tr><th scope="col">Language</th><th scope="col" class="n">Into English</th><th scope="col" class="n">From English</th><th scope="col" class="n">Sentences</th></tr></thead>
 <tbody>
@@ -49,6 +50,7 @@
 <tr><th scope="row">Tamil</th><td class="n">60.4<span class="bar" aria-hidden="true"><i style="width:60.4%"></i></span></td><td class="n">54.3<span class="bar" aria-hidden="true"><i style="width:54.3%"></i></span></td><td class="n">50</td></tr>
 <tr><th scope="row">Chinese</th><td class="n">47.7<span class="bar" aria-hidden="true"><i style="width:47.7%"></i></span></td><td class="n">25.4<span class="bar" aria-hidden="true"><i style="width:25.4%"></i></span></td><td class="n">50</td></tr>
 </tbody></table></div>
+<details class="deep"><summary>In depth: written texts</summary>
 <p>Written texts are longer and harder than everyday talk, so these scores are not comparable with the ones above. They cover more languages.</p><div class="scroll" role="region" tabindex="0" aria-label="Written texts (FLEURS), score from 0 to 100."><table class="scores"><caption>Written texts (FLEURS), score from 0 to 100.</caption>
 <thead><tr><th scope="col">Language</th><th scope="col" class="n">Into English</th><th scope="col" class="n">From English</th><th scope="col" class="n">Sentences each way</th></tr></thead>
 <tbody>
@@ -58,6 +60,7 @@
 <tr><th scope="row">Swahili</th><td class="n">53.0<span class="bar" aria-hidden="true"><i style="width:53.0%"></i></span></td><td class="n">56.2<span class="bar" aria-hidden="true"><i style="width:56.2%"></i></span></td><td class="n">40</td></tr>
 <tr><th scope="row">Welsh</th><td class="n">72.5<span class="bar" aria-hidden="true"><i style="width:72.5%"></i></span></td><td class="n">72.9<span class="bar" aria-hidden="true"><i style="width:72.9%"></i></span></td><td class="n">40</td></tr>
 </tbody></table></div>
+</details>
 <h2 id="speed">How fast it is</h2>
 <p>On the phone (POCO X7 Pro): about 0.05 s for a long written sentence.</p>
 <h2 id="heard">With speech the app really heard</h2>
@@ -84,12 +87,14 @@
 <dl class="facts"><div><dt>Made by</dt><dd><a href="https://developers.google.com/ml-kit/language/translation">Google</a></dd></div><div><dt>Licence</dt><dd>Google&#x27;s ML Kit terms</dd></div><div><dt>Status</dt><dd>in the app</dd></div><div><dt>Download</dt><dd>about 30 MB per language</dd></div><div><dt>Tested</dt><dd>2027-01-02</dd></div></dl>
 <p>In the tests 3,960 lines were translated, 0 failed and 1 got stuck repeating words.</p>
 <h2 id="code">What my code does around it</h2>
+<ul><li><strong>Quick drafts, and help for the others.</strong> It translates the drafts while somebody is still speaking, and the lines that the chosen translator can&#x27;t do in time or doesn&#x27;t know. It can also be chosen as the main translator.</li></ul><details class="deep"><summary>In depth: settings, reasons and measurements, for anyone who wants to build on this</summary>
 <section class="part"><h3>Quick drafts, and help for the others</h3>
 <p>It translates the drafts while somebody is still speaking, and the lines that the chosen translator can&#x27;t do in time or doesn&#x27;t know. It can also be chosen as the main translator.</p>
 <dl class="facts"><div><dt>Why</dt><dd>It answers in about 0.05 seconds and knows 59 languages.</dd></div><div><dt>Measured</dt><dd>Not measured on its own.</dd></div><div><dt>Settings</dt><dd>A pack per language, downloaded when you need it.</dd></div><div><dt>On in this test</dt><dd>No: the test lets it do every line alone.</dd></div><div><dt>Code</dt><dd>TranslatorCache.kt, TranslatorChoice.kt, LocalTranslatorEngine.kt</dd></div><div><dt>History</dt><dd>1.0.0 (2026-10-13): Part of the app from the start; 1.8.0 (2027-01-02): Can be chosen in the Models page</dd></div></dl></section>
+</details>
 <h2 id="examples">What it wrote</h2>
 <p>For each language the middle sentence, sorted by score, and the worst one. Texts and human translations: Tatoeba, CC BY 2.0 FR.</p>
-<details><summary>Show the sentences</summary>
+<details class="deep"><summary>In depth: the sentences</summary>
 <div class="scroll" role="region" tabindex="0" aria-label="Into English."><table class=""><caption>Into English.</caption>
 <thead><tr><th scope="col">Sentence</th><th scope="col">Said</th><th scope="col">A person</th><th scope="col">The model</th><th scope="col" class="n">Score</th></tr></thead>
 <tbody>
@@ -131,7 +136,7 @@
 <tr><th scope="row">Chinese, worst</th><td><span lang="zh" dir="auto">我和你保证。</span></td><td>I gave you my word.</td><td>I am guaranteed with you.</td><td class="n">15.7</td></tr>
 </tbody></table></div>
 </details>
-<p><a href="models.html">Compare all models</a></p>
+<p class="next"><a href="models.html">Compare all models</a></p>
 
 </main>
 </div>

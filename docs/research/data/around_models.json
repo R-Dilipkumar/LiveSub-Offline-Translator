@@ -48,12 +48,13 @@
     "whisper-base",
     "moonshine",
     "omnilingual",
-    "parakeet-ultra"
+    "parakeet-ultra",
+    "tinyasr"
    ],
    "what": "Each new piece is heard together with the unfinished sentence before it. The model then says itself where the sentence ends.",
    "why": "These models put a full stop after every piece they get, also in the middle of a sentence. And with more to go on, they mishear less.",
    "where": "SentenceAudio.kt",
-   "settings": "Up to 15 s of sound, or until hearing it takes the phone 2 s. Whisper Small is so slow that it often stays with single pieces. Omnilingual: up to 6 s, from the next version on. While the phone hardly keeps up, sentences are heard only once (next version).",
+   "settings": "Up to 15 s of sound, or until hearing it takes the phone 2 s. Whisper Small is so slow that it often stays with single pieces. Omnilingual: up to 6 s, from the next version on. While the phone hardly keeps up, sentences are heard only once (since 1.9.0).",
    "effect": "Wrong breaks fell by more than half in all 20 groups tested on 2026-12-27. The price: finished lines come about 1 second later, and SenseVoice joins the lines of two quick speakers more often. For Omnilingual, on the phone, two minutes of speech per language, letters wrong before and after: Hindi 9.0 and 7.5%, Tamil 14.2 and 12.3%, Bengali 14.7 and 11.5%, Telugu 13.9 and 9.5%, Turkish 8.2 and 5.8%, Arabic 9.1 and 7.9%. It costs about a third more processor time.",
    "in_test": "Yes",
    "history": [
@@ -64,12 +65,12 @@
     ],
     [
      "2027-01-02",
-     "next version",
+     "1.9.0",
      "Also for Omnilingual, which writes no full stops"
     ],
     [
      "2027-01-02",
-     "next version",
+     "1.9.0",
      "Stops while the phone hardly keeps up, so that no speech gets lost"
     ]
    ]
@@ -119,7 +120,7 @@
    "history": [
     [
      "2027-01-02",
-     "next version",
+     "1.9.0",
      "Added"
     ]
    ]
@@ -151,9 +152,10 @@
    "models": [
     "sensevoice",
     "whisper-small",
-    "whisper-base"
+    "whisper-base",
+    "tinyasr"
    ],
-   "what": "The chosen spoken language is given to the model. With Auto-Detect the model decides by itself.",
+   "what": "The chosen spoken language is given to the model. With Auto-Detect the model decides by itself. TinyASR cannot decide: for a pack with several languages the app asks for one.",
    "why": "On short pieces these models can guess the wrong language.",
    "where": "languageHints in ModelCatalog.kt",
    "settings": "SenseVoice: Japanese, Chinese, English, Korean. Whisper: any language it knows.",
@@ -164,6 +166,11 @@
      "2026-10-14",
      "1.1.0",
      "Added"
+    ],
+    [
+     "2027-01-02",
+     "1.9.0",
+     "The app asks for the language when TinyASR needs it"
     ]
    ]
   },
@@ -209,6 +216,66 @@
    ]
   },
   {
+   "id": "tiny-files",
+   "name": "Only files I have tested",
+   "models": [
+    "tinyasr"
+   ],
+   "what": "The app downloads one fixed state of the model page and refuses any file whose SHA-256 differs from the tested one. It does not use the library's language detector or its live mode.",
+   "why": "A reader of TinyASR's code reported a memory error in the language detector and crashes with files made to break it. Without that part, and with known files only, those cannot happen.",
+   "where": "TinyAsrModels.kt, ModelInstaller.kt",
+   "settings": null,
+   "effect": "1,010 sounds that no one would speak (silence, loud noise, cut words, distortion) on the phone in four packs: no crash, at most 159 MB of memory.",
+   "in_test": "Yes: the same files.",
+   "history": [
+    [
+     "2027-01-02",
+     "1.9.0",
+     "Added with the model"
+    ]
+   ]
+  },
+  {
+   "id": "tiny-dots",
+   "name": "Three dots mean: not finished",
+   "models": [
+    "tinyasr"
+   ],
+   "what": "TinyASR ends a piece with \"...\" when it thinks the speaker will go on. The app takes the dots away and waits for the rest of the sentence.",
+   "why": "With the dots in the text, a subtitle would end in the middle of a sentence.",
+   "where": "TinyAsr.kt",
+   "settings": null,
+   "effect": null,
+   "in_test": "Yes.",
+   "history": [
+    [
+     "2027-01-02",
+     "1.9.0",
+     "Added with the model"
+    ]
+   ]
+  },
+  {
+   "id": "tiny-quotes",
+   "name": "A quote that was never opened",
+   "models": [
+    "tinyasr"
+   ],
+   "what": "The pack for Tamil, Telugu, Kannada and Malayalam puts a ' behind almost every full stop. The app removes it when no quote was opened before.",
+   "why": "It would stand at the end of nearly every subtitle.",
+   "where": "TinyAsr.kt",
+   "settings": null,
+   "effect": "102 of 110 test sentences had it. The share of letters wrong does not change, because punctuation does not count there.",
+   "in_test": "Yes, in every result except the raw model's.",
+   "history": [
+    [
+     "2027-01-02",
+     "1.9.0",
+     "Added with the model"
+    ]
+   ]
+  },
+  {
    "id": "missing-letters",
    "name": "Puts back letters the model can't write",
    "models": [
@@ -230,7 +297,7 @@
     ],
     [
      "2027-01-02",
-     "next version",
+     "1.9.0",
      "Puts the letters back, for every model that hears whole pieces"
     ]
    ]
@@ -325,12 +392,14 @@
     "x-asr",
     "multilingual-zipformer",
     "vosk-russian",
-    "vosk-bengali"
+    "vosk-bengali",
+    "tinyasr",
+    "parakeet-ultra"
    ],
    "what": "The GTCRN model takes noise away before the speech model hears anything. Normal mixes 25% of the original sound back in.",
    "why": "Cleaned sound has small flaws that can hurt the speech model more than some leftover noise.",
    "where": "AudioReader.kt, NoiseReducer.kt",
-   "settings": "A setting: Off, Normal or Strong.",
+   "settings": "A setting: Off, Normal or Strong. Off unless you change it.",
    "effect": "Measured on a PC on 2027-01-02, see \"Does removing noise help?\" on the page Speech models.",
    "in_test": "No: the recordings are clean and the test gives them to the model as they are.",
    "history": [
@@ -338,6 +407,11 @@
      "2026-10-19",
      "1.3.0",
      "Added"
+    ],
+    [
+     "2027-01-02",
+     "1.9.0",
+     "Off by default: with real noise it helped almost nowhere"
     ]
    ]
   },
@@ -436,7 +510,7 @@
    "history": [
     [
      "2027-01-02",
-     "next version",
+     "1.9.0",
      "Added"
     ]
    ]

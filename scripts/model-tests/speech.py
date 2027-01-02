@@ -124,7 +124,17 @@ def load_json(path, default):
 
 def save(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+    # Never half a file: another program (a virus scanner) can hold the old one for a moment
+    new = path.with_suffix(".new")
+    for attempt in range(6):
+        try:
+            new.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+            new.replace(path)
+            return
+        except OSError:
+            if attempt == 5:
+                raise
+            time.sleep(1)
 
 
 def fill_unknown_letters(text):
@@ -133,13 +143,21 @@ def fill_unknown_letters(text):
     return re.sub("(?<=[\u0e01-\u0e2e])<unk>", "\u0e34", text).replace("<unk>", "")
 
 
+def without_stray_quotes(text):
+    """TinyAsr.withoutStrayQuotes in the app, and the second full stop of its older web build ("\u3002.")."""
+    text = re.sub(r"([\u3002\uff01\uff1f\u104b\u06d4])\s?\.$", r"\1", text)
+    return text if re.search(r"(?:^|\s)'", text) else re.sub(r"([.?!])'\.?(?=(\S?))", lambda m: m[1] + (" " if m[2] else ""), text)
+
+
 def record(model_id, language, heard_by_mode, said, seconds):
     model, path = SPEECH_MODELS[model_id], RESULTS / f"{model_id}.json"
     result = load_json(path, {"id": model_id, "kind": "speech", "languages": {}})
     result |= {k: v for k, v in model.items() if k not in ("load", "languages", "tell_language")}
+    if "missing" not in model:
+        result.pop("missing", None)
     entry, everything_said, everything_heard = result["languages"].setdefault(language, {}), said, heard_by_mode
     # "pieces" is the model without the app's code
-    heard_by_mode = {mode: heard if mode == "pieces" else [fill_unknown_letters(text) for text in heard] for mode, heard in heard_by_mode.items()}
+    heard_by_mode = {mode: heard if mode == "pieces" else [without_stray_quotes(fill_unknown_letters(text)) for text in heard] for mode, heard in heard_by_mode.items()}
     scored = fair(language, said)
     said, heard_by_mode = [said[i] for i in scored], {mode: [heard[i] for i in scored] for mode, heard in heard_by_mode.items()}
     entry |= {"recordings": len(everything_said), "sentences": len(said), "seconds": round(seconds)}

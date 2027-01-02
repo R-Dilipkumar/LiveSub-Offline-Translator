@@ -6,7 +6,7 @@
    "licence": "CC-BY-4.0",
    "licence_link": "https://creativecommons.org/licenses/by/4.0/",
    "what": "Short written sentences read aloud, the same sentences in 102 languages. By Google.",
-   "used": "20 to 30 recordings per language in 59 languages for the newer speech test, 10 to 15 per language for the older ones, and 276 sentences joined into 19 longer recordings (50 minutes) in 15 languages. Its text was also used for translation tests, up to 40 sentences per language in 58 languages.",
+   "used": "20 to 30 recordings per language in 61 languages for the newer speech test, 10 to 15 per language for the older ones, and 276 sentences joined into 19 longer recordings (50 minutes) in 15 languages. Its text was also used for translation tests, up to 40 sentences per language in 58 languages.",
    "here": "The 8 samples on this page, and example sentences on the pages of the models and languages"
   },
   {
@@ -44,6 +44,51 @@
    "what": "Short everyday sentences written, translated and sometimes spoken by volunteers.",
    "used": "25 random sentences per language in 26 languages, in the random test.",
    "here": "Example sentences on the pages of the three translators (CC BY 2.0 FR, by the volunteers of Tatoeba)"
+  },
+  {
+   "name": "AMI Meeting Corpus",
+   "link": "https://groups.inf.ed.ac.uk/ami/corpus/",
+   "licence": "CC-BY-4.0",
+   "licence_link": "https://creativecommons.org/licenses/by/4.0/",
+   "what": "Real meetings in English, here the recordings of one microphone in the middle of the table.",
+   "used": "60 lines from 13 meetings, for the noise test.",
+   "here": "Nothing"
+  },
+  {
+   "name": "ESC-50",
+   "link": "https://github.com/karolpiczak/ESC-50",
+   "licence": "CC-BY-NC-3.0",
+   "licence_link": "https://creativecommons.org/licenses/by-nc/3.0/",
+   "what": "Short recordings of everyday sounds, by Karol J. Piczak.",
+   "used": "30 sounds such as rain, wind, engines, dogs and babies, mixed into speech for the noise test.",
+   "here": "Nothing. The licence does not allow commercial use, so I only used it for testing."
+  },
+  {
+   "name": "FLORES-200",
+   "link": "https://github.com/facebookresearch/flores",
+   "licence": "CC-BY-SA-4.0",
+   "licence_link": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "what": "The same written sentences translated by people into 200 languages. By Meta.",
+   "used": "60 sentences in Traditional Chinese, to compare VoxNexus and Firefox there.",
+   "here": "Nothing"
+  },
+  {
+   "name": "Common Voice 17",
+   "link": "https://commonvoice.mozilla.org",
+   "licence": "CC0-1.0",
+   "licence_link": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "what": "Sentences read by volunteers, each with their own microphone. By Mozilla.",
+   "used": "25 sentences each in Albanian and Esperanto, which FLEURS does not have, every one read by another person.",
+   "here": "Example sentences on the pages of the models and languages"
+  },
+  {
+   "name": "Music by Kevin MacLeod",
+   "link": "https://incompetech.com",
+   "licence": "CC-BY-3.0",
+   "licence_link": "https://creativecommons.org/licenses/by/3.0/",
+   "what": "Background music that many videos use. I took \"Exciting Trailer\", \"Impending Boom\" and \"Love Song\" from Wikimedia Commons.",
+   "used": "Put behind the speech in the test with music.",
+   "here": "Nothing"
   }
  ]
 }

@@ -1,53 +1,61 @@
-<div class="hero">
-<div>
-<h1>Which speech and translation models work on a phone?</h1>
-<p class="lead">LiveSub is my free Android app. It listens to a video, writes down what is said, and shows it in your language, all on the phone. I tested the models it can use, and this is what I found.</p>
-<p>The dark box shows one line from the tests, as it really came out. You can play the recording.</p>
-</div>
-{{hero_sample}}
-<div>
-{{still_running}}
+{{picker}}
 
-<h2 id="findings">What I found</h2>
-{{findings}}
-</div>
-</div>
-
-<h2 id="languages">Supported languages</h2>
-<p>LiveSub has {{language_counts}}. Each language has its own page: which model hears it best, every result I have, and what I have not tested.</p>
+<h2 id="languages">{{language_counts}}, at a glance</h2>
+<p class="say">The number is how many of 100 letters came out wrong, with the best model in the app. Choose a language to see everything I know about it.</p>
+<p class="find" hidden><label>Find a language <input type="search" data-filter="wall"></label> <span role="status"></span></p>
+{{pic_wall}}
+<details class="deep"><summary>The same as a table, with models and translators</summary>
 {{languages}}
+</details>
 
-<h2 id="question">What I wanted to know</h2>
-<p>People watch videos in languages they do not speak. Many tools send the sound to a server. LiveSub does everything on the phone, so the models must be small and quick, and they must work on sound that arrives live.</p>
-<p>So I had three questions:</p>
-<ul>
-<li>Which speech model hears each language best, when the sound comes in short pieces?</li>
-<li>Which translator keeps the meaning, and is quick enough on a phone?</li>
-<li>How should subtitles appear, so that people can read them without effort?</li>
-</ul>
+<h2 id="findings">What I found out</h2>
+<div class="found">
+<section><h3>Small models can beat big ones</h3>
+<p>TinyASR is about 35 MB for each download. It made fewer mistakes than the best other model in {{tiny_lower}} of {{tiny_all}} languages.</p>
+{{pic_tiny}}
+<p class="more"><a href="new-models.html#tiny">How I tested it</a></p></section>
 
-<h2 id="path">How speech becomes a subtitle</h2>
-<ol class="path">
-<li><strong>Listen</strong><span>The phone's own sound, or the microphone.</span></li>
-<li><strong>Clean</strong><span>A small model takes background noise away.</span></li>
-<li><strong>Cut</strong><span>The sound is cut at the speaker's pauses.</span></li>
-<li><strong>Hear</strong><span>A speech model writes each piece as text. <a href="speech.html">Tested here</a></span></li>
-<li><strong>Join</strong><span>Pieces become whole sentences. <a href="speech.html#again">Tested here</a></span></li>
-<li><strong>Translate</strong><span>One of three translators does the line. <a href="translation.html">Tested here</a></span></li>
-<li><strong>Show</strong><span>Words flow into a box over the video. <a href="reading.html">Tested here</a></span></li>
-</ol>
-<p>A mistake early in this chain travels to the end. In the line at the top of this page, one wrong word in the "Hear" step spoiled all three translations.</p>
+<section><h3>How a model gets the sound matters as much as the model</h3>
+<p>Live speech comes in short pieces. My code lets a model hear the unfinished sentence again with each new piece.</p>
+{{pic_code}}
+<p class="more"><a href="speech.html#again">Why this works</a></p></section>
 
-<h2 id="where">Where I tested</h2>
-<ul>
-<li><strong>Phone:</strong> POCO X7 Pro with Android 16. All phone times come from it.</li>
-<li><strong>Emulator:</strong> an Android phone simulated on my PC, for long tests with the app's own code.</li>
-<li><strong>PC:</strong> for comparing many models quickly, before they go into the app.</li>
-</ul>
-<p>The tables with numbers from several sources say who measured them. On the pages of the models and languages I measured everything myself.</p>
+<section><h3>Cut before the verb, and the meaning is gone</h3>
+<p>In Hindi, Japanese or Tamil the verb comes last. So the app waits for it before it translates.</p>
+{{pic_verb}}
+<p class="more"><a href="translation.html#verb">See every language</a></p></section>
+
+<section><h3>Noise removal rarely helps</h3>
+<p>In street noise and meetings, most models heard as well or better without it. So it is off unless you switch it on.</p>
+{{pic_noise}}
+<p class="more"><a href="speech.html#noise">All noise tests</a></p></section>
+
+<section><h3>Firefox's small translators are strong</h3>
+<p>They were clearly better than Google's in most directions, at 14 to 38 MB each.</p>
+{{pic_sixteen}}
+<p class="more"><a href="translation.html">Compare the three translators</a></p></section>
+
+<section><h3>Subtitles can hold still</h3>
+<p>With "Smooth", no word changed in my test after it was shown. You wait about 4 seconds for the first ones.</p>
+{{pic_calm}}
+<p class="more"><a href="reading.html#changing">Smooth or fast</a></p></section>
+</div>
+
+<h2 id="path">From sound to subtitle</h2>
+<p class="say">Seven steps, all on the phone. A mistake at one of them travels to the end, because no later step knows about it.</p>
+{{pic_path}}
+<p>Here one wrong word at step 4 spoiled all three translations:</p>
+{{hero_sample}}
+
+<h2 id="where">Can you trust these numbers?</h2>
+<p class="say">I ran these tests myself, mostly with open recordings, and the scripts are public. Where a number comes from somebody else, it says so.</p>
+<details class="deep"><summary>Who measured what, and on which device</summary>
+<p>LiveSub is my free Android app for live subtitles. It uses models that other people made, and I test every one before it goes in.</p>
+<p>Phone times come from my POCO X7 Pro with Android 16. Long tests with the app's own code ran on an emulator, and comparisons of many models on my PC.</p>
 <ul class="labels">
-<li>{{ev_tested}} I ran it myself.</li>
-<li>{{ev_claimed}} I read it on the model's page or in a paper.</li>
-<li>{{ev_untested}} Nobody measured it here yet.</li>
+<li>{{ev_tested}} means that I ran it myself.</li>
+<li>{{ev_claimed}} means that I read it on the model's page or in a paper.</li>
+<li>{{ev_untested}} means that nobody has measured it here.</li>
 </ul>
-<p>How the scores work, and what they cannot tell you, is on the <a href="method.html">method page</a>.</p>
+<p>What the scores can and cannot tell you is on the <a href="method.html">method page</a>.</p>
+</details>

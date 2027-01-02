@@ -12,11 +12,49 @@
  "phone": "0.02 to 0.05 s per line, 40 to 140 MB of memory",
  "tested": "2027-01-02",
  "lines": {
-  "translated": 6620,
+  "translated": 8170,
   "failed": 1,
   "stuck_repeating": 0
  },
  "languages": {
+  "af": {
+   "into_english": 74.8,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "\"Ek het nooit daaraan gedink nie\", het die ou man gesê. \"Wat sal ons maak?\"",
+     "human": "\"I have never thought about it,\" said the old man. \"What should we do?\"",
+     "translated": "“I never thought about it”, said the old man. \"What shall we do?\"",
+     "score": 71.9
+    },
+    {
+     "which": "worst",
+     "said": "Ek verdien 100 euros 'n dag.",
+     "human": "I make €100 a day.",
+     "translated": "I earn 100 euros a day.",
+     "score": 29.2
+    }
+   ],
+   "from_english": 77.1,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "He is my brother.",
+     "human": "Hy is my broer.",
+     "translated": "Hy is my broer.",
+     "score": 100.0
+    },
+    {
+     "which": "worst",
+     "said": "I make €100 a day.",
+     "human": "Ek verdien 100 euros 'n dag.",
+     "translated": "Ek maak € 100 per dag.",
+     "score": 19.1
+    }
+   ]
+  },
   "ar": {
    "into_english": 67.1,
    "into_english_sentences": 25,
@@ -52,6 +90,272 @@
      "human": "أنتِ منفعلة.",
      "translated": "أنت منزعج.",
      "score": 18.2
+    }
+   ]
+  },
+  "az": {
+   "into_english": 73.3,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "Onu dostlarıma dedim.",
+     "human": "I told it to my friends.",
+     "translated": "I told him to my friends.",
+     "score": 71.4
+    },
+    {
+     "which": "worst",
+     "said": "Qalx yatağan!",
+     "human": "Wake up, sleepy-head!",
+     "translated": "Get up to bed!",
+     "score": 7.8
+    }
+   ],
+   "from_english": 71.2,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "Tom refused to worry about the future.",
+     "human": "Tom gələcək haqqında narahat olmaqdan imtina etdi.",
+     "translated": "Tom gələcək üçün narahat olmaqdan imtina etdi.",
+     "score": 76.3
+    },
+    {
+     "which": "worst",
+     "said": "Wake up, sleepy-head!",
+     "human": "Qalx yatağan!",
+     "translated": "Oyan, yuxulu baş!",
+     "score": 12.1
+    }
+   ]
+  },
+  "be": {
+   "into_english": 61.8,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "Вы не разумеце?",
+     "human": "Don't you understand?",
+     "translated": "You don't understand?",
+     "score": 63.0
+    },
+    {
+     "which": "worst",
+     "said": "Яна мае дамашнюю жывёлу?",
+     "human": "Does she have a pet?",
+     "translated": "She has a homemade animal?",
+     "score": 17.2
+    }
+   ],
+   "from_english": 56.6,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "Why didn't you explain to me?",
+     "human": "Чаму ты мне не паясніла?",
+     "translated": "Чаму ты мне не патлумачыў?",
+     "score": 60.7
+    },
+    {
+     "which": "worst",
+     "said": "Does she have a pet?",
+     "human": "Яна мае дамашнюю жывёлу?",
+     "translated": "У яе ёсць хатні гадаванец?",
+     "score": 9.5
+    }
+   ]
+  },
+  "bg": {
+   "into_english": 70.2,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "Защо го правят?",
+     "human": "Why did they do that?",
+     "translated": "Why do they do that?",
+     "score": 69.4
+    },
+    {
+     "which": "worst",
+     "said": "Малко се поувлякох, докато танцувах, и се качих на масата.",
+     "human": "I got a bit carried away when I was dancing and got up on the table.",
+     "translated": "I got a little bit into it while dancing, and I went up to the table.",
+     "score": 37.7
+    }
+   ],
+   "from_english": 60.9,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "My name is Stanislava but my friends and family call me Stacy.",
+     "human": "Казвам се Станислава, но приятелите и познатите ми казват на галено Стаси.",
+     "translated": "Казвам се Станислава, но приятелите и семейството ми ме наричат Стейси.",
+     "score": 56.8
+    },
+    {
+     "which": "worst",
+     "said": "The band has played a march.",
+     "human": "Оркестърът изсвири един марш.",
+     "translated": "Групата е изсвирила поход.",
+     "score": 23.1
+    }
+   ]
+  },
+  "bn": {
+   "into_english": 61.7,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "ডানে বাঁক নিলে আপনি আমার অফিস পাবেন।",
+     "human": "Turn to the right, and you'll find my office.",
+     "translated": "You'll find my office on the right.",
+     "score": 62.3
+    },
+    {
+     "which": "worst",
+     "said": "ওখানে সব সময় ব্যথা করছে।",
+     "human": "The pain is there all the time.",
+     "translated": "It's always hurting.",
+     "score": 10.0
+    }
+   ],
+   "from_english": 53.3,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "Have you ever seen the person in this photo?",
+     "human": "আপনি কি এই ছবির মধ্যের লোকটিকে দেখেছেন?",
+     "translated": "আপনি কি কখনও এই ছবিতে কাউকে দেখেছেন?",
+     "score": 45.9
+    },
+    {
+     "which": "worst",
+     "said": "I'm not feeling well.",
+     "human": "আমার শরীর ভালো লাগছে না।",
+     "translated": "আমি ভালো বোধ করছি না।",
+     "score": 18.8
+    }
+   ]
+  },
+  "bs": {
+   "into_english": 75.8,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "Mi smo Australijanci.",
+     "human": "We are Australians.",
+     "translated": "We're Australians.",
+     "score": 82.0
+    },
+    {
+     "which": "worst",
+     "said": "Moramo poštovati saobraćajna pravila.",
+     "human": "We must obey the traffic regulations.",
+     "translated": "We have to follow the traffic rules.",
+     "score": 37.5
+    }
+   ],
+   "from_english": 65.7,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "I already knew the truth.",
+     "human": "Već sam znao istinu.",
+     "translated": "Ja sam vec znao istinu.",
+     "score": 63.4
+    },
+    {
+     "which": "worst",
+     "said": "I want to die!",
+     "human": "Želim umrijeti!",
+     "translated": "Ja hoću da umrem!",
+     "score": 11.1
+    }
+   ]
+  },
+  "ca": {
+   "into_english": 69.5,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "No m'interessa la seva vida privada.",
+     "human": "I have no interest in his private life.",
+     "translated": "I'm not interested in his private life.",
+     "score": 70.6
+    },
+    {
+     "which": "worst",
+     "said": "Aguanta.",
+     "human": "Stick it out.",
+     "translated": "Hold on.",
+     "score": 3.3
+    }
+   ],
+   "from_english": 67.8,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "Emily hugged me.",
+     "human": "Emily em va abraçar.",
+     "translated": "Em va abraçar l'Emily.",
+     "score": 66.3
+    },
+    {
+     "which": "worst",
+     "said": "You don't have to kick yourself.",
+     "human": "No et facis mala sang.",
+     "translated": "No has de donar-te una puntada de peu.",
+     "score": 10.6
+    }
+   ]
+  },
+  "cs": {
+   "into_english": 68.6,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "Nevím, kde začít.",
+     "human": "I don't know where to begin.",
+     "translated": "I don't know where to start.",
+     "score": 71.3
+    },
+    {
+     "which": "worst",
+     "said": "Tom to už dále nerozváděl.",
+     "human": "Tom wouldn't elaborate any further.",
+     "translated": "Tom didn't break it up anymore.",
+     "score": 19.3
+    }
+   ],
+   "from_english": 66.7,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "He was so tired that he fell asleep in the armchair without even finishing the movie.",
+     "human": "Byl tak unavený, že usnul v křesle aniž by ten film vůbec dokoukal.",
+     "translated": "Byl tak unavený, že usnul v křesle, aniž by film dokončil.",
+     "score": 64.2
+    },
+    {
+     "which": "worst",
+     "said": "Don't do it on Tom's account. He isn't worthy of that.",
+     "human": "Nedělejte to kvůli Tomovi. On si to nezaslouží.",
+     "translated": "Nedělej to na Tomův účet. Toho není hodný.",
+     "score": 26.6
     }
    ]
   },
@@ -207,6 +511,120 @@
     }
    ]
   },
+  "et": {
+   "into_english": 76.5,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "Ta kannab punast särki – see on märk!",
+     "human": "He's wearing a red shirt; it's a sign!",
+     "translated": "He's wearing a red shirt, that's a sign.",
+     "score": 79.2
+    },
+    {
+     "which": "worst",
+     "said": "vb peaks ära lõpetama",
+     "human": "Maybe I should end this.",
+     "translated": "vb should stop",
+     "score": 23.8
+    }
+   ],
+   "from_english": 75.4,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "I only wanted to talk to her.",
+     "human": "Ma tahtsin temaga ainult rääkida.",
+     "translated": "Tahtsin temaga ainult rääkida.",
+     "score": 90.0
+    },
+    {
+     "which": "worst",
+     "said": "That's irrelevant.",
+     "human": "See on ebaoluline.",
+     "translated": "See on tähtsusetu.",
+     "score": 20.3
+    }
+   ]
+  },
+  "eu": {
+   "into_english": 63.1,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "Nola esaten da \"Milesker\" japonieraz?",
+     "human": "How do you say \"thank you\" in Japanese?",
+     "translated": "How do you say \"Milesker\" in Japanese?",
+     "score": 64.5
+    },
+    {
+     "which": "worst",
+     "said": "Begiz jo",
+     "human": "Have your eye on something",
+     "translated": "Eye knock",
+     "score": 4.4
+    }
+   ],
+   "from_english": 65.9,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "How do you say \"thank you\" in Japanese?",
+     "human": "Nola esaten da \"Milesker\" japonieraz?",
+     "translated": "Nola esaten duzu \"eskerrik asko\" japonieraz?",
+     "score": 65.4
+    },
+    {
+     "which": "worst",
+     "said": "Have your eye on something",
+     "human": "Begiz jo",
+     "translated": "Begia duzu zerbaitetan",
+     "score": 21.4
+    }
+   ]
+  },
+  "fa": {
+   "into_english": 59.0,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "دوست ندارم شب تنها بیرون برم",
+     "human": "I don't like going out by myself at night.",
+     "translated": "I don't like going out alone at night",
+     "score": 65.7
+    },
+    {
+     "which": "worst",
+     "said": "از دیدن شما خوشوقتم.",
+     "human": "How do you do.",
+     "translated": "Nice to meet you.",
+     "score": 12.1
+    }
+   ],
+   "from_english": 50.5,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "I think that China will play an active role.",
+     "human": "فکر می‌کنم چین نقش فعالی خواهد داشت.",
+     "translated": "من فکر می کنم که چین نقش فعالی ایفا خواهد کرد.",
+     "score": 51.0
+    },
+    {
+     "which": "worst",
+     "said": "How do you do.",
+     "human": "از دیدن شما خوشوقتم.",
+     "translated": "چطور می کنی؟",
+     "score": 4.3
+    }
+   ]
+  },
   "fi": {
    "from_english": 69.2,
    "from_english_sentences": 25,
@@ -280,6 +698,44 @@
      "human": "He has found a kindred spirit.",
      "translated": "He found the soul mate.",
      "score": 17.5
+    }
+   ]
+  },
+  "gl": {
+   "into_english": 76.3,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "Cres que serviría de axuda?",
+     "human": "Do you think it would help?",
+     "translated": "Do you think it would be helpful?",
+     "score": 78.8
+    },
+    {
+     "which": "worst",
+     "said": "Estamos mirando.",
+     "human": "We're watching.",
+     "translated": "We are looking.",
+     "score": 21.7
+    }
+   ],
+   "from_english": 70.5,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "That will do, at least to begin with.",
+     "human": "Iso servirá, polo menos para comezar.",
+     "translated": "Iso vai facer, polo menos para comezar.",
+     "score": 71.3
+    },
+    {
+     "which": "worst",
+     "said": "I dissent from you.",
+     "human": "Non estou de acordo contigo.",
+     "translated": "Eu disingo de ti.",
+     "score": 11.5
     }
    ]
   },
@@ -397,6 +853,44 @@
     }
    ]
   },
+  "hr": {
+   "into_english": 60.6,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "To nije uopće smiješno.",
+     "human": "That isn't funny at all.",
+     "translated": "That's not funny at all.",
+     "score": 66.0
+    },
+    {
+     "which": "worst",
+     "said": "Išao je unatoč njezinom negodovanju.",
+     "human": "Although she kept protesting, he went.",
+     "translated": "He went despite her displease.",
+     "score": 16.8
+    }
+   ],
+   "from_english": 60.6,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "That isn't funny at all.",
+     "human": "To nije uopće smiješno.",
+     "translated": "To uopće nije smiješno.",
+     "score": 66.3
+    },
+    {
+     "which": "worst",
+     "said": "Tom complains all the time.",
+     "human": "Tom cijelo vrijeme prigovara.",
+     "translated": "Tom se stalno žali.",
+     "score": 9.2
+    }
+   ]
+  },
   "hu": {
    "from_english": 63.2,
    "from_english_sentences": 25,
@@ -432,6 +926,120 @@
      "human": "\"Age?\" \"16.\"",
      "translated": "- Age? - Yeah. - Sixteen.",
      "score": 15.5
+    }
+   ]
+  },
+  "id": {
+   "into_english": 69.6,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "Sami akan tahu apa yang terjadi kemudian.",
+     "human": "Sami will know what happened afterwards.",
+     "translated": "Sami will know what happened later.",
+     "score": 72.1
+    },
+    {
+     "which": "worst",
+     "said": "Kami berlima.",
+     "human": "There are five of us.",
+     "translated": "We's five.",
+     "score": 14.9
+    }
+   ],
+   "from_english": 68.5,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "I thought you'd be pleased.",
+     "human": "Aku pikir kamu akan senang.",
+     "translated": "Kupikir kau akan senang.",
+     "score": 73.7
+    },
+    {
+     "which": "worst",
+     "said": "Like father, like son.",
+     "human": "Anak laki-laki mirip dengan ayahnya.",
+     "translated": "Seperti ayah, seperti anak.",
+     "score": 14.0
+    }
+   ]
+  },
+  "is": {
+   "into_english": 68.3,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "Þetta þarna er húsið hennar.",
+     "human": "That is her house.",
+     "translated": "That's her house.",
+     "score": 71.2
+    },
+    {
+     "which": "worst",
+     "said": "Undrun gerði mig orðlausan.",
+     "human": "Astonishment deprived me of speech.",
+     "translated": "Surprisingly made me speechless.",
+     "score": 23.2
+    }
+   ],
+   "from_english": 63.3,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "He wrote a novel about vampires.",
+     "human": "Hann skrifaði skáldsögu um blóðsugur.",
+     "translated": "Hann skrifaði skáldsögu um vampírur.",
+     "score": 70.7
+    },
+    {
+     "which": "worst",
+     "said": "Astonishment deprived me of speech.",
+     "human": "Undrun gerði mig orðlausan.",
+     "translated": "- Að undrast mig af málflutningi.",
+     "score": 17.8
+    }
+   ]
+  },
+  "it": {
+   "into_english": 78.4,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "Mary non avrebbe mai dovuto provare a farlo da sola.",
+     "human": "Mary should never have tried to do that by herself.",
+     "translated": "Mary should never have tried to do it herself.",
+     "score": 80.7
+    },
+    {
+     "which": "worst",
+     "said": "Nessuno ha visto Tom.",
+     "human": "Nobody's seen Tom.",
+     "translated": "No one saw Tom.",
+     "score": 19.6
+    }
+   ],
+   "from_english": 69.9,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "This is my favorite carol.",
+     "human": "Questo è il mio canto di Natale preferito.",
+     "translated": "Questo è il mio canto preferito.",
+     "score": 70.8
+    },
+    {
+     "which": "worst",
+     "said": "Don't be provoked.",
+     "human": "Non siate esasperate.",
+     "translated": "Non essere provocato.",
+     "score": 17.0
     }
    ]
   },
@@ -549,6 +1157,82 @@
     }
    ]
   },
+  "lt": {
+   "into_english": 70.2,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "Tomas tikrai gali žaisti tenisą.",
+     "human": "Tom sure can play tennis.",
+     "translated": "Tom can play tennis.",
+     "score": 69.8
+    },
+    {
+     "which": "worst",
+     "said": "Nusikaltėlis pasidavė policijai.",
+     "human": "The criminal gave himself up to the police.",
+     "translated": "The offender surrendered to the police.",
+     "score": 34.7
+    }
+   ],
+   "from_english": 66.2,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "I said I would make her happy.",
+     "human": "Aš pasakiau kad aš padarysiu ją laimingą.",
+     "translated": "Sakiau, kad padarysiu ją laimingą.",
+     "score": 66.1
+    },
+    {
+     "which": "worst",
+     "said": "When was the last time you saw Tom?",
+     "human": "Kada buvo paskutinis kartas kai tu matei Tomą?",
+     "translated": "Kada paskutinį kartą matėte Tomą?",
+     "score": 36.1
+    }
+   ]
+  },
+  "lv": {
+   "into_english": 71.1,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "Mēs sagaidījām labāku.",
+     "human": "We expected better.",
+     "translated": "We expected a better.",
+     "score": 80.0
+    },
+    {
+     "which": "worst",
+     "said": "Uzmundrinošs vārds ir iedarbīgāks par piespiešanu.",
+     "human": "A word of encouragement goes further than coercion.",
+     "translated": "An invigorating word is more effective than forcing.",
+     "score": 20.2
+    }
+   ],
+   "from_english": 74.2,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "I live in Peru.",
+     "human": "Es dzīvoju Perū.",
+     "translated": "Es dzīvoju Peru.",
+     "score": 83.4
+    },
+    {
+     "which": "worst",
+     "said": "I waved goodbye.",
+     "human": "Es pamāju ardievas.",
+     "translated": "Es atvados.",
+     "score": 12.0
+    }
+   ]
+  },
   "ml": {
    "from_english": 62.8,
    "from_english_sentences": 25,
@@ -587,6 +1271,120 @@
     }
    ]
   },
+  "mr": {
+   "into_english": 81.8,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "तुमचं मत कोणी मागितलं?",
+     "human": "Who asked your opinion?",
+     "translated": "Who asked for your opinion?",
+     "score": 81.8
+    },
+    {
+     "which": "worst",
+     "said": "अजून मोठी करा.",
+     "human": "Make it larger.",
+     "translated": "Make it even bigger.",
+     "score": 42.4
+    }
+   ],
+   "from_english": 67.0,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "Tom looked at his hands.",
+     "human": "टॉमने स्वतःच्या हातांकडे पाहिलं.",
+     "translated": "टॉमने त्याच्या हातांकडे पाहिले.",
+     "score": 65.8
+    },
+    {
+     "which": "worst",
+     "said": "Make it larger.",
+     "human": "अजून मोठी करा.",
+     "translated": "ते मोठे करा.",
+     "score": 25.1
+    }
+   ]
+  },
+  "ms": {
+   "into_english": 68.4,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "Lebih baik awak pergi berjumpa doktor keluarga awak serta-merta.",
+     "human": "You'd better go to see your family doctor at once.",
+     "translated": "You'd better go to your family doctor immediately.",
+     "score": 69.0
+    },
+    {
+     "which": "worst",
+     "said": "ليڤت توالا.",
+     "human": "Fold the towel.",
+     "translated": "ليڤت توالا .",
+     "score": 1.3
+    }
+   ],
+   "from_english": 61.6,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "What kind of food do you eat on Christmas Day?",
+     "human": "Apa jenis makanan yang anda makan pada Hari Krismas?",
+     "translated": "Makanan apa yang awak makan pada Hari Krismas?",
+     "score": 61.6
+    },
+    {
+     "which": "worst",
+     "said": "Fold the towel.",
+     "human": "ليڤت توالا.",
+     "translated": "Lipat tuala.",
+     "score": 1.6
+    }
+   ]
+  },
+  "nl": {
+   "into_english": 80.2,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "Ben jij Mary?",
+     "human": "Are you Mary?",
+     "translated": "Are you Mary?",
+     "score": 100.0
+    },
+    {
+     "which": "worst",
+     "said": "Op het einde bezweek Tom mentaal en gaf alles toe.",
+     "human": "Tom eventually broke down and confessed.",
+     "translated": "In the end, Tom sweaked mentally and gave in.",
+     "score": 22.0
+    }
+   ],
+   "from_english": 69.7,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "If he's fluent in English, I'll hire him.",
+     "human": "Als hij vloeiend Engels spreekt, neem ik hem aan.",
+     "translated": "Als hij vloeiend Engels spreekt, huur ik hem in.",
+     "score": 74.9
+    },
+    {
+     "which": "worst",
+     "said": "I'll give you this camera.",
+     "human": "Ik zal u dit fototoestel geven.",
+     "translated": "Ik geef je deze camera.",
+     "score": 9.5
+    }
+   ]
+  },
   "no": {
    "from_english": 72.9,
    "from_english_sentences": 25,
@@ -622,6 +1420,82 @@
      "human": "You're pulling my leg.",
      "translated": "You're kidding.",
      "score": 29.3
+    }
+   ]
+  },
+  "pl": {
+   "into_english": 72.3,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "Cieszyła się na granie z nim w tenisa.",
+     "human": "She was looking forward to playing table tennis with him.",
+     "translated": "She was looking forward to playing tennis with him.",
+     "score": 87.1
+    },
+    {
+     "which": "worst",
+     "said": "Tom to przemyśli.",
+     "human": "Tom will reconsider.",
+     "translated": "Tom's to think about it.",
+     "score": 11.1
+    }
+   ],
+   "from_english": 69.4,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "She advised him to take the money.",
+     "human": "Poradziła mu wziąć pieniądze.",
+     "translated": "Poradziła mu, żeby wziął pieniądze.",
+     "score": 71.1
+    },
+    {
+     "which": "worst",
+     "said": "Every man to his taste.",
+     "human": "Co kto lubi.",
+     "translated": "Każdy człowiek w swoim guście.",
+     "score": 7.6
+    }
+   ]
+  },
+  "pt": {
+   "into_english": 75.6,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "Será uma surpresa!",
+     "human": "It'll be a surprise!",
+     "translated": "It will be a surprise!",
+     "score": 80.9
+    },
+    {
+     "which": "worst",
+     "said": "Ele está falando, e sua fala corre doce e agradável.",
+     "human": "He is talking, and his words sound sweet and enjoyable.",
+     "translated": "He is speaking, and his speech runs sweet and pleasant.",
+     "score": 41.5
+    }
+   ],
+   "from_english": 64.1,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "Has prison changed him?",
+     "human": "A prisão o mudou?",
+     "translated": "A prisão mudou-o?",
+     "score": 66.6
+    },
+    {
+     "which": "worst",
+     "said": "What do they mean?",
+     "human": "O que elas querem dizer com isso?",
+     "translated": "O que significam eles?",
+     "score": 14.7
     }
    ]
   },
@@ -698,6 +1572,82 @@
      "human": "Be quiet now.",
      "translated": "Well, don't make a fuss!",
      "score": 7.8
+    }
+   ]
+  },
+  "sk": {
+   "into_english": 75.7,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "Hlavné mesto Libérie je Monrovia.",
+     "human": "The capital of Liberia is Monrovia.",
+     "translated": "The capital of Liberia is Monrovia.",
+     "score": 100.0
+    },
+    {
+     "which": "worst",
+     "said": "Nebudem ti to vyčítať.",
+     "human": "I won't hold it against you.",
+     "translated": "I'm not going to blame you.",
+     "score": 17.2
+    }
+   ],
+   "from_english": 67.6,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "Who invited you here?",
+     "human": "Kto vás sem pozval?",
+     "translated": "Kto ťa sem pozval?",
+     "score": 62.3
+    },
+    {
+     "which": "worst",
+     "said": "I'll wait for them.",
+     "human": "Ja ich počkám.",
+     "translated": "Budem na nich čakať.",
+     "score": 14.5
+    }
+   ]
+  },
+  "sl": {
+   "into_english": 67.2,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "Ali govorite finsko?",
+     "human": "Do you speak Finnish?",
+     "translated": "Are you speaking Finnish?",
+     "score": 66.0
+    },
+    {
+     "which": "worst",
+     "said": "Ali govorite laoško?",
+     "human": "Do you speak Lao?",
+     "translated": "Are you talking Lao?",
+     "score": 22.9
+    }
+   ],
+   "from_english": 61.0,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "What are they doing here?",
+     "human": "Kaj delajo tu?",
+     "translated": "-Kaj pa delajo tukaj?",
+     "score": 59.4
+    },
+    {
+     "which": "worst",
+     "said": "Mind the step!",
+     "human": "Pozor, stopnica!",
+     "translated": "Pomisli na korak!",
+     "score": 12.4
     }
    ]
   },
@@ -929,6 +1879,82 @@
     }
    ]
   },
+  "tl": {
+   "into_english": 68.0,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "Sabi ni Tom, umasa siyang hindi iyan gagawin ni Mary.",
+     "human": "Tom said that he hoped that Mary wouldn't do that.",
+     "translated": "Tom said he hoped Mary wouldn't do that.",
+     "score": 68.6
+    },
+    {
+     "which": "worst",
+     "said": "Mabilis akong gumawa.",
+     "human": "I work fast.",
+     "translated": "I did it quickly.",
+     "score": 6.2
+    }
+   ],
+   "from_english": 60.5,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "The flower has a long stem.",
+     "human": "Mahaba ang tangkay ng bulaklak.",
+     "translated": "Mahaba ang stem ng bulaklak.",
+     "score": 62.7
+    },
+    {
+     "which": "worst",
+     "said": "It's going to take hours.",
+     "human": "Aabutin ito ng ilang oras.",
+     "translated": "Ito ay pagpunta sa tumagal ng oras.",
+     "score": 28.2
+    }
+   ]
+  },
+  "tr": {
+   "into_english": 70.6,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "O mektuba cevap vermek gerekli değil.",
+     "human": "It isn't necessary to answer that letter.",
+     "translated": "It's not necessary to answer that letter.",
+     "score": 84.8
+    },
+    {
+     "which": "worst",
+     "said": "Firarda bir katil manyak var!",
+     "human": "There's a homicidal maniac on the loose!",
+     "translated": "There's a killer freak on the run!",
+     "score": 29.4
+    }
+   ],
+   "from_english": 69.2,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "He looked as if he had been ill.",
+     "human": "Hastaymış gibi görünüyordu.",
+     "translated": "Hasta gibi görünüyordu.",
+     "score": 72.9
+    },
+    {
+     "which": "worst",
+     "said": "I was too stunned to talk.",
+     "human": "Ben konuşmak için çok serseme dönmüştüm.",
+     "translated": "Konuşamayacak kadar şaşkına döndüm.",
+     "score": 15.8
+    }
+   ]
+  },
   "ug": {
    "from_english": 50.0,
    "from_english_sentences": 25,
@@ -967,6 +1993,120 @@
     }
    ]
   },
+  "uk": {
+   "into_english": 77.9,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "Скажи Тому, що я виснажена.",
+     "human": "Tell Tom that I'm exhausted.",
+     "translated": "Tell Tom that I am exhausted.",
+     "score": 83.0
+    },
+    {
+     "which": "worst",
+     "said": "Коли ти підеш?",
+     "human": "What time will you leave?",
+     "translated": "When will you go?",
+     "score": 29.9
+    }
+   ],
+   "from_english": 61.0,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "I knew Tom wouldn't eat that.",
+     "human": "Я знав, що Том цього не їстиме.",
+     "translated": "Я знав, що Том цього не з'їсть.",
+     "score": 73.5
+    },
+    {
+     "which": "worst",
+     "said": "She is wrong.",
+     "human": "Вона не має рації.",
+     "translated": "Вона помиляється.",
+     "score": 15.1
+    }
+   ]
+  },
+  "ur": {
+   "into_english": 66.8,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "ٹام ہیٹر کی مرمت کر سکتا ہے۔",
+     "human": "Tom can fix the heater.",
+     "translated": "Tom can repair the heater.",
+     "score": 63.8
+    },
+    {
+     "which": "worst",
+     "said": "وہ سکون سے رہ رہا ہے۔",
+     "human": "He lives comfortably.",
+     "translated": "He is living in peace.",
+     "score": 12.7
+    }
+   ],
+   "from_english": 53.6,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "The elevators in this building are often out of order.",
+     "human": "اس عمارت میں جو لفٹ ہیں، اکثر خراب ہوتے ہیں۔",
+     "translated": "اس عمارت میں لفٹیں اکثر خراب ہوتی ہیں۔",
+     "score": 59.5
+    },
+    {
+     "which": "worst",
+     "said": "You need to study more.",
+     "human": "تمھیں زیادہ پڑھنا چاہئیے۔",
+     "translated": "آپ کو مزید مطالعہ کرنے کی ضرورت ہے۔",
+     "score": 10.8
+    }
+   ]
+  },
+  "vi": {
+   "into_english": 65.9,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "Đồ ăn ở nhà hàng đó ngon tuyệt.",
+     "human": "The food at that restaurant is excellent.",
+     "translated": "The food at that restaurant was delicious.",
+     "score": 65.9
+    },
+    {
+     "which": "worst",
+     "said": "Chúa Jesus là người đã cứu rỗi tôi.",
+     "human": "Jesus Christ is my Savior.",
+     "translated": "Jesus was the one who saved me.",
+     "score": 20.0
+    }
+   ],
+   "from_english": 57.2,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "Just answer the questions!",
+     "human": "Cứ trả lời câu hỏi đi!",
+     "translated": "Chỉ cần trả lời các câu hỏi!",
+     "score": 51.7
+    },
+    {
+     "which": "worst",
+     "said": "Try to walk as much as possible.",
+     "human": "Hãy cố đi bộ nhiều nhất có thể.",
+     "translated": "Cố gắng đi bộ càng nhiều càng tốt.",
+     "score": 22.6
+    }
+   ]
+  },
   "zh": {
    "from_english": 25.8,
    "from_english_sentences": 25,
@@ -1002,6 +2142,44 @@
      "human": "The doctor is a great authority on children's diseases.",
      "translated": "He is a child-in-law’s family.",
      "score": 11.9
+    }
+   ]
+  },
+  "zh-Hant": {
+   "into_english": 65.5,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "讓我們輪流划船。",
+     "human": "Let's take turns rowing the boat.",
+     "translated": "Let’s take turns rowing boats.",
+     "score": 64.2
+    },
+    {
+     "which": "worst",
+     "said": "我們現在人手不足。",
+     "human": "We need more workers.",
+     "translated": "We are not in sufficient hands now.",
+     "score": 12.5
+    }
+   ],
+   "from_english": 31.8,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "Do you like oranges?",
+     "human": "你喜歡橙子嗎？",
+     "translated": "你喜歡橘子嗎?",
+     "score": 23.6
+    },
+    {
+     "which": "worst",
+     "said": "Which day do you learn Chinese?",
+     "human": "你星期幾學漢語？",
+     "translated": "你哪一天學習中文?",
+     "score": 4.1
     }
    ]
   }

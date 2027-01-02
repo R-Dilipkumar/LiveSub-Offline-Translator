@@ -4,9 +4,12 @@
 
 docs/research/data/models/<id>.json  ->  research/models/<id>.md   one model: what it is, its languages, its mistakes
                                      ->  research/models/README.md which model for which language
+docs/research/data/*.json            ->  research/tested.md        everything that was tested, so that nothing is tested twice
 The website makes its pages from the same files: python scripts/research-site/build.py
 """
-from common import LANGUAGES, NOTES, app_models, language_name
+import json
+
+from common import LANGUAGES, NOTES, RESULTS, app_models, language_name
 from ranking import __doc__ as ranking_rules
 from ranking import EQUAL_CHRF, TOO_MANY_WRONG, before_and_after, equal_translators, not_tested_yet, our_code, results, speech_advice, speech_ranking, translation_ranking
 
@@ -20,6 +23,67 @@ def nothing_to_use(language):
     if language in not_tested_yet():
         return "not tested yet"
     return "none is good enough" if any(language in codes for codes in app_models().values()) else "no model in the app"
+
+
+def data(name):
+    path = RESULTS.parent / f"{name}.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"rows": []}
+
+
+def mean(values):
+    values = list(values)
+    return round(sum(values) / len(values), 1) if values else "–"
+
+
+def other_tests(model):
+    """Phone, full stops and noise: what was measured besides the clean sentences."""
+    parts = []
+    phone = data("tiny_phone")["rows"] if model["id"] == "tinyasr" else []
+    if phone:
+        parts.append(f"### On the phone, language by language\n\n{len(phone)} languages through the app's own code, two minutes each.\n\n" + table(
+            ["Language", "Letters wrong", "Words wrong", "On the PC", "Lines for sentences", "Processor seconds a minute"],
+            [[LANGUAGES[r["language"]], percent(r["letters"]), percent(r["words"]), percent(r["pc"]), f"{r['lines']} for {r['sentences']}", r["processor_s_per_minute"]] for r in phone]))
+    stops = [r for r in data("stops")["rows"] if r["model"] == model["id"] and "raw" in r and "ours" in r]
+    if stops:
+        parts.append("### Full stops\n\nPer 100 sentences: marks inside a sentence, and sentences without one at the end.\n\n" + table(
+            ["Language", "Too many, raw", "Too many, with our code", "Missing, raw", "Missing, with our code"],
+            [[LANGUAGES[r["language"]], r["raw"]["extra"], r["ours"]["extra"], r["raw"]["missing"], r["ours"]["missing"]] for r in stops]))
+    noise = [[r["noise"] + ("" if r["decibel"] is None else f" {r['decibel']} dB"), r] for r in data("noise")["rows"] if r["model"] == model["name"]]
+    noise += [[r["set"] + " (real)", r] for r in data("noise_real")["rows"] if r["model"] == model["id"]]
+    if noise:
+        parts.append("### Noise, and the app's noise removal\n\nLetters wrong.\n\n" + table(
+            ["Sound", "Language", "Off", "Normal", "Strong"], [[what, LANGUAGES[r["language"]], *(percent(r[k]) for k in ("Off", "Normal", "Strong"))] for what, r in noise]))
+    return ["## Other tests", *parts] if parts else []
+
+
+# What each other result file holds: (what was tested, script or note)
+OTHER_TESTS = {
+    "stops": ("Full stops in the right place, per model and language", "stops.py"), "noise": ("Noise removal with made-up noise (voices, hiss, music)", "noise.py"),
+    "noise_real": ("Noise removal with real meetings and street noise", "noise.py, AMI and ESC-50"), "tiny_phone": ("TinyASR on the phone through the app's code", "phone/phone.py feeding"),
+    "feeding": ("Omnilingual on the phone: old and new way of feeding", "phone/phone.py feeding"), "verb_cut": ("Translating sentences cut before the verb", "research/11"),
+    "letters_by_language": ("Older speech test, 56 languages", "research/02, 08"), "earlier_speech": ("3 seconds of earlier speech before a piece", "research/03"),
+    "whole_vs_pieces": ("Whole recordings against short pieces", "research/03"), "whole_sentences": ("Hearing the sentence again: wrong breaks, two speakers, delay", "research/03"),
+    "sixteen_languages": ("Firefox against Google, everyday lines", "research/12"), "heard_lines": ("740 lines the app heard, three translators", "research/11, 12"),
+    "heard_or_translated": ("How much comes from mishearing, how much from translating", "research/11"), "random_sentences": ("Random everyday sentences, 26 languages both ways", "translation.py"),
+    "cross_languages": ("Speech in one language, captions in another", "translation.py"), "casual_lines": ("Casual lines into English", "research/11"), "pairs_470": ("VoxNexus against Hy-MT3, 470 pairs", "research/09"),
+    "central_asia": ("Central Asian languages", "research/09"), "other_translators": ("Seven translators on the PC", "research/09"), "changing_words": ("Words that change on screen, four ways to show a translation", "research/10"),
+    "phone_emulator": ("The phone against the emulator", "research/07"), "speed": ("Translators on the phone: time and memory", "research/12"), "tiny_asr": ("TinyASR: pieces, whole recordings, its live mode", "research/13"),
+}
+
+
+def tested_note(speech, translators):
+    names = lambda codes: ", ".join(sorted(language_name(c) for c in codes))
+    clean = [[f"[{m['name']}](models/{m['id']}.md)", m["tested"], len(m["languages"]), ", ".join(m["modes"]), names(m["languages"])] for m in speech.values()]
+    phone = [[f"[{m['name']}](models/{m['id']}.md)", p["date"], p["device"], language_name(p["language"]), percent(p["raw"]["letters"]), percent(p["app"]["letters"])] for m in speech.values() if (p := m.get("on_phone"))]
+    lines = [[f"[{m['name']}](models/{m['id']}.md)", m["tested"], names(m["languages"]), names(m.get("written_texts", {})), names(m["heard_speech"])] for m in translators.values()]
+    others = [[what, found.get("date", "–"), f"`docs/research/data/{name}.json`", where] for name, (what, where) in OTHER_TESTS.items() if (found := data(name)).get("rows") or len(found) > 2]
+    return "\n\n".join([
+        MADE, "# Everything that was tested", "Look here before starting a test. If it is listed, use the result; test again only when the model, our code or the recordings changed.",
+        "## Speech models on the same read-aloud sentences (PC)", table(["Model", "Date", "Languages", "Ways it was fed", "Which"], clean),
+        "## Speech models on the phone, one minute, raw and with our code", table(["Model", "Date", "Device", "Language", "Raw", "With our code"], phone),
+        "## Translators", table(["Translator", "Date", "Everyday sentences", "Written texts", "Speech the app heard"], lines),
+        "## Everything else", table(["What", "Date", "Result", "How"], others),
+        "## Tried and closed", "See the table \"Turned out wrong\" and \"Not worth it\" in the numbered notes, and [decisions.md](decisions.md)."]) + "\n"
 
 
 def table(heads, rows):
@@ -112,7 +176,7 @@ def speech_note(model, ranking):
             samples.append(f"- **{name}, {example['which']}**\n  - said: {example['said']}\n  - heard: {example['heard'] or '(nothing)'}")
     return "\n\n".join([
         MADE, f"# {model['name']}", model["about"], facts(model), "## In short", short_speech(model, ranking),
-        before_after(model), around(model),
+        before_after(model), around(model), *other_tests(model),
         "## Languages", table(["Language", "Letters wrong", "Words wrong", "Sentences without a mistake", "Place"], rows),
         "## In depth", "What kind of mistakes, and how the same recordings go when they are cut differently (letters wrong).",
         table(["Language", "Wrong letter", "Missing", "Extra", *(MODES[m] for m in model["modes"]), "Recordings"], details),
@@ -180,7 +244,8 @@ def main():
     NOTES.mkdir(parents=True, exist_ok=True)
     for name, text in notes.items():
         (NOTES / f"{name}.md").write_text(text, encoding="utf-8", newline="\n")
-    print(f"{len(notes)} notes written to {NOTES}")
+    (NOTES.parent / "tested.md").write_text(tested_note(speech, translators), encoding="utf-8", newline="\n")
+    print(f"{len(notes)} notes and tested.md written to {NOTES.parent}")
     for code, models in sorted(not_tested_yet().items()):
         print(f"NOT TESTED YET: {LANGUAGES[code]} with {', '.join(models)}")
 

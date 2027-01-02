@@ -7,38 +7,35 @@
 <title>GigaAM v3 | LiveSub research</title>
 <meta name="description" content="The app&amp;#x27;s Russian model.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="font/atkinson-next.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<script>try { const c = localStorage.getItem("colours"); if (c) document.documentElement.dataset.theme = c } catch {}</script>
 <script src="site.js" defer></script>
 </head>
 <body class="model-gigaam">
 <a class="skip" href="#main">Skip to the text</a>
-<header><div class="in"><a class="home" href="index.html">LiveSub research</a>
-<nav aria-label="Pages"><ul><li><a href="index.html">Overview</a></li><li><a href="models.html" aria-current="page">Which model</a></li><li><a href="speech.html">Speech models</a></li><li><a href="translation.html">Translation</a></li><li><a href="recordings.html">Recordings</a></li><li><a href="reading.html">Reading</a></li><li><a href="new-models.html">New models</a></li><li><a href="method.html">Method</a></li></ul></nav></div></header>
+<header><div class="in"><a class="home" href="index.html"><img src="icon.svg" alt="" width="27" height="27">LiveSub research</a>
+<label class="colours" hidden>Colours <select id="colours"><option value="">like my device</option><option value="light">light</option><option value="dark">dark</option></select></label>
+<nav aria-label="Pages"><ul><li><a href="index.html">Overview</a></li><li><a href="models.html" aria-current="page">Which model</a></li><li><a href="speech.html">Hearing</a></li><li><a href="translation.html">Translating</a></li><li><a href="reading.html">Reading</a></li><li><a href="new-models.html">New models</a></li><li><a href="recordings.html">Listen</a></li><li><a href="method.html">How I measure</a></li></ul></nav></div></header>
+<div class="coming"><div class="in"><p>These are the results for LiveSub 1.9.0, which is not out yet. You can download <a href="https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/releases/latest">version 1.8.0</a>.</p></div></div>
 <div class="in">
 <main id="main">
-<div class="hero">
-<div>
 <h1>GigaAM v3</h1>
 <p class="lead">The app&#x27;s Russian model.</p>
-</div>
+<dl class="tiles"><div><dt>letters wrong, mean of its languages</dt><dd>0.2%</dd></div><div><dt>languages tested</dt><dd>1</dd></div><div><dt>download</dt><dd>162 MB</dd></div><div><dt>memory on my phone</dt><dd>298 MB</dd></div></dl>
 <figure class="caption-box"><dl><div><dt>Said</dt><dd lang="ru" dir="auto">Только мутации в клетках зародышевой линии могут передаваться далее детям, в то время как мутации где-то ещё могут привести к гибели клеток или раку.</dd></div><div><dt>Raw model</dt><dd lang="ru" dir="auto">Только мутации в клетках зародышевой линии могут передаваться далее детям в то время как мутации где-то ещё могут привести <span class="gap"><span class="sr">missing: </span><span>к</span></span> ...гибели клеток или раку.</dd></div><div><dt>With my code</dt><dd lang="ru" dir="auto">Только мутации в клетках зародышевой линии могут передаваться далее детям, в то время как мутации где-то ещё могут привести к гибели клеток или раку.</dd></div></dl><figcaption>Russian: a sentence where my code helped about as much as it does on average. Wrong words are underlined, a gap is a missing word.</figcaption></figure>
 <div><ul class="verdicts"><li><strong>Best in the app for</strong> Russian</li></ul></div>
-</div>
-<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#numbers">How well it hears</a></li><li><a href="#speed">How fast it is</a></li><li><a href="#about">About the model</a></li><li><a href="#code">What my code does around it</a></li><li><a href="#mistakes">What kind of mistakes it makes</a></li><li><a href="#examples">What it wrote</a></li></ul></nav>
-<h2 id="numbers">How well it hears</h2>
-<p>The raw model got live pieces of 3 to 5 seconds. With my code it heard speech in pieces, each heard together with the unfinished sentence before it.</p>
-<div class="scroll" role="region" tabindex="0" aria-label="Letters wrong per language"><table class="scores"><caption>Letters wrong per language. Lower is better. The last three columns are with my code.</caption>
+<nav class="toc" aria-label="On this page"><ul><li><a href="#numbers">Languages</a></li><li><a href="#speed">Speed</a></li><li><a href="#about">About the model</a></li><li><a href="#code">My code</a></li><li><a href="#mistakes">Mistakes</a></li><li><a href="#examples">Examples</a></li></ul></nav>
+<h2 id="numbers">How well it hears each language</h2>
+<figure class="chart"><figcaption>Letters wrong, best heard first</figcaption><p class="key"><span class="old">the raw model</span><span class="new">with my code</span><span class="off">beyond the picture</span></p><ul class="rows"><li><span class="who"><a href="language-ru.html">Russian</a></span><span class="track" aria-hidden="true" style="--a:87.0%;--b:100.0%"><i class="old off" style="left:100.0%"></i><i class="new" style="left:87.0%"></i></span><span class="val"><span class="sr">the raw model: </span>1.9 <span aria-hidden="true">to</span> <span class="sr">, with my code: </span><b>0.2%</b></span></li></ul></figure>
+<details class="deep"><summary>In depth: whole words, perfect sentences, and the best model for each</summary>
+<p>The raw model got live pieces of 3 to 5 seconds. With my code it heard speech in pieces, each heard together with the unfinished sentence before it.</p><div class="scroll" role="region" tabindex="0" aria-label="Letters wrong per language"><table class="scores"><caption>Letters wrong per language. Lower is better. The last three columns are with my code.</caption>
 <thead><tr><th scope="col">Spoken</th><th scope="col" class="n">Raw model</th><th scope="col" class="n">With my code</th><th scope="col" class="n">Words wrong</th><th scope="col" class="n">Perfect sentences</th><th scope="col">Best of all I tested</th></tr></thead>
 <tbody>
-<tr><th scope="row">Russian</th><td class="n">1.8%<span class="bar" aria-hidden="true"><i style="width:36.0%"></i></span></td><td class="n"><b>0.3%</b><span class="bar best" aria-hidden="true"><i style="width:6.0%"></i></span></td><td class="n">3.0%</td><td class="n">11 of 16</td><td>This one</td></tr>
-</tbody></table></div>
-<p>Measured on a PC, with one sentence per recording. In the app, where people go on talking, expect more mistakes.</p>
+<tr><th scope="row">Russian</th><td class="n">1.9%<span class="bar" aria-hidden="true"><i style="width:38.0%"></i></span></td><td class="n"><b>0.2%</b><span class="bar best" aria-hidden="true"><i style="width:4.0%"></i></span></td><td class="n">2.4%</td><td class="n">11 of 15</td><td>This one</td></tr>
+</tbody></table></div><p>Measured on a PC, with one sentence per recording. In the app, where people go on talking, expect more mistakes.</p>
+</details>
 <h2 id="speed">How fast it is</h2>
-<div class="scroll" role="region" tabindex="0" aria-label="Time it needs for one second of speech"><table class=""><caption>Time it needs for one second of speech. Under 1 s it keeps up.</caption>
-<thead><tr><th scope="col">Where</th><th scope="col" class="n">Raw model</th><th scope="col" class="n">The way the app uses it</th></tr></thead>
-<tbody>
-<tr><th scope="row">My PC</th><td class="n">0.057 s</td><td class="n">0.119 s</td></tr>
-</tbody></table></div>
 <div class="scroll" role="region" tabindex="0" aria-label="About one minute of Russian on the POCO X7 Pro, 2027-01-02, with a test build of the app."><table class=""><caption>About one minute of Russian on the POCO X7 Pro, 2027-01-02, with a test build of the app.</caption>
 <thead><tr><th scope="col">What</th><th scope="col" class="n">Raw model</th><th scope="col" class="n">With my code</th></tr></thead>
 <tbody>
@@ -48,40 +45,50 @@
 <tr><th scope="row">Memory for the model</th><td class="n">292 MB</td><td class="n">298 MB</td></tr>
 <tr><th scope="row">Processor time per minute of speech, all cores together</th><td class="n">12.7 s</td><td class="n">21.5 s</td></tr>
 </tbody></table></div>
+<details class="deep"><summary>In depth: time for one second of speech</summary>
+<div class="scroll" role="region" tabindex="0" aria-label="Time it needs for one second of speech"><table class=""><caption>Time it needs for one second of speech. Under 1 s it keeps up.</caption>
+<thead><tr><th scope="col">Where</th><th scope="col" class="n">Raw model</th><th scope="col" class="n">The way the app uses it</th></tr></thead>
+<tbody>
+<tr><th scope="row">My PC</th><td class="n">0.057 s</td><td class="n">0.119 s</td></tr>
+</tbody></table></div>
+</details>
 <h2 id="about">About the model</h2>
 <dl class="facts"><div><dt>Made by</dt><dd><a href="https://github.com/salute-developers/GigaAM">Salute (Sber)</a></dd></div><div><dt>Licence</dt><dd>MIT</dd></div><div><dt>Status</dt><dd>in the app</dd></div><div><dt>Download</dt><dd>162 MB</dd></div><div><dt>Punctuation</dt><dd>Yes</dd></div><div><dt>Words appear</dt><dd>After a short pause</dd></div><div><dt>Tested</dt><dd>2027-01-02</dd></div></dl>
 <h2 id="code">What my code does around it</h2>
-<p>The settings and reasons, for anyone who wants to build on this.</p>
+<ul><li><strong>Cutting at the right moment.</strong> Finds speech with the Silero detector and cuts it where the speaker pauses, or at the longest gap between words when they don&#x27;t. It learns the speaker&#x27;s rhythm and the model&#x27;s speed while it runs, and keeps 0.25 seconds of sound before each phrase.</li><li><strong>Hearing the whole sentence again.</strong> Each new piece is heard together with the unfinished sentence before it. The model then says itself where the sentence ends.</li><li><strong>Full-stop rules per language.</strong> When a model joins two sentences without a mark, a full stop is added at the pause between them. The tables: finished Japanese and Korean verb endings, words that carry a Japanese sentence on, and 27 short words that never end a sentence (such as &#x27;the&#x27; or &#x27;que&#x27;). In other languages a capital letter after a pause starts a new sentence, except in German, where every noun has one.</li><li><strong>Noise removal.</strong> The GTCRN model takes noise away before the speech model hears anything. Normal mixes 25% of the original sound back in.</li></ul><details class="deep"><summary>In depth: settings, reasons and measurements, for anyone who wants to build on this</summary>
 <section class="part"><h3>Cutting at the right moment</h3>
 <p>Finds speech with the Silero detector and cuts it where the speaker pauses, or at the longest gap between words when they don&#x27;t. It learns the speaker&#x27;s rhythm and the model&#x27;s speed while it runs, and keeps 0.25 seconds of sound before each phrase.</p>
 <dl class="facts"><div><dt>Why</dt><dd>A word cut in half is heard wrong, and waiting for long pauses makes subtitles late.</dd></div><div><dt>Measured</dt><dd>Not measured on its own.</dd></div><div><dt>Settings</dt><dd>Sentence break: 2 times the usual word gap, 0.16 to 0.45 s. Longest piece: 5 s ÷ (1 + model speed), 2.5 to 8 s. Shortest piece: 1 s.</dd></div><div><dt>On in this test</dt><dd>Partly: the test cuts at the quietest moment 3 to 5 seconds in, without learning the rhythm.</dd></div><div><dt>Code</dt><dd>SpeechCutter.kt, PieceTiming.kt</dd></div><div><dt>History</dt><dd>1.1.0 (2026-10-14): Speech detector, and 0.25 s of sound before each phrase; 1.2.0 (2026-10-16): Cutting at sentence breaks, learned from the speaker; 1.7.0 (2026-12-27): Uses the real length of the pauses, keeps the last words at Stop</dd></div></dl></section>
 <section class="part"><h3>Hearing the whole sentence again</h3>
 <p>Each new piece is heard together with the unfinished sentence before it. The model then says itself where the sentence ends.</p>
-<dl class="facts"><div><dt>Why</dt><dd>These models put a full stop after every piece they get, also in the middle of a sentence. And with more to go on, they mishear less.</dd></div><div><dt>Measured</dt><dd>Wrong breaks fell by more than half in all 20 groups tested on 2026-12-27. The price: finished lines come about 1 second later, and SenseVoice joins the lines of two quick speakers more often. For Omnilingual, on the phone, two minutes of speech per language, letters wrong before and after: Hindi 9.0 and 7.5%, Tamil 14.2 and 12.3%, Bengali 14.7 and 11.5%, Telugu 13.9 and 9.5%, Turkish 8.2 and 5.8%, Arabic 9.1 and 7.9%. It costs about a third more processor time.</dd></div><div><dt>Settings</dt><dd>Up to 15 s of sound, or until hearing it takes the phone 2 s. Whisper Small is so slow that it often stays with single pieces. Omnilingual: up to 6 s, from the next version on. While the phone hardly keeps up, sentences are heard only once (next version).</dd></div><div><dt>On in this test</dt><dd>Yes</dd></div><div><dt>Code</dt><dd>SentenceAudio.kt</dd></div><div><dt>History</dt><dd>1.7.0 (2026-12-27): Added; next version (2027-01-02): Also for Omnilingual, which writes no full stops; next version (2027-01-02): Stops while the phone hardly keeps up, so that no speech gets lost</dd></div></dl></section>
+<dl class="facts"><div><dt>Why</dt><dd>These models put a full stop after every piece they get, also in the middle of a sentence. And with more to go on, they mishear less.</dd></div><div><dt>Measured</dt><dd>Wrong breaks fell by more than half in all 20 groups tested on 2026-12-27. The price: finished lines come about 1 second later, and SenseVoice joins the lines of two quick speakers more often. For Omnilingual, on the phone, two minutes of speech per language, letters wrong before and after: Hindi 9.0 and 7.5%, Tamil 14.2 and 12.3%, Bengali 14.7 and 11.5%, Telugu 13.9 and 9.5%, Turkish 8.2 and 5.8%, Arabic 9.1 and 7.9%. It costs about a third more processor time.</dd></div><div><dt>Settings</dt><dd>Up to 15 s of sound, or until hearing it takes the phone 2 s. Whisper Small is so slow that it often stays with single pieces. Omnilingual: up to 6 s, from the next version on. While the phone hardly keeps up, sentences are heard only once (since 1.9.0).</dd></div><div><dt>On in this test</dt><dd>Yes</dd></div><div><dt>Code</dt><dd>SentenceAudio.kt</dd></div><div><dt>History</dt><dd>1.7.0 (2026-12-27): Added; 1.9.0 (2027-01-02): Also for Omnilingual, which writes no full stops; 1.9.0 (2027-01-02): Stops while the phone hardly keeps up, so that no speech gets lost</dd></div></dl></section>
 <section class="part"><h3>Full-stop rules per language</h3>
 <p>When a model joins two sentences without a mark, a full stop is added at the pause between them. The tables: finished Japanese and Korean verb endings, words that carry a Japanese sentence on, and 27 short words that never end a sentence (such as &#x27;the&#x27; or &#x27;que&#x27;). In other languages a capital letter after a pause starts a new sentence, except in German, where every noun has one.</p>
 <dl class="facts"><div><dt>Why</dt><dd>Two sentences in one line are hard to read and translate badly.</dd></div><div><dt>Measured</dt><dd>Not measured on its own.</dd></div><div><dt>Settings</dt><dd>Only at a pause, and only within 6 letters of it.</dd></div><div><dt>On in this test</dt><dd>No: it changes where lines end, not which letters are heard.</dd></div><div><dt>Code</dt><dd>SentenceEndings.kt</dd></div><div><dt>History</dt><dd>1.7.0 (2026-12-27): Added</dd></div></dl></section>
 <section class="part"><h3>Noise removal</h3>
 <p>The GTCRN model takes noise away before the speech model hears anything. Normal mixes 25% of the original sound back in.</p>
-<dl class="facts"><div><dt>Why</dt><dd>Cleaned sound has small flaws that can hurt the speech model more than some leftover noise.</dd></div><div><dt>Measured</dt><dd>Measured on a PC on 2027-01-02, see &quot;Does removing noise help?&quot; on the page Speech models.</dd></div><div><dt>Settings</dt><dd>A setting: Off, Normal or Strong.</dd></div><div><dt>On in this test</dt><dd>No: the recordings are clean and the test gives them to the model as they are.</dd></div><div><dt>Code</dt><dd>AudioReader.kt, NoiseReducer.kt</dd></div><div><dt>History</dt><dd>1.3.0 (2026-10-19): Added</dd></div></dl></section>
+<dl class="facts"><div><dt>Why</dt><dd>Cleaned sound has small flaws that can hurt the speech model more than some leftover noise.</dd></div><div><dt>Measured</dt><dd>Measured on a PC on 2027-01-02, see &quot;Does removing noise help?&quot; on the page Speech models.</dd></div><div><dt>Settings</dt><dd>A setting: Off, Normal or Strong. Off unless you change it.</dd></div><div><dt>On in this test</dt><dd>No: the recordings are clean and the test gives them to the model as they are.</dd></div><div><dt>Code</dt><dd>AudioReader.kt, NoiseReducer.kt</dd></div><div><dt>History</dt><dd>1.3.0 (2026-10-19): Added; 1.9.0 (2027-01-02): Off by default: with real noise it helped almost nowhere</dd></div></dl></section>
+</details>
 <h2 id="mistakes">What kind of mistakes it makes</h2>
-<p>Letters it got wrong, left out or added. The other columns are the same recordings, cut in other ways.</p>
+<figure class="chart "><figcaption>Of 100 letters, mean of its languages</figcaption><ul class="rows"><li><span class="who">Heard as another letter</span><span class="track bars" aria-hidden="true"><i class="w" style="width:2.5%"></i></span><span class="val"><b>0.1</b></span></li><li><span class="who">Left out</span><span class="track bars" aria-hidden="true"><i class="w" style="width:2.5%"></i></span><span class="val"><b>0.1</b></span></li><li><span class="who">Added</span><span class="track bars" aria-hidden="true"><i class="" style="width:0.0%"></i></span><span class="val"><b>0.0</b></span></li></ul></figure>
+<details class="deep"><summary>In depth: every language, and the same recordings cut in other ways</summary>
 <div class="scroll" role="region" tabindex="0" aria-label="Share of all letters."><table class=""><caption>Share of all letters.</caption>
 <thead><tr><th scope="col">Spoken</th><th scope="col" class="n">Wrong</th><th scope="col" class="n">Missing</th><th scope="col" class="n">Extra</th><th scope="col" class="n">Whole sentence at once</th><th scope="col" class="n">Live pieces, raw model</th><th scope="col" class="n">Sentence heard again</th><th scope="col" class="n">Recordings</th></tr></thead>
 <tbody>
-<tr><th scope="row">Russian</th><td class="n">0.2%</td><td class="n">0.1%</td><td class="n">0.0%</td><td class="n">0.4%</td><td class="n">1.8%</td><td class="n">0.3%</td><td class="n">16, 238 s</td></tr>
+<tr><th scope="row">Russian</th><td class="n">0.1%</td><td class="n">0.1%</td><td class="n">0.0%</td><td class="n">0.3%</td><td class="n">1.9%</td><td class="n">0.2%</td><td class="n">15, 238 s</td></tr>
 </tbody></table></div>
+</details>
 <h2 id="examples">What it wrote</h2>
-<p>For each language the middle sentence, sorted by mistakes, and the worst one.</p>
-<details><summary>Show the sentences</summary>
+<p class="say">For each language the middle sentence, sorted by mistakes, and the worst one.</p>
+<details class="deep"><summary>In depth: the sentences</summary>
 <div class="scroll" role="region" tabindex="0" aria-label="Wrong words are underlined, a gap is a missing word."><table class=""><caption>Wrong words are underlined, a gap is a missing word.</caption>
 <thead><tr><th scope="col">Sentence</th><th scope="col">Said</th><th scope="col">Heard</th></tr></thead>
 <tbody>
-<tr><th scope="row">Russian, middle</th><td><span lang="ru" dir="auto">Султан Марокко перестроил город под названием Эд-Дар-эль-Бейда, а испанские торговцы, создавшие тут торговые базы, назвали его Касабланка.</span></td><td><span lang="ru" dir="auto">Султан Марокко перестроил город под названием <mark>Эддар Эль-Бейда.</mark> А испанские торговцы, создавшие тут торговые базы, назвали его Касабланка.</span></td></tr>
+<tr><th scope="row">Russian, middle</th><td><span lang="ru" dir="auto">Переносчиками являются свиньи, от которых через комаров болезнь затем передаётся человеку.</span></td><td><span lang="ru" dir="auto">Переносчиками являются свиньи, от которых через комаров болезнь затем передаётся человеку.</span></td></tr>
 <tr><th scope="row">Russian, worst</th><td><span lang="ru" dir="auto">Не оскверняйте это место, нанося или выцарапывая граффити на объекты вокруг.</span></td><td><span lang="ru" dir="auto">Не оскверняйте это место, нанося или выцарапывая <mark>графити</mark> на объекты вокруг.</span></td></tr>
 </tbody></table></div>
 </details>
-<p><a href="models.html">Compare all models</a></p>
+<p class="next"><a href="models.html">Compare all models</a></p>
 
 </main>
 </div>

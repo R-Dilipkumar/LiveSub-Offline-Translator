@@ -101,15 +101,14 @@ SPEECH_MODELS = {
     "omnilingual": dict(
         name="Omnilingual 300M v2", maker="Meta", link="https://github.com/facebookresearch/omnilingual-asr", licence="Apache-2.0", size_mb=279, status=IN_APP,
         about="One small model for over 1,600 languages. It can't be told which language to expect.",
-        load=omnilingual, modes=["whole", "pieces", "context", "long"], as_in_app="context", punctuation=False, phone="0.39 to 0.45",
-        languages="ar bg bn cs da de el en es fa fi fr gu he hi hr hu id it kn ko ml mr nl no pl pt ro ru sr sv ta te th tr uk ur vi af az be ca cy et gl is ka lt lv mk ms mt my sk sl sw tl".split()),
+        load=omnilingual, modes=["whole", "pieces", "context", "long"], as_in_app="long", punctuation=False, phone="0.39 to 0.45",
+        languages="ar bg bn cs da de el en es fa fi fr gu he hi hr hu id it kn ko ml mr nl no pl pt ro ru sr sv ta te th tr uk ur vi af az be ca cy et gl is ka lt lv mk ms mt my sk sl sw tl sq eo".split()),
     "parakeet-v3": dict(
         name="Parakeet TDT 0.6B v3", maker="NVIDIA", link="https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3", licence="CC-BY-4.0", size_mb=465, status=IN_APP,
         about="The app's model for European languages.",
         load=lambda language: nemo_transducer("parakeet_v3"), modes=["whole", "pieces", "sentence"], as_in_app="sentence", punctuation=True, languages=EUROPE),
     "parakeet-ultra": dict(
-        name="Parakeet TDT 0.6B Ultra", maker="Moondream", link="https://huggingface.co/moondream/parakeet-ultra", licence="CC-BY-4.0", size_mb=465, status=TESTED,
-        missing="Nothing: it comes with the next version of the app.",
+        name="Parakeet TDT 0.6B Ultra", maker="Moondream", link="https://huggingface.co/moondream/parakeet-ultra", licence="CC-BY-4.0", size_mb=465, status=IN_APP,
         about="Parakeet v3, trained further by Moondream: the same languages and the same size.",
         load=lambda language: nemo_transducer("ultra"), modes=["whole", "pieces", "sentence"], as_in_app="sentence", punctuation=True, languages=EUROPE),
     "sensevoice": dict(
@@ -187,8 +186,7 @@ SPEECH_MODELS = {
         about="A live model, tested with 560 ms steps and with the language set.",
         load=nemotron, modes=["live"], as_in_app="live", punctuation=True, tell_language=True, languages="ar de en es fr hi it ja ko pl pt ru sv tr vi zh".split()),
     "tinyasr": dict(
-        name="TinyASR", maker="Dmytro Karaush, Telegram", link="https://github.com/dkaraush/tinyasr", licence="Apache-2.0", size_mb=35, status=TESTED,
-        missing="Its own library, written in Rust, has to be built into the app. Converted files for the app's library exist for 15 languages, none of them Indian, and not all of them work yet.",
-        about="38 small packs for 75 languages, 29 to 38 MB each. Tested on a PC only, with its makers' own web build.",
+        name="TinyASR", maker="Dmytro Karaush, Telegram", link="https://github.com/dkaraush/tinyasr", licence="Apache-2.0", size_mb=35, status=IN_APP,
+        about="38 small packs for 75 languages, 29 to 38 MB each. The app offers 28 of them, for the 56 languages it can also translate. It hears one language at a time and has to be told which.",
         load=None, modes=["whole", "pieces", "sentence"], as_in_app="sentence", punctuation=True, languages=[]),
 }

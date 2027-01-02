@@ -24,6 +24,7 @@ FOLDERS = {
     "sr": "sr_rs", "sv": "sv_se", "ta": "ta_in", "te": "te_in", "th": "th_th", "tr": "tr_tr", "uk": "uk_ua", "ur": "ur_pk", "vi": "vi_vn", "zh": "cmn_hans_cn",
     "af": "af_za", "az": "az_az", "be": "be_by", "ca": "ca_es", "cy": "cy_gb", "et": "et_ee", "gl": "gl_es", "is": "is_is", "ka": "ka_ge", "lt": "lt_lt", "lv": "lv_lv",
     "mk": "mk_mk", "ms": "ms_my", "mt": "mt_mt", "my": "my_mm", "sk": "sk_sk", "sl": "sl_si", "sw": "sw_ke", "tl": "fil_ph",
+    "bs": "bs_ba", "km": "km_kh",
 }
 # More where the speech models are weakest
 SENTENCES = {"hi": 30, "ta": 30, "te": 30, "ml": 30}

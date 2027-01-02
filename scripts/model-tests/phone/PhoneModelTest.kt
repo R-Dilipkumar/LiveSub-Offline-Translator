@@ -19,6 +19,7 @@ import com.example.asr.OfflinePhraseRecognizer
 import com.example.asr.PhraseSession
 import com.example.asr.RecognizerLoader
 import com.example.asr.RecognizerSession
+import com.example.asr.SherpaPhraseModel
 import com.example.asr.SpeechLines
 import com.example.asr.StreamingSession
 import com.example.asr.findModelFiles
@@ -113,7 +114,7 @@ class PhoneModelTest {
             val used = if (isRaw) model.copy(replayTailSec = 0f) else model
             return StreamingSession(RecognizerLoader.streaming(files, endpoints.toConfig()), used, lines, endpoints.maxUtterance, { true }) { it() }
         }
-        val recognizer = if (model.id.startsWith("indic_")) nemoCtc(files.encoderFile, files.tokensFile) else RecognizerLoader.wholePhrase(files, language)
+        val recognizer = if (model.id.startsWith("indic_")) nemoCtc(files.encoderFile, files.tokensFile!!) else RecognizerLoader.wholePhrase(files, File(FOLDER, "tinyasr_vad.onnx"), language)
         val feeding = if (isRaw) ModelFeeding(hearAgainSec = 0f) else chosenFeeding() ?: model.feedingFor(language)
         val used = model.copy(feeding = feeding, feedingByLanguage = emptyMap())
         val phrases = OfflinePhraseRecognizer.create(used, RecognizerLoader.speechDetector(files.vadFile!!), recognizer, language) { it() }
@@ -123,10 +124,10 @@ class PhoneModelTest {
     /** "again,earlier,silence" in seconds, to try other settings than the app's. */
     private fun chosenFeeding(): ModelFeeding? = arguments.getString("feeding")?.split(",")?.map { it.toFloat() }?.let { (again, earlier, silence) -> ModelFeeding(again, earlier, keepsEarlierSpeech = true, silenceAfterSec = silence) }
 
-    private fun nemoCtc(model: File, tokens: File): OfflineRecognizer {
+    private fun nemoCtc(model: File, tokens: File): SherpaPhraseModel {
         val threads = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(2, 4)
         val config = OfflineModelConfig(nemo = OfflineNemoEncDecCtcModelConfig(model.absolutePath), tokens = tokens.absolutePath, numThreads = threads)
-        return OfflineRecognizer(config = OfflineRecognizerConfig(modelConfig = config))
+        return SherpaPhraseModel(OfflineRecognizer(config = OfflineRecognizerConfig(modelConfig = config)))
     }
 
     private fun batteryHeat(): Double =
