@@ -5,7 +5,7 @@
 <p class="say">Telegram made this family of small models for its own app. They hear {{tiny_all_languages}} languages in LiveSub, and three of them nothing else here could hear well enough: Urdu, Bosnian and Khmer.</p>
 {{pic_tiny_languages}}
 <details class="deep"><summary>In depth: on the phone, language by language</summary>
-<p>TinyASR comes with version 1.9.0, with 28 packs for 56 languages. On the phone, where speech goes on without a break, {{tiny_phone_mean}} of the letters were wrong on average, against {{tiny_pc_mean}} on the PC. In Hungarian it lost half a sentence, and I am still looking for the reason.</p>
+<p>TinyASR comes with version 1.9.0, with 28 packs for 56 languages. On the phone, where speech goes on without a break, {{tiny_phone_mean}} of the letters were wrong on average, against {{tiny_pc_mean}} on the PC. In Hungarian half a sentence got lost: that speaker was about 22 times quieter than the one before, and the app's speech detector did not notice them. This test skips the app's boost for quiet voices, which makes them up to 8 times louder.</p>
 {{tiny_phone}}
 {{conversations}}
 </details>
