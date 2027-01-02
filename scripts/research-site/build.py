@@ -293,6 +293,28 @@ def hard_section():
 </details>"""
 
 
+def louder_table():
+    from model_pages import language
+    from ranking import results
+    names = {i: m["name"] for i, m in results("speech").items()}
+    rows = [[f"{language(r['language'])}<small>{e(names[r['model']])}</small>", bar(r["before"], 20, r["before"] < r["after"], "%"), bar(r["after"], 20, r["after"] < r["before"], "%"), {"better": "the fix", "worse": "without it", None: "could be luck"}[r["clearly"]]]
+            for r in sorted(DATA["louder"]["rows"], key=lambda r: (r["model"], language(r["language"])))]
+    return table(f'Normal recordings with sherpa-onnx {DATA["louder"]["library"]}. {evidence("tested")} On a PC.', ["Spoken, and the model", "Letters wrong, as it is", f"{DATA['louder']['times']} times louder", "Better"], rows, [1, 2], "scores")
+
+
+def louder_mean(key):
+    rows = [r[key] for r in DATA["louder"]["rows"] if r["model"] == "parakeet-ultra"]
+    return f"{sum(rows) / len(rows):.1f}%"
+
+
+def louder_before():
+    return louder_mean("before")
+
+
+def louder_after():
+    return louder_mean("after")
+
+
 def library_table():
     from model_pages import language
     from ranking import results
@@ -477,7 +499,7 @@ def phone_emulator():
     return "\n".join(out)
 
 
-BLOCKS = {f.__name__: f for f in (feeding, noise, noise_real, stops, tiny_phone, tiny_phone_count, tiny_phone_mean, tiny_pc_mean, library_table, fewest_most, hard_sound, conversations, newer_tests, phone_speed, verb_cut, hard_section, hero_sample, speech_models, letters_by_language, whole_vs_pieces, earlier_speech, whole_sentences, translators,
+BLOCKS = {f.__name__: f for f in (feeding, noise, noise_real, stops, tiny_phone, tiny_phone_count, tiny_phone_mean, tiny_pc_mean, library_table, louder_table, louder_before, louder_after, fewest_most, hard_sound, conversations, newer_tests, phone_speed, verb_cut, hard_section, hero_sample, speech_models, letters_by_language, whole_vs_pieces, earlier_speech, whole_sentences, translators,
                                   heard_or_translated, sixteen_languages, heard_lines, example_lines, speed, other_translators, casual_lines, pairs_470, central_asia, random_sentences,
                                   cross_languages, samples, recordings, reading, changing_words, tiny_asr, new_models, mistakes, phone_emulator)}
 

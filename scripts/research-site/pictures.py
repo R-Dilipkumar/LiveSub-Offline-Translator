@@ -151,6 +151,9 @@ class Pictures:
         mean = {k: round(sum(r[k] for r in rows) / len(rows), 1) for k in ("clean", "music", "talk")}
         return bars(f"Letters wrong, mean of {len(rows)} languages", [("Clean recording", mean["clean"], "new"), ("Music behind it", mean["music"], "w"), ("Somebody else talking", mean["talk"], "w")], max(mean.values()) * 1.1, cls="big")
 
+    def pic_louder(self):
+        return change("Parakeet Ultra with very quiet recordings, letters wrong", sorted(self.data["louder"]["quiet"], key=lambda r: r[2] - r[1]), 40, "as the library gets it now", f"{self.data['louder']['times']} times louder")
+
     def library(self):
         groups = {}
         for r in self.data["library"]["rows"]:

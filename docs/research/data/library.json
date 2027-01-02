@@ -15,6 +15,46 @@
    "clearly": null
   },
   {
+   "model": "kroko",
+   "language": "de",
+   "old": 1.9,
+   "new": 1.9,
+   "sentences": 16,
+   "nothing_old": 0,
+   "nothing_new": 0,
+   "clearly": null
+  },
+  {
+   "model": "kroko",
+   "language": "en",
+   "old": 2.6,
+   "new": 2.6,
+   "sentences": 16,
+   "nothing_old": 0,
+   "nothing_new": 0,
+   "clearly": null
+  },
+  {
+   "model": "kroko",
+   "language": "es",
+   "old": 1.2,
+   "new": 1.2,
+   "sentences": 16,
+   "nothing_old": 0,
+   "nothing_new": 0,
+   "clearly": null
+  },
+  {
+   "model": "kroko",
+   "language": "fr",
+   "old": 3.0,
+   "new": 3.0,
+   "sentences": 15,
+   "nothing_old": 0,
+   "nothing_new": 0,
+   "clearly": null
+  },
+  {
    "model": "moonshine",
    "language": "ar",
    "old": 82.4,
@@ -73,6 +113,206 @@
    "nothing_old": 13,
    "nothing_new": 0,
    "clearly": "new"
+  },
+  {
+   "model": "multilingual-zipformer",
+   "language": "ar",
+   "old": 8.4,
+   "new": 8.4,
+   "sentences": 18,
+   "nothing_old": 0,
+   "nothing_new": 0,
+   "clearly": null
+  },
+  {
+   "model": "multilingual-zipformer",
+   "language": "en",
+   "old": 9.3,
+   "new": 9.3,
+   "sentences": 16,
+   "nothing_old": 0,
+   "nothing_new": 0,
+   "clearly": null
+  },
+  {
+   "model": "multilingual-zipformer",
+   "language": "id",
+   "old": 5.0,
+   "new": 5.0,
+   "sentences": 18,
+   "nothing_old": 0,
+   "nothing_new": 0,
+   "clearly": null
+  },
+  {
+   "model": "multilingual-zipformer",
+   "language": "ja",
+   "old": 23.6,
+   "new": 23.6,
+   "sentences": 14,
+   "nothing_old": 0,
+   "nothing_new": 0,
+   "clearly": null
+  },
+  {
+   "model": "multilingual-zipformer",
+   "language": "ru",
+   "old": 3.2,
+   "new": 3.2,
+   "sentences": 15,
+   "nothing_old": 0,
+   "nothing_new": 0,
+   "clearly": null
+  },
+  {
+   "model": "multilingual-zipformer",
+   "language": "th",
+   "old": 9.2,
+   "new": 9.2,
+   "sentences": 14,
+   "nothing_old": 0,
+   "nothing_new": 0,
+   "clearly": null
+  },
+  {
+   "model": "multilingual-zipformer",
+   "language": "vi",
+   "old": 3.5,
+   "new": 3.5,
+   "sentences": 16,
+   "nothing_old": 0,
+   "nothing_new": 0,
+   "clearly": null
+  },
+  {
+   "model": "multilingual-zipformer",
+   "language": "zh",
+   "old": 26.1,
+   "new": 26.1,
+   "sentences": 14,
+   "nothing_old": 0,
+   "nothing_new": 0,
+   "clearly": null
+  },
+  {
+   "model": "omnilingual",
+   "language": "ar",
+   "old": 7.1,
+   "new": 7.2,
+   "sentences": 18,
+   "nothing_old": 0,
+   "nothing_new": 0,
+   "clearly": null
+  },
+  {
+   "model": "omnilingual",
+   "language": "bn",
+   "old": 9.0,
+   "new": 8.9,
+   "sentences": 16,
+   "nothing_old": 0,
+   "nothing_new": 0,
+   "clearly": null
+  },
+  {
+   "model": "omnilingual",
+   "language": "de",
+   "old": 4.3,
+   "new": 4.2,
+   "sentences": 16,
+   "nothing_old": 0,
+   "nothing_new": 0,
+   "clearly": null
+  },
+  {
+   "model": "omnilingual",
+   "language": "he",
+   "old": 14.8,
+   "new": 14.9,
+   "sentences": 12,
+   "nothing_old": 0,
+   "nothing_new": 0,
+   "clearly": null
+  },
+  {
+   "model": "omnilingual",
+   "language": "hi",
+   "old": 8.5,
+   "new": 8.4,
+   "sentences": 24,
+   "nothing_old": 0,
+   "nothing_new": 0,
+   "clearly": null
+  },
+  {
+   "model": "omnilingual",
+   "language": "ko",
+   "old": 12.8,
+   "new": 13.1,
+   "sentences": 14,
+   "nothing_old": 0,
+   "nothing_new": 0,
+   "clearly": null
+  },
+  {
+   "model": "omnilingual",
+   "language": "ro",
+   "old": 5.8,
+   "new": 5.7,
+   "sentences": 14,
+   "nothing_old": 0,
+   "nothing_new": 0,
+   "clearly": null
+  },
+  {
+   "model": "omnilingual",
+   "language": "sv",
+   "old": 8.2,
+   "new": 8.3,
+   "sentences": 17,
+   "nothing_old": 0,
+   "nothing_new": 0,
+   "clearly": null
+  },
+  {
+   "model": "omnilingual",
+   "language": "ta",
+   "old": 9.8,
+   "new": 9.7,
+   "sentences": 18,
+   "nothing_old": 0,
+   "nothing_new": 0,
+   "clearly": null
+  },
+  {
+   "model": "omnilingual",
+   "language": "te",
+   "old": 5.2,
+   "new": 5.4,
+   "sentences": 23,
+   "nothing_old": 0,
+   "nothing_new": 0,
+   "clearly": "old"
+  },
+  {
+   "model": "omnilingual",
+   "language": "th",
+   "old": 14.1,
+   "new": 14.1,
+   "sentences": 14,
+   "nothing_old": 0,
+   "nothing_new": 0,
+   "clearly": null
+  },
+  {
+   "model": "omnilingual",
+   "language": "tr",
+   "old": 6.5,
+   "new": 6.7,
+   "sentences": 18,
+   "nothing_old": 0,
+   "nothing_new": 0,
+   "clearly": null
   },
   {
    "model": "parakeet-ultra",
@@ -425,6 +665,136 @@
    "clearly": null
   },
   {
+   "model": "parakeet-v3",
+   "language": "hu",
+   "old": 15.4,
+   "new": 7.5,
+   "sentences": 14,
+   "nothing_old": 1,
+   "nothing_new": 0,
+   "clearly": null
+  },
+  {
+   "model": "parakeet-v3",
+   "language": "it",
+   "old": 0.9,
+   "new": 0.8,
+   "sentences": 15,
+   "nothing_old": 0,
+   "nothing_new": 0,
+   "clearly": null
+  },
+  {
+   "model": "parakeet-v3",
+   "language": "lt",
+   "old": 6.2,
+   "new": 5.9,
+   "sentences": 16,
+   "nothing_old": 0,
+   "nothing_new": 0,
+   "clearly": null
+  },
+  {
+   "model": "parakeet-v3",
+   "language": "lv",
+   "old": 6.7,
+   "new": 7.3,
+   "sentences": 16,
+   "nothing_old": 0,
+   "nothing_new": 0,
+   "clearly": null
+  },
+  {
+   "model": "parakeet-v3",
+   "language": "mt",
+   "old": 10.5,
+   "new": 6.0,
+   "sentences": 18,
+   "nothing_old": 1,
+   "nothing_new": 0,
+   "clearly": null
+  },
+  {
+   "model": "parakeet-v3",
+   "language": "nl",
+   "old": 2.8,
+   "new": 2.3,
+   "sentences": 14,
+   "nothing_old": 0,
+   "nothing_new": 0,
+   "clearly": null
+  },
+  {
+   "model": "parakeet-v3",
+   "language": "pl",
+   "old": 2.3,
+   "new": 2.4,
+   "sentences": 17,
+   "nothing_old": 0,
+   "nothing_new": 0,
+   "clearly": null
+  },
+  {
+   "model": "parakeet-v3",
+   "language": "pt",
+   "old": 2.6,
+   "new": 2.4,
+   "sentences": 13,
+   "nothing_old": 0,
+   "nothing_new": 0,
+   "clearly": null
+  },
+  {
+   "model": "parakeet-v3",
+   "language": "ro",
+   "old": 3.6,
+   "new": 4.2,
+   "sentences": 14,
+   "nothing_old": 0,
+   "nothing_new": 0,
+   "clearly": null
+  },
+  {
+   "model": "parakeet-v3",
+   "language": "ru",
+   "old": 1.4,
+   "new": 1.2,
+   "sentences": 15,
+   "nothing_old": 0,
+   "nothing_new": 0,
+   "clearly": null
+  },
+  {
+   "model": "parakeet-v3",
+   "language": "sk",
+   "old": 3.4,
+   "new": 3.8,
+   "sentences": 15,
+   "nothing_old": 0,
+   "nothing_new": 0,
+   "clearly": null
+  },
+  {
+   "model": "parakeet-v3",
+   "language": "sv",
+   "old": 6.4,
+   "new": 5.9,
+   "sentences": 17,
+   "nothing_old": 0,
+   "nothing_new": 0,
+   "clearly": "new"
+  },
+  {
+   "model": "parakeet-v3",
+   "language": "uk",
+   "old": 1.3,
+   "new": 1.9,
+   "sentences": 16,
+   "nothing_old": 0,
+   "nothing_new": 0,
+   "clearly": "old"
+  },
+  {
    "model": "sensevoice",
    "language": "en",
    "old": 3.1,
@@ -460,6 +830,16 @@
    "old": 5.0,
    "new": 5.2,
    "sentences": 14,
+   "nothing_old": 0,
+   "nothing_new": 0,
+   "clearly": null
+  },
+  {
+   "model": "vosk-bengali",
+   "language": "bn",
+   "old": 2.9,
+   "new": 2.9,
+   "sentences": 16,
    "nothing_old": 0,
    "nothing_new": 0,
    "clearly": null
@@ -590,6 +970,196 @@
    "old": 10.7,
    "new": 11.0,
    "sentences": 18,
+   "nothing_old": 0,
+   "nothing_new": 0,
+   "clearly": null
+  },
+  {
+   "model": "whisper-small",
+   "language": "ca",
+   "old": 9.4,
+   "new": 9.9,
+   "sentences": 14,
+   "nothing_old": 0,
+   "nothing_new": 0,
+   "clearly": null
+  },
+  {
+   "model": "whisper-small",
+   "language": "de",
+   "old": 7.9,
+   "new": 7.1,
+   "sentences": 16,
+   "nothing_old": 0,
+   "nothing_new": 0,
+   "clearly": "new"
+  },
+  {
+   "model": "whisper-small",
+   "language": "en",
+   "old": 6.6,
+   "new": 6.5,
+   "sentences": 16,
+   "nothing_old": 0,
+   "nothing_new": 0,
+   "clearly": null
+  },
+  {
+   "model": "whisper-small",
+   "language": "es",
+   "old": 5.7,
+   "new": 5.7,
+   "sentences": 16,
+   "nothing_old": 0,
+   "nothing_new": 0,
+   "clearly": null
+  },
+  {
+   "model": "whisper-small",
+   "language": "fi",
+   "old": 11.9,
+   "new": 11.8,
+   "sentences": 14,
+   "nothing_old": 0,
+   "nothing_new": 0,
+   "clearly": null
+  },
+  {
+   "model": "whisper-small",
+   "language": "fr",
+   "old": 14.7,
+   "new": 14.8,
+   "sentences": 15,
+   "nothing_old": 0,
+   "nothing_new": 0,
+   "clearly": null
+  },
+  {
+   "model": "whisper-small",
+   "language": "id",
+   "old": 12.1,
+   "new": 12.7,
+   "sentences": 18,
+   "nothing_old": 0,
+   "nothing_new": 0,
+   "clearly": "old"
+  },
+  {
+   "model": "whisper-small",
+   "language": "it",
+   "old": 4.6,
+   "new": 4.4,
+   "sentences": 15,
+   "nothing_old": 0,
+   "nothing_new": 0,
+   "clearly": null
+  },
+  {
+   "model": "whisper-small",
+   "language": "ms",
+   "old": 18.8,
+   "new": 20.1,
+   "sentences": 15,
+   "nothing_old": 0,
+   "nothing_new": 0,
+   "clearly": null
+  },
+  {
+   "model": "whisper-small",
+   "language": "nl",
+   "old": 12.3,
+   "new": 12.5,
+   "sentences": 14,
+   "nothing_old": 0,
+   "nothing_new": 0,
+   "clearly": null
+  },
+  {
+   "model": "whisper-small",
+   "language": "no",
+   "old": 16.3,
+   "new": 19.0,
+   "sentences": 13,
+   "nothing_old": 0,
+   "nothing_new": 0,
+   "clearly": "old"
+  },
+  {
+   "model": "whisper-small",
+   "language": "pl",
+   "old": 14.1,
+   "new": 13.3,
+   "sentences": 17,
+   "nothing_old": 0,
+   "nothing_new": 0,
+   "clearly": null
+  },
+  {
+   "model": "whisper-small",
+   "language": "pt",
+   "old": 6.5,
+   "new": 6.5,
+   "sentences": 13,
+   "nothing_old": 0,
+   "nothing_new": 0,
+   "clearly": null
+  },
+  {
+   "model": "whisper-small",
+   "language": "ru",
+   "old": 10.2,
+   "new": 10.3,
+   "sentences": 15,
+   "nothing_old": 0,
+   "nothing_new": 0,
+   "clearly": null
+  },
+  {
+   "model": "whisper-small",
+   "language": "sv",
+   "old": 17.9,
+   "new": 17.4,
+   "sentences": 17,
+   "nothing_old": 0,
+   "nothing_new": 0,
+   "clearly": null
+  },
+  {
+   "model": "whisper-small",
+   "language": "tr",
+   "old": 8.8,
+   "new": 9.8,
+   "sentences": 18,
+   "nothing_old": 0,
+   "nothing_new": 0,
+   "clearly": null
+  },
+  {
+   "model": "whisper-small",
+   "language": "uk",
+   "old": 12.6,
+   "new": 12.5,
+   "sentences": 16,
+   "nothing_old": 0,
+   "nothing_new": 0,
+   "clearly": null
+  },
+  {
+   "model": "x-asr",
+   "language": "en",
+   "old": 3.9,
+   "new": 3.9,
+   "sentences": 16,
+   "nothing_old": 0,
+   "nothing_new": 0,
+   "clearly": null
+  },
+  {
+   "model": "x-asr",
+   "language": "zh",
+   "old": 4.2,
+   "new": 4.2,
+   "sentences": 14,
    "nothing_old": 0,
    "nothing_new": 0,
    "clearly": null

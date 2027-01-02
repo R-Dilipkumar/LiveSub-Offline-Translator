@@ -127,7 +127,7 @@ class PhoneModelTest {
     private fun nemoCtc(model: File, tokens: File): SherpaPhraseModel {
         val threads = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(2, 4)
         val config = OfflineModelConfig(nemo = OfflineNemoEncDecCtcModelConfig(model.absolutePath), tokens = tokens.absolutePath, numThreads = threads)
-        return SherpaPhraseModel(OfflineRecognizer(config = OfflineRecognizerConfig(modelConfig = config)))
+        return SherpaPhraseModel(OfflineRecognizer(config = OfflineRecognizerConfig(modelConfig = config)), timesLouder = 1f)
     }
 
     private fun batteryHeat(): Double =

@@ -63,8 +63,17 @@
 {{pic_library}}
 <details class="deep"><summary>In depth: every language, and what this means for the app</summary>
 <p>LiveSub uses version 1.12.38. My PC tests on this site used 2.0.4, so for Moonshine they are better than what the app gets before my code steps in. When a whole sentence comes back empty, the app hears the new piece alone.</p>
-<p>A change for very quiet sound in version 2.0.0 probably explains why Parakeet Ultra is so much better in Hungarian, where one speaker is very quiet. The newer library is planned for LiveSub 2.0.</p>
+<p>Parakeet Ultra is better in Hungarian because version 2.0.0 no longer cuts off faint sound. The app now gets around that <a href="#louder">in its own way</a>. The newer library is planned for LiveSub 2.0.</p>
 {{library_table}}
+</details>
+
+<h2 id="louder" data-toc="Quiet voices">Parakeet loses quiet voices, until it gets them louder</h2>
+<p class="say">The library cuts off very faint sound, and Parakeet then drops whole sentences. From version 1.9.0 the app multiplies the sound first. You don't hear that: nothing plays it, they are only numbers for the model.</p>
+{{pic_louder}}
+<details class="deep"><summary>In depth: normal recordings, and what did not work</summary>
+<p>With normal recordings the mean over all 24 languages of Parakeet Ultra fell from {{louder_before}} to {{louder_after}}, about the same as with the newer library. Greek got a little worse. The quiet test used up to 12 sentences for each language, all brought down to the same very low volume.</p>
+<p>A trace of noise under the sound did not help. GigaAM for Russian got worse when it was louder, from 0.2% to 0.7%, so only Parakeet gets it.</p>
+{{louder_table}}
 </details>
 
 <h2 id="older" data-toc="Older tests">The first round, December 2026</h2>

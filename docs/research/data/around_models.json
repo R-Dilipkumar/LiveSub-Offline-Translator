@@ -276,6 +276,27 @@
    ]
   },
   {
+   "id": "louder",
+   "name": "Lifting faint sound",
+   "models": [
+    "parakeet-v3",
+    "parakeet-ultra"
+   ],
+   "what": "Multiplies the sound by 64 before the model gets it. Nobody hears that, and nothing can distort.",
+   "why": "The speech library (sherpa-onnx 1.12.38) cuts off everything below a fixed level, and Parakeet then loses whole sentences.",
+   "where": "WholePhraseModel.kt, ModelCatalog.kt",
+   "settings": "64 times. 8 and 1,000 times were as good.",
+   "effect": "Parakeet Ultra, 24 languages: 3.3% to 2.8% of letters wrong. Very quiet German: 29.7% to 0.6%. Greek got a little worse.",
+   "in_test": "No: this test ran with a newer library that no longer cuts the sound off.",
+   "history": [
+    [
+     "2027-01-02",
+     "1.9.0",
+     "New"
+    ]
+   ]
+  },
+  {
    "id": "missing-letters",
    "name": "Puts back letters the model can't write",
    "models": [
