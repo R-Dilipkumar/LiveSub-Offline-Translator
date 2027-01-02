@@ -1,0 +1,293 @@
+{
+ "id": "gigaam-v4",
+ "kind": "speech",
+ "languages": {
+  "en": {
+   "recordings": 20,
+   "sentences": 16,
+   "seconds": 189,
+   "whole": {
+    "letters": 2.1,
+    "replaced": 0.8,
+    "missing": 0.6,
+    "extra": 0.6,
+    "words": 4.2,
+    "perfect": 7,
+    "wrong_by_sentence": [
+     3,
+     6,
+     2,
+     0,
+     0,
+     0,
+     0,
+     0,
+     3,
+     0,
+     5,
+     0,
+     5,
+     4,
+     4,
+     3
+    ]
+   },
+   "pieces": {
+    "letters": 6.9,
+    "replaced": 2.2,
+    "missing": 1.0,
+    "extra": 3.7,
+    "words": 11.0,
+    "perfect": 2,
+    "wrong_by_sentence": [
+     5,
+     12,
+     8,
+     0,
+     0,
+     4,
+     2,
+     4,
+     3,
+     3,
+     24,
+     11,
+     6,
+     18,
+     15,
+     3
+    ]
+   },
+   "sentence": {
+    "letters": 2.1,
+    "replaced": 0.8,
+    "missing": 0.6,
+    "extra": 0.6,
+    "words": 4.2,
+    "perfect": 7,
+    "wrong_by_sentence": [
+     3,
+     6,
+     2,
+     0,
+     0,
+     0,
+     0,
+     0,
+     3,
+     0,
+     5,
+     0,
+     5,
+     4,
+     4,
+     3
+    ]
+   },
+   "letters_by_sentence": [
+    88,
+    154,
+    75,
+    71,
+    122,
+    89,
+    88,
+    141,
+    179,
+    129,
+    104,
+    66,
+    145,
+    100,
+    59,
+    94
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "The cabbage juice changes color depending on how acidic or basic (alkaline) the chemical is.",
+     "heard": "The cabbage juice changes color depending on how acidic basic alkaline the chemical is."
+    },
+    {
+     "which": "worst",
+     "said": "But there are a lot of things about birds that still look like a dinosaur.",
+     "heard": "But there are a lot of things about Earth that still look like a dinosaur."
+    }
+   ],
+   "showcase": {
+    "said": "The Northern Marianas emergency management office said that there were no damages reported in the nation.",
+    "raw": "The Northern Mariana's Emergency Management Office said. There were no damages reported in the nation. ",
+    "heard": "The Northern Marianas Emergency Management Office said that there were no damages reported in the nation."
+   }
+  },
+  "ru": {
+   "recordings": 20,
+   "sentences": 16,
+   "seconds": 238,
+   "whole": {
+    "letters": 0.6,
+    "replaced": 0.3,
+    "missing": 0.2,
+    "extra": 0.2,
+    "words": 3.3,
+    "perfect": 9,
+    "wrong_by_sentence": [
+     0,
+     0,
+     0,
+     0,
+     1,
+     2,
+     0,
+     0,
+     2,
+     0,
+     2,
+     0,
+     2,
+     1,
+     1,
+     0
+    ]
+   },
+   "pieces": {
+    "letters": 1.5,
+    "replaced": 0.4,
+    "missing": 0.8,
+    "extra": 0.4,
+    "words": 7.4,
+    "perfect": 5,
+    "wrong_by_sentence": [
+     4,
+     1,
+     0,
+     0,
+     0,
+     6,
+     2,
+     4,
+     2,
+     0,
+     2,
+     1,
+     2,
+     1,
+     1,
+     0
+    ]
+   },
+   "sentence": {
+    "letters": 0.6,
+    "replaced": 0.2,
+    "missing": 0.2,
+    "extra": 0.2,
+    "words": 3.0,
+    "perfect": 10,
+    "wrong_by_sentence": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     2,
+     0,
+     0,
+     2,
+     0,
+     2,
+     0,
+     2,
+     1,
+     1,
+     0
+    ]
+   },
+   "letters_by_sentence": [
+    134,
+    86,
+    66,
+    106,
+    196,
+    76,
+    123,
+    64,
+    138,
+    78,
+    99,
+    114,
+    115,
+    96,
+    102,
+    118
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Энергия кундалини (энергия просветления) в кундалини-йоге пробуждается через позы йоги, дыхательные упражнения, мантры и визуализации.",
+     "heard": "Энергия кундалини, энергия просветления в кундалини-йоге пробуждается через позы йоги, дыхательные упражнения, мантры и визуализации."
+    },
+    {
+     "which": "worst",
+     "said": "Согласно ядерному управлению Японии, на заводе были обнаружены радиоактивный цезий и йод.",
+     "heard": "Согласно ядерному управлению Японией, на заводе были обнаружены радиоактивный цезий и йод."
+    }
+   ],
+   "showcase": {
+    "said": "Мадагаскар намного больше других и  является самобытным континентом в том, что касается дикой природы.",
+    "raw": "Мадагаскар намного больше других. Является самобытным континентом в том, что касается дикой природы. ",
+    "heard": "Мадагаскар намного больше других и является самобытным континентом в том, что касается дикой природы."
+   }
+  }
+ },
+ "name": "GigaAM v4",
+ "maker": "Salute (Sber)",
+ "link": "https://github.com/salute-developers/GigaAM",
+ "licence": "MIT",
+ "size_mb": 158,
+ "status": "tested, not in the app",
+ "missing": "An entry in the app's model list. It runs in the app's speech library.",
+ "about": "The successor of the app's Russian model, now also for English.",
+ "modes": [
+  "whole",
+  "pieces",
+  "sentence"
+ ],
+ "as_in_app": "sentence",
+ "punctuation": true,
+ "tested": "2027-01-02",
+ "on_phone": {
+  "device": "POCO X7 Pro",
+  "date": "2027-01-02",
+  "language": "ru",
+  "raw": {
+   "letters": 2.9,
+   "load_s": 2.1,
+   "memory_mb": 325,
+   "processor_s_per_minute": 11.2,
+   "lines": 26,
+   "heat": [
+    32,
+    32
+   ],
+   "thermal_status": 0
+  },
+  "app": {
+   "letters": 1.4,
+   "load_s": 2.1,
+   "memory_mb": 338,
+   "processor_s_per_minute": 18.9,
+   "lines": 10,
+   "heat": [
+    32,
+    32
+   ],
+   "thermal_status": 0
+  }
+ },
+ "speed": {
+  "raw": 0.042,
+  "with_our_code": 0.083,
+  "language": "en",
+  "where": "PC, Core i5-12450H, 2 threads"
+ }
+}

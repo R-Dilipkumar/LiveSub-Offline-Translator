@@ -10,9 +10,14 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from language_pages import LanguagePages  # noqa: E402
+from model_pages import not_tested_yet  # noqa: E402
+
 SITE = HERE.parent.parent / "docs" / "research"
 PAGES = [
     ("index", "Overview", "Which speech and translation models work on a phone"),
+    ("models", "Which model", "Which model for which language"),
     ("speech", "Speech models", "Speech models"),
     ("translation", "Translation", "Translation"),
     ("recordings", "Recordings", "Recordings and samples"),
@@ -78,7 +83,7 @@ def running(text, waiting=()):
 # ---- Overview
 
 def findings():
-    return '<ol class="findings">\n' + "\n".join(f'<li>{e(t)} <a href="{link}">See the numbers</a></li>' for t, link in DATA["findings"]["rows"]) + "\n</ol>"
+    return '<ol class="findings">\n' + "\n".join(f'<li>{e(t.format(**DATA["counts"]) if "{" in t else t)} <a href="{link}">See the numbers</a></li>' for t, link in DATA["findings"]["rows"]) + "\n</ol>"
 
 
 def still_running():
@@ -112,7 +117,7 @@ def speech_models():
     rows = [[e(m["name"]), e(m["languages"]), f'{m["size_mb"]} MB'.replace(" each MB", " MB each") if m["size_mb"] else "not noted", m["how"].capitalize(),
              {"yes": "yes", "no": "no", None: "not noted"}[m["punctuation"]], e(m["licence"]),
              f'<span class="verdict {m["verdict"]}">{m["verdict"].capitalize()}</span> {e(m["why"])}'] for m in DATA["speech_models"]["rows"]]
-    return table(f'Every speech model I tried. {evidence("tested")} Sizes are downloads.',
+    return table(f'The speech models I tried until December 2026. {evidence("tested")} Sizes are downloads.',
                  ["Model", "Languages in the app", "Size", "How it works", "Punctuation", "Licence", "Verdict and why"], rows, cls="wide")
 
 
@@ -203,6 +208,33 @@ def example_lines():
         out.append(f'<li><dl class="lines"><div><dt>Heard, {r["language"]}</dt><dd lang="{r["code"]}">{e(r["heard"])}</dd></div>{shown}'
                    f'<div><dt>A person wrote</dt><dd>{e(r["human"])}</dd></div></dl><p>{e(r["note"])}</p></li>')
     return '<ul class="examples">\n' + "\n".join(out) + "\n</ul>"
+
+
+def feeding():
+    d = DATA["feeding"]
+    return table(f'Omnilingual on the phone, through the app\'s own code. {evidence("tested")} Two minutes of speech per language.',
+                 ["Spoken", "Sentences", "Letters wrong before", "Letters wrong after", "Words wrong before", "Words wrong after", "Processor time per minute, before", "After"],
+                 [[l, n, bar(a, 25, unit="%"), bar(b, 25, True, "%"), f"{c}%", f"{w}%", f"{p} s", f"{q} s"] for l, n, a, b, c, w, p, q in d["rows"]], range(1, 8), "scores")
+
+
+def noise():
+    rows, names = DATA["noise"]["rows"], {"clean": "no noise", "voices": "other people talking", "hiss": "hiss, like a fan", "music": "computer-made music"}
+    from model_pages import language
+    out = []
+    for r in rows:
+        best = min(r[k] for k in ("Off", "Normal", "Strong"))
+        out.append([f"{e(r['model'])}, {language(r['language'])}", names[r["noise"]] + ("" if r["decibel"] is None else ", clearly behind the speaker" if r["decibel"] == 10 else ", nearly as loud"),
+                    *(bar(r[k], 40, r[k] == best, "%") for k in ("Off", "Normal", "Strong"))])
+    mean = {k: round(sum(r[k] for r in rows if r["decibel"]) / max(1, sum(1 for r in rows if r["decibel"])), 1) for k in ("Off", "Normal", "Strong")}
+    short = f"<p>Over all {sum(1 for r in rows if r['decibel'])} noisy tests the mean was {mean['Off']}% of letters wrong with noise removal off, {mean['Normal']}% with Normal and {mean['Strong']}% with Strong. Normal is what the app uses when you change nothing.</p>"
+    return short + more("Every test", table(f'Letters wrong with the app\'s three settings. {evidence("tested")} 12 sentences each, on a PC.', ["Model", "Noise", "Off", "Normal", "Strong"], out, [2, 3, 4], "scores"))
+
+
+def verb_cut():
+    d = DATA["verb_cut"]
+    groups = table(f'Points lost when a sentence is cut before it is translated. {evidence("tested")} Firefox\'s models, {d["sentences"]} sentences per language.', ["Where the verb stands", "Cut in three", "Cut in half"],
+                   [[g, bar(a, 10), bar(b, 10)] for g, a, b in d["groups"]], [1, 2], "scores")
+    return groups + more("Every language", table("Score into English, from 0 to 100.", ["Language", "Whole", "Cut in three", "Cut in half"], [[l, bar(w, 100, True), bar(a, 100), bar(b, 100)] for l, w, a, b in d["rows"]], [1, 2, 3], "scores"))
 
 
 def speed():
@@ -330,7 +362,7 @@ def tiny_asr():
 
 def new_models():
     rows = [[f'<a href="{r["link"]}">{e(r["model"])}</a>', e(r["gap"]), e(r["size"]), r["live"], r["punctuation"], r["licence"], f'{evidence("claimed")} {e(r["claim"])}'] for r in DATA["new_models"]["rows"]]
-    return table(f'Models I read about in January 2027. I have not run any of them for this list. {evidence("untested")}', ["Model", "What it could help with", "Download", "Live", "Punctuation", "Licence", "Published numbers"], rows, cls="wide")
+    return table(f'Models I read about in January 2027. {evidence("untested")}', ["Model", "What it could help with", "Download", "Live", "Punctuation", "Licence", "Published numbers"], rows, cls="wide")
 
 
 def mistakes():
@@ -350,19 +382,21 @@ def phone_emulator():
     return "\n".join(out)
 
 
-BLOCKS = {f.__name__: f for f in (findings, still_running, hero_sample, speech_models, letters_by_language, whole_vs_pieces, earlier_speech, whole_sentences, translators,
+BLOCKS = {f.__name__: f for f in (feeding, noise, verb_cut, findings, still_running, hero_sample, speech_models, letters_by_language, whole_vs_pieces, earlier_speech, whole_sentences, translators,
                                   heard_or_translated, sixteen_languages, heard_lines, example_lines, speed, other_translators, casual_lines, pairs_470, central_asia, random_sentences,
                                   cross_languages, samples, recordings, reading, changing_words, tiny_asr, new_models, mistakes, phone_emulator)}
 
 
-def page(name, nav, title, body):
+def page(name, title, body):
     body = re.sub(r"\{\{(\w+)\}\}", lambda m: evidence(m[1][3:]) if m[1].startswith("ev_") else BLOCKS[m[1]](), body)
-    menu = "".join(f'<li><a href="{n}.html"{" aria-current=" + chr(34) + "page" + chr(34) if n == name else ""}>{t}</a></li>' for n, t, _ in PAGES)
+    menu = "".join(f'<li><a href="{n}.html"{" aria-current=" + chr(34) + "page" + chr(34) if n == (name if not name.startswith(("model-", "language-")) else "models" if name.startswith("model-") else "index") else ""}>{t}</a></li>' for n, t, _ in PAGES)
     parts = re.findall(r'<h2 id="([\w-]+)">(.+?)</h2>', body)
     toc = '<nav class="toc" aria-label="On this page"><p>On this page</p><ul>' + "".join(f'<li><a href="#{i}">{t}</a></li>' for i, t in parts) + "</ul></nav>" if name != "index" else ""
-    body = re.sub(r'(<p class="lead">.+?</p>)', lambda m: m[1] + toc, body, count=1, flags=re.S)
-    number_now = [n for n, _, _ in PAGES].index(name)
-    following = PAGES[number_now + 1] if number_now + 1 < len(PAGES) else None
+    if name.startswith(("model-", "language-")):
+        body = body.replace("<h2", toc + "\n<h2", 1)
+    else:
+        body = re.sub(r'(<p class="lead">.+?</p>)', lambda m: m[1] + toc, body, count=1, flags=re.S)
+    following = next((after for now, after in zip(PAGES, PAGES[1:]) if now[0] == name), None)
     after = f'<p class="next">Next: <a href="{following[0]}.html">{following[2]}</a></p>' if following else ""
     summary = e(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", re.search(r'<p class="lead">(.+?)</p>', body, re.S)[1])).strip(), quote=True)
     full = "LiveSub research" if name == "index" else f"{title} | LiveSub research"
@@ -402,10 +436,17 @@ def main():
     data, out = option("--data", SITE / "data"), option("--out", SITE)
     DATA.update({p.stem: json.loads(p.read_text(encoding="utf-8")) for p in sorted(data.glob("*.json"))})
     out.mkdir(parents=True, exist_ok=True)
-    for name, nav, title in PAGES:
-        text = page(name, nav, title, (HERE / "pages" / f"{name}.html").read_text(encoding="utf-8"))
-        (out / f"{name}.html").write_text(text, encoding="utf-8", newline="\n")
-    print(f"{len(PAGES)} pages written to {out}")
+    gaps = not_tested_yet()
+    if gaps and "--draft" not in sys.argv:
+        sys.exit("Not built: the app offers models that are not tested yet in "
+                 + "; ".join(f"{code} ({', '.join(ids)})" for code, ids in sorted(gaps.items())) + ". Test them, or use --draft --out FOLDER to look at it.")
+    models = LanguagePages(DATA, table, bar, number, more)
+    BLOCKS.update(models.blocks())
+    DATA["counts"] = models.counts()
+    pages = [(name, title, (HERE / "pages" / f"{name}.html").read_text(encoding="utf-8")) for name, _, title in PAGES] + list(models.pages())
+    for name, title, body in pages:
+        (out / f"{name}.html").write_text(page(name, title, body), encoding="utf-8", newline="\n")
+    print(f"{len(pages)} pages written to {out}")
 
 
 if __name__ == "__main__":

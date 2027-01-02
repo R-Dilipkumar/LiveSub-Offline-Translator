@@ -1,0 +1,141 @@
+{
+ "note": "What LiveSub's code does for one language only. Written by hand from the code: change it together with the code.",
+ "rules": {
+  "ja": [
+   [
+    "Verb endings such as です and ました can end a sentence when the model forgot the full stop. Words such as が, けど or から after them carry it on.",
+    "SentenceEndings.kt"
+   ],
+   [
+    "Pieces are joined without spaces, and stray full stops inside words are removed.",
+    "SpeechText.kt"
+   ]
+  ],
+  "ko": [
+   [
+    "Endings such as 니다, 어요 and 까요 can end a sentence when the model forgot the full stop.",
+    "SentenceEndings.kt"
+   ]
+  ],
+  "zh": [
+   [
+    "Pieces are joined without spaces, and spaces that a model writes between characters are removed.",
+    "SpeechText.kt"
+   ]
+  ],
+  "th": [
+   [
+    "Pieces are joined with a space, because Thai writes one between phrases.",
+    "SpeechText.kt"
+   ]
+  ],
+  "de": [
+   [
+    "A capital letter after a pause does not start a new sentence, because German writes every noun with one.",
+    "SentenceEndings.kt"
+   ]
+  ],
+  "en": [
+   [
+    "These words never end a sentence, even before a pause and a capital letter: the, and, our, his, her, its.",
+    "SentenceEndings.kt"
+   ]
+  ],
+  "es": [
+   [
+    "These words never end a sentence, even before a pause and a capital letter: los, las, del, una, por, con, que.",
+    "SentenceEndings.kt"
+   ]
+  ],
+  "fr": [
+   [
+    "These words never end a sentence, even before a pause and a capital letter: les, des, une, par, sur, que.",
+    "SentenceEndings.kt"
+   ]
+  ],
+  "pt": [
+   [
+    "These words never end a sentence, even before a pause and a capital letter: dos, das, uma, com, que.",
+    "SentenceEndings.kt"
+   ]
+  ],
+  "it": [
+   [
+    "These words never end a sentence, even before a pause and a capital letter: gli, della, una, con.",
+    "SentenceEndings.kt"
+   ]
+  ],
+  "ru": [
+   [
+    "These words never end a sentence, even before a pause and a capital letter: для, что, как.",
+    "SentenceEndings.kt"
+   ]
+  ],
+  "da": [
+   [
+    "Parakeet gets the 3 seconds of speech before each new sentence, because it can lose this language on short pieces.",
+    "contextCodes in ModelCatalog.kt"
+   ]
+  ],
+  "el": [
+   [
+    "Parakeet gets the 3 seconds of speech before each new sentence, because it can lose this language on short pieces.",
+    "contextCodes in ModelCatalog.kt"
+   ]
+  ],
+  "lv": [
+   [
+    "Parakeet gets the 3 seconds of speech before each new sentence, because it can lose this language on short pieces.",
+    "contextCodes in ModelCatalog.kt"
+   ]
+  ],
+  "lt": [
+   [
+    "Parakeet gets the 3 seconds of speech before each new sentence, because it can lose this language on short pieces.",
+    "contextCodes in ModelCatalog.kt"
+   ]
+  ],
+  "mt": [
+   [
+    "Parakeet gets the 3 seconds of speech before each new sentence, because it can lose this language on short pieces.",
+    "contextCodes in ModelCatalog.kt"
+   ]
+  ],
+  "ro": [
+   [
+    "Parakeet gets the 3 seconds of speech before each new sentence, because it can lose this language on short pieces.",
+    "contextCodes in ModelCatalog.kt"
+   ]
+  ],
+  "sk": [
+   [
+    "Parakeet gets the 3 seconds of speech before each new sentence, because it can lose this language on short pieces.",
+    "contextCodes in ModelCatalog.kt"
+   ]
+  ],
+  "sv": [
+   [
+    "Parakeet gets the 3 seconds of speech before each new sentence, because it can lose this language on short pieces.",
+    "contextCodes in ModelCatalog.kt"
+   ]
+  ],
+  "uk": [
+   [
+    "Parakeet gets the 3 seconds of speech before each new sentence, because it can lose this language on short pieces.",
+    "contextCodes in ModelCatalog.kt"
+   ]
+  ],
+  "cs": [
+   [
+    "Parakeet gets the 3 seconds of speech before each new sentence, because it can lose this language on short pieces.",
+    "contextCodes in ModelCatalog.kt"
+   ]
+  ],
+  "et": [
+   [
+    "Parakeet gets the 3 seconds of speech before each new sentence, because it can lose this language on short pieces.",
+    "contextCodes in ModelCatalog.kt"
+   ]
+  ]
+ }
+}

@@ -1,0 +1,1593 @@
+{
+ "id": "whisper-small",
+ "kind": "speech",
+ "languages": {
+  "ca": {
+   "sentences": 14,
+   "seconds": 229,
+   "whole": {
+    "letters": 4.6,
+    "replaced": 2.6,
+    "missing": 1.1,
+    "extra": 0.9,
+    "words": 15.8,
+    "perfect": 1,
+    "wrong_by_sentence": [
+     6,
+     1,
+     3,
+     4,
+     4,
+     8,
+     10,
+     10,
+     3,
+     4,
+     6,
+     11,
+     7,
+     0
+    ]
+   },
+   "pieces": {
+    "letters": 9.9,
+    "replaced": 3.8,
+    "missing": 2.6,
+    "extra": 3.5,
+    "words": 24.3,
+    "perfect": 1,
+    "wrong_by_sentence": [
+     13,
+     10,
+     2,
+     5,
+     13,
+     14,
+     28,
+     11,
+     9,
+     0,
+     23,
+     17,
+     8,
+     13
+    ]
+   },
+   "letters_by_sentence": [
+    95,
+    231,
+    47,
+    85,
+    180,
+    197,
+    139,
+    88,
+    94,
+    82,
+    69,
+    144,
+    45,
+    184
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Entre els fenòmens atmosfèrics severs regionals i estacionals hi ha torbs, tempestes de neu i tempestes de sorra.",
+     "heard": "Entre els fenòmens atmosfèrics, sabers regionals i estacionals, i a torps, tant pestes de neu... i tampestes de sorra."
+    },
+    {
+     "which": "worst",
+     "said": "No cal dir que si coneixeu una llengua romanç us serà més fàcil d'aprendre portuguès.",
+     "heard": "No cal dir que si coneixeu una llengua romància, ho serà més fàcil de prendre portugu i que la gent no es pot"
+    }
+   ],
+   "showcase": {
+    "said": "Els elements com el calci i el potassi es consideren metalls. És clar que també hi ha altres metalls com l'argent i l'or.",
+    "raw": "Els elements com el calci. i el potasi es considera metàgica. És clar... que també hi ha altres metalls, com l'argent i l'or. (mòbil",
+    "heard": "Els elements com el calci. i el potasi es considera metàgica. És clar... que també hi ha altres metalls, com l'argent i l'or. (mòbil"
+   },
+   "recordings": 20
+  },
+  "nl": {
+   "sentences": 14,
+   "seconds": 196,
+   "whole": {
+    "letters": 6.5,
+    "replaced": 2.4,
+    "missing": 2.2,
+    "extra": 1.9,
+    "words": 24.8,
+    "perfect": 1,
+    "wrong_by_sentence": [
+     0,
+     7,
+     8,
+     4,
+     22,
+     14,
+     9,
+     3,
+     9,
+     8,
+     5,
+     12,
+     4,
+     6
+    ]
+   },
+   "pieces": {
+    "letters": 12.5,
+    "replaced": 5.3,
+    "missing": 3.4,
+    "extra": 3.8,
+    "words": 36.4,
+    "perfect": 1,
+    "wrong_by_sentence": [
+     0,
+     25,
+     13,
+     15,
+     26,
+     30,
+     13,
+     3,
+     21,
+     10,
+     10,
+     37,
+     4,
+     8
+    ]
+   },
+   "letters_by_sentence": [
+    60,
+    149,
+    107,
+    88,
+    100,
+    169,
+    131,
+    89,
+    95,
+    118,
+    152,
+    217,
+    134,
+    108
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Des te minder stress, des te positiever de aanwezige levenskracht. Ieder mens is in staat tevredenheid en totale rust te bereiken.",
+     "heard": "Dat is de minder stress, dat is de positieverde aanwezige levenskracht. Ieder mens is een staat van vredenheid en totale rust te bereiken."
+    },
+    {
+     "which": "worst",
+     "said": "De officiële munt van de Falklandeilanden is het Falklandeilands pond (FKP). De waarde ligt ongeveer op één Brits pond (GBP).",
+     "heard": "De officiële munt van de volklanden landen. is het volkland-elanspond FKP de waardelijks om je weer op te komen. in Brits.pp."
+    }
+   ],
+   "showcase": {
+    "said": "Varkens dragen de ziekte bij zich en dragen het via muggen over op mensen.",
+    "raw": "Varkens dragen de ziekte bij zich en dragen het via muggen over op mensen.",
+    "heard": "Varkens dragen de ziekte bij zich en dragen het via muggen over op mensen."
+   },
+   "recordings": 20
+  },
+  "en": {
+   "sentences": 16,
+   "seconds": 189,
+   "whole": {
+    "letters": 3.6,
+    "replaced": 1.7,
+    "missing": 1.1,
+    "extra": 0.8,
+    "words": 8.2,
+    "perfect": 5,
+    "wrong_by_sentence": [
+     3,
+     6,
+     6,
+     0,
+     0,
+     0,
+     7,
+     0,
+     2,
+     1,
+     6,
+     0,
+     6,
+     8,
+     14,
+     3
+    ]
+   },
+   "pieces": {
+    "letters": 6.5,
+    "replaced": 2.5,
+    "missing": 0.9,
+    "extra": 3.1,
+    "words": 11.8,
+    "perfect": 2,
+    "wrong_by_sentence": [
+     15,
+     4,
+     8,
+     0,
+     0,
+     6,
+     7,
+     6,
+     8,
+     5,
+     9,
+     2,
+     12,
+     12,
+     14,
+     3
+    ]
+   },
+   "letters_by_sentence": [
+    88,
+    154,
+    75,
+    71,
+    122,
+    89,
+    88,
+    141,
+    179,
+    129,
+    104,
+    66,
+    145,
+    100,
+    59,
+    94
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "The Northern Marianas emergency management office said that there were no damages reported in the nation.",
+     "heard": "The Northern Mariana's Emergency Management Office said that there were no damages reported in the nation. (static)"
+    },
+    {
+     "which": "worst",
+     "said": "But there are a lot of things about birds that still look like a dinosaur.",
+     "heard": "But there are a lot of things about where it's just loaded. Like a dinosaur."
+    }
+   ],
+   "showcase": {
+    "said": "All nouns, alongside the word Sie for you, always begin with a capital letter, even in the middle of a sentence.",
+    "raw": "All nouns alongside the world say for you. always begin with a capital letter even in the middle of a sentence. (air whooshing",
+    "heard": "All nouns alongside the world say for you. always begin with a capital letter even in the middle of a sentence. (air whooshing"
+   },
+   "recordings": 20
+  },
+  "fi": {
+   "sentences": 14,
+   "seconds": 301,
+   "whole": {
+    "letters": 3.9,
+    "replaced": 1.2,
+    "missing": 1.4,
+    "extra": 1.3,
+    "words": 26.5,
+    "perfect": 1,
+    "wrong_by_sentence": [
+     6,
+     5,
+     1,
+     1,
+     3,
+     0,
+     2,
+     9,
+     25,
+     1,
+     8,
+     4,
+     5,
+     6
+    ]
+   },
+   "pieces": {
+    "letters": 11.8,
+    "replaced": 2.8,
+    "missing": 4.6,
+    "extra": 4.3,
+    "words": 45.0,
+    "perfect": 0,
+    "wrong_by_sentence": [
+     25,
+     8,
+     12,
+     10,
+     16,
+     22,
+     13,
+     16,
+     29,
+     1,
+     33,
+     23,
+     8,
+     13
+    ]
+   },
+   "letters_by_sentence": [
+    194,
+    125,
+    82,
+    169,
+    185,
+    171,
+    129,
+    144,
+    147,
+    76,
+    167,
+    99,
+    145,
+    112
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Tehty työ oli ensimmäkseen teoreettista, mutta ohjelma kirjoitettiin simuloimaan Sagittariuksen galaksista tehtyjä havaintoja.",
+     "heard": "Tehty tuoli ensimmäkseen teoriittista. Mutta ohjelma kirjoitettiin simuloimaan Sakittarijuksen galaksista tehtyjä hav [Päiväis"
+    },
+    {
+     "which": "worst",
+     "said": "Niillä on jalat, joissa on suomuja ja kynnet, ne munivat, ja ne kävelevät kahdella takajalallaan kuin tyrannosaurukset.",
+     "heard": "(Päiväärä) Niillä on jalat, joissa on Suomuja ja Kynnet ja ne monevat. ja ne kävelevät kahdilla takajallaan laan kuin tyrannosaurukset. [Pyötytä]"
+    }
+   ],
+   "showcase": {
+    "said": "Sundarban on julistettu Unescon maailmanperintökohteeksi. Metsän Intian puolella sijaitsevaa osaa kutsutaan Sundarbanin kansallispuistoksi.",
+    "raw": "Sundarban on julistet uneskon maailmanperintökohteeksi. Metzen inti on puolella sijaitsevaa osaa kutsutaan Sundarbaniin kaunsallis. puistoksi.",
+    "heard": "Sundarban on julistet uneskon maailmanperintökohteeksi. Metzen inti on puolella sijaitsevaa osaa kutsutaan Sundarbaniin kaunsallis. puistoksi."
+   },
+   "recordings": 20
+  },
+  "fr": {
+   "sentences": 15,
+   "seconds": 239,
+   "whole": {
+    "letters": 6.1,
+    "replaced": 2.8,
+    "missing": 2.3,
+    "extra": 1.0,
+    "words": 14.1,
+    "perfect": 2,
+    "wrong_by_sentence": [
+     5,
+     9,
+     9,
+     17,
+     14,
+     6,
+     18,
+     6,
+     23,
+     0,
+     14,
+     5,
+     5,
+     1,
+     0
+    ]
+   },
+   "pieces": {
+    "letters": 14.8,
+    "replaced": 4.7,
+    "missing": 4.9,
+    "extra": 5.2,
+    "words": 28.0,
+    "perfect": 1,
+    "wrong_by_sentence": [
+     21,
+     48,
+     18,
+     42,
+     13,
+     11,
+     23,
+     6,
+     71,
+     8,
+     10,
+     21,
+     10,
+     18,
+     0
+    ]
+   },
+   "letters_by_sentence": [
+    91,
+    294,
+    138,
+    120,
+    98,
+    83,
+    130,
+    128,
+    211,
+    159,
+    176,
+    135,
+    118,
+    167,
+    107
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Giancarlo Fisichella a perdu le contrôle de sa voiture et a terminé la course peu après le démarrage.",
+     "heard": "Jean-Carlo Fittila a perdu le contrôle de sa voiture. et à terminer la course peu après le démarrage."
+    },
+    {
+     "which": "worst",
+     "said": "Le rugissement du tigre ne ressemble pas au rugissement ample du lion, mais plutôt à une phrase dont les mots seraient des cris et des grondements.",
+     "heard": "Regissement du tig ne ressemble pas aux registres en prudence de viande. mais plutôt à une phrase dans les mots sur les cris et des grandements. *Bruit de feu*"
+    }
+   ],
+   "showcase": {
+    "said": "L’accident a eu lieu en terrain montagneux, et il semblerait que cela ait été causé par un incendie malveillant.",
+    "raw": "L'accident a eu lieu en terrain montagneux. et il semblerait que cela était causé par un incendie malveillant. [Bruit de la machine]",
+    "heard": "L'accident a eu lieu en terrain montagneux. et il semblerait que cela était causé par un incendie malveillant. [Bruit de la machine]"
+   },
+   "recordings": 20
+  },
+  "de": {
+   "sentences": 16,
+   "seconds": 276,
+   "whole": {
+    "letters": 3.5,
+    "replaced": 1.5,
+    "missing": 1.3,
+    "extra": 0.7,
+    "words": 9.7,
+    "perfect": 2,
+    "wrong_by_sentence": [
+     0,
+     0,
+     5,
+     4,
+     5,
+     5,
+     10,
+     2,
+     3,
+     2,
+     3,
+     9,
+     3,
+     2,
+     4,
+     12
+    ]
+   },
+   "pieces": {
+    "letters": 7.1,
+    "replaced": 2.2,
+    "missing": 1.8,
+    "extra": 3.1,
+    "words": 17.3,
+    "perfect": 1,
+    "wrong_by_sentence": [
+     15,
+     8,
+     13,
+     7,
+     15,
+     7,
+     11,
+     8,
+     1,
+     5,
+     9,
+     16,
+     0,
+     3,
+     7,
+     15
+    ]
+   },
+   "letters_by_sentence": [
+    104,
+    89,
+    150,
+    164,
+    95,
+    87,
+    210,
+    119,
+    101,
+    181,
+    154,
+    177,
+    62,
+    69,
+    118,
+    89
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Insbesondere wird behauptet, dass man erkennen kann, ob jemand lügt, indem man minimale Veränderungen des Gesichtsausdrucks richtig deutet.x",
+     "heard": "Insbesondere wird Baug dass man erkennen kann, ob jemand lügt, indem man minimale Veränderungen des Gesichtsausdruck richtig deutet."
+    },
+    {
+     "which": "worst",
+     "said": "Lakkha Singh präsentierte den Chhappan Bhog Bhajan ebenfalls. Der Sänger Raju Khandelwal begleitete ihn.",
+     "heard": "Laka Singh präsentierte den Japan-Bog Bayern ebenfalls. der Sänger Raiou Kandelwal begleitet ihn."
+    }
+   ],
+   "showcase": {
+    "said": "Für die besten Aussichten auf Hongkong sollten Sie die Insel verlassen und zum gegenüberliegenden Ufer von Kowloon fahren.",
+    "raw": "[Musik] Für die besten Aussichten auf Hongkong sollten sie die Insel verlassen und zum gegenüberliegenden Ufer von Kovlun fahren. *Klicken*",
+    "heard": "[Musik] Für die besten Aussichten auf Hongkong sollten sie die Insel verlassen und zum gegenüberliegenden Ufer von Kovlun fahren. *Klicken*"
+   },
+   "recordings": 20
+  },
+  "id": {
+   "sentences": 18,
+   "seconds": 242,
+   "whole": {
+    "letters": 3.8,
+    "replaced": 1.5,
+    "missing": 0.7,
+    "extra": 1.6,
+    "words": 13.8,
+    "perfect": 4,
+    "wrong_by_sentence": [
+     0,
+     3,
+     7,
+     0,
+     1,
+     3,
+     2,
+     14,
+     6,
+     2,
+     12,
+     8,
+     2,
+     12,
+     3,
+     0,
+     0,
+     5
+    ]
+   },
+   "pieces": {
+    "letters": 12.7,
+    "replaced": 4.3,
+    "missing": 1.3,
+    "extra": 7.1,
+    "words": 32.8,
+    "perfect": 2,
+    "wrong_by_sentence": [
+     0,
+     4,
+     20,
+     1,
+     4,
+     3,
+     15,
+     22,
+     24,
+     16,
+     27,
+     10,
+     7,
+     56,
+     38,
+     0,
+     5,
+     12
+    ]
+   },
+   "letters_by_sentence": [
+    92,
+    60,
+    88,
+    69,
+    121,
+    44,
+    173,
+    102,
+    88,
+    180,
+    162,
+    153,
+    135,
+    230,
+    79,
+    78,
+    64,
+    162
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Namun, ada banyak hal tentang burung yang masih terlihat seperti dinosaurus.",
+     "heard": "Namun ada banyak hal tentang burung yang masih terlihat seperti petir. Dinosaurus"
+    },
+    {
+     "which": "worst",
+     "said": "Casablanca adalah salah satu tempat paling tidak menarik untuk berbelanja di seluruh Maroko.",
+     "heard": "Kasa Beranka adalah salah satu tempat paling tipis. yang tidak menarik untuk berbelanja di seluruh Maroko. Terima kasih kerana menonton."
+    }
+   ],
+   "showcase": {
+    "said": "Tim-tim virtual memiliki standar keunggulan yang sama dengan tim konvensional, tetapi ada sedikit perbedaan.",
+    "raw": "Tim-tim virtual memiliki standar keunggulan yang sama dengan tim konvensional, tetapi ada sedikit perbedaan.",
+    "heard": "Tim-tim virtual memiliki standar keunggulan yang sama dengan tim konvensional, tetapi ada sedikit perbedaan."
+   },
+   "recordings": 20
+  },
+  "it": {
+   "sentences": 15,
+   "seconds": 273,
+   "whole": {
+    "letters": 2.1,
+    "replaced": 0.9,
+    "missing": 0.9,
+    "extra": 0.3,
+    "words": 11.3,
+    "perfect": 3,
+    "wrong_by_sentence": [
+     1,
+     1,
+     2,
+     0,
+     2,
+     1,
+     1,
+     3,
+     1,
+     0,
+     7,
+     12,
+     7,
+     1,
+     0
+    ]
+   },
+   "pieces": {
+    "letters": 4.4,
+    "replaced": 1.7,
+    "missing": 0.9,
+    "extra": 1.8,
+    "words": 13.7,
+    "perfect": 2,
+    "wrong_by_sentence": [
+     10,
+     1,
+     10,
+     0,
+     7,
+     1,
+     3,
+     13,
+     4,
+     6,
+     13,
+     1,
+     10,
+     1,
+     0
+    ]
+   },
+   "letters_by_sentence": [
+    135,
+    124,
+    133,
+    71,
+    81,
+    122,
+    98,
+    106,
+    67,
+    115,
+    139,
+    212,
+    209,
+    82,
+    122
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "In metropolitana, gli annunci ordinari sono solo in catalano. Eventuali interruzioni del servizio non programmate vengono comunicate in un'ampia varietà di lingue tra cui spagnolo, inglese, francese, arabo e giapponese, grazie a un sistema automatico.",
+     "heard": "I metropolitani e gli annunci ordinari sono solo in catalano. eventuali interruzioni dei servizi non programmate vengono comuni... e un'ampia varietà di lingue tra cui Spagnolo. inglese, francese, arabo e giapponese grazie a un sistema automatico ["
+    },
+    {
+     "which": "worst",
+     "said": "Secondo il sovrintendente della polizia Chandra Shekhar Solanki, gli imputati sono apparsi in tribunale con il volto coperto.",
+     "heard": "Secondo il sovrintendente della polizia Chandra Sek carciolanchi, gli imputati sono apparso in tribunale con il volto coperto. [Sottot"
+    }
+   ],
+   "showcase": {
+    "said": "Il blog è uno strumento che si prefigge di incoraggiare la collaborazione e sviluppare l'apprendimento degli studenti ben oltre la giornata scolastica normale.",
+    "raw": "Il blog è uno strumento che si fa Filge di incoraggiare la collaborazione e sviluppare l'apprendimento di sti e studenti ben ottre a giornata scolastica normale.",
+    "heard": "Il blog è uno strumento che si fa Filge di incoraggiare la collaborazione e sviluppare l'apprendimento di sti e studenti ben ottre a giornata scolastica normale."
+   },
+   "recordings": 20
+  },
+  "ms": {
+   "sentences": 15,
+   "seconds": 203,
+   "whole": {
+    "letters": 11.6,
+    "replaced": 6.4,
+    "missing": 3.1,
+    "extra": 2.2,
+    "words": 30.4,
+    "perfect": 2,
+    "wrong_by_sentence": [
+     11,
+     7,
+     4,
+     15,
+     8,
+     7,
+     15,
+     0,
+     4,
+     20,
+     40,
+     0,
+     5,
+     8,
+     33
+    ]
+   },
+   "pieces": {
+    "letters": 20.1,
+    "replaced": 8.4,
+    "missing": 4.5,
+    "extra": 7.2,
+    "words": 43.2,
+    "perfect": 0,
+    "wrong_by_sentence": [
+     11,
+     18,
+     7,
+     35,
+     14,
+     10,
+     11,
+     10,
+     5,
+     63,
+     53,
+     3,
+     19,
+     37,
+     10
+    ]
+   },
+   "letters_by_sentence": [
+    100,
+    133,
+    80,
+    111,
+    128,
+    100,
+    94,
+    74,
+    123,
+    144,
+    46,
+    83,
+    91,
+    127,
+    91
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Jurufoto kemudian mengambil tempat perempuan tua kerana dia perlu menggunakan tandas. Mendoza telah ditembak.",
+     "heard": "Cure foto kemudian mengambil tempat perempuan tu wakaran dia perlu menggunakan tandas. Benda huza telah ditempat."
+    },
+    {
+     "which": "worst",
+     "said": "Ahli gusti lain juga memberi penghormatan kepada Luna.",
+     "heard": "Alih-alih, kita akan berjaya untuk berjaya untuk berjaya dengan dia. Terima kasih kerana men"
+    }
+   ],
+   "showcase": {
+    "said": "Beliau tidak dapat mengambil ubat yang diperlukan untuk menahan sakitnya kerana ia telah diharamkan dari Perlawanan.",
+    "raw": "Beliau tidak dapat mengubah ubat yang diperlukan untuk melahan sekejapnya. kerana ia telah diharamkan dari pelawanan.",
+    "heard": "Beliau tidak dapat mengubah ubat yang diperlukan untuk melahan sekejapnya. kerana ia telah diharamkan dari pelawanan."
+   },
+   "recordings": 20
+  },
+  "no": {
+   "sentences": 13,
+   "seconds": 249,
+   "whole": {
+    "letters": 8.2,
+    "replaced": 3.7,
+    "missing": 2.9,
+    "extra": 1.6,
+    "words": 27.6,
+    "perfect": 0,
+    "wrong_by_sentence": [
+     24,
+     6,
+     9,
+     13,
+     11,
+     3,
+     1,
+     5,
+     9,
+     11,
+     10,
+     4,
+     7
+    ]
+   },
+   "pieces": {
+    "letters": 19.0,
+    "replaced": 6.7,
+    "missing": 5.9,
+    "extra": 6.4,
+    "words": 45.5,
+    "perfect": 0,
+    "wrong_by_sentence": [
+     44,
+     17,
+     19,
+     10,
+     52,
+     8,
+     8,
+     6,
+     12,
+     11,
+     33,
+     28,
+     14
+    ]
+   },
+   "letters_by_sentence": [
+    177,
+    84,
+    68,
+    94,
+    176,
+    57,
+    53,
+    72,
+    127,
+    111,
+    139,
+    110,
+    112
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Én bombe eksploderte utenfor kontoret til generalguvernøren.",
+     "heard": "En bombe eksplodert utenfor kontoret og til generalkubinøren."
+    },
+    {
+     "which": "worst",
+     "said": "Vanlige meldinger på Metro-stasjonen gjøres kun på katalansk, men uplanlagte disrupsjoner kunngjøres av et automatisert system med et bredt utvalg av språk inkludert spansk, engelsk, fransk, arabisk og japansk.",
+     "heard": "Vanlige meldinger på mekken. Dere stationen gjør et kunn på Katalansk, men utplanlagt - og dessyrer på skjolen. Med et brett utvalg av språk inkludert spansk, engelsk, fransk, arabisk og japanisk."
+    }
+   ],
+   "showcase": {
+    "said": "Det begynte med at gamle kulturer og stammer beholdte dem for lett tilgang til melk, hår, kjøtt og skinn.",
+    "raw": "Depe inn til met. gammel kultur og stammer behålte dem for lett tilgang til melk. Hvor skjøtt og skinn.",
+    "heard": "Depe inn til met. gammel kultur og stammer behålte dem for lett tilgang til melk. Hvor skjøtt og skinn."
+   },
+   "recordings": 20
+  },
+  "pl": {
+   "sentences": 17,
+   "seconds": 188,
+   "whole": {
+    "letters": 4.7,
+    "replaced": 2.0,
+    "missing": 2.2,
+    "extra": 0.6,
+    "words": 19.5,
+    "perfect": 3,
+    "wrong_by_sentence": [
+     1,
+     7,
+     18,
+     11,
+     3,
+     6,
+     6,
+     0,
+     2,
+     4,
+     9,
+     7,
+     3,
+     3,
+     0,
+     5,
+     0
+    ]
+   },
+   "pieces": {
+    "letters": 13.3,
+    "replaced": 4.6,
+    "missing": 4.6,
+    "extra": 4.1,
+    "words": 39.3,
+    "perfect": 0,
+    "wrong_by_sentence": [
+     29,
+     20,
+     31,
+     3,
+     12,
+     23,
+     18,
+     16,
+     2,
+     14,
+     12,
+     13,
+     3,
+     2,
+     1,
+     27,
+     16
+    ]
+   },
+   "letters_by_sentence": [
+    141,
+    120,
+    77,
+    99,
+    75,
+    246,
+    97,
+    95,
+    126,
+    123,
+    106,
+    45,
+    62,
+    76,
+    62,
+    126,
+    137
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "W efekcie współpraca w obrębie organizacji w celu pokonania przeszkody może doprowadzić do utworzenia innowacyjnego procesu, który zaspokoi potrzeby klientów.",
+     "heard": "W efekcie współpraca w obreum biorganizacji i w celu pokonania przeszkody może doprowadzić do utwory innowacyjnego procesu, który zaspokoi potrzeby klientów. [muzyka]"
+    },
+    {
+     "which": "worst",
+     "said": "Zgodnie z oświadczeniem biura gubernatora wśród rannych było dziewiętnastu policjantów.",
+     "heard": "Zgodnie z oświadczeniem biuraku Bernatora wśród tranych było dziwił. i zapraszam na to, żeby nie zapłacić na"
+    }
+   ],
+   "showcase": {
+    "said": "Większość mniejszych wysp to narody niezależne lub sprzymierzone z Francją i słynące jako luksusowe nadmorskie miejscowości wypoczynkowe.",
+    "raw": "Większość mniejszych wysp, co narodę niezależne lub z... okmierzone z Francją i tłynące jako luksusowe nadbańskie miejscowości wyp",
+    "heard": "Większość mniejszych wysp, co narodę niezależne lub z... okmierzone z Francją i tłynące jako luksusowe nadbańskie miejscowości wyp"
+   },
+   "recordings": 20
+  },
+  "pt": {
+   "sentences": 13,
+   "seconds": 276,
+   "whole": {
+    "letters": 3.0,
+    "replaced": 1.3,
+    "missing": 0.9,
+    "extra": 0.8,
+    "words": 6.9,
+    "perfect": 4,
+    "wrong_by_sentence": [
+     10,
+     11,
+     4,
+     4,
+     0,
+     4,
+     0,
+     0,
+     4,
+     1,
+     0,
+     4,
+     7
+    ]
+   },
+   "pieces": {
+    "letters": 6.5,
+    "replaced": 1.8,
+    "missing": 1.6,
+    "extra": 3.1,
+    "words": 14.1,
+    "perfect": 2,
+    "wrong_by_sentence": [
+     9,
+     12,
+     4,
+     18,
+     0,
+     3,
+     11,
+     2,
+     12,
+     1,
+     0,
+     21,
+     11
+    ]
+   },
+   "letters_by_sentence": [
+    72,
+    99,
+    157,
+    160,
+    95,
+    105,
+    116,
+    146,
+    165,
+    190,
+    104,
+    142,
+    58
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "A cidade de Bisqueque era descrita como se estivesse afundando num estado de \"anarquia\", de acordo com um observador, já que mutirões de pessoas andavam pelas ruas e saqueavam as lojas de bens de consumo.",
+     "heard": "A cidade de Bisqueiqui era descrito como se estivesse afundando num estado de anarquia. De acordo comum, observadores, já que mutirões de pessoas andavam pelas ruas, isso aqui... que amam as lojas de bens de consumo."
+    },
+    {
+     "which": "worst",
+     "said": "Nos arquipélagos e lagos, você não precisa necessariamente de um iate.",
+     "heard": "No arque... nos arquipélagos e lagos você não precisa nesses... seramente de um Iate."
+    }
+   ],
+   "showcase": {
+    "said": "Giancarlo Fisichella perdeu o controle do carro e acabou a corrida logo após a largada.",
+    "raw": "Chancar o fisiquela, perdeu o controle do carro e acabou a corrida logo. e a posta largada.",
+    "heard": "Chancar o fisiquela, perdeu o controle do carro e acabou a corrida logo. e a posta largada."
+   },
+   "recordings": 20
+  },
+  "ru": {
+   "sentences": 16,
+   "seconds": 238,
+   "whole": {
+    "letters": 3.8,
+    "replaced": 2.7,
+    "missing": 0.6,
+    "extra": 0.5,
+    "words": 11.9,
+    "perfect": 4,
+    "wrong_by_sentence": [
+     2,
+     0,
+     1,
+     0,
+     3,
+     11,
+     3,
+     2,
+     1,
+     0,
+     9,
+     3,
+     23,
+     1,
+     6,
+     0
+    ]
+   },
+   "pieces": {
+    "letters": 10.0,
+    "replaced": 3.1,
+    "missing": 3.9,
+    "extra": 3.0,
+    "words": 25.2,
+    "perfect": 1,
+    "wrong_by_sentence": [
+     15,
+     9,
+     1,
+     2,
+     8,
+     14,
+     5,
+     15,
+     23,
+     0,
+     5,
+     6,
+     55,
+     2,
+     8,
+     3
+    ]
+   },
+   "letters_by_sentence": [
+    134,
+    86,
+    66,
+    106,
+    196,
+    76,
+    123,
+    64,
+    138,
+    78,
+    99,
+    114,
+    115,
+    96,
+    102,
+    118
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Энергия кундалини (энергия просветления) в кундалини-йоге пробуждается через позы йоги, дыхательные упражнения, мантры и визуализации.",
+     "heard": "Энергия кундалиней, энергия просветления. В кунда линии йоги пробождаются через позы йоги, дыхательные упражнения, мантры и визуализации."
+    },
+    {
+     "which": "worst",
+     "said": "Султан Марокко перестроил город под названием Эд-Дар-эль-Бейда, а испанские торговцы, создавшие тут торговые базы, назвали его Касабланка.",
+     "heard": "Султан Марокко перестроил город под названием и Называли его \"кособланка\"."
+    }
+   ],
+   "showcase": {
+    "said": "В древнем Китае использовали уникальный способ обозначения периодов времени; каждый этап Китая или каждая семья, находившаяся у власти, были особой династией.",
+    "raw": "В древнем Китае из использовали уникальный способ обозначения передов времени. Каждый этап Китая или каждая семья находившиеся у власти были особые династии. [музыка]",
+    "heard": "В древнем Китае из использовали уникальный способ обозначения передов времени. Каждый этап Китая или каждая семья находившиеся у власти были особые династии. [музыка]"
+   },
+   "recordings": 20
+  },
+  "es": {
+   "sentences": 16,
+   "seconds": 228,
+   "whole": {
+    "letters": 1.2,
+    "replaced": 0.3,
+    "missing": 0.6,
+    "extra": 0.3,
+    "words": 6.3,
+    "perfect": 5,
+    "wrong_by_sentence": [
+     1,
+     0,
+     0,
+     2,
+     1,
+     0,
+     1,
+     0,
+     4,
+     1,
+     1,
+     2,
+     0,
+     1,
+     4,
+     2
+    ]
+   },
+   "pieces": {
+    "letters": 5.7,
+    "replaced": 1.1,
+    "missing": 0.9,
+    "extra": 3.7,
+    "words": 12.7,
+    "perfect": 1,
+    "wrong_by_sentence": [
+     2,
+     0,
+     6,
+     13,
+     6,
+     6,
+     9,
+     13,
+     9,
+     2,
+     1,
+     9,
+     1,
+     8,
+     4,
+     7
+    ]
+   },
+   "letters_by_sentence": [
+    141,
+    92,
+    66,
+    89,
+    119,
+    55,
+    101,
+    113,
+    140,
+    114,
+    82,
+    124,
+    74,
+    93,
+    116,
+    175
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Se puede definir a una civilización como una cultura específica de la que forma parte un extenso grupo de personas que viven y trabajan en conjunto; es decir, una sociedad.",
+     "heard": "Se puede definir a unas civilizaciones. como una cultura específica de qué forma parte un extenso grupo de personas que vive y trabaja en conjunto, es decir, una sociedad."
+    },
+    {
+     "which": "worst",
+     "said": "Carpanedo participó en dos carreras individuales del campeonato aparte de la competencia del miércoles.",
+     "heard": "Carpanel o Partiz en dos carreras individuales del campeonato, aparte de la competencia del miércoles. [SILENCIO]"
+    }
+   ],
+   "showcase": {
+    "said": "Fue tanta la cantidad de gente que se concentró, que no todos pudieron acceder al funeral en la Plaza de San Pedro.",
+    "raw": "Fue tanta la cantidad de gente que se concentró que no todos pudieron acceder al funeral en la Plaza de San Pedro.",
+    "heard": "Fue tanta la cantidad de gente que se concentró que no todos pudieron acceder al funeral en la Plaza de San Pedro."
+   },
+   "recordings": 20
+  },
+  "sv": {
+   "sentences": 17,
+   "seconds": 206,
+   "whole": {
+    "letters": 8.8,
+    "replaced": 3.7,
+    "missing": 2.8,
+    "extra": 2.3,
+    "words": 29.0,
+    "perfect": 1,
+    "wrong_by_sentence": [
+     11,
+     2,
+     7,
+     25,
+     6,
+     23,
+     0,
+     5,
+     13,
+     7,
+     2,
+     8,
+     6,
+     17,
+     8,
+     3,
+     2
+    ]
+   },
+   "pieces": {
+    "letters": 17.4,
+    "replaced": 6.4,
+    "missing": 5.8,
+    "extra": 5.1,
+    "words": 43.4,
+    "perfect": 0,
+    "wrong_by_sentence": [
+     20,
+     7,
+     5,
+     33,
+     13,
+     34,
+     23,
+     4,
+     13,
+     24,
+     23,
+     13,
+     15,
+     19,
+     4,
+     34,
+     2
+    ]
+   },
+   "letters_by_sentence": [
+    60,
+    112,
+    48,
+    139,
+    65,
+    154,
+    102,
+    70,
+    83,
+    117,
+    87,
+    128,
+    96,
+    103,
+    151,
+    83,
+    48
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Fissionsbomben grundar sig på principen att det krävs energi för att åstadkomma en kärna med många protoner och neutroner.",
+     "heard": "Fissionsbombing grönder sig på principen att krävs energi för oss. där kommer en kärn med många protoner och nätroner."
+    },
+    {
+     "which": "worst",
+     "said": "Alla deltar i samhället och använder transportsystem. I princip alla klagar över transportsystem.",
+     "heard": "Alla deltar i samhället har använder transportsystem. system."
+    }
+   ],
+   "showcase": {
+    "said": "Månens yta utgörs av stenar och stoft. Månens yttre lager kallas skorpan.",
+    "raw": "Bonas yta utgörs av sten och restavt monas yttrelagar i Kallas Skål. Pannad.",
+    "heard": "Bonas yta utgörs av sten och restavt monas yttrelagar i Kallas Skål. Pannad."
+   },
+   "recordings": 20
+  },
+  "tr": {
+   "sentences": 18,
+   "seconds": 250,
+   "whole": {
+    "letters": 3.9,
+    "replaced": 2.1,
+    "missing": 0.8,
+    "extra": 1.1,
+    "words": 16.8,
+    "perfect": 4,
+    "wrong_by_sentence": [
+     10,
+     12,
+     9,
+     0,
+     4,
+     0,
+     1,
+     0,
+     12,
+     2,
+     5,
+     0,
+     3,
+     3,
+     6,
+     2,
+     2,
+     17
+    ]
+   },
+   "pieces": {
+    "letters": 9.8,
+    "replaced": 4.2,
+    "missing": 1.9,
+    "extra": 3.7,
+    "words": 30.1,
+    "perfect": 2,
+    "wrong_by_sentence": [
+     20,
+     30,
+     18,
+     8,
+     13,
+     0,
+     0,
+     9,
+     24,
+     12,
+     14,
+     7,
+     13,
+     9,
+     10,
+     9,
+     1,
+     22
+    ]
+   },
+   "letters_by_sentence": [
+    94,
+    95,
+    72,
+    163,
+    181,
+    45,
+    122,
+    60,
+    225,
+    281,
+    103,
+    110,
+    70,
+    152,
+    118,
+    127,
+    86,
+    128
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Bir örgütün işlevsel departmanlarında mümkün olan tüm kaynaklar etkin biçimde kullanıldığında yaratıcılık ve ustalık ortaya çıkabilir.",
+     "heard": "Bir örgütün, iç tesadepatmanlarının mümkün olan Tüm kaynaklar etkin bir çimle kullanıldığında Yaratıcılık ve ustalık ortaya çıkabilir."
+    },
+    {
+     "which": "worst",
+     "said": "Romantizm; Goethe, Fichte ve Schlegel gibi yazarlardan geçen geniş bir kültürel determinizm özelliği taşıyordu.",
+     "heard": "Romantizin göte pihte ve şle gel gibi yazarlardan geçen geniş bir kültral determinizin özelliği taşıyordu. (Burada bir sürü kıy"
+    }
+   ],
+   "showcase": {
+    "said": "Aynı ay, başka bir yolcu uçağı Meşhed'deki bir pisti aşarak bir duvara çarptı ve on yedi kişinin ölümüne neden oldu.",
+    "raw": "Aynay başka bir yolcu uçağı meşetteki bir piste aşarak 1 duvara çarptı ve 17 kişinin ölümüne neden oldu? (Burası)",
+    "heard": "Aynay başka bir yolcu uçağı meşetteki bir piste aşarak 1 duvara çarptı ve 17 kişinin ölümüne neden oldu? (Burası)"
+   },
+   "recordings": 20
+  },
+  "uk": {
+   "sentences": 16,
+   "seconds": 198,
+   "whole": {
+    "letters": 5.9,
+    "replaced": 2.5,
+    "missing": 3.0,
+    "extra": 0.4,
+    "words": 16.7,
+    "perfect": 2,
+    "wrong_by_sentence": [
+     0,
+     3,
+     3,
+     1,
+     1,
+     9,
+     4,
+     0,
+     2,
+     2,
+     10,
+     10,
+     17,
+     5,
+     14,
+     13
+    ]
+   },
+   "pieces": {
+    "letters": 12.5,
+    "replaced": 4.5,
+    "missing": 7.5,
+    "extra": 0.5,
+    "words": 30.9,
+    "perfect": 0,
+    "wrong_by_sentence": [
+     1,
+     4,
+     14,
+     1,
+     2,
+     11,
+     5,
+     18,
+     2,
+     9,
+     12,
+     15,
+     30,
+     21,
+     24,
+     32
+    ]
+   },
+   "letters_by_sentence": [
+    87,
+    61,
+    103,
+    85,
+    94,
+    155,
+    108,
+    116,
+    90,
+    91,
+    94,
+    80,
+    170,
+    98,
+    82,
+    92
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Минуло два роки після завершення війни, і колишні союзники стали ворогами, що призвело до початку Холодної війни.",
+     "heard": "Минулого два роки після завершення війни. І килишні союзники став ворогами, що призвали до початку \"холодно [зв"
+    },
+    {
+     "which": "worst",
+     "said": "Як і у всіх південно-африканських національних парках, з відвідувачів беруть щоденну плату за охорону та вхід.",
+     "heard": "Який у всіх ПІВДН в Африкансь Звільвідащів беруть щоденно плату за охорону та вход."
+    }
+   ],
+   "showcase": {
+    "said": "Жінки: усім подорожнім жінкам радять казати, що вони заміжні, незалежно від справжнього сімейного стану.",
+    "raw": "Жінки усім подорожням жінкам радять казати, що вони заміжні. незалежно від справжнього сімейного стану.",
+    "heard": "Жінки усім подорожням жінкам радять казати, що вони заміжні. незалежно від справжнього сімейного стану."
+   },
+   "recordings": 20
+  }
+ },
+ "name": "Whisper Small",
+ "maker": "OpenAI",
+ "link": "https://github.com/openai/whisper",
+ "licence": "MIT",
+ "size_mb": 610,
+ "status": "in the app",
+ "about": "A known model for many languages. Slow on phones, and it can invent text.",
+ "modes": [
+  "whole",
+  "pieces"
+ ],
+ "as_in_app": "pieces",
+ "punctuation": true,
+ "phone": "0.74",
+ "tested": "2027-01-02",
+ "on_phone": {
+  "device": "POCO X7 Pro",
+  "date": "2027-01-02",
+  "language": "en",
+  "raw": {
+   "letters": 7.0,
+   "load_s": 2.3,
+   "memory_mb": 816,
+   "processor_s_per_minute": 71.2,
+   "lines": 22,
+   "heat": [
+    34,
+    34
+   ],
+   "thermal_status": 0
+  },
+  "app": {
+   "letters": 5.5,
+   "load_s": 2.7,
+   "memory_mb": 864,
+   "processor_s_per_minute": 105.4,
+   "lines": 8,
+   "heat": [
+    34,
+    34
+   ],
+   "thermal_status": 0
+  }
+ },
+ "speed": {
+  "raw": 0.292,
+  "with_our_code": 0.292,
+  "language": "en",
+  "where": "PC, Core i5-12450H, 2 threads"
+ }
+}

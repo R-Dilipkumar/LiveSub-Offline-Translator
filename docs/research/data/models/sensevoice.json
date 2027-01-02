@@ -1,0 +1,514 @@
+{
+ "id": "sensevoice",
+ "kind": "speech",
+ "languages": {
+  "zh": {
+   "sentences": 15,
+   "seconds": 215,
+   "whole": {
+    "letters": 6.2,
+    "replaced": 3.7,
+    "missing": 1.2,
+    "extra": 1.4,
+    "words": null,
+    "perfect": 5,
+    "wrong_by_sentence": [
+     0,
+     0,
+     1,
+     2,
+     0,
+     0,
+     1,
+     6,
+     2,
+     1,
+     6,
+     1,
+     3,
+     4,
+     0
+    ]
+   },
+   "pieces": {
+    "letters": 8.1,
+    "replaced": 4.8,
+    "missing": 1.2,
+    "extra": 2.1,
+    "words": null,
+    "perfect": 1,
+    "wrong_by_sentence": [
+     1,
+     1,
+     1,
+     2,
+     0,
+     1,
+     1,
+     8,
+     2,
+     1,
+     3,
+     4,
+     4,
+     5,
+     1
+    ]
+   },
+   "examples": [
+    {
+     "which": "typical",
+     "said": "起初，他被送往位于大雅茅斯的詹姆斯·佩吉特医院进行救治。",
+     "heard": "起初，他被送往位于大雅毛斯的詹姆斯佩吉特医院进行救治。"
+    },
+    {
+     "which": "worst",
+     "said": "执政党西南非洲人民组织 (SWAPO) 也在议会选举中保持了多数席位。",
+     "heard": "执政党西南非洲人民组织也在议会选举中保述了多数席位。"
+    }
+   ],
+   "sentence": {
+    "letters": 6.2,
+    "replaced": 3.7,
+    "missing": 1.2,
+    "extra": 1.4,
+    "words": null,
+    "perfect": 5,
+    "wrong_by_sentence": [
+     0,
+     0,
+     1,
+     2,
+     0,
+     0,
+     1,
+     6,
+     2,
+     1,
+     6,
+     1,
+     3,
+     4,
+     0
+    ]
+   },
+   "letters_by_sentence": [
+    23,
+    21,
+    31,
+    29,
+    29,
+    38,
+    17,
+    30,
+    18,
+    25,
+    48,
+    33,
+    40,
+    31,
+    20
+   ],
+   "recordings": 20,
+   "showcase": {
+    "said": "自由派人士对重建工作的批判主要集中在把重建合同授予了视为华盛顿内部人士的这一做法。",
+    "raw": "。 自有派人士对重建工作的批判主要集中在。 把重建合同受予了市委华盛顿内部人士的这一做法。 。",
+    "heard": "自有派人士对重建工作的批判主要集中在把重建合同授予了市委华盛顿内部人士的这一做法。"
+   }
+  },
+  "en": {
+   "sentences": 16,
+   "seconds": 189,
+   "whole": {
+    "letters": 2.8,
+    "replaced": 0.4,
+    "missing": 1.5,
+    "extra": 0.9,
+    "words": 5.4,
+    "perfect": 5,
+    "wrong_by_sentence": [
+     3,
+     3,
+     4,
+     0,
+     0,
+     4,
+     7,
+     0,
+     3,
+     1,
+     7,
+     0,
+     8,
+     5,
+     0,
+     3
+    ]
+   },
+   "pieces": {
+    "letters": 6.3,
+    "replaced": 1.3,
+    "missing": 2.2,
+    "extra": 2.8,
+    "words": 11.3,
+    "perfect": 1,
+    "wrong_by_sentence": [
+     7,
+     10,
+     12,
+     0,
+     4,
+     9,
+     11,
+     1,
+     6,
+     4,
+     16,
+     2,
+     8,
+     8,
+     6,
+     3
+    ]
+   },
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Women: It is recommended that any women travellers say that they are married, regardless of actual marital status.",
+     "heard": "Women is recommended that any women travelers say that they are married regardless of actual marital status."
+    },
+    {
+     "which": "worst",
+     "said": "Twentieth century research has shown that there are two pools of genetic variation: hidden and expressed.",
+     "heard": "20th century research has shown that there are two pools of genetic variation, hidden and expressed."
+    }
+   ],
+   "sentence": {
+    "letters": 2.8,
+    "replaced": 0.4,
+    "missing": 1.5,
+    "extra": 0.9,
+    "words": 5.4,
+    "perfect": 5,
+    "wrong_by_sentence": [
+     3,
+     3,
+     4,
+     0,
+     0,
+     4,
+     7,
+     0,
+     3,
+     1,
+     7,
+     0,
+     8,
+     5,
+     0,
+     3
+    ]
+   },
+   "letters_by_sentence": [
+    88,
+    154,
+    75,
+    71,
+    122,
+    89,
+    88,
+    141,
+    179,
+    129,
+    104,
+    66,
+    145,
+    100,
+    59,
+    94
+   ],
+   "recordings": 20,
+   "showcase": {
+    "said": "All nouns, alongside the word Sie for you, always begin with a capital letter, even in the middle of a sentence.",
+    "raw": "All nouns alongside the world say for you. Always begin with a capital letter, even in the middle of a sentence. Okay.",
+    "heard": "All nouns alongside the world say for you. always begin with a capital letter, even in the middle of a sentence."
+   }
+  },
+  "ja": {
+   "sentences": 14,
+   "seconds": 252,
+   "whole": {
+    "letters": 5.7,
+    "replaced": 4.3,
+    "missing": 1.0,
+    "extra": 0.4,
+    "words": null,
+    "perfect": 4,
+    "wrong_by_sentence": [
+     0,
+     0,
+     13,
+     4,
+     1,
+     2,
+     2,
+     4,
+     4,
+     3,
+     0,
+     3,
+     0,
+     3
+    ]
+   },
+   "pieces": {
+    "letters": 8.4,
+    "replaced": 4.7,
+    "missing": 1.2,
+    "extra": 2.5,
+    "words": null,
+    "perfect": 1,
+    "wrong_by_sentence": [
+     1,
+     3,
+     17,
+     6,
+     2,
+     3,
+     1,
+     3,
+     4,
+     4,
+     6,
+     4,
+     0,
+     3
+    ]
+   },
+   "examples": [
+    {
+     "which": "typical",
+     "said": "私たちは植物で家を造り、植物から衣類を作ります。日々食べる食材の多くが植物です。植物がなければ動物は生きていけません。",
+     "heard": "私たちは植物で家を作り、植物から衣類を作ります 日々食べる食材の多くは植物です 植物がなければ食動物は生きていけません。"
+    },
+    {
+     "which": "worst",
+     "said": "バルセロナの公用語はカタルーニャ語とスペイン語です。約半数がカタルーニャ語を好み、大多数がカタルーニャ語を理解し、ほぼ全員がスペイン語を知っています。",
+     "heard": "バルセアナの公用後は、カタルウネゴとスペイン語です、約半数がカタルウネガを好み、大多数がカタルウネ語を理解し、ほぼ全員がスペイン語を知っています。"
+    }
+   ],
+   "sentence": {
+    "letters": 5.7,
+    "replaced": 4.3,
+    "missing": 1.0,
+    "extra": 0.4,
+    "words": null,
+    "perfect": 4,
+    "wrong_by_sentence": [
+     0,
+     0,
+     13,
+     4,
+     1,
+     2,
+     2,
+     4,
+     4,
+     3,
+     0,
+     3,
+     0,
+     3
+    ]
+   },
+   "letters_by_sentence": [
+    45,
+    46,
+    71,
+    32,
+    21,
+    30,
+    65,
+    39,
+    38,
+    66,
+    60,
+    55,
+    62,
+    49
+   ],
+   "recordings": 20,
+   "showcase": {
+    "said": "インターネットで「敵対的環境コース」について検索すると、おそらく現地企業の住所が出てくるでしょう。",
+    "raw": "インターネット で 敵対 的。 環境コースについて検索すると、おそらく現地企業の住所が出てくるでしょう。 こ.",
+    "heard": "インターネットで敵対的環境コースについて検索すると、おそらく現地企業の住所が出てくるでしょう。"
+   }
+  },
+  "ko": {
+   "sentences": 15,
+   "seconds": 244,
+   "whole": {
+    "letters": 5.1,
+    "replaced": 2.8,
+    "missing": 1.6,
+    "extra": 0.7,
+    "words": 21.4,
+    "perfect": 3,
+    "wrong_by_sentence": [
+     1,
+     0,
+     2,
+     1,
+     1,
+     5,
+     4,
+     8,
+     3,
+     0,
+     0,
+     3,
+     2,
+     1,
+     4
+    ]
+   },
+   "pieces": {
+    "letters": 8.4,
+    "replaced": 3.5,
+    "missing": 2.6,
+    "extra": 2.3,
+    "words": 36.2,
+    "perfect": 1,
+    "wrong_by_sentence": [
+     3,
+     1,
+     4,
+     2,
+     4,
+     10,
+     4,
+     8,
+     3,
+     4,
+     0,
+     1,
+     7,
+     4,
+     3
+    ]
+   },
+   "examples": [
+    {
+     "which": "typical",
+     "said": "\"기술 결정론에 대한 대부분의 해석은 두 가지 개념을 갖습니다. 기술 개발 자체가 문화나 정치 이상의 영향력을 보인다는 것과 기술은 사회적으로 통제되는 것이 아니라 오히려 사회에 본질적인 \"\"영향\"\"을 미칩니다.\"",
+     "heard": "기술 결정론에 대한 대부분의 해석은 두 가지 개념을 갖 같습니다 기술 개발 자체가 무난나 정치 이상의 영향력을 보인다는 것과 기술은 사회적으로 통제되는 것이 아니라 오히려, 사회에 본질적인 영향을 미칩니다."
+    },
+    {
+     "which": "worst",
+     "said": "사건 발생 이후, 깁슨(Gibson)은 병원으로 이송되었으나 얼마 후 숨을 거뒀다.",
+     "heard": "사건 발생 이후깁씨는 병원으로 이송되었으나 얼마 후 숨을 거뒀다."
+    }
+   ],
+   "sentence": {
+    "letters": 5.5,
+    "replaced": 3.0,
+    "missing": 1.6,
+    "extra": 0.9,
+    "words": 22.8,
+    "perfect": 3,
+    "wrong_by_sentence": [
+     1,
+     0,
+     2,
+     1,
+     1,
+     8,
+     4,
+     8,
+     3,
+     0,
+     0,
+     3,
+     2,
+     1,
+     4
+    ]
+   },
+   "letters_by_sentence": [
+    33,
+    50,
+    52,
+    40,
+    39,
+    76,
+    25,
+    33,
+    84,
+    36,
+    44,
+    44,
+    41,
+    45,
+    47
+   ],
+   "recordings": 20,
+   "showcase": {
+    "said": "지하철의 정규 안내 방송은 카탈로니아어로만 제공되나, 계획에 없던 운행 중단 시에는 자동 시스템을 통해 스페인어, 영어, 프랑스어, 아라비아어, 일본어를 포함한 다양한 언어로 방송됩니다.",
+    "raw": "지하철의 정규 안내 방송은. 로니아 어로만 제공되나 계획이 앞던 은행 중단단 시에는, 자동 시스템을 통해 스페인어, 영어, 프랑스. 아라비아어 에어를 포함한 다양한 언어로 방송됩니다. 그.",
+    "heard": "지하철의 정규 안내 방송은 카타로니아 어로만 제공되나 계획이 앞던 운 중단단 시에는 자동 시스템템을 통해 스페인어 영어 프랑스 아라비아어 일본어를 포함한 다양한 언어로 방송됩니다. 그."
+   }
+  }
+ },
+ "name": "SenseVoice Small (2024-07-17)",
+ "maker": "Alibaba FunAudioLLM",
+ "link": "https://github.com/FunAudioLLM/SenseVoice",
+ "licence": "FunASR model licence",
+ "size_mb": 155,
+ "status": "in the app",
+ "about": "The app's model for Japanese, Chinese, English and Korean. Very quick.",
+ "modes": [
+  "whole",
+  "pieces",
+  "sentence"
+ ],
+ "live": false,
+ "tested": "2027-01-02",
+ "as_in_app": "sentence",
+ "punctuation": true,
+ "phone": "about 0.05",
+ "on_phone": {
+  "device": "POCO X7 Pro",
+  "date": "2027-01-02",
+  "language": "en",
+  "raw": {
+   "letters": 5.5,
+   "load_s": 1.7,
+   "memory_mb": 335,
+   "processor_s_per_minute": 9.6,
+   "lines": 19,
+   "heat": [
+    34,
+    34
+   ],
+   "thermal_status": 0
+  },
+  "app": {
+   "letters": 3.5,
+   "load_s": 1.5,
+   "memory_mb": 361,
+   "processor_s_per_minute": 13.0,
+   "lines": 7,
+   "heat": [
+    34,
+    34
+   ],
+   "thermal_status": 0
+  }
+ },
+ "speed": {
+  "raw": 0.042,
+  "with_our_code": 0.078,
+  "language": "en",
+  "where": "PC, Core i5-12450H, 2 threads"
+ }
+}

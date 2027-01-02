@@ -1,0 +1,768 @@
+{
+ "id": "moonshine",
+ "kind": "speech",
+ "languages": {
+  "ar": {
+   "sentences": 18,
+   "seconds": 233,
+   "whole": {
+    "letters": 8.7,
+    "replaced": 2.3,
+    "missing": 2.8,
+    "extra": 3.6,
+    "words": 20.9,
+    "perfect": 1,
+    "wrong_by_sentence": [
+     3,
+     9,
+     0,
+     52,
+     4,
+     11,
+     7,
+     16,
+     9,
+     6,
+     1,
+     3,
+     2,
+     5,
+     4,
+     4,
+     8,
+     3
+    ]
+   },
+   "pieces": {
+    "letters": 16.9,
+    "replaced": 4.8,
+    "missing": 3.4,
+    "extra": 8.7,
+    "words": 31.3,
+    "perfect": 0,
+    "wrong_by_sentence": [
+     10,
+     10,
+     21,
+     24,
+     6,
+     39,
+     7,
+     12,
+     18,
+     9,
+     4,
+     8,
+     16,
+     65,
+     8,
+     7,
+     19,
+     2
+    ]
+   },
+   "sentence": {
+    "letters": 8.7,
+    "replaced": 2.3,
+    "missing": 2.8,
+    "extra": 3.6,
+    "words": 20.9,
+    "perfect": 1,
+    "wrong_by_sentence": [
+     3,
+     9,
+     0,
+     52,
+     4,
+     11,
+     7,
+     16,
+     9,
+     6,
+     1,
+     3,
+     2,
+     5,
+     4,
+     4,
+     8,
+     3
+    ]
+   },
+   "letters_by_sentence": [
+    85,
+    126,
+    96,
+    62,
+    119,
+    91,
+    59,
+    116,
+    123,
+    111,
+    103,
+    51,
+    71,
+    157,
+    86,
+    54,
+    115,
+    58
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "يتصاعد من المصنع دخاناً أبيض، وهذا ما أظهرته تقارير تلفزيونية.",
+     "heard": "يتساعد من المصنع دخانًا أبيض وهذا ما أظهرته تقارير تلفزيونية"
+    },
+    {
+     "which": "worst",
+     "said": "إن عرض الصوت والضوء الهرمي واحد من أمتع الأشياء الموجودة بالمنطقة للأطفال.",
+     "heard": "إِنَّ عَرْضَ الصَّوْتِ وَالضُّوءِ الْهَرَمِيِّ وَاحِد مِنْ أَنْتَعِ الْأَشْيَاءَ الْمَوْجُودَةَ بِالْمَنْطِقَةِ لِلأَطْفَالِ ."
+    }
+   ],
+   "showcase": {
+    "said": "أدى مارتيلي أمس القسم في مجلس انتخابي مؤقت جديد مكون من تسعة أعضاء.",
+    "raw": "أدى مارتيلي أمس القسم في مجلس انتخابي مؤقت لقد قد مكون من 9 أعضاء",
+    "heard": "أدى مارتيلي أمس القسم في مجلس انتخابي مؤقت جديد مكون من 9 أعضاء"
+   },
+   "recordings": 20
+  },
+  "en": {
+   "sentences": 16,
+   "seconds": 189,
+   "whole": {
+    "letters": 3.1,
+    "replaced": 1.5,
+    "missing": 0.6,
+    "extra": 0.9,
+    "words": 7.3,
+    "perfect": 5,
+    "wrong_by_sentence": [
+     3,
+     4,
+     2,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     3,
+     5,
+     2,
+     10,
+     7,
+     11,
+     5
+    ]
+   },
+   "pieces": {
+    "letters": 14.1,
+    "replaced": 2.3,
+    "missing": 1.6,
+    "extra": 10.1,
+    "words": 21.4,
+    "perfect": 3,
+    "wrong_by_sentence": [
+     6,
+     18,
+     2,
+     0,
+     0,
+     2,
+     117,
+     0,
+     15,
+     5,
+     17,
+     2,
+     16,
+     19,
+     16,
+     5
+    ]
+   },
+   "sentence": {
+    "letters": 3.1,
+    "replaced": 1.5,
+    "missing": 0.6,
+    "extra": 0.9,
+    "words": 7.3,
+    "perfect": 5,
+    "wrong_by_sentence": [
+     3,
+     4,
+     2,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     3,
+     5,
+     2,
+     10,
+     7,
+     11,
+     5
+    ]
+   },
+   "letters_by_sentence": [
+    88,
+    154,
+    75,
+    71,
+    122,
+    89,
+    88,
+    141,
+    179,
+    129,
+    104,
+    66,
+    145,
+    100,
+    59,
+    94
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "The cabbage juice changes color depending on how acidic or basic (alkaline) the chemical is.",
+     "heard": "The cabbage juice changes color depending on how acidic basic alkaline the chemical is."
+    },
+    {
+     "which": "worst",
+     "said": "But there are a lot of things about birds that still look like a dinosaur.",
+     "heard": "But there are a lot of things about those that's not looked like a dinosaur."
+    }
+   ],
+   "showcase": {
+    "said": "The term safari in popular use refers to overland travel to view the stunning African wildlife, particularly on savanna.",
+    "raw": "The terms safari and popular loose refers to a \"their\" term. To overland travel to view the stunning African wildlife, particularly on Savannah. ",
+    "heard": "The terms safari and popular loose refers to overland travel to view the stunning African wildlife particularly on Savannah."
+   },
+   "recordings": 20
+  },
+  "ko": {
+   "sentences": 15,
+   "seconds": 244,
+   "whole": {
+    "letters": 3.9,
+    "replaced": 2.9,
+    "missing": 0.9,
+    "extra": 0.1,
+    "words": 15.2,
+    "perfect": 4,
+    "wrong_by_sentence": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     5,
+     3,
+     8,
+     1,
+     0,
+     0,
+     3,
+     2,
+     0,
+     0
+    ]
+   },
+   "pieces": {
+    "letters": 11.2,
+    "replaced": 4.5,
+    "missing": 1.0,
+    "extra": 5.7,
+    "words": 27.2,
+    "perfect": 1,
+    "wrong_by_sentence": [
+     1,
+     1,
+     2,
+     8,
+     3,
+     14,
+     3,
+     9,
+     18,
+     5,
+     1,
+     3,
+     7,
+     2,
+     0
+    ]
+   },
+   "sentence": {
+    "letters": 4.5,
+    "replaced": 2.9,
+    "missing": 0.9,
+    "extra": 0.7,
+    "words": 16.1,
+    "perfect": 4,
+    "wrong_by_sentence": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     9,
+     3,
+     8,
+     1,
+     0,
+     0,
+     3,
+     2,
+     0,
+     0
+    ]
+   },
+   "letters_by_sentence": [
+    33,
+    50,
+    52,
+    40,
+    39,
+    76,
+    25,
+    33,
+    84,
+    36,
+    44,
+    44,
+    41,
+    45,
+    47
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "합금은 기본적으로 금속 두 개 이상의 혼합물이다. 주기율표 상에 원소가 많이 있다는 것을 잊지 마라.",
+     "heard": "합금은 기본적으로 금속 두 개 이상의 혼합물이다 주기율 표상의 원소가 많이 있다는 것을 잊지 마라."
+    },
+    {
+     "which": "worst",
+     "said": "사건 발생 이후, 깁슨(Gibson)은 병원으로 이송되었으나 얼마 후 숨을 거뒀다.",
+     "heard": "사건 발생 이후 깁스는 병원으로 이송되었으나 얼마 후 숨을 거뒀다"
+    }
+   ],
+   "showcase": {
+    "said": "그래도 관계자의 조언을 듣고 모든 표지판을 지키고, 안전 경고에 세심한 주의를 기울여야 합니다.",
+    "raw": "그래도 관계자의 조언을 듣고 모든 표지판을 기구 안전 경고에 세심한 주의를 기울여야 합니다.",
+    "heard": "그래도 관계자의 조언을 듣고 모든 표지판을 시키고 안전 경고에 세심한 주의를 기울여야 합니다"
+   },
+   "recordings": 20
+  },
+  "es": {
+   "sentences": 16,
+   "seconds": 228,
+   "whole": {
+    "letters": 0.8,
+    "replaced": 0.2,
+    "missing": 0.4,
+    "extra": 0.2,
+    "words": 2.6,
+    "perfect": 8,
+    "wrong_by_sentence": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0,
+     2,
+     3,
+     2,
+     1,
+     0,
+     1,
+     0,
+     0,
+     3,
+     0
+    ]
+   },
+   "pieces": {
+    "letters": 4.5,
+    "replaced": 0.6,
+    "missing": 2.1,
+    "extra": 1.8,
+    "words": 9.5,
+    "perfect": 5,
+    "wrong_by_sentence": [
+     7,
+     0,
+     0,
+     9,
+     9,
+     0,
+     1,
+     7,
+     7,
+     3,
+     0,
+     8,
+     0,
+     1,
+     8,
+     17
+    ]
+   },
+   "sentence": {
+    "letters": 0.8,
+    "replaced": 0.2,
+    "missing": 0.4,
+    "extra": 0.2,
+    "words": 2.6,
+    "perfect": 8,
+    "wrong_by_sentence": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0,
+     2,
+     3,
+     2,
+     1,
+     0,
+     1,
+     0,
+     0,
+     3,
+     0
+    ]
+   },
+   "letters_by_sentence": [
+    141,
+    92,
+    66,
+    89,
+    119,
+    55,
+    101,
+    113,
+    140,
+    114,
+    82,
+    124,
+    74,
+    93,
+    116,
+    175
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Se recomienda enfáticamente a los viajeros que se informen sobre cualquier riesgo de clima extremo en el área que visitan, dado que ello puede afectar sus planes de viaje.",
+     "heard": "Se recomienda enfáticamente a los viajeros que se informen sobre cualquier riesgo del clima extremo en el área que visitan, dado que ello puede afectar sus planes de viaje."
+    },
+    {
+     "which": "worst",
+     "said": "Entre los fenómenos climáticos regionales y estacionales extremos encontramos los ventarrones, las tormentas de nieve, hielo o polvo.",
+     "heard": "Entre los fenómenos climáticos regionales y estacionales extremos encontramos los ventarrones, las tormentas de nieve y el o polvo."
+    }
+   ],
+   "showcase": {
+    "said": "Entre los fenómenos climáticos regionales y estacionales extremos encontramos los ventarrones, las tormentas de nieve, hielo o polvo.",
+    "raw": "Entre los fenómenos climáticos regionales y estacionales etz Encontramos los ventarrones, las tormentas de nieve y hielo o polvo. ",
+    "heard": "Entre los fenómenos climáticos regionales y estacionales extremos encontramos los ventarrones, las tormentas de nieve y el o polvo."
+   },
+   "recordings": 20
+  },
+  "uk": {
+   "sentences": 16,
+   "seconds": 198,
+   "whole": {
+    "letters": 4.5,
+    "replaced": 1.6,
+    "missing": 2.6,
+    "extra": 0.2,
+    "words": 10.9,
+    "perfect": 4,
+    "wrong_by_sentence": [
+     0,
+     0,
+     2,
+     7,
+     1,
+     6,
+     0,
+     2,
+     2,
+     2,
+     1,
+     12,
+     2,
+     0,
+     25,
+     10
+    ]
+   },
+   "pieces": {
+    "letters": 7.4,
+    "replaced": 2.9,
+    "missing": 2.9,
+    "extra": 1.6,
+    "words": 18.9,
+    "perfect": 1,
+    "wrong_by_sentence": [
+     0,
+     2,
+     5,
+     11,
+     1,
+     13,
+     1,
+     8,
+     5,
+     2,
+     6,
+     17,
+     12,
+     3,
+     24,
+     9
+    ]
+   },
+   "sentence": {
+    "letters": 4.5,
+    "replaced": 1.6,
+    "missing": 2.6,
+    "extra": 0.2,
+    "words": 10.9,
+    "perfect": 4,
+    "wrong_by_sentence": [
+     0,
+     0,
+     2,
+     7,
+     1,
+     6,
+     0,
+     2,
+     2,
+     2,
+     1,
+     12,
+     2,
+     0,
+     25,
+     10
+    ]
+   },
+   "letters_by_sentence": [
+    87,
+    61,
+    103,
+    85,
+    94,
+    155,
+    108,
+    116,
+    90,
+    91,
+    94,
+    80,
+    170,
+    98,
+    82,
+    92
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Рослини продукують кисень, яким дихає людина, і поглинають вуглекислий газ, який людина виводить з організму (тобто видихає).",
+     "heard": "А рослини продукують кисень, яким дихає людина і поглинають вуглекисний газ, який людина виводить з організму. Тобто видихає."
+    },
+    {
+     "which": "worst",
+     "said": "Адміністрація губернатора заявила, що дев'ятнадцять із поранених були співробітниками поліції.",
+     "heard": "В 14 губернатора заявила, що 19 із поранених були співробітниками поліції."
+    }
+   ],
+   "showcase": {
+    "said": "Рослини продукують кисень, яким дихає людина, і поглинають вуглекислий газ, який людина виводить з організму (тобто видихає).",
+    "raw": "рослини продукують кисень яким дихає людина І поглинають вуглекислий газ, який людина виводить з організму. Тобто видихає. Дякую.",
+    "heard": "А рослини продукують кисень, яким дихає людина і поглинають вуглекисний газ, який людина виводить з організму. Тобто видихає."
+   },
+   "recordings": 20
+  },
+  "vi": {
+   "sentences": 16,
+   "seconds": 239,
+   "whole": {
+    "letters": 3.2,
+    "replaced": 2.0,
+    "missing": 1.0,
+    "extra": 0.2,
+    "words": 6.7,
+    "perfect": 3,
+    "wrong_by_sentence": [
+     0,
+     3,
+     0,
+     3,
+     1,
+     8,
+     1,
+     6,
+     2,
+     4,
+     5,
+     1,
+     0,
+     2,
+     9,
+     8
+    ]
+   },
+   "pieces": {
+    "letters": 6.6,
+    "replaced": 3.8,
+    "missing": 1.1,
+    "extra": 1.7,
+    "words": 10.4,
+    "perfect": 2,
+    "wrong_by_sentence": [
+     0,
+     3,
+     0,
+     3,
+     8,
+     21,
+     1,
+     10,
+     13,
+     6,
+     12,
+     1,
+     4,
+     6,
+     9,
+     12
+    ]
+   },
+   "sentence": {
+    "letters": 6.7,
+    "replaced": 4.2,
+    "missing": 2.1,
+    "extra": 0.4,
+    "words": 10.4,
+    "perfect": 3,
+    "wrong_by_sentence": [
+     0,
+     3,
+     0,
+     3,
+     1,
+     65,
+     1,
+     6,
+     2,
+     4,
+     5,
+     1,
+     0,
+     2,
+     9,
+     8
+    ]
+   },
+   "letters_by_sentence": [
+    64,
+    83,
+    89,
+    132,
+    73,
+    199,
+    76,
+    151,
+    97,
+    97,
+    66,
+    91,
+    124,
+    52,
+    139,
+    111
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Nó cũng tấn công mọi thứ trong nước; ngay cả khủng long khổng lồ như T. rex cũng không phải là đối thủ với nó.",
+     "heard": "Nó cũng tấn công mọi thứ trong nước, ngay cả khủng long khổng lồ như Tibet, cũng không phải là đối thủ với nó."
+    },
+    {
+     "which": "worst",
+     "said": "Thông báo thông thường trong khu Metro chỉ được phát bằng tiếng Catalunya tuy nhiên với những sự cố bất ngờ thì thông báo sẽ được thực hiên qua hệ thống tự động bằng nhiều thứ tiếng gồm tiếng Tây Ban Nha, tiếng Anh, tiếng Pháp, tiếng Ả rập và tiếng Nhật.",
+     "heard": "Thông báo thông thường trong khu Metro chỉ được phát bằng tiếng Catalonia, tuy nhiên với những sự cố bất ngờ thì thông báo sẽ được thiên qua hệ thống tự động. Hãy subscribe cho kênh Ghiền Mì Gõ Để không bỏ lỡ những video hấp dẫn"
+    }
+   ],
+   "showcase": {
+    "said": "Cụ thể, người ta cho rằng một người có thể phát hiện ai đó đang nói dối bằng việc giải nghĩa chính xác từng biểu hiện rất nhỏ.",
+    "raw": "cụ thể người ta cho rằng một người có thể phát Hiện ai đó đang nói dối bằng việc dạy nghĩa chính xác. từng biểu hiện gắt nhỏ",
+    "heard": "Cụ thể, người ta cho rằng một người có thể phát hiện ai đó đang nói dối bằng việc dạy nghĩa chính xác từng biểu hiện rất nhỏ."
+   },
+   "recordings": 20
+  }
+ },
+ "name": "Moonshine v2",
+ "maker": "Moonshine AI",
+ "link": "https://github.com/moonshine-ai/moonshine",
+ "licence": "MIT for English, Moonshine Community License for the others (not for commercial use)",
+ "size_mb": 106,
+ "status": "in the app",
+ "about": "One small model per language, 47 to 114 MB each. Korean is the tiny size, the others are base.",
+ "modes": [
+  "whole",
+  "pieces",
+  "sentence"
+ ],
+ "as_in_app": "sentence",
+ "punctuation": true,
+ "tested": "2027-01-02",
+ "on_phone": {
+  "device": "POCO X7 Pro",
+  "date": "2027-01-02",
+  "language": "en",
+  "raw": {
+   "letters": 51.1,
+   "load_s": 1.2,
+   "memory_mb": 248,
+   "processor_s_per_minute": 11.5,
+   "lines": 19,
+   "heat": [
+    34,
+    34
+   ],
+   "thermal_status": 0
+  },
+  "app": {
+   "letters": 2.9,
+   "load_s": 1.2,
+   "memory_mb": 252,
+   "processor_s_per_minute": 14.8,
+   "lines": 8,
+   "heat": [
+    34,
+    34
+   ],
+   "thermal_status": 0
+  }
+ },
+ "speed": {
+  "raw": 0.027,
+  "with_our_code": 0.054,
+  "language": "en",
+  "where": "PC, Core i5-12450H, 2 threads"
+ }
+}

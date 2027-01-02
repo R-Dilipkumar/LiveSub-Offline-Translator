@@ -1,0 +1,2869 @@
+{
+ "id": "parakeet-ultra",
+ "kind": "speech",
+ "languages": {
+  "bg": {
+   "sentences": 19,
+   "seconds": 219,
+   "whole": {
+    "letters": 1.4,
+    "replaced": 0.4,
+    "missing": 0.6,
+    "extra": 0.4,
+    "words": 6.4,
+    "perfect": 4,
+    "wrong_by_sentence": [
+     3,
+     4,
+     2,
+     1,
+     2,
+     1,
+     2,
+     0,
+     3,
+     1,
+     0,
+     1,
+     1,
+     0,
+     0,
+     4,
+     1,
+     4,
+     3
+    ]
+   },
+   "pieces": {
+    "letters": 3.3,
+    "replaced": 0.8,
+    "missing": 1.3,
+    "extra": 1.2,
+    "words": 10.7,
+    "perfect": 2,
+    "wrong_by_sentence": [
+     2,
+     2,
+     3,
+     3,
+     2,
+     14,
+     4,
+     15,
+     4,
+     3,
+     0,
+     4,
+     5,
+     3,
+     0,
+     3,
+     1,
+     7,
+     3
+    ]
+   },
+   "sentence": {
+    "letters": 1.5,
+    "replaced": 0.4,
+    "missing": 0.6,
+    "extra": 0.5,
+    "words": 6.6,
+    "perfect": 4,
+    "wrong_by_sentence": [
+     3,
+     4,
+     2,
+     4,
+     2,
+     1,
+     2,
+     0,
+     3,
+     1,
+     0,
+     1,
+     1,
+     0,
+     0,
+     4,
+     1,
+     4,
+     3
+    ]
+   },
+   "letters_by_sentence": [
+    84,
+    105,
+    167,
+    221,
+    163,
+    161,
+    95,
+    121,
+    138,
+    174,
+    53,
+    97,
+    91,
+    161,
+    127,
+    92,
+    61,
+    196,
+    38
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Изграждането на скеле не е метод за обучение, а по-скоро помощ, която предоставя подкрепа на лица, преминаващи през ново обучение, като например нова компютърна програма или започване на нов проект.",
+     "heard": "Изграждането на скелет не е метод за обучение по-скоро помощ, която предоставя подкрепа на лица, преминаващи през ново обучение, като например нова компютърна програма или започване на нов проект."
+    },
+    {
+     "which": "worst",
+     "said": "Пред офиса на губернатора избухна една бомба.",
+     "heard": "Пред офицата на губернатора избухна една бомба."
+    }
+   ],
+   "showcase": {
+    "said": "В резултат, изпълнителите пушат джойнтове от канабис на сцената и самият театър насърчава публиката да се включи.",
+    "raw": "В резултат, изпълнителите Пушат джойнтове от канабис на сцена и самия театър насърчава публиката да си включи. ",
+    "heard": "В резултат изпълнителите пушат джонтове от канабис на сцената и самият театър насърчава публиката да си включи."
+   },
+   "recordings": 20
+  },
+  "hr": {
+   "sentences": 14,
+   "seconds": 225,
+   "whole": {
+    "letters": 1.3,
+    "replaced": 0.5,
+    "missing": 0.6,
+    "extra": 0.2,
+    "words": 7.3,
+    "perfect": 6,
+    "wrong_by_sentence": [
+     0,
+     3,
+     0,
+     9,
+     0,
+     1,
+     0,
+     0,
+     2,
+     1,
+     0,
+     3,
+     1,
+     2
+    ]
+   },
+   "pieces": {
+    "letters": 4.5,
+    "replaced": 1.9,
+    "missing": 1.5,
+    "extra": 1.1,
+    "words": 19.4,
+    "perfect": 2,
+    "wrong_by_sentence": [
+     8,
+     7,
+     0,
+     22,
+     0,
+     7,
+     2,
+     3,
+     6,
+     3,
+     4,
+     4,
+     3,
+     7
+    ]
+   },
+   "sentence": {
+    "letters": 1.4,
+    "replaced": 0.6,
+    "missing": 0.6,
+    "extra": 0.2,
+    "words": 7.6,
+    "perfect": 6,
+    "wrong_by_sentence": [
+     0,
+     3,
+     0,
+     11,
+     0,
+     1,
+     0,
+     0,
+     2,
+     1,
+     0,
+     3,
+     1,
+     2
+    ]
+   },
+   "letters_by_sentence": [
+    137,
+    155,
+    77,
+    272,
+    71,
+    109,
+    86,
+    129,
+    127,
+    94,
+    79,
+    97,
+    114,
+    138
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Krstarenja Sankt Peterburgom uključuju vrijeme provedeno u gradu. Putnici na krstarenju ne moraju imati vizu (provjerite uvjete).",
+     "heard": "Krstarenja Sankt Peterburgom uključuju vrijeme provedeno u gradu. Putnici na krstarenju ne morajo imati vizu, provjerite uvjete."
+    },
+    {
+     "which": "worst",
+     "said": "Toplina špilja nije tako ujednačena kao kod velikih špilja na Zemlji koje često održavaju poprilično stalnu temperaturu, već je dosljedna s obzirom na to da su to veliki otvori u tlu”, kaže Glen Cushing iz astrogeološkog tima Američkog geološkog zavoda (USGS) i Sveučilišta Sjeverna Arizona koje se nalazi u Flagstaffu u Arizoni.",
+     "heard": "Topina špilja nije tako ujednačena kao kod velikih špilja na Zemlji koje često održavaju poprilično stalnu temperaturu, već je dosljedna s obzirom na to da su veliki otvori u tlu, kaže Glenn Kuching i zastruk geološkog tima Američkog geološkog zavoda USGS i sveučilišta Sjeverna Arizona koja se nalazi u flag stefu u Arizoni."
+    }
+   ],
+   "showcase": {
+    "said": "Masovno vlasništvo nad automobilima vodi većem broj nesreća na cestama, što dovodi do otkrića novih tehnika u zdravstvenoj skrbi za liječenje ozljeda.",
+    "raw": "Masovno vlasništvo nad automobilima vodi večjem. Broj nesreča na cestama, što dovodi do... skriča novih tehnika u zdravstvenoj skrbi za liječenje ozljeda.",
+    "heard": "Masovno vlasništvo nad automobilima vodi veći broj nesreća na cestama, što dovodi do otkrića novih tehnika u zdravstvenoj skrbi za liječenje ozljeda."
+   },
+   "recordings": 20
+  },
+  "cs": {
+   "sentences": 16,
+   "seconds": 239,
+   "whole": {
+    "letters": 4.5,
+    "replaced": 2.1,
+    "missing": 1.5,
+    "extra": 0.9,
+    "words": 15.1,
+    "perfect": 3,
+    "wrong_by_sentence": [
+     3,
+     1,
+     1,
+     1,
+     4,
+     11,
+     0,
+     9,
+     0,
+     3,
+     1,
+     1,
+     12,
+     0,
+     13,
+     13
+    ]
+   },
+   "pieces": {
+    "letters": 7.1,
+    "replaced": 4.0,
+    "missing": 1.9,
+    "extra": 1.2,
+    "words": 22.3,
+    "perfect": 1,
+    "wrong_by_sentence": [
+     4,
+     1,
+     1,
+     1,
+     14,
+     16,
+     0,
+     11,
+     7,
+     4,
+     6,
+     3,
+     13,
+     2,
+     8,
+     24
+    ]
+   },
+   "sentence": {
+    "letters": 4.7,
+    "replaced": 2.2,
+    "missing": 1.3,
+    "extra": 1.2,
+    "words": 14.8,
+    "perfect": 3,
+    "wrong_by_sentence": [
+     3,
+     1,
+     1,
+     1,
+     4,
+     14,
+     0,
+     9,
+     0,
+     3,
+     1,
+     1,
+     12,
+     0,
+     13,
+     13
+    ]
+   },
+   "letters_by_sentence": [
+    112,
+    49,
+    116,
+    63,
+    74,
+    277,
+    83,
+    72,
+    90,
+    75,
+    111,
+    88,
+    114,
+    80,
+    79,
+    131
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Nevíme to jistě, ale mohli mít rozeklaný jazyk. Jejich strava zahrnovala želvy, velké ryby, jiné mosasaury a možná mohli být i kanibalové.",
+     "heard": "Nevíme to jistě, ale mohly mít rozeklaný jazyk. Jejich strava zahrnovala želvy, velké ryby, jiné musasaury a možná mohly být i kanibalové."
+    },
+    {
+     "which": "worst",
+     "said": "Za prvé, většina jezdců nosí jezdecké boty s podpatkem a jemnou podrážkou, která je poměrně úzká.",
+     "heard": "Za prvé väčšina jezd sú nosí jezdecké boty s podplatkom a jememnou podrážkou, ktorá je pomiernne úzká."
+    }
+   ],
+   "showcase": {
+    "said": "Prvky jako vápník a draslík se řadí mezi kovy. Samozřejmě ale existují i kovy jako stříbro a zlato.",
+    "raw": "Prvky jako vápník a dreslík se řadí mezikové samozřejmě. Ale existují i kovy jako stříbro a zlato.",
+    "heard": "Prvky jako vápník a draslík se řadí mezi kovy samozřejmě, ale existují i kovy jako stříbro a zlato."
+   },
+   "recordings": 20
+  },
+  "da": {
+   "sentences": 20,
+   "seconds": 244,
+   "whole": {
+    "letters": 5.1,
+    "replaced": 2.2,
+    "missing": 1.9,
+    "extra": 1.1,
+    "words": 14.9,
+    "perfect": 2,
+    "wrong_by_sentence": [
+     3,
+     11,
+     4,
+     5,
+     2,
+     16,
+     1,
+     3,
+     14,
+     19,
+     8,
+     3,
+     4,
+     6,
+     11,
+     3,
+     5,
+     6,
+     0,
+     0
+    ]
+   },
+   "pieces": {
+    "letters": 8.1,
+    "replaced": 3.2,
+    "missing": 2.4,
+    "extra": 2.4,
+    "words": 20.8,
+    "perfect": 0,
+    "wrong_by_sentence": [
+     2,
+     17,
+     4,
+     7,
+     3,
+     23,
+     3,
+     3,
+     21,
+     25,
+     15,
+     3,
+     10,
+     5,
+     14,
+     5,
+     13,
+     8,
+     6,
+     8
+    ]
+   },
+   "sentence": {
+    "letters": 5.2,
+    "replaced": 2.2,
+    "missing": 1.7,
+    "extra": 1.3,
+    "words": 14.9,
+    "perfect": 3,
+    "wrong_by_sentence": [
+     3,
+     11,
+     4,
+     5,
+     0,
+     16,
+     1,
+     3,
+     14,
+     19,
+     10,
+     3,
+     4,
+     6,
+     12,
+     3,
+     5,
+     6,
+     0,
+     0
+    ]
+   },
+   "letters_by_sentence": [
+    56,
+    205,
+    79,
+    107,
+    180,
+    128,
+    127,
+    79,
+    100,
+    154,
+    194,
+    96,
+    65,
+    134,
+    177,
+    113,
+    87,
+    107,
+    99,
+    124
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Selvom dette ofte kun er en upræcis stereotype, er den bedste måde at enes med folk i Paris på, stadig at opføre sig så pænt som muligt, du skal opføre dig som en der er \"bien élevé\" (velopdraget). Det vil gøre det betydeligt lettere at komme rundt.",
+     "heard": "Selvom dette ofte kun er en upræcis stereotype, er den bedste måde at enes med folk i Paris på stadierne opføre sig så pænt som muligt. Du skal opføre dig som en, der er bilen leppe, velopdraget. Det vil gøre det betydligt lettere at komme rundt."
+    },
+    {
+     "which": "worst",
+     "said": "Byen er også base for bestigning af Nyiragongo-vulkanen samt et af de billigste steder at spore bjerggorillaer i Afrika.",
+     "heard": "Byen er også base for bestining af Newgonga-vulkan samt en af de billige steder af spore bjergoriller i Afrika."
+    }
+   ],
+   "showcase": {
+    "said": "Finland er et fantastisk rejsemål for sejlere. \"De tusind søers land\" har også tusindvis af øer i søerne samt i øhavene langs kysten.",
+    "raw": "Finland er et fantastisk rejsemål for sejlere. De tusind søres land har også tusindvis af øer i søgerne. samt de Øhhavne langs kysten.",
+    "heard": "Finland er et fantastisk rejsemål for sejlere, de tusind søres land har også tusindvis af øer i søerne samt de øhavne langs kysten."
+   },
+   "recordings": 20
+  },
+  "nl": {
+   "sentences": 14,
+   "seconds": 196,
+   "whole": {
+    "letters": 2.2,
+    "replaced": 0.8,
+    "missing": 0.4,
+    "extra": 1.0,
+    "words": 7.6,
+    "perfect": 4,
+    "wrong_by_sentence": [
+     2,
+     0,
+     0,
+     2,
+     9,
+     1,
+     0,
+     10,
+     3,
+     0,
+     1,
+     7,
+     2,
+     1
+    ]
+   },
+   "pieces": {
+    "letters": 3.3,
+    "replaced": 1.4,
+    "missing": 1.0,
+    "extra": 0.8,
+    "words": 9.5,
+    "perfect": 2,
+    "wrong_by_sentence": [
+     2,
+     6,
+     2,
+     8,
+     6,
+     5,
+     3,
+     10,
+     3,
+     0,
+     4,
+     2,
+     0,
+     5
+    ]
+   },
+   "sentence": {
+    "letters": 2.3,
+    "replaced": 0.8,
+    "missing": 0.4,
+    "extra": 1.1,
+    "words": 7.6,
+    "perfect": 4,
+    "wrong_by_sentence": [
+     2,
+     0,
+     0,
+     2,
+     9,
+     1,
+     0,
+     10,
+     3,
+     0,
+     1,
+     8,
+     2,
+     1
+    ]
+   },
+   "letters_by_sentence": [
+    60,
+    149,
+    107,
+    88,
+    100,
+    169,
+    131,
+    89,
+    95,
+    118,
+    152,
+    217,
+    134,
+    108
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "De tijger is een veelzijdige atleet en kan klimmen (hoewel niet goed), zwemmen, grote afstanden springen en heeft vijf keer zoveel trekkracht als een sterk persoon.",
+     "heard": "De tijger is één veelzijdige atleet en kan klimmen, hoewel niet goed, zwemmen, grote afstanden springen en heeft vijf keer zoveel trekkracht als een sterk persoon."
+    },
+    {
+     "which": "worst",
+     "said": "De aankondiging kwam na een telefonisch overleg tussen Trump en de Turkse president Recep Tayyip Erdoğan.",
+     "heard": "De aankondiging kwam na een telefonisch overleg tussen Trump en het Turkse president Recied Safe Erdogan."
+    }
+   ],
+   "showcase": {
+    "said": "Des te minder stress, des te positiever de aanwezige levenskracht. Ieder mens is in staat tevredenheid en totale rust te bereiken.",
+    "raw": "Des minder stress, des te positiever de aanwezige levenskracht. Ieder mens is in staat tevredenheid en totale rust te bereiken.",
+    "heard": "Des te minder stress, des te positiever de aanwezige levenskracht. Ieder mens is in staat tevredenheid en totale rust te bereiken."
+   },
+   "recordings": 20
+  },
+  "en": {
+   "sentences": 16,
+   "seconds": 189,
+   "whole": {
+    "letters": 1.2,
+    "replaced": 0.4,
+    "missing": 0.4,
+    "extra": 0.5,
+    "words": 3.7,
+    "perfect": 8,
+    "wrong_by_sentence": [
+     2,
+     0,
+     2,
+     0,
+     1,
+     0,
+     0,
+     0,
+     2,
+     1,
+     7,
+     0,
+     0,
+     3,
+     0,
+     3
+    ]
+   },
+   "pieces": {
+    "letters": 7.0,
+    "replaced": 1.5,
+    "missing": 4.2,
+    "extra": 1.3,
+    "words": 9.6,
+    "perfect": 5,
+    "wrong_by_sentence": [
+     2,
+     62,
+     8,
+     0,
+     0,
+     0,
+     0,
+     0,
+     2,
+     4,
+     6,
+     9,
+     6,
+     4,
+     14,
+     2
+    ]
+   },
+   "sentence": {
+    "letters": 1.2,
+    "replaced": 0.4,
+    "missing": 0.4,
+    "extra": 0.5,
+    "words": 3.7,
+    "perfect": 8,
+    "wrong_by_sentence": [
+     2,
+     0,
+     2,
+     0,
+     1,
+     0,
+     0,
+     0,
+     2,
+     1,
+     7,
+     0,
+     0,
+     3,
+     0,
+     3
+    ]
+   },
+   "letters_by_sentence": [
+    88,
+    154,
+    75,
+    71,
+    122,
+    89,
+    88,
+    141,
+    179,
+    129,
+    104,
+    66,
+    145,
+    100,
+    59,
+    94
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Lion prides act much like packs of wolves or dogs, animals surprisingly similar to lions (but not other big cats) in behavior, and also very deadly to their prey.",
+     "heard": "Lion prides act much like packs of wolves or dogs, animals surprisingly similar to lions but not other big cats in behaviour and also very deadly to their prey."
+    },
+    {
+     "which": "worst",
+     "said": "The city is also the base to climb the Nyiragongo volcano along with some of the cheapest Mountain Gorilla tracking in Africa.",
+     "heard": "The city is also the base to climb the Narugango volcano, along with some of the cheapest mountain gorilla trafficking in Africa."
+    }
+   ],
+   "showcase": {
+    "said": "The cabbage juice changes color depending on how acidic or basic (alkaline) the chemical is.",
+    "raw": "The cabbage juice changes color depending on how aesthetic. basic alkaline the chemical is.",
+    "heard": "The cabbage juice changes color depending on how acidic, basic alkaline the chemical is."
+   },
+   "recordings": 20
+  },
+  "et": {
+   "sentences": 18,
+   "seconds": 215,
+   "whole": {
+    "letters": 1.4,
+    "replaced": 0.6,
+    "missing": 0.4,
+    "extra": 0.4,
+    "words": 8.1,
+    "perfect": 10,
+    "wrong_by_sentence": [
+     5,
+     0,
+     0,
+     3,
+     0,
+     2,
+     5,
+     2,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     4,
+     0,
+     0,
+     1
+    ]
+   },
+   "pieces": {
+    "letters": 2.5,
+    "replaced": 1.1,
+    "missing": 0.8,
+    "extra": 0.5,
+    "words": 12.5,
+    "perfect": 6,
+    "wrong_by_sentence": [
+     4,
+     1,
+     0,
+     3,
+     3,
+     4,
+     8,
+     4,
+     0,
+     3,
+     2,
+     0,
+     0,
+     1,
+     4,
+     4,
+     0,
+     0
+    ]
+   },
+   "sentence": {
+    "letters": 1.4,
+    "replaced": 0.6,
+    "missing": 0.4,
+    "extra": 0.4,
+    "words": 8.1,
+    "perfect": 10,
+    "wrong_by_sentence": [
+     5,
+     0,
+     0,
+     3,
+     0,
+     2,
+     5,
+     2,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     4,
+     0,
+     0,
+     1
+    ]
+   },
+   "letters_by_sentence": [
+    128,
+    119,
+    95,
+    129,
+    84,
+    98,
+    92,
+    98,
+    42,
+    163,
+    74,
+    111,
+    46,
+    104,
+    80,
+    60,
+    75,
+    71
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "On ütlematagi selge, et kui tead mõnda romaani keelt, on sul portugali keelt lihtsam õppida.",
+     "heard": "On ütlematagi selge, et kui tead mõnda romaani keelt, on sul portugali keelt lihtsam õppida."
+    },
+    {
+     "which": "worst",
+     "said": "Romantismi tähtis osa oli kultuuriline determinism, mis tugines kirjanikele nagu Goethe, Fichte ja Schlegel.",
+     "heard": "Romantismi tähtis osa oli kultuuriline determinism, mis tugines kirjanikele nagu Goöte, vihte ja schleegel."
+    }
+   ],
+   "showcase": {
+    "said": "Spektri teises otsas on inimene, kes muutub tundmatuseni, tundes, et ta peab muutma kõike, mida meeskond on seni teinud, ja tegema selle enda omaks.",
+    "raw": "Spektri teises otsas on inimene... kes muutub tundmatuseni tundes, et ta peab muutma kõik. mida meeskond on seni teinud ja tegema selle enda omaks.",
+    "heard": "Spektri teises otsas on inimene, kes muutub tundmatuseni, tundes, et ta peab muutma kõike, mida meeskond on seni teinud ja tegema selle enda omaks."
+   },
+   "recordings": 20
+  },
+  "fi": {
+   "sentences": 14,
+   "seconds": 301,
+   "whole": {
+    "letters": 2.1,
+    "replaced": 0.6,
+    "missing": 0.9,
+    "extra": 0.6,
+    "words": 11.6,
+    "perfect": 5,
+    "wrong_by_sentence": [
+     0,
+     0,
+     0,
+     1,
+     0,
+     2,
+     0,
+     1,
+     12,
+     1,
+     9,
+     4,
+     9,
+     2
+    ]
+   },
+   "pieces": {
+    "letters": 6.4,
+    "replaced": 1.4,
+    "missing": 3.7,
+    "extra": 1.3,
+    "words": 19.3,
+    "perfect": 0,
+    "wrong_by_sentence": [
+     9,
+     19,
+     3,
+     1,
+     12,
+     3,
+     4,
+     28,
+     12,
+     5,
+     8,
+     5,
+     13,
+     3
+    ]
+   },
+   "sentence": {
+    "letters": 2.2,
+    "replaced": 0.6,
+    "missing": 1.0,
+    "extra": 0.6,
+    "words": 12.0,
+    "perfect": 4,
+    "wrong_by_sentence": [
+     2,
+     0,
+     0,
+     1,
+     0,
+     2,
+     0,
+     1,
+     12,
+     1,
+     9,
+     4,
+     9,
+     2
+    ]
+   },
+   "letters_by_sentence": [
+    194,
+    125,
+    82,
+    169,
+    185,
+    171,
+    129,
+    144,
+    147,
+    76,
+    167,
+    99,
+    145,
+    112
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Yksinkertainen suosittu päivällinen erityisesti kesällä on pa amb oli: leipää oliiviöljyn ja tomaatin sekä minkä tahansa saatavilla olevan lisukkeen, kuten esimerkiksi juuston tai tonnikalan, kanssa.",
+     "heard": "Yksinkertainen suosittu päivällinen erityisesti kesällä on paam oli, leipää, oliiviöljyn ja tomaatin sekä minkä tahansa saatavilla olevan lisukkeen, kuten esimerkiksi juuston tai Tonnikkalan kanssa."
+    },
+    {
+     "which": "worst",
+     "said": "Yhdysvaltain vapaussodan aikana kolmetoista osavaltiota muodostivat ensin heikon keskushallinnon - jonka ainoa osa oli kongressi - konfederaatioartiklojen perusteella.",
+     "heard": "Yhdysvaltain vapaussodan aikana 13 osavaltiota muodostivat ensin heikon keskushallinnan, jonka ainoa osa oli kongressi konfederaatioartiklojen perusteella."
+    }
+   ],
+   "showcase": {
+    "said": "Hongkongin saari antaa Hongkongin alueelle nimensä, ja se on monien matkailijoiden pääkohteena.",
+    "raw": "Hongkongin saariantoja. Hongkongin alueelle nimensä ja se on monien matkailijoiden. pääkohteen.",
+    "heard": "Hongkongin saari antaa Hongkongin alueelle nimensä ja se on monien matkailijoiden pääkohteena."
+   },
+   "recordings": 20
+  },
+  "fr": {
+   "sentences": 15,
+   "seconds": 239,
+   "whole": {
+    "letters": 2.5,
+    "replaced": 0.6,
+    "missing": 0.9,
+    "extra": 0.9,
+    "words": 6.0,
+    "perfect": 4,
+    "wrong_by_sentence": [
+     0,
+     0,
+     4,
+     3,
+     3,
+     3,
+     18,
+     0,
+     4,
+     2,
+     6,
+     7,
+     1,
+     2,
+     0
+    ]
+   },
+   "pieces": {
+    "letters": 3.7,
+    "replaced": 1.2,
+    "missing": 1.7,
+    "extra": 0.8,
+    "words": 8.4,
+    "perfect": 3,
+    "wrong_by_sentence": [
+     0,
+     6,
+     8,
+     0,
+     6,
+     6,
+     23,
+     5,
+     4,
+     3,
+     6,
+     6,
+     1,
+     6,
+     0
+    ]
+   },
+   "sentence": {
+    "letters": 2.5,
+    "replaced": 0.6,
+    "missing": 0.9,
+    "extra": 0.9,
+    "words": 6.0,
+    "perfect": 4,
+    "wrong_by_sentence": [
+     0,
+     0,
+     4,
+     3,
+     3,
+     3,
+     18,
+     0,
+     4,
+     2,
+     6,
+     7,
+     1,
+     2,
+     0
+    ]
+   },
+   "letters_by_sentence": [
+    91,
+    294,
+    138,
+    120,
+    98,
+    83,
+    130,
+    128,
+    211,
+    159,
+    176,
+    135,
+    118,
+    167,
+    107
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Par exemple, des étudiants de l'école Bennet en Caroline du Nord conçoivent chaque année un site web consacré à leur visite de la capitale de l'État. Chaque année, le site est remis à jour, mais les anciennes versions sont conservées en ligne pour servir d'album.",
+     "heard": "Par exemple, des étudiants de l'école Bénin en Caroline du Nord conçoivent chaque année un site web consacré à leur visite de la capitale de l'État. Chaque année, le site est remis à jour, mais les anciennes versions sont conservées en ligne pour servir d'album."
+    },
+    {
+     "which": "worst",
+     "said": "Malheureusement, il est difficile d'étudier le flux de circulation car le comportement des conducteurs ne peut être prédit avec cent pour cent de certitude.",
+     "heard": "Malheureusement, il est difficile d'étudier le flux de circulation car les comportements des conducteurs ne peuvent être prédits avec 100% de certitude."
+    }
+   ],
+   "showcase": {
+    "said": "L’accident a eu lieu en terrain montagneux, et il semblerait que cela ait été causé par un incendie malveillant.",
+    "raw": "L'accident a eu lieu en terrain montagneux. Et il semblerait que cela ait été causé par un incendie malveillant. ",
+    "heard": "L'accident a eu lieu en terrain montagneux, et il semblerait que cela ait été causé par un incendie malveillant."
+   },
+   "recordings": 20
+  },
+  "de": {
+   "sentences": 16,
+   "seconds": 276,
+   "whole": {
+    "letters": 1.1,
+    "replaced": 0.5,
+    "missing": 0.5,
+    "extra": 0.1,
+    "words": 3.8,
+    "perfect": 8,
+    "wrong_by_sentence": [
+     0,
+     0,
+     2,
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1,
+     0,
+     4,
+     0,
+     0,
+     1,
+     10
+    ]
+   },
+   "pieces": {
+    "letters": 1.5,
+    "replaced": 0.6,
+    "missing": 0.6,
+    "extra": 0.3,
+    "words": 4.7,
+    "perfect": 8,
+    "wrong_by_sentence": [
+     2,
+     0,
+     7,
+     3,
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     0,
+     2,
+     0,
+     0,
+     0,
+     12
+    ]
+   },
+   "sentence": {
+    "letters": 1.2,
+    "replaced": 0.7,
+    "missing": 0.5,
+    "extra": 0.1,
+    "words": 4.1,
+    "perfect": 7,
+    "wrong_by_sentence": [
+     3,
+     0,
+     2,
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1,
+     0,
+     4,
+     0,
+     0,
+     1,
+     10
+    ]
+   },
+   "letters_by_sentence": [
+    104,
+    89,
+    150,
+    164,
+    95,
+    87,
+    210,
+    119,
+    101,
+    181,
+    154,
+    177,
+    62,
+    69,
+    118,
+    89
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "NextGen ist ein System, von dem die FAA behauptet, dass es Flugzeugen erlauben würde, kürzere Strecken zu fliegen und jedes Jahr Millionen Gallonen an Treibstoff zu sparen und die Kohlenstoffemissionen zu reduzieren.",
+     "heard": "Nextgen ist ein System, von dem die FAA behauptet, dass es Flugzeugen erlauben würde, kürzere Strecken zu fliegen und jedes Jahr Millionen Galonen an Treibstoff zu sparen und die Kohlenstoffemissionen zu reduzieren."
+    },
+    {
+     "which": "worst",
+     "said": "Lakkha Singh präsentierte den Chhappan Bhog Bhajan ebenfalls. Der Sänger Raju Khandelwal begleitete ihn.",
+     "heard": "Laka Singh präsentierte den Chapan Bogbaiyan ebenfalls, der Sänger Raju Kandalwal begleitete ihn."
+    }
+   ],
+   "showcase": {
+    "said": "Er griff auch alles an, was ins Wasser kam; selbst ein großer Dinosaurier wie der T. Rex war ihm nicht gewachsen.",
+    "raw": "Er griff auch alles an, was ins Wasser kam. Selbst ein großer Dinosaurier wie der T-Rex war ihm nicht gewachsen. ",
+    "heard": "Er griff auch alles an, was ins Wasser kam. Selbst ein großer Dinosaurier wie der T-Rex war ihm nicht gewachsen."
+   },
+   "recordings": 20
+  },
+  "el": {
+   "sentences": 14,
+   "seconds": 213,
+   "whole": {
+    "letters": 14.4,
+    "replaced": 6.2,
+    "missing": 2.6,
+    "extra": 5.6,
+    "words": 46.3,
+    "perfect": 0,
+    "wrong_by_sentence": [
+     7,
+     26,
+     14,
+     32,
+     20,
+     12,
+     3,
+     33,
+     7,
+     4,
+     25,
+     20,
+     36,
+     14
+    ]
+   },
+   "pieces": {
+    "letters": 16.5,
+    "replaced": 7.4,
+    "missing": 3.4,
+    "extra": 5.6,
+    "words": 48.8,
+    "perfect": 0,
+    "wrong_by_sentence": [
+     10,
+     27,
+     14,
+     26,
+     9,
+     13,
+     3,
+     37,
+     13,
+     4,
+     32,
+     43,
+     39,
+     19
+    ]
+   },
+   "sentence": {
+    "letters": 14.4,
+    "replaced": 6.2,
+    "missing": 2.6,
+    "extra": 5.6,
+    "words": 46.3,
+    "perfect": 0,
+    "wrong_by_sentence": [
+     7,
+     26,
+     14,
+     32,
+     20,
+     12,
+     3,
+     33,
+     7,
+     4,
+     25,
+     20,
+     36,
+     14
+    ]
+   },
+   "letters_by_sentence": [
+    123,
+    195,
+    99,
+    115,
+    151,
+    94,
+    78,
+    146,
+    120,
+    47,
+    145,
+    167,
+    193,
+    83
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Πιο παραδοσιακές εκκλησίες συχνά πραγματοποιούν την ακολουθία της Ανάστασης το βράδυ του Σαββάτου μέσα στο σαββατοκύριακο του Πάσχα, με το εκκλησίασμα να ξεσπά σε εορτασμούς ακριβώς τα μεσάνυχτα υμνώντας την ανάσταση του Χριστού.",
+     "heard": "Π πιο παραδοσιακέ<unk> εκκλησίε<unk> συχνά πραγματοποιούν την ακολουθή τη<unk> ανάσταση το βράδυ του Σαβάτου μέσα στο Σαβατοκύριακο του Πάσχα, με το εκκλησίαμα να ξεσπάσει εορτασμού<unk> ακριβώ<unk> τα μεσάνυχτα ήμνοντα την ανάσταση του Χριστού."
+    },
+    {
+     "which": "worst",
+     "said": "Παρ' όλα αυτά, λαμβάνετε συμβουλές από τις αρχές, υπακούτε σε όλες τις σημάνσεις και δίνετε μεγάλη προσοχή στις προειδοποιήσεις ασφαλείας.",
+     "heard": "Παρ' όλα αυτά, λαμβάνεται συμβουλέ<unk> από τι<unk> αρχέ, πακούνται σε όλε<unk> τι σημάσει<unk> και δίνεται μεγάλη προσοχή σε προειδοποίηση ασφαλεία."
+    }
+   ],
+   "showcase": {
+    "said": "Η δέκατη καταιγίδα της εποχής των ατλαντικών τυφώνων που απέκτησε όνομα, η Υποτροπική Καταιγίδα Τζέρι, σχηματίσθηκε σήμερα στον Ατλαντικό Ωκεανό.",
+    "raw": "Η δέκατη καταιγίδα τη<unk> εποχή<unk> των Ατλαντικών τυφώνων που Απέκτησε όνομα η υποτροπική καταιγίδα Τζέρι σχηματίστηκε. και σήμερα στον Ατλαντικό ωκεανό.",
+    "heard": "Η δέκατη καταιγίδα τη<unk> εποχή<unk> των Ατλαντικών τυφώνων που απέκτησε όνομα η υποτροπική καταιγίδα Τζέρι σχηματίστηκε σήμερα στον Ατλαντικό ωκεανό."
+   },
+   "recordings": 20
+  },
+  "hu": {
+   "sentences": 14,
+   "seconds": 251,
+   "whole": {
+    "letters": 5.1,
+    "replaced": 1.7,
+    "missing": 2.8,
+    "extra": 0.6,
+    "words": 12.7,
+    "perfect": 3,
+    "wrong_by_sentence": [
+     0,
+     3,
+     9,
+     2,
+     2,
+     3,
+     5,
+     30,
+     6,
+     4,
+     10,
+     0,
+     2,
+     0
+    ]
+   },
+   "pieces": {
+    "letters": 8.4,
+    "replaced": 4.0,
+    "missing": 3.6,
+    "extra": 0.8,
+    "words": 21.3,
+    "perfect": 2,
+    "wrong_by_sentence": [
+     4,
+     8,
+     9,
+     3,
+     2,
+     9,
+     12,
+     34,
+     27,
+     14,
+     1,
+     0,
+     3,
+     0
+    ]
+   },
+   "sentence": {
+    "letters": 5.1,
+    "replaced": 1.7,
+    "missing": 2.8,
+    "extra": 0.6,
+    "words": 12.0,
+    "perfect": 3,
+    "wrong_by_sentence": [
+     0,
+     3,
+     9,
+     2,
+     2,
+     3,
+     5,
+     30,
+     6,
+     4,
+     10,
+     0,
+     2,
+     0
+    ]
+   },
+   "letters_by_sentence": [
+    88,
+    119,
+    96,
+    152,
+    89,
+    55,
+    121,
+    136,
+    144,
+    118,
+    92,
+    117,
+    123,
+    47
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Mindent figyelembe véve nem lenne meglepő, ha őseink a „fehérjeproblémát” hasonlóképpen oldották volna meg, mint a mai csimpánzok a szavannán.",
+     "heard": "Minden figyelembe véve nem lenne meglepő, ha őseink a fehérje problémát hasonlóképpen oldották volna meg, mint a mai csimpánzók a szavannal."
+    },
+    {
+     "which": "worst",
+     "said": "Az ausztrál Mitchell Gourley tizenegyedik helyen végzett a férfi álló Szuper-G-ben. Oldrich Jelinek cseh versenyző tizenhatodik lett a férfi ülő Szuper-G számban.",
+     "heard": "Az ausztrál Michael Girley 11. helyen végzett a férfi álló Szuper G-ben. Oldrich Yelinek cseh versenyző 16. lett a férfi ülő szuper G számban."
+    }
+   ],
+   "showcase": {
+    "said": "Néhányan úgy vélték, igaza volt, de sokan hitték az ellenkezőjét; hogy a Naprendszer a Föld körül forog, beleértve a Napot (sőt, a többi csillagot is).",
+    "raw": "Néhányan úgy vélték, igaza volt. De sokkal hitték az ellenkezőjét, hogy a naprendszere a földfel farog, Beleértve a napot, sőt a többi csillagot is.",
+    "heard": "Néhányan úgy vélték, igaza volt, de sokkal hitték az ellenkezőjét, hogy a naprendszer a földtörül forog beleértve a napot, sőt a többi csillagot is."
+   },
+   "recordings": 20
+  },
+  "it": {
+   "sentences": 15,
+   "seconds": 273,
+   "whole": {
+    "letters": 0.4,
+    "replaced": 0.2,
+    "missing": 0.1,
+    "extra": 0.1,
+    "words": 0.9,
+    "perfect": 13,
+    "wrong_by_sentence": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     6,
+     0,
+     0,
+     2,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pieces": {
+    "letters": 3.2,
+    "replaced": 0.8,
+    "missing": 1.5,
+    "extra": 0.9,
+    "words": 6.2,
+    "perfect": 8,
+    "wrong_by_sentence": [
+     7,
+     2,
+     0,
+     0,
+     0,
+     31,
+     0,
+     5,
+     9,
+     0,
+     3,
+     0,
+     2,
+     0,
+     0
+    ]
+   },
+   "sentence": {
+    "letters": 0.4,
+    "replaced": 0.2,
+    "missing": 0.1,
+    "extra": 0.1,
+    "words": 0.9,
+    "perfect": 13,
+    "wrong_by_sentence": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     6,
+     0,
+     0,
+     2,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "letters_by_sentence": [
+    135,
+    124,
+    133,
+    71,
+    81,
+    122,
+    98,
+    106,
+    67,
+    115,
+    139,
+    212,
+    209,
+    82,
+    122
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Eppure gli uccelli hanno molte caratteristiche che li accomunano ai dinosauri.",
+     "heard": "Eppure gli uccelli hanno molte caratteristiche che li accomunano ai dinosauri."
+    },
+    {
+     "which": "worst",
+     "said": "Secondo il sovrintendente della polizia Chandra Shekhar Solanki, gli imputati sono apparsi in tribunale con il volto coperto.",
+     "heard": "Secondo il sovrintendente della polizia, Chandra Sekar Swananky, gli imputati sono apparsi in tribunale con il volto coperto."
+    }
+   ],
+   "showcase": {
+    "said": "Se avete visto il film \"Il mistero dei Templari\", potreste pensare che sul retro della Dichiarazione d'Indipendenza sia disegnata una mappa del tesoro.",
+    "raw": "Se avete visto il film Il mistero dei Templari Potreste pensare che sul retro della dichiarazione di indipendenza si è disegnata una mappa del tesoro.",
+    "heard": "Se avete visto il film Il mistero dei Templari, potreste pensare che sul retro della dichiarazione d'indipendenza sia disegnata una mappa del tesoro."
+   },
+   "recordings": 20
+  },
+  "lv": {
+   "sentences": 16,
+   "seconds": 239,
+   "whole": {
+    "letters": 4.8,
+    "replaced": 2.2,
+    "missing": 1.6,
+    "extra": 1.0,
+    "words": 17.2,
+    "perfect": 2,
+    "wrong_by_sentence": [
+     2,
+     9,
+     9,
+     2,
+     4,
+     0,
+     16,
+     6,
+     0,
+     2,
+     9,
+     3,
+     3,
+     12,
+     1,
+     1
+    ]
+   },
+   "pieces": {
+    "letters": 8.1,
+    "replaced": 3.4,
+    "missing": 2.7,
+    "extra": 2.0,
+    "words": 27.5,
+    "perfect": 0,
+    "wrong_by_sentence": [
+     3,
+     10,
+     21,
+     1,
+     19,
+     1,
+     18,
+     5,
+     1,
+     2,
+     7,
+     7,
+     6,
+     22,
+     4,
+     6
+    ]
+   },
+   "sentence": {
+    "letters": 4.8,
+    "replaced": 2.2,
+    "missing": 1.6,
+    "extra": 1.0,
+    "words": 17.2,
+    "perfect": 2,
+    "wrong_by_sentence": [
+     2,
+     9,
+     9,
+     2,
+     4,
+     0,
+     16,
+     6,
+     0,
+     2,
+     9,
+     3,
+     3,
+     12,
+     1,
+     1
+    ]
+   },
+   "letters_by_sentence": [
+    123,
+    95,
+    147,
+    93,
+    92,
+    96,
+    98,
+    146,
+    64,
+    91,
+    87,
+    124,
+    110,
+    124,
+    85,
+    64
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Liberāļu kritikas par atjaunošanas pasākumiem centrā ir aizdomas, ka Vašingtons atjaunošanas līgumus piešķir „saviem cilvēkiem”.",
+     "heard": "Liberāļu kritikas par atjaunošanas pasākumiem centrā ir aizdomas, ka Vašingtonas atjaunošanas līgumus piešķšķir saviem cilvēkiem."
+    },
+    {
+     "which": "worst",
+     "said": "Tajā pašā mēnesī Mašadā cita lidmašīna nobrauca no skrejceļa un ietriecās sienā, nogalinot septiņpadsmit cilvēkus.",
+     "heard": "Tajā pašā mēnesī Maršadā cita lidmašīna nobrauc no skreiceļa un ietriecās sienā, nogalinot 17 cilvēkus."
+    }
+   ],
+   "showcase": {
+    "said": "Mēs veidojam savas mājas no augiem un izgatavojam drēbes no augiem. Lielākā daļa pārtikas, ko mēs ēdam, ir augi. Bez augiem dzīvnieki nevarētu izdzīvot.",
+    "raw": "Mēs veidojam savas mājas no augiem un izgatam, drēbes no augiem. Lielākā daļa pārtikas, ko mēs ēdam. Ir augi. Pēc augiem dzīvnieki nevarētu izdzīvot.",
+    "heard": "Mēs veidojam savas mājas no augiem un izgatavojam drēbes no augiem. Lielākā daļa pārtikas, ko mēs redzam, ir augi. Bez augiem dzīvnieki nevarētu izdzīvot."
+   },
+   "recordings": 20
+  },
+  "lt": {
+   "sentences": 16,
+   "seconds": 201,
+   "whole": {
+    "letters": 4.7,
+    "replaced": 2.3,
+    "missing": 1.9,
+    "extra": 0.5,
+    "words": 19.7,
+    "perfect": 1,
+    "wrong_by_sentence": [
+     1,
+     3,
+     5,
+     0,
+     7,
+     1,
+     6,
+     13,
+     3,
+     7,
+     11,
+     9,
+     1,
+     9,
+     2,
+     1
+    ]
+   },
+   "pieces": {
+    "letters": 7.9,
+    "replaced": 4.2,
+    "missing": 1.7,
+    "extra": 2.0,
+    "words": 26.0,
+    "perfect": 0,
+    "wrong_by_sentence": [
+     1,
+     3,
+     10,
+     4,
+     6,
+     6,
+     7,
+     30,
+     2,
+     7,
+     8,
+     13,
+     1,
+     21,
+     12,
+     2
+    ]
+   },
+   "sentence": {
+    "letters": 4.7,
+    "replaced": 2.3,
+    "missing": 1.9,
+    "extra": 0.5,
+    "words": 19.7,
+    "perfect": 1,
+    "wrong_by_sentence": [
+     1,
+     3,
+     5,
+     0,
+     7,
+     1,
+     6,
+     13,
+     3,
+     7,
+     11,
+     9,
+     1,
+     9,
+     2,
+     1
+    ]
+   },
+   "letters_by_sentence": [
+    58,
+    90,
+    111,
+    124,
+    126,
+    100,
+    113,
+    80,
+    99,
+    174,
+    129,
+    124,
+    52,
+    129,
+    92,
+    74
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Oficialios Barselonos kalbos – katalonų ir ispanų kalbos. Maždaug pusė gyventojų pirmenybę teikia katalonų kalbai, didžioji dalis gyventojų supranta šią kalbą, o ispanų kalbą moka faktiškai visi gyventojai.",
+     "heard": "Oficialios Barselonos kalbos, katalonų ir ispanų kalbos, maždaug pusė gyventojų pirmenybė tikia katalonų kalbai, didžioji daug dalis gyventojų supranta šią kalbą, o ispanų kalba moka faktiškai visi gyventojai."
+    },
+    {
+     "which": "worst",
+     "said": "Be trečiadienio renginio, Carpanedo varžėsi dviejose individualiose čempionato lenktynėse.",
+     "heard": "Bet trečdalio renginio Karpenado varžėsi dvejose individualiose čempionato rungtynėse."
+    }
+   ],
+   "showcase": {
+    "said": "Dauguma mažesnių salų yra nepriklausomos tautos arba yra susijusios su Prancūzija ir yra garsios prabangiais paplūdimiuose įkurtais kurortais.",
+    "raw": "Dauguma mažesnių salų yra nepriklausomos tautos. arba yra susijusię su Prancūzija ir yra garsės. Prabangiais paplūdimiuose įkurtais kurortais. ",
+    "heard": "Dauguma mažesnių salų yra nepriklausomos tautos arba yra susijusios su Prancūzija ir yra garsios prabangiais paplūdimiuose įkurtais kurortais."
+   },
+   "recordings": 20
+  },
+  "mt": {
+   "sentences": 18,
+   "seconds": 269,
+   "whole": {
+    "letters": 5.3,
+    "replaced": 1.6,
+    "missing": 1.7,
+    "extra": 2.0,
+    "words": 18.7,
+    "perfect": 0,
+    "wrong_by_sentence": [
+     1,
+     1,
+     3,
+     10,
+     4,
+     5,
+     11,
+     12,
+     12,
+     4,
+     4,
+     1,
+     8,
+     2,
+     2,
+     4,
+     13,
+     7
+    ]
+   },
+   "pieces": {
+    "letters": 7.2,
+    "replaced": 2.5,
+    "missing": 2.7,
+    "extra": 2.0,
+    "words": 25.7,
+    "perfect": 0,
+    "wrong_by_sentence": [
+     2,
+     1,
+     3,
+     10,
+     3,
+     7,
+     23,
+     12,
+     16,
+     8,
+     16,
+     5,
+     4,
+     4,
+     4,
+     4,
+     8,
+     12
+    ]
+   },
+   "sentence": {
+    "letters": 5.3,
+    "replaced": 1.6,
+    "missing": 1.7,
+    "extra": 1.9,
+    "words": 19.5,
+    "perfect": 0,
+    "wrong_by_sentence": [
+     1,
+     1,
+     3,
+     10,
+     4,
+     5,
+     11,
+     12,
+     12,
+     4,
+     4,
+     1,
+     8,
+     2,
+     2,
+     4,
+     13,
+     7
+    ]
+   },
+   "letters_by_sentence": [
+    116,
+    59,
+    180,
+    87,
+    54,
+    93,
+    130,
+    130,
+    211,
+    62,
+    105,
+    123,
+    91,
+    66,
+    52,
+    66,
+    128,
+    221
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Knejjes iktar tradizzjonali spiss jorganizzaw Velja tal-Għid nhar is-Sibt filgħaxija tul tmiem il-ġimgħa tal-Għid, u l-kongregazzjonijiet ħafna drabi jibdew iċ-ċelebrazzjonijiet mad-daqqa ta’ nofsillejl biex jiċċelebraw il-qawmien mill-mewt ta’ Kristu.",
+     "heard": "Knejjes iktar tradizzjonali spiss jorganizzaw vedja tal-għajt nhar is-sirpt fil-għaxija kull tmiem il-ġimgħa tal-ajt, u l-kongregazzjonijiet ħafna drabi jibdew iċ-ċelebrazzjonijiet mad-daqqa ta' nofs il-lejl biex jiċċelebraw il-qawmien mill-Mewt ta' Kristu. "
+    },
+    {
+     "which": "worst",
+     "said": "Apparti mill-avveniment ta’ nhar l-Erbgħa, Carpanedo kkompeta f’żewġ tlielaq individwali fil-Kampjonati.",
+     "heard": "Apparti mill-avveniment sa nhar l-Erba, Karpaneto kompeta f<unk>ewġ tliela individwali fil-kampjonati."
+    }
+   ],
+   "showcase": {
+    "said": "Il-liga hija bażikament taħlita ta' żewġ metalli jew aktar. Tinsiex li hemm ħafna elementi fit-tabella perjodika.",
+    "raw": "Il-liga hija bażikament taħlita ta<unk> żewġ metalli jew aktar. Tinsix li hemm ħafna elementi fi: Tabella periodica.",
+    "heard": "Il-liga hija bażikament taħliita ta<unk> żewġ metalli jew aktar. Tinsix li hemm ħafna elementi fit-tabella perjodika."
+   },
+   "recordings": 20
+  },
+  "pl": {
+   "sentences": 17,
+   "seconds": 188,
+   "whole": {
+    "letters": 2.6,
+    "replaced": 1.0,
+    "missing": 1.4,
+    "extra": 0.2,
+    "words": 7.4,
+    "perfect": 3,
+    "wrong_by_sentence": [
+     1,
+     5,
+     14,
+     3,
+     4,
+     6,
+     1,
+     0,
+     1,
+     1,
+     3,
+     1,
+     2,
+     1,
+     0,
+     4,
+     0
+    ]
+   },
+   "pieces": {
+    "letters": 3.9,
+    "replaced": 1.2,
+    "missing": 1.0,
+    "extra": 1.6,
+    "words": 10.3,
+    "perfect": 2,
+    "wrong_by_sentence": [
+     2,
+     5,
+     8,
+     1,
+     1,
+     4,
+     1,
+     0,
+     1,
+     11,
+     7,
+     1,
+     2,
+     1,
+     0,
+     16,
+     9
+    ]
+   },
+   "sentence": {
+    "letters": 2.6,
+    "replaced": 1.0,
+    "missing": 1.4,
+    "extra": 0.2,
+    "words": 7.4,
+    "perfect": 3,
+    "wrong_by_sentence": [
+     1,
+     5,
+     14,
+     3,
+     4,
+     6,
+     1,
+     0,
+     1,
+     1,
+     3,
+     1,
+     2,
+     1,
+     0,
+     4,
+     0
+    ]
+   },
+   "letters_by_sentence": [
+    141,
+    120,
+    77,
+    99,
+    75,
+    246,
+    97,
+    95,
+    126,
+    123,
+    106,
+    45,
+    62,
+    76,
+    62,
+    126,
+    137
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Springboks przełamali złą passę pięciu przegranych.",
+     "heard": "Springboks przełamali złą pasę pięciu przegranych."
+    },
+    {
+     "which": "worst",
+     "said": "Zgodnie z oświadczeniem biura gubernatora wśród rannych było dziewiętnastu policjantów.",
+     "heard": "Zgodnie z oświadczeniem biura gubernatora wśród ranych było 19 policjantów."
+    }
+   ],
+   "showcase": {
+    "said": "Większość mniejszych wysp to narody niezależne lub sprzymierzone z Francją i słynące jako luksusowe nadmorskie miejscowości wypoczynkowe.",
+    "raw": "Większość mniejszych wysp to narody niezależne lub zmierzone z Francją i słynące jako luksusowe nadborskie miejscowości wypoczynkowe.",
+    "heard": "Większość mniejszych wysp to narody niezależne lub zmierzone z Francją i słynące jako luksusowe nadborskie miejscowości wypoczynkowe."
+   },
+   "recordings": 20
+  },
+  "pt": {
+   "sentences": 13,
+   "seconds": 276,
+   "whole": {
+    "letters": 2.1,
+    "replaced": 1.2,
+    "missing": 0.6,
+    "extra": 0.3,
+    "words": 4.1,
+    "perfect": 6,
+    "wrong_by_sentence": [
+     7,
+     11,
+     4,
+     1,
+     0,
+     3,
+     0,
+     0,
+     5,
+     0,
+     0,
+     3,
+     0
+    ]
+   },
+   "pieces": {
+    "letters": 4.0,
+    "replaced": 1.3,
+    "missing": 0.9,
+    "extra": 1.8,
+    "words": 8.5,
+    "perfect": 4,
+    "wrong_by_sentence": [
+     8,
+     10,
+     4,
+     2,
+     0,
+     5,
+     0,
+     2,
+     10,
+     0,
+     0,
+     15,
+     8
+    ]
+   },
+   "sentence": {
+    "letters": 2.1,
+    "replaced": 1.2,
+    "missing": 0.6,
+    "extra": 0.3,
+    "words": 4.1,
+    "perfect": 6,
+    "wrong_by_sentence": [
+     7,
+     11,
+     4,
+     1,
+     0,
+     3,
+     0,
+     0,
+     5,
+     0,
+     0,
+     3,
+     0
+    ]
+   },
+   "letters_by_sentence": [
+    72,
+    99,
+    157,
+    160,
+    95,
+    105,
+    116,
+    146,
+    165,
+    190,
+    104,
+    142,
+    58
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "A parte central da meditação tibetana é o Deity Yoga. Através da visualização de várias divindades, os canais de energia são limpos, os chacras são ativados e a consciência da iluminação é criada.",
+     "heard": "A parte central da meditação tibetana é o deity yoga. Através da visualização de várias divindades, os canais de energia são limpos, os chakras são ativados e a consciência da iluminação é criada. "
+    },
+    {
+     "which": "worst",
+     "said": "O romantismo tinha um grande elemento de determinismo cultural, extraído de escritores como Goethe, Fichte e Schlegel.",
+     "heard": "O romantismo tinha um grande elemento de determinismo cultural, extraído de escritores como Gull, Phezeft e Schalegell."
+    }
+   ],
+   "showcase": {
+    "said": "Consequentemente, duas espécies de peixe entraram em extinção, e duas outras passaram a correr risco, como a espécie Gila cypha.",
+    "raw": "Consequentemente, Duas espécies de peixe entraram em extinção. e duas outras passaram a correr risco, como espécie Gila Sifa",
+    "heard": "Consequentemente, duas espécies de peixe entraram em extinção e duas outras passaram a correr risco, como a espécie gilacifa."
+   },
+   "recordings": 20
+  },
+  "ro": {
+   "sentences": 14,
+   "seconds": 218,
+   "whole": {
+    "letters": 2.1,
+    "replaced": 1.0,
+    "missing": 0.7,
+    "extra": 0.4,
+    "words": 8.9,
+    "perfect": 9,
+    "wrong_by_sentence": [
+     0,
+     0,
+     11,
+     0,
+     0,
+     14,
+     0,
+     0,
+     2,
+     1,
+     12,
+     0,
+     0,
+     0
+    ]
+   },
+   "pieces": {
+    "letters": 7.8,
+    "replaced": 2.4,
+    "missing": 2.0,
+    "extra": 3.4,
+    "words": 19.7,
+    "perfect": 0,
+    "wrong_by_sentence": [
+     6,
+     7,
+     28,
+     10,
+     4,
+     39,
+     1,
+     1,
+     4,
+     18,
+     18,
+     6,
+     3,
+     2
+    ]
+   },
+   "sentence": {
+    "letters": 2.1,
+    "replaced": 1.0,
+    "missing": 0.7,
+    "extra": 0.4,
+    "words": 8.9,
+    "perfect": 9,
+    "wrong_by_sentence": [
+     0,
+     0,
+     11,
+     0,
+     0,
+     14,
+     0,
+     0,
+     2,
+     1,
+     12,
+     0,
+     0,
+     0
+    ]
+   },
+   "letters_by_sentence": [
+    160,
+    103,
+    151,
+    121,
+    142,
+    148,
+    65,
+    76,
+    146,
+    221,
+    157,
+    162,
+    105,
+    136
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Munca depusă a fost în mare parte teoretică, dar programul a fost conceput pentru a stimula observarea galaxiei din Săgetător.",
+     "heard": "Munca depusă a fost în mare parte teoretică, dar programul a fost conceput pentru a stimula observarea galaxiei din săgetător."
+    },
+    {
+     "which": "worst",
+     "said": "Aristotel, un filozof, a emis o teorie conform căreia totul este alcătuit dintr-un amestec de unul sau mai multe dintre cele patru elemente. Acestea erau apa, pământul, aerul și focul.",
+     "heard": "Aristotel, un filozof, a emis o teorie confort că ea totul a scătuit într-un an amestec de unul sau mai multe dintre cele patru elemente. Acestea era apa, pământul, aerul și fogul."
+    }
+   ],
+   "showcase": {
+    "said": "Fenomenele climatice severe regionale și sezoniere includ viscole, furtuni de zăpadă, furtuni de gheață și furtuni de praf.",
+    "raw": "Fenomenele climatice severe regionale și sezoniere includ viscole, furtun de zapadă, furtun de giață și furtun de prav.",
+    "heard": "Fenomenele climatice severe regionale și sezoniere includ viscole, furtuni de zăpadă, furtuni de gheață și furtuni de praf."
+   },
+   "recordings": 20
+  },
+  "ru": {
+   "sentences": 16,
+   "seconds": 238,
+   "whole": {
+    "letters": 1.6,
+    "replaced": 1.1,
+    "missing": 0.4,
+    "extra": 0.2,
+    "words": 5.6,
+    "perfect": 7,
+    "wrong_by_sentence": [
+     0,
+     1,
+     0,
+     0,
+     0,
+     2,
+     4,
+     0,
+     1,
+     2,
+     12,
+     4,
+     1,
+     1,
+     0,
+     0
+    ]
+   },
+   "pieces": {
+    "letters": 3.1,
+    "replaced": 1.3,
+    "missing": 0.4,
+    "extra": 1.4,
+    "words": 9.6,
+    "perfect": 6,
+    "wrong_by_sentence": [
+     2,
+     0,
+     0,
+     0,
+     2,
+     11,
+     4,
+     0,
+     11,
+     1,
+     10,
+     6,
+     1,
+     5,
+     0,
+     0
+    ]
+   },
+   "sentence": {
+    "letters": 1.6,
+    "replaced": 1.1,
+    "missing": 0.4,
+    "extra": 0.2,
+    "words": 5.6,
+    "perfect": 7,
+    "wrong_by_sentence": [
+     0,
+     1,
+     0,
+     0,
+     0,
+     2,
+     4,
+     0,
+     1,
+     2,
+     12,
+     4,
+     1,
+     1,
+     0,
+     0
+    ]
+   },
+   "letters_by_sentence": [
+    134,
+    86,
+    66,
+    106,
+    196,
+    76,
+    123,
+    64,
+    138,
+    78,
+    99,
+    114,
+    115,
+    96,
+    102,
+    118
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Султан Марокко перестроил город под названием Эд-Дар-эль-Бейда, а испанские торговцы, создавшие тут торговые базы, назвали его Касабланка.",
+     "heard": "Султан Марокко перестроил город под названием Э-дар эль-Бейда, а испанские торговцы, создавшие тут торговые базы, назвали его Касабланка."
+    },
+    {
+     "which": "worst",
+     "said": "Также может быть выгодно купить Wild Card, которая позволяет посещать национальные парки ЮАР либо выборочно, либо все.",
+     "heard": "Также может быть выгодно купить вилдкарту, которая позволяет посещать национальные парки Юар либо выброшну либо все."
+    }
+   ],
+   "showcase": {
+    "said": "В древнем Китае использовали уникальный способ обозначения периодов времени; каждый этап Китая или каждая семья, находившаяся у власти, были особой династией.",
+    "raw": "В Древнем Китае использовали уникальный способ обозначения периодов времени. Каждый этап Китая или каждая семья Находившиеся у власти, были особой династией. ",
+    "heard": "В Древнем Китае использовали уникальный способ обозначения периодов времени. Каждый этап Китая или каждая семья, находившаяся у власти, были особой династией. "
+   },
+   "recordings": 20
+  },
+  "sk": {
+   "sentences": 15,
+   "seconds": 242,
+   "whole": {
+    "letters": 2.5,
+    "replaced": 0.7,
+    "missing": 1.4,
+    "extra": 0.4,
+    "words": 7.7,
+    "perfect": 6,
+    "wrong_by_sentence": [
+     1,
+     1,
+     11,
+     0,
+     0,
+     0,
+     7,
+     3,
+     1,
+     0,
+     10,
+     0,
+     1,
+     2,
+     0
+    ]
+   },
+   "pieces": {
+    "letters": 5.0,
+    "replaced": 1.7,
+    "missing": 1.5,
+    "extra": 1.7,
+    "words": 17.6,
+    "perfect": 2,
+    "wrong_by_sentence": [
+     0,
+     7,
+     15,
+     0,
+     2,
+     1,
+     7,
+     4,
+     1,
+     8,
+     14,
+     6,
+     2,
+     5,
+     3
+    ]
+   },
+   "sentence": {
+    "letters": 2.7,
+    "replaced": 0.7,
+    "missing": 1.4,
+    "extra": 0.6,
+    "words": 8.0,
+    "perfect": 5,
+    "wrong_by_sentence": [
+     1,
+     1,
+     11,
+     0,
+     0,
+     0,
+     7,
+     3,
+     1,
+     0,
+     10,
+     3,
+     1,
+     2,
+     0
+    ]
+   },
+   "letters_by_sentence": [
+    73,
+    202,
+    115,
+    181,
+    69,
+    63,
+    48,
+    122,
+    54,
+    90,
+    66,
+    166,
+    81,
+    105,
+    57
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Madagaskar je zďaleka tým najväčším a je sám o sebe kontinentom, keď ide o divokú prírodu.",
+     "heard": "Madagaskar je vzďaleka tým najväčším a je sám o sebe kontinentom, keď ide o divokú prírodu."
+    },
+    {
+     "which": "worst",
+     "said": "Úrad guvernéra informoval, že boli zranení aj devätnásti príslušníci polície.",
+     "heard": "Úrad guvernéra informoval, že boli zranení aj 19 príslušníci polície."
+    }
+   ],
+   "showcase": {
+    "said": "Danielle Lantagne, expertka OSN na túto chorobu, uviedla, že za vypuknutie epidémie sú pravdepodobne zodpovedné mierové sily.",
+    "raw": "Daniel Lantaň Expertka OSN na túto chorobu uviedla, že za vypuknutie Epidémie sú pravdepodobne zodpovedné mierové sily. ",
+    "heard": "Danielle Lantan, expertka OSN na túto chorobu, uviedla, že za vypuknutie epidémie sú pravdepodobne zodpovedné mierové sily."
+   },
+   "recordings": 20
+  },
+  "es": {
+   "sentences": 16,
+   "seconds": 228,
+   "whole": {
+    "letters": 0.8,
+    "replaced": 0.2,
+    "missing": 0.5,
+    "extra": 0.1,
+    "words": 2.6,
+    "perfect": 9,
+    "wrong_by_sentence": [
+     2,
+     0,
+     0,
+     1,
+     2,
+     0,
+     1,
+     0,
+     2,
+     4,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0
+    ]
+   },
+   "pieces": {
+    "letters": 2.9,
+    "replaced": 0.4,
+    "missing": 0.4,
+    "extra": 2.1,
+    "words": 5.2,
+    "perfect": 7,
+    "wrong_by_sentence": [
+     10,
+     0,
+     0,
+     10,
+     13,
+     0,
+     1,
+     8,
+     2,
+     1,
+     0,
+     3,
+     0,
+     0,
+     0,
+     1
+    ]
+   },
+   "sentence": {
+    "letters": 0.8,
+    "replaced": 0.2,
+    "missing": 0.5,
+    "extra": 0.1,
+    "words": 2.6,
+    "perfect": 9,
+    "wrong_by_sentence": [
+     2,
+     0,
+     0,
+     1,
+     2,
+     0,
+     1,
+     0,
+     2,
+     4,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0
+    ]
+   },
+   "letters_by_sentence": [
+    141,
+    92,
+    66,
+    89,
+    119,
+    55,
+    101,
+    113,
+    140,
+    114,
+    82,
+    124,
+    74,
+    93,
+    116,
+    175
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Las críticas de los liberales en relación a los trabajos de restauración tienen su foco en el hecho de que se han adjudicado contratos de reconstrucción a personas que, al parecer, son funcionarios de Washington.",
+     "heard": "Las críticas de los liberales en relación a los trabajos de restauración tienen su foco en el hecho de que se han adjudicado contratos de reconstrucción a personas que, al parecer, son funcionarios de Washington."
+    },
+    {
+     "which": "worst",
+     "said": "Las playas son casi todas de arena con lugares seguros para nadar y en su mayoría tienen árboles pohutukawa que ofrecen lugares de sombra.",
+     "heard": "Las playas son casi todas de arena con lugares seguros para nadar y en su mayoría tienen árboles Potawa que ofrecen lugares de sombra."
+    }
+   ],
+   "showcase": {
+    "said": "Agregó: «Aun así, no es correcto exigirles que asuman obligaciones que sobrepasan su fase de desarrollo, su nivel de responsabilidad y sus capacidades».",
+    "raw": "Agregó. Aún así, no es correcto exigirles que asuman obligaciones que sobrepasan su fase de desarrollo, su nivel de de responsabilidad y sus capacidades.",
+    "heard": "Agregó: Aun así, no es correcto exigirles que asuman obligaciones que sobrepasan su fase de desarrollo, su nivel de responsabilidad y sus capacidades."
+   },
+   "recordings": 20
+  },
+  "sv": {
+   "sentences": 17,
+   "seconds": 206,
+   "whole": {
+    "letters": 4.3,
+    "replaced": 1.7,
+    "missing": 1.8,
+    "extra": 0.8,
+    "words": 15.5,
+    "perfect": 3,
+    "wrong_by_sentence": [
+     2,
+     0,
+     7,
+     24,
+     1,
+     5,
+     1,
+     4,
+     3,
+     5,
+     0,
+     2,
+     1,
+     2,
+     2,
+     12,
+     0
+    ]
+   },
+   "pieces": {
+    "letters": 7.7,
+    "replaced": 3.2,
+    "missing": 2.7,
+    "extra": 1.9,
+    "words": 19.3,
+    "perfect": 1,
+    "wrong_by_sentence": [
+     7,
+     3,
+     7,
+     40,
+     2,
+     5,
+     11,
+     6,
+     3,
+     9,
+     2,
+     2,
+     9,
+     7,
+     2,
+     12,
+     0
+    ]
+   },
+   "sentence": {
+    "letters": 4.4,
+    "replaced": 1.8,
+    "missing": 1.8,
+    "extra": 0.8,
+    "words": 15.2,
+    "perfect": 3,
+    "wrong_by_sentence": [
+     2,
+     0,
+     7,
+     24,
+     1,
+     5,
+     1,
+     4,
+     3,
+     5,
+     0,
+     3,
+     1,
+     2,
+     2,
+     12,
+     0
+    ]
+   },
+   "letters_by_sentence": [
+    60,
+    112,
+    48,
+    139,
+    65,
+    154,
+    102,
+    70,
+    83,
+    117,
+    87,
+    128,
+    96,
+    103,
+    151,
+    83,
+    48
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "\"Men med sin placering i \"\"höga tropikerna\"\" bara några få grader norr om ekvatorn måste du hantera både hetta (alltid) och stark sol (när himlen är klar, mer sällan).\"",
+     "heard": "Men med sin placering i höga tropikerna, bara några 2 grader norr om ekvatern, måste du hantera både hetta  alltid och stark sol när himlen är klar mer sällan. "
+    },
+    {
+     "which": "worst",
+     "said": "Australiens Mitchell Gourley slutade som elva i herrarnas stående Super-G. Den tjeckiska konkurrenten Oldrich Jelinek slutade som nummer sexton i herrarnas Super-G.",
+     "heard": "Australiens Michael Gauley slutade som 11 i herrarnas tagende superG, den tschechiska konkurrenten Aldrich Jelinek slutade som nummer 16 i herarnas SuperG."
+    }
+   ],
+   "showcase": {
+    "said": "Resenärer rekommenderas starkt att vara medvetna om risken för hårt väder som påverkar deras område, eftersom det kan påverka resplanerna.",
+    "raw": "Resenärer rekommenderade starkt att. vara medvetna om risken för hårt värde som påverkar deras område. som det kan påverka resplanerna.",
+    "heard": "Resenärer rekommenderade starkt att vara medvetna om risken för hårt väde som påverkar deras område eftersom det kan påverka resplanen."
+   },
+   "recordings": 20
+  },
+  "uk": {
+   "sentences": 16,
+   "seconds": 198,
+   "whole": {
+    "letters": 2.0,
+    "replaced": 0.4,
+    "missing": 1.2,
+    "extra": 0.4,
+    "words": 5.5,
+    "perfect": 8,
+    "wrong_by_sentence": [
+     0,
+     0,
+     0,
+     0,
+     1,
+     10,
+     0,
+     0,
+     1,
+     0,
+     0,
+     3,
+     1,
+     3,
+     12,
+     1
+    ]
+   },
+   "pieces": {
+    "letters": 2.7,
+    "replaced": 0.8,
+    "missing": 1.1,
+    "extra": 0.9,
+    "words": 7.3,
+    "perfect": 9,
+    "wrong_by_sentence": [
+     0,
+     0,
+     0,
+     0,
+     1,
+     7,
+     0,
+     0,
+     0,
+     0,
+     1,
+     2,
+     9,
+     5,
+     19,
+     0
+    ]
+   },
+   "sentence": {
+    "letters": 2.0,
+    "replaced": 0.4,
+    "missing": 1.2,
+    "extra": 0.4,
+    "words": 5.5,
+    "perfect": 8,
+    "wrong_by_sentence": [
+     0,
+     0,
+     0,
+     0,
+     1,
+     10,
+     0,
+     0,
+     1,
+     0,
+     0,
+     3,
+     1,
+     3,
+     12,
+     1
+    ]
+   },
+   "letters_by_sentence": [
+    87,
+    61,
+    103,
+    85,
+    94,
+    155,
+    108,
+    116,
+    90,
+    91,
+    94,
+    80,
+    170,
+    98,
+    82,
+    92
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Оскільки світлове забруднення в період їхнього розквіту не було такою проблемою, як сьогодні, вони, як правило, розташовані в містах або в кампусах, і до них легше дістатися, ніж до збудованих у сучасну епоху.",
+     "heard": "Оскільки світове забруднення в період їхнього розквіту не було такою проблемою як сьогодні, вони, як правило, розташовані в містах або в кампусах, і до них легше дістатися, ніж до збудованих у сучасну епоху."
+    },
+    {
+     "which": "worst",
+     "said": "Адміністрація губернатора заявила, що дев'ятнадцять із поранених були співробітниками поліції.",
+     "heard": "Адміністрація губернатора заявила, що 19 із поранених були співробітниками поліції."
+    }
+   ],
+   "showcase": {
+    "said": "Минуло два роки після завершення війни, і колишні союзники стали ворогами, що призвело до початку Холодної війни.",
+    "raw": "Минуло два роки після завершення війни. І колишні союзники стали ворогами, що призвели до початку холодної війни. ",
+    "heard": "Минуло два роки після завершення війни і колишні союзники стали ворогами, що призвело до початку холодної війни."
+   },
+   "recordings": 20
+  }
+ },
+ "name": "Parakeet TDT 0.6B Ultra",
+ "maker": "Moondream",
+ "link": "https://huggingface.co/moondream/parakeet-ultra",
+ "licence": "CC-BY-4.0",
+ "size_mb": 465,
+ "status": "tested, not in the app",
+ "missing": "Nothing: it comes with the next version of the app.",
+ "about": "Parakeet v3, trained further by Moondream: the same languages and the same size.",
+ "modes": [
+  "whole",
+  "pieces",
+  "sentence"
+ ],
+ "as_in_app": "sentence",
+ "punctuation": true,
+ "tested": "2027-01-02",
+ "on_phone": {
+  "device": "POCO X7 Pro",
+  "date": "2027-01-02",
+  "language": "de",
+  "raw": {
+   "letters": 3.3,
+   "load_s": 2.2,
+   "memory_mb": 767,
+   "processor_s_per_minute": 12.2,
+   "lines": 18,
+   "heat": [
+    32,
+    32
+   ],
+   "thermal_status": 0
+  },
+  "app": {
+   "letters": 0.3,
+   "load_s": 2.3,
+   "memory_mb": 953,
+   "processor_s_per_minute": 19.5,
+   "lines": 6,
+   "heat": [
+    32,
+    32
+   ],
+   "thermal_status": 0
+  }
+ },
+ "speed": {
+  "raw": 0.072,
+  "with_our_code": 0.139,
+  "language": "en",
+  "where": "PC, Core i5-12450H, 2 threads"
+ }
+}

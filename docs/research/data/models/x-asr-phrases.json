@@ -1,0 +1,260 @@
+{
+ "id": "x-asr-phrases",
+ "kind": "speech",
+ "languages": {
+  "zh": {
+   "recordings": 20,
+   "sentences": 15,
+   "seconds": 215,
+   "whole": {
+    "letters": 5.1,
+    "replaced": 2.8,
+    "missing": 1.2,
+    "extra": 1.2,
+    "words": null,
+    "perfect": 6,
+    "wrong_by_sentence": [
+     0,
+     2,
+     0,
+     2,
+     0,
+     0,
+     1,
+     6,
+     1,
+     0,
+     3,
+     1,
+     2,
+     4,
+     0
+    ]
+   },
+   "pieces": {
+    "letters": 5.5,
+    "replaced": 3.2,
+    "missing": 1.2,
+    "extra": 1.2,
+    "words": null,
+    "perfect": 6,
+    "wrong_by_sentence": [
+     0,
+     2,
+     0,
+     2,
+     0,
+     0,
+     1,
+     6,
+     1,
+     0,
+     2,
+     4,
+     2,
+     4,
+     0
+    ]
+   },
+   "sentence": {
+    "letters": 5.1,
+    "replaced": 2.8,
+    "missing": 1.2,
+    "extra": 1.2,
+    "words": null,
+    "perfect": 6,
+    "wrong_by_sentence": [
+     0,
+     2,
+     0,
+     2,
+     0,
+     0,
+     1,
+     6,
+     1,
+     0,
+     3,
+     1,
+     2,
+     4,
+     0
+    ]
+   },
+   "letters_by_sentence": [
+    23,
+    21,
+    31,
+    29,
+    29,
+    38,
+    17,
+    30,
+    18,
+    25,
+    48,
+    33,
+    40,
+    31,
+    20
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "自由派人士对重建工作的批判主要集中在把重建合同授予了视为华盛顿内部人士的这一做法。",
+     "heard": "自由派人士对重建工作的批判主要集中在把重建合同授予了市委华盛顿内部人士的这一做法。"
+    },
+    {
+     "which": "worst",
+     "said": "执政党西南非洲人民组织 (SWAPO) 也在议会选举中保持了多数席位。",
+     "heard": "执政党西南非洲人民组织也在议会选组中保持了多数席位。"
+    }
+   ],
+   "showcase": {
+    "said": "“这并不是告别。这是一个篇章的结束，也是新篇章的开始。”",
+    "raw": "这并不是告别 这是一个篇章的结束， 也是新篇章的开始 ",
+    "heard": "这并不是告别， 这是一个篇章的结束， 也是新篇章的开始。"
+   }
+  },
+  "en": {
+   "recordings": 20,
+   "sentences": 16,
+   "seconds": 189,
+   "whole": {
+    "letters": 2.5,
+    "replaced": 1.1,
+    "missing": 0.5,
+    "extra": 0.8,
+    "words": 5.6,
+    "perfect": 6,
+    "wrong_by_sentence": [
+     3,
+     7,
+     2,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     8,
+     0,
+     6,
+     6,
+     5,
+     3
+    ]
+   },
+   "pieces": {
+    "letters": 3.6,
+    "replaced": 1.9,
+    "missing": 0.8,
+    "extra": 0.9,
+    "words": 6.8,
+    "perfect": 6,
+    "wrong_by_sentence": [
+     3,
+     8,
+     8,
+     0,
+     0,
+     0,
+     0,
+     0,
+     3,
+     1,
+     9,
+     0,
+     6,
+     6,
+     13,
+     5
+    ]
+   },
+   "sentence": {
+    "letters": 2.5,
+    "replaced": 1.1,
+    "missing": 0.5,
+    "extra": 0.8,
+    "words": 5.6,
+    "perfect": 6,
+    "wrong_by_sentence": [
+     3,
+     7,
+     2,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     8,
+     0,
+     6,
+     6,
+     5,
+     3
+    ]
+   },
+   "letters_by_sentence": [
+    88,
+    154,
+    75,
+    71,
+    122,
+    89,
+    88,
+    141,
+    179,
+    129,
+    104,
+    66,
+    145,
+    100,
+    59,
+    94
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "The cabbage juice changes color depending on how acidic or basic (alkaline) the chemical is.",
+     "heard": "The cabbage juice changes color depending on how acidic basic alkaline the chemical is."
+    },
+    {
+     "which": "worst",
+     "said": "But there are a lot of things about birds that still look like a dinosaur.",
+     "heard": "But there are a lot of things about those that still look like a dinosaur."
+    }
+   ],
+   "showcase": {
+    "said": "Women: It is recommended that any women travellers say that they are married, regardless of actual marital status.",
+    "raw": "Women is recommended that Any women travelers said that they are married. Regardless of actual marital status.",
+    "heard": "Women is recommended that any women travelers say that they are married regardless of actual marital status."
+   }
+  }
+ },
+ "name": "X-ASR for whole phrases",
+ "maker": "Gilgamesh-J",
+ "link": "https://github.com/Gilgamesh-J/X-ASR",
+ "licence": "Apache-2.0",
+ "size_mb": 130,
+ "status": "tested, not in the app",
+ "missing": "A newer version of the app's speech library.",
+ "about": "The same X-ASR, in the version that hears a phrase at once. Chinese and English.",
+ "modes": [
+  "whole",
+  "pieces",
+  "sentence"
+ ],
+ "as_in_app": "sentence",
+ "punctuation": true,
+ "tested": "2027-01-02",
+ "speed": {
+  "raw": 0.023,
+  "with_our_code": 0.043,
+  "language": "en",
+  "where": "PC, Core i5-12450H, 2 threads"
+ }
+}

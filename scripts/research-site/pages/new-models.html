@@ -3,21 +3,31 @@
 
 <h2 id="tiny">Tiny ASR from Telegram</h2>
 <p><a href="https://github.com/dkaraush/tinyasr">TinyASR</a> is a family of small speech models. Telegram <a href="https://huggingface.co/TelegramMessenger/TinyASR">publishes it</a> and uses it in its own Android app. One download is 29 to 38 MB and covers 1 to 7 languages. ASR means automatic speech recognition.</p>
-{{tiny_asr}}
-<p>On my one Hindi and one Tamil recording it made far fewer mistakes than Omnilingual. So it looks worth adding, first for Indian languages. But please read these numbers with care:</p>
+<p>It is the best find of this round. On the same recordings, on a PC, it made far fewer mistakes than the models in my app in most of the languages where the app is weak, such as Tamil, Hindi, Telugu and Norwegian. It also hears Urdu, which the app cannot.</p>
+{{tiny_against_ours}}
+<p>It is not in LiveSub yet, for three reasons:</p>
 <ul>
-<li>There is only one recording each for Hindi, Tamil, Russian and Ukrainian. Only the Hindi and Tamil gaps are large. The others can be luck.</li>
-<li>The columns "Whole sentences" and "Pieces" flatter it. I cut the sound at the true sentence times, which the app does not know. The whole recording and the live mode had no such help.</li>
-<li>In quick Japanese conversations it dropped whole replies when it heard the recording in one go: 20.9% of letters wrong, against 6.6% when cut into sentences.</li>
-<li>I ran it on a PC only. Nothing was tried on a phone.</li>
+<li>It needs its own library, written in Rust, which I would have to build into the app. For the library I already use there are converted files for 15 languages, none of them Indian. The English one worked in my test; the Japanese, Korean and Thai ones repeated words.</li>
+<li>Somebody who read its code <a href="https://github.com/dkaraush/tinyasr/issues/176">reported security problems</a> in it. That has to be looked at first.</li>
+<li>I ran it on a PC only, with its makers' own web build. Nothing was tried on a phone.</li>
 </ul>
+<p>And these are clear, read-aloud sentences. In an earlier test with quick Japanese conversations it dropped whole replies when it heard the recording in one go: 20.9% of letters wrong, against 6.6% when cut into sentences.</p>
+{{tiny_asr}}
 <p>The licence was GPL-3.0 at first, which does not fit an app with the MIT licence. Since 29 December 2026 it is Apache-2.0, for the code and the models.</p>
-<p>It cannot go into LiveSub yet. The speech library I use is too old for it, and no released version of that library has it. There are also no converted files for Hindi or Tamil.</p>
+
+<h2 id="better">Newer versions of models I already use</h2>
+<p><a href="model-parakeet-ultra.html">Parakeet Ultra</a> is Parakeet v3, trained further, with the same size and the same languages. It made fewer mistakes in 19 of 24 languages. In 10 of them the gap is too big to be luck. It comes with the next version of the app.</p>
+<p>Two others are not clearly better than what the app has, so they stay out: <a href="model-gigaam-v4.html">GigaAM v4</a> for Russian and English, and <a href="model-x-asr-960.html">X-ASR with longer steps</a> for Chinese and English.</p>
+{{ultra_against_v3}}
+
+<h2 id="indic">IndicConformer and Nemotron</h2>
+<p><a href="model-indicconformer.html">IndicConformer</a> has one model for each of 22 Indian languages. Given short pieces it is poor, because it loses the last words of a piece. When it hears the whole sentence again, it was better than Omnilingual in all four languages I tried on the PC. On the phone it was better in Tamil, with 6.7% of letters wrong against 12.3%, and worse in Hindi, with 14.5% against 7.5%. It would run in the app today. What is missing is a safe place to download it from: the ready files are on private people's pages.</p>
+<p><a href="model-nemotron-3.5.html">Nemotron 3.5</a> writes live and with punctuation. It is strong in Hindi and Turkish, but it needs a newer version of the speech library in the app.</p>
 
 <h2 id="survey">Others that could fill a gap</h2>
-<p>The weakest languages in the app are the Indian ones. So I searched for models that could help there, and for better versions of what I have. The numbers come from different tests, so do not compare one row with another. "Words wrong" is usually higher than "letters wrong".</p>
+<p>I have not tested these, except for Cohere, which gave empty text in the version of the library I have. The numbers come from different tests, so do not compare one row with another. "Words wrong" is usually higher than "letters wrong".</p>
 {{new_models}}
-<p>I want to test three of them first: IndicConformer, then Parakeet Ultra, then Nemotron. A model goes into the app only if it makes at least 2 points and a quarter fewer mistakes than what is there, in my own test.</p>
+<p>A model goes into the app only if it makes at least 2 points and a quarter fewer mistakes than what is there, in my own test, or if it replaces an older version of the same model.</p>
 <p>Some others are simply too big for a phone, or their licence does not allow commercial use.</p>
 
 <h2 id="mistakes">What I got wrong, and what did not work</h2>

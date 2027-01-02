@@ -6,8 +6,8 @@
    "licence": "CC-BY-4.0",
    "licence_link": "https://creativecommons.org/licenses/by/4.0/",
    "what": "Short written sentences read aloud, the same sentences in 102 languages. By Google.",
-   "used": "15 recordings per language for the speech models, 10 per language for the accuracy table, and 276 sentences joined into 19 longer recordings (50 minutes) in 15 languages. Its text was also used for translation tests.",
-   "here": "The 8 samples on this page"
+   "used": "20 to 30 recordings per language in 59 languages for the newer speech test, 10 to 15 per language for the older ones, and 276 sentences joined into 19 longer recordings (50 minutes) in 15 languages. Its text was also used for translation tests, up to 40 sentences per language in 58 languages.",
+   "here": "The 8 samples on this page, and example sentences on the pages of the models and languages"
   },
   {
    "name": "SpeechBSD",
@@ -43,7 +43,7 @@
    "licence_link": "https://tatoeba.org/en/terms_of_use",
    "what": "Short everyday sentences written, translated and sometimes spoken by volunteers.",
    "used": "25 random sentences per language in 26 languages, in the random test.",
-   "here": "Only scores"
+   "here": "Example sentences on the pages of the three translators (CC BY 2.0 FR, by the volunteers of Tatoeba)"
   }
  ]
 }

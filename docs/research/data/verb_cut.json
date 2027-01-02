@@ -1,0 +1,108 @@
+{
+ "date": "2027-01-02",
+ "evidence": "tested",
+ "metric": "chrF, into English",
+ "sentences": 24,
+ "groups": [
+  [
+   "Verb last: Japanese, Korean, Hindi, Tamil, Turkish",
+   7.2,
+   4.9
+  ],
+  [
+   "Verb in the middle: Spanish, French, Russian, Portuguese, Chinese, Indonesian",
+   2.4,
+   1.8
+  ],
+  [
+   "German",
+   3.4,
+   1.8
+  ],
+  [
+   "Arabic",
+   7.0,
+   2.4
+  ]
+ ],
+ "rows": [
+  [
+   "Japanese",
+   55.4,
+   49.1,
+   52.8
+  ],
+  [
+   "Korean",
+   57.7,
+   48.2,
+   50.5
+  ],
+  [
+   "Hindi",
+   62.1,
+   57.2,
+   58.3
+  ],
+  [
+   "Tamil",
+   56.6,
+   48.0,
+   51.0
+  ],
+  [
+   "Turkish",
+   60.3,
+   53.5,
+   54.9
+  ],
+  [
+   "German",
+   64.9,
+   61.5,
+   63.1
+  ],
+  [
+   "Spanish",
+   56.3,
+   54.1,
+   54.1
+  ],
+  [
+   "French",
+   64.7,
+   62.2,
+   62.6
+  ],
+  [
+   "Russian",
+   60.6,
+   56.2,
+   58.7
+  ],
+  [
+   "Portuguese",
+   68.9,
+   67.5,
+   67.3
+  ],
+  [
+   "Chinese",
+   54.2,
+   51.3,
+   52.4
+  ],
+  [
+   "Indonesian",
+   60.2,
+   59.3,
+   58.9
+  ],
+  [
+   "Arabic",
+   65.8,
+   58.8,
+   63.4
+  ]
+ ]
+}

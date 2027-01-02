@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>X-ASR for whole phrases | LiveSub research</title>
+<meta name="description" content="The same X-ASR, in the version that hears a phrase at once. Chinese and English.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body class="model-x-asr-phrases">
+<a class="skip" href="#main">Skip to the text</a>
+<header><div class="in"><a class="home" href="index.html">LiveSub research</a>
+<nav aria-label="Pages"><ul><li><a href="index.html">Overview</a></li><li><a href="models.html" aria-current="page">Which model</a></li><li><a href="speech.html">Speech models</a></li><li><a href="translation.html">Translation</a></li><li><a href="recordings.html">Recordings</a></li><li><a href="reading.html">Reading</a></li><li><a href="new-models.html">New models</a></li><li><a href="method.html">Method</a></li></ul></nav></div></header>
+<div class="in">
+<main id="main">
+<div class="hero">
+<div>
+<h1>X-ASR for whole phrases</h1>
+<p class="lead">The same X-ASR, in the version that hears a phrase at once. Chinese and English.</p>
+</div>
+<figure class="caption-box"><dl><div><dt>Said</dt><dd lang="en" dir="auto">Women: It is recommended that any women travellers say that they are married, regardless of actual marital status.</dd></div><div><dt>Raw model</dt><dd lang="en" dir="auto">Women <span class="gap"><span class="sr">missing: </span><span>It</span></span> is recommended that Any women <mark>travelers said</mark> that they are married. Regardless of actual marital status.</dd></div><div><dt>Fed the app's way</dt><dd lang="en" dir="auto">Women <span class="gap"><span class="sr">missing: </span><span>It</span></span> is recommended that any women <mark>travelers</mark> say that they are married regardless of actual marital status.</dd></div></dl><figcaption>English: a sentence where the app's way of feeding helped about as much as it does on average. Wrong words are underlined, a gap is a missing word.</figcaption></figure>
+<div><ul class="verdicts"><li><strong>As good as the best one for</strong> Chinese</li></ul></div>
+</div>
+<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#numbers">How well it hears</a></li><li><a href="#speed">How fast it is</a></li><li><a href="#about">About the model</a></li><li><a href="#code">What my code does around it</a></li><li><a href="#mistakes">What kind of mistakes it makes</a></li><li><a href="#examples">What it wrote</a></li></ul></nav>
+<h2 id="numbers">How well it hears</h2>
+<p>The raw model got live pieces of 3 to 5 seconds. With my code it heard speech in pieces, each heard together with the unfinished sentence before it.</p>
+<div class="scroll" role="region" tabindex="0" aria-label="Letters wrong per language"><table class="scores"><caption>Letters wrong per language. Lower is better. The last three columns are with my code.</caption>
+<thead><tr><th scope="col">Spoken</th><th scope="col" class="n">Raw model</th><th scope="col" class="n">Fed the app's way</th><th scope="col" class="n">Words wrong</th><th scope="col" class="n">Perfect sentences</th><th scope="col">Best of all I tested</th></tr></thead>
+<tbody>
+<tr><th scope="row">English</th><td class="n">3.6%<span class="bar" aria-hidden="true"><i style="width:65.5%"></i></span></td><td class="n"><b>2.5%</b><span class="bar best" aria-hidden="true"><i style="width:45.5%"></i></span></td><td class="n">5.6%</td><td class="n">6 of 16</td><td><a href="model-parakeet-ultra.html">Parakeet TDT 0.6B Ultra</a> 1.2%</td></tr>
+<tr><th scope="row">Chinese</th><td class="n">5.5%<span class="bar" aria-hidden="true"><i style="width:100.0%"></i></span></td><td class="n"><b>5.1%</b><span class="bar best" aria-hidden="true"><i style="width:92.7%"></i></span></td><td class="n"><span class="none">no spaces</span></td><td class="n">6 of 15</td><td><a href="model-x-asr-960.html">X-ASR (960 ms)</a> 4.8%</td></tr>
+</tbody></table></div>
+<p>Measured on a PC, with one sentence per recording. In the app, where people go on talking, expect more mistakes.</p>
+<h2 id="speed">How fast it is</h2>
+<div class="scroll" role="region" tabindex="0" aria-label="Time it needs for one second of speech"><table class=""><caption>Time it needs for one second of speech. Under 1 s it keeps up.</caption>
+<thead><tr><th scope="col">Where</th><th scope="col" class="n">Raw model</th><th scope="col" class="n">The way the app uses it</th></tr></thead>
+<tbody>
+<tr><th scope="row">My PC</th><td class="n">0.023 s</td><td class="n">0.043 s</td></tr>
+</tbody></table></div>
+<p>Not measured on the phone yet.</p>
+<h2 id="about">About the model</h2>
+<dl class="facts"><div><dt>Made by</dt><dd><a href="https://github.com/Gilgamesh-J/X-ASR">Gilgamesh-J</a></dd></div><div><dt>Licence</dt><dd>Apache-2.0</dd></div><div><dt>Status</dt><dd>tested, not in the app</dd></div><div><dt>Needed first</dt><dd>A newer version of the app&#x27;s speech library.</dd></div><div><dt>Download</dt><dd>130 MB</dd></div><div><dt>Punctuation</dt><dd>Yes</dd></div><div><dt>Words appear</dt><dd>After a short pause</dd></div><div><dt>Tested</dt><dd>2027-01-02</dd></div></dl>
+<h2 id="code">What my code does around it</h2>
+<p>The settings and reasons, for anyone who wants to build on this.</p>
+<p>Nothing yet: the app does not use this model.</p>
+<h2 id="mistakes">What kind of mistakes it makes</h2>
+<p>Letters it got wrong, left out or added. The other columns are the same recordings, cut in other ways.</p>
+<div class="scroll" role="region" tabindex="0" aria-label="Share of all letters."><table class=""><caption>Share of all letters.</caption>
+<thead><tr><th scope="col">Spoken</th><th scope="col" class="n">Wrong</th><th scope="col" class="n">Missing</th><th scope="col" class="n">Extra</th><th scope="col" class="n">Whole sentence at once</th><th scope="col" class="n">Live pieces, raw model</th><th scope="col" class="n">Sentence heard again</th><th scope="col" class="n">Recordings</th></tr></thead>
+<tbody>
+<tr><th scope="row">Chinese</th><td class="n">2.8%</td><td class="n">1.2%</td><td class="n">1.2%</td><td class="n">5.1%</td><td class="n">5.5%</td><td class="n">5.1%</td><td class="n">15, 215 s</td></tr>
+<tr><th scope="row">English</th><td class="n">1.1%</td><td class="n">0.5%</td><td class="n">0.8%</td><td class="n">2.5%</td><td class="n">3.6%</td><td class="n">2.5%</td><td class="n">16, 189 s</td></tr>
+</tbody></table></div>
+<h2 id="examples">What it wrote</h2>
+<p>For each language the middle sentence, sorted by mistakes, and the worst one.</p>
+<details><summary>Show the sentences</summary>
+<div class="scroll" role="region" tabindex="0" aria-label="Wrong words are underlined, a gap is a missing word."><table class=""><caption>Wrong words are underlined, a gap is a missing word.</caption>
+<thead><tr><th scope="col">Sentence</th><th scope="col">Said</th><th scope="col">Heard</th></tr></thead>
+<tbody>
+<tr><th scope="row">Chinese, middle</th><td><span lang="zh" dir="auto">自由派人士对重建工作的批判主要集中在把重建合同授予了视为华盛顿内部人士的这一做法。</span></td><td><span lang="zh" dir="auto">自由派人士对重建工作的批判主要集中在把重建合同授予了<mark>市委</mark>华盛顿内部人士的这一做法。</span></td></tr>
+<tr><th scope="row">Chinese, worst</th><td><span lang="zh" dir="auto">执政党西南非洲人民组织 (SWAPO) 也在议会选举中保持了多数席位。</span></td><td><span lang="zh" dir="auto">执政党西南非洲人民组织<span class="gap"><span class="sr">missing: </span><span>(SWAPO)</span></span>也在议会选<mark>组</mark>中保持了多数席位。</span></td></tr>
+<tr><th scope="row">English, middle</th><td><span lang="en" dir="auto">The cabbage juice changes color depending on how acidic or basic (alkaline) the chemical is.</span></td><td><span lang="en" dir="auto">The cabbage juice changes color depending on how acidic <span class="gap"><span class="sr">missing: </span><span>or</span></span> basic alkaline the chemical is.</span></td></tr>
+<tr><th scope="row">English, worst</th><td><span lang="en" dir="auto">But there are a lot of things about birds that still look like a dinosaur.</span></td><td><span lang="en" dir="auto">But there are a lot of things about <mark>those</mark> that still look like a dinosaur.</span></td></tr>
+</tbody></table></div>
+</details>
+<p><a href="models.html">Compare all models</a></p>
+
+</main>
+</div>
+<footer><div class="in">
+<p>By Dilipkumar R, developer of <a href="https://github.com/R-Dilipkumar/LiveSub-Offline-Translator">LiveSub</a>, a free Android app for live subtitles. <a href="https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/tree/main/docs/research">Data and source of this site</a>.</p>
+<p>Code and text: MIT. Recordings keep their own licences, see <a href="recordings.html#sources">the sources</a>.</p>
+</div></footer>
+</body>
+</html>

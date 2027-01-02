@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Moonshine v2 | LiveSub research</title>
+<meta name="description" content="One small model per language, 47 to 114 MB each. Korean is the tiny size, the others are base.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body class="model-moonshine">
+<a class="skip" href="#main">Skip to the text</a>
+<header><div class="in"><a class="home" href="index.html">LiveSub research</a>
+<nav aria-label="Pages"><ul><li><a href="index.html">Overview</a></li><li><a href="models.html" aria-current="page">Which model</a></li><li><a href="speech.html">Speech models</a></li><li><a href="translation.html">Translation</a></li><li><a href="recordings.html">Recordings</a></li><li><a href="reading.html">Reading</a></li><li><a href="new-models.html">New models</a></li><li><a href="method.html">Method</a></li></ul></nav></div></header>
+<div class="in">
+<main id="main">
+<div class="hero">
+<div>
+<h1>Moonshine v2</h1>
+<p class="lead">One small model per language, 47 to 114 MB each. Korean is the tiny size, the others are base.</p>
+</div>
+<figure class="caption-box"><dl><div><dt>Said</dt><dd lang="en" dir="auto">The term safari in popular use refers to overland travel to view the stunning African wildlife, particularly on savanna.</dd></div><div><dt>Raw model</dt><dd lang="en" dir="auto">The <mark>terms safari and popular loose refers to a &quot;their&quot;</mark> term. <span class="gap"><span class="sr">missing: </span><span>safari in popular use refers</span></span> To overland travel to view the stunning African wildlife, particularly on <mark>Savannah.</mark></dd></div><div><dt>With my code</dt><dd lang="en" dir="auto">The <mark>terms</mark> safari <mark>and</mark> popular <mark>loose</mark> refers to overland travel to view the stunning African wildlife particularly on <mark>Savannah.</mark></dd></div></dl><figcaption>English: a sentence where my code helped about as much as it does on average. Wrong words are underlined, a gap is a missing word.</figcaption></figure>
+<div><ul class="verdicts"><li><strong>Best in the app for</strong> Korean, Spanish</li><li><strong>As good as the best for</strong> Arabic, Vietnamese</li></ul></div>
+</div>
+<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#numbers">How well it hears</a></li><li><a href="#speed">How fast it is</a></li><li><a href="#about">About the model</a></li><li><a href="#code">What my code does around it</a></li><li><a href="#mistakes">What kind of mistakes it makes</a></li><li><a href="#examples">What it wrote</a></li></ul></nav>
+<h2 id="numbers">How well it hears</h2>
+<p>The raw model got live pieces of 3 to 5 seconds. With my code it heard speech in pieces, each heard together with the unfinished sentence before it.</p>
+<div class="scroll" role="region" tabindex="0" aria-label="Letters wrong per language"><table class="scores"><caption>Letters wrong per language. Lower is better. The last three columns are with my code.</caption>
+<thead><tr><th scope="col">Spoken</th><th scope="col" class="n">Raw model</th><th scope="col" class="n">With my code</th><th scope="col" class="n">Words wrong</th><th scope="col" class="n">Perfect sentences</th><th scope="col">Best of all I tested</th></tr></thead>
+<tbody>
+<tr><th scope="row">Spanish</th><td class="n">4.5%<span class="bar" aria-hidden="true"><i style="width:26.6%"></i></span></td><td class="n"><b>0.8%</b><span class="bar best" aria-hidden="true"><i style="width:4.7%"></i></span></td><td class="n">2.6%</td><td class="n">8 of 16</td><td>This one</td></tr>
+<tr><th scope="row">English</th><td class="n">14.1%<span class="bar" aria-hidden="true"><i style="width:83.4%"></i></span></td><td class="n"><b>3.1%</b><span class="bar best" aria-hidden="true"><i style="width:18.3%"></i></span></td><td class="n">7.3%</td><td class="n">5 of 16</td><td><a href="model-parakeet-ultra.html">Parakeet TDT 0.6B Ultra</a> 1.2%</td></tr>
+<tr><th scope="row">Korean</th><td class="n">11.2%<span class="bar" aria-hidden="true"><i style="width:66.3%"></i></span></td><td class="n"><b>4.5%</b><span class="bar best" aria-hidden="true"><i style="width:26.6%"></i></span></td><td class="n">16.1%</td><td class="n">4 of 15</td><td><a href="model-tinyasr.html">TinyASR</a> 1.9%</td></tr>
+<tr><th scope="row">Ukrainian</th><td class="n">7.4%<span class="bar" aria-hidden="true"><i style="width:43.8%"></i></span></td><td class="n"><b>4.5%</b><span class="bar best" aria-hidden="true"><i style="width:26.6%"></i></span></td><td class="n">10.9%</td><td class="n">4 of 16</td><td><a href="model-tinyasr.html">TinyASR</a> 1.5%</td></tr>
+<tr><th scope="row">Vietnamese</th><td class="n">6.6%<span class="bar" aria-hidden="true"><i style="width:39.1%"></i></span></td><td class="n"><b>6.7%</b><span class="bar best" aria-hidden="true"><i style="width:39.6%"></i></span></td><td class="n">10.4%</td><td class="n">3 of 16</td><td><a href="model-tinyasr.html">TinyASR</a> 2.1%</td></tr>
+<tr><th scope="row">Arabic</th><td class="n">16.9%<span class="bar" aria-hidden="true"><i style="width:100.0%"></i></span></td><td class="n"><b>8.7%</b><span class="bar best" aria-hidden="true"><i style="width:51.5%"></i></span></td><td class="n">20.9%</td><td class="n">1 of 18</td><td><a href="model-nemotron-3.5.html">Nemotron 3.5 ASR streaming 0.6B</a> 3.5%</td></tr>
+</tbody></table></div>
+<p>Measured on a PC, with one sentence per recording. In the app, where people go on talking, expect more mistakes.</p>
+<h2 id="speed">How fast it is</h2>
+<div class="scroll" role="region" tabindex="0" aria-label="Time it needs for one second of speech"><table class=""><caption>Time it needs for one second of speech. Under 1 s it keeps up.</caption>
+<thead><tr><th scope="col">Where</th><th scope="col" class="n">Raw model</th><th scope="col" class="n">The way the app uses it</th></tr></thead>
+<tbody>
+<tr><th scope="row">My PC</th><td class="n">0.027 s</td><td class="n">0.054 s</td></tr>
+</tbody></table></div>
+<div class="scroll" role="region" tabindex="0" aria-label="About one minute of English on the POCO X7 Pro, 2027-01-02, with a test build of the app."><table class=""><caption>About one minute of English on the POCO X7 Pro, 2027-01-02, with a test build of the app.</caption>
+<thead><tr><th scope="col">What</th><th scope="col" class="n">Raw model</th><th scope="col" class="n">With my code</th></tr></thead>
+<tbody>
+<tr><th scope="row">Letters wrong</th><td class="n">51.1%</td><td class="n">2.9%</td></tr>
+<tr><th scope="row">Lines on screen</th><td class="n">19</td><td class="n">8</td></tr>
+<tr><th scope="row">Loading the model</th><td class="n">1.2 s</td><td class="n">1.2 s</td></tr>
+<tr><th scope="row">Memory for the model</th><td class="n">248 MB</td><td class="n">252 MB</td></tr>
+<tr><th scope="row">Processor time per minute of speech, all cores together</th><td class="n">11.5 s</td><td class="n">14.8 s</td></tr>
+</tbody></table></div>
+<h2 id="about">About the model</h2>
+<dl class="facts"><div><dt>Made by</dt><dd><a href="https://github.com/moonshine-ai/moonshine">Moonshine AI</a></dd></div><div><dt>Licence</dt><dd>MIT for English, Moonshine Community License for the others (not for commercial use)</dd></div><div><dt>Status</dt><dd>in the app</dd></div><div><dt>Download</dt><dd>106 MB</dd></div><div><dt>Punctuation</dt><dd>Yes</dd></div><div><dt>Words appear</dt><dd>After a short pause</dd></div><div><dt>Tested</dt><dd>2027-01-02</dd></div></dl>
+<h2 id="code">What my code does around it</h2>
+<p>The settings and reasons, for anyone who wants to build on this.</p>
+<section class="part"><h3>Cutting at the right moment</h3>
+<p>Finds speech with the Silero detector and cuts it where the speaker pauses, or at the longest gap between words when they don&#x27;t. It learns the speaker&#x27;s rhythm and the model&#x27;s speed while it runs, and keeps 0.25 seconds of sound before each phrase.</p>
+<dl class="facts"><div><dt>Why</dt><dd>A word cut in half is heard wrong, and waiting for long pauses makes subtitles late.</dd></div><div><dt>Measured</dt><dd>Not measured on its own.</dd></div><div><dt>Settings</dt><dd>Sentence break: 2 times the usual word gap, 0.16 to 0.45 s. Longest piece: 5 s ÷ (1 + model speed), 2.5 to 8 s. Shortest piece: 1 s.</dd></div><div><dt>On in this test</dt><dd>Partly: the test cuts at the quietest moment 3 to 5 seconds in, without learning the rhythm.</dd></div><div><dt>Code</dt><dd>SpeechCutter.kt, PieceTiming.kt</dd></div><div><dt>History</dt><dd>1.1.0 (2026-10-14): Speech detector, and 0.25 s of sound before each phrase; 1.2.0 (2026-10-16): Cutting at sentence breaks, learned from the speaker; 1.7.0 (2026-12-27): Uses the real length of the pauses, keeps the last words at Stop</dd></div></dl></section>
+<section class="part"><h3>Hearing the whole sentence again</h3>
+<p>Each new piece is heard together with the unfinished sentence before it. The model then says itself where the sentence ends.</p>
+<dl class="facts"><div><dt>Why</dt><dd>These models put a full stop after every piece they get, also in the middle of a sentence. And with more to go on, they mishear less.</dd></div><div><dt>Measured</dt><dd>Wrong breaks fell by more than half in all 20 groups tested on 2026-12-27. The price: finished lines come about 1 second later, and SenseVoice joins the lines of two quick speakers more often. For Omnilingual, on the phone, two minutes of speech per language, letters wrong before and after: Hindi 9.0 and 7.5%, Tamil 14.2 and 12.3%, Bengali 14.7 and 11.5%, Telugu 13.9 and 9.5%, Turkish 8.2 and 5.8%, Arabic 9.1 and 7.9%. It costs about a third more processor time.</dd></div><div><dt>Settings</dt><dd>Up to 15 s of sound, or until hearing it takes the phone 2 s. Whisper Small is so slow that it often stays with single pieces. Omnilingual: up to 6 s, from the next version on. While the phone hardly keeps up, sentences are heard only once (next version).</dd></div><div><dt>On in this test</dt><dd>Yes</dd></div><div><dt>Code</dt><dd>SentenceAudio.kt</dd></div><div><dt>History</dt><dd>1.7.0 (2026-12-27): Added; next version (2027-01-02): Also for Omnilingual, which writes no full stops; next version (2027-01-02): Stops while the phone hardly keeps up, so that no speech gets lost</dd></div></dl></section>
+<section class="part"><h3>Full-stop rules per language</h3>
+<p>When a model joins two sentences without a mark, a full stop is added at the pause between them. The tables: finished Japanese and Korean verb endings, words that carry a Japanese sentence on, and 27 short words that never end a sentence (such as &#x27;the&#x27; or &#x27;que&#x27;). In other languages a capital letter after a pause starts a new sentence, except in German, where every noun has one.</p>
+<dl class="facts"><div><dt>Why</dt><dd>Two sentences in one line are hard to read and translate badly.</dd></div><div><dt>Measured</dt><dd>Not measured on its own.</dd></div><div><dt>Settings</dt><dd>Only at a pause, and only within 6 letters of it.</dd></div><div><dt>On in this test</dt><dd>No: it changes where lines end, not which letters are heard.</dd></div><div><dt>Code</dt><dd>SentenceEndings.kt</dd></div><div><dt>History</dt><dd>1.7.0 (2026-12-27): Added</dd></div></dl></section>
+<section class="part"><h3>Waiting for the verb</h3>
+<p>In languages that put the verb last, the word before a pause often shows that the verb is still to come. Then the app waits longer before it ends the sentence. The endings are for Korean, Turkish, Azerbaijani, Tamil, Telugu, Kannada, Malayalam, Hindi, Marathi, Gujarati, Persian and Urdu. Japanese and English had such a list before.</p>
+<dl class="facts"><div><dt>Why</dt><dd>Half a sentence without its verb translates badly. Cut in three, verb-last languages lost 7.2 points of the translation score with Firefox&#x27;s models and 5.6 with VoxNexus; languages with the verb in the middle lost 2.4 and 3.1.</dd></div><div><dt>Measured</dt><dd>The endings were learned from 1,270 to 1,500 written sentences per language and checked on 430 to 590 others: they find 11 to 51% of the pauses inside a sentence, and mistake at most 2.3% of real sentence ends. How many lines stay whole because of it in real speech is not measured yet.</dd></div><div><dt>Settings</dt><dd>1.2 s of quiet instead of 0.6 s.</dd></div><div><dt>On in this test</dt><dd>No: each test recording is one sentence.</dd></div><div><dt>Code</dt><dd>SentenceWords.kt, SentenceAssembler.kt</dd></div><div><dt>History</dt><dd>next version (2027-01-02): Added</dd></div></dl></section>
+<section class="part"><h3>Tidying the text</h3>
+<p>Removes stray spaces and full stops inside Japanese words, spaces between Chinese characters, and marks the model leaves behind.</p>
+<dl class="facts"><div><dt>Why</dt><dd>They read badly and confuse the translator.</dd></div><div><dt>Measured</dt><dd>Not measured on its own.</dd></div><div><dt>On in this test</dt><dd>Doesn&#x27;t matter: the score ignores spaces and marks.</dd></div><div><dt>Code</dt><dd>SpeechText.kt, OfflinePhraseRecognizer.kt</dd></div><div><dt>History</dt><dd>1.1.0 (2026-10-14): Added; 1.4.0 (2026-12-23): Full stops inside Japanese words; 1.7.0 (2026-12-27): More Japanese cases</dd></div></dl></section>
+<section class="part"><h3>Workaround for a crash</h3>
+<p>Gives the speech library a copy of the model&#x27;s word list in which half characters are written as plain marks, and turns them back afterwards.</p>
+<dl class="facts"><div><dt>Why</dt><dd>The library (1.12.38) otherwise closes the app on many Japanese and Chinese characters.</dd></div><div><dt>Measured</dt><dd>Not measured on its own.</dd></div><div><dt>On in this test</dt><dd>Doesn&#x27;t matter: it changes no text.</dd></div><div><dt>Code</dt><dd>JniSafeTokens.kt</dd></div><div><dt>History</dt><dd>1.1.0 (2026-10-14): Added</dd></div></dl></section>
+<section class="part"><h3>Noise removal</h3>
+<p>The GTCRN model takes noise away before the speech model hears anything. Normal mixes 25% of the original sound back in.</p>
+<dl class="facts"><div><dt>Why</dt><dd>Cleaned sound has small flaws that can hurt the speech model more than some leftover noise.</dd></div><div><dt>Measured</dt><dd>Measured on a PC on 2027-01-02, see &quot;Does removing noise help?&quot; on the page Speech models.</dd></div><div><dt>Settings</dt><dd>A setting: Off, Normal or Strong.</dd></div><div><dt>On in this test</dt><dd>No: the recordings are clean and the test gives them to the model as they are.</dd></div><div><dt>Code</dt><dd>AudioReader.kt, NoiseReducer.kt</dd></div><div><dt>History</dt><dd>1.3.0 (2026-10-19): Added</dd></div></dl></section>
+<h2 id="mistakes">What kind of mistakes it makes</h2>
+<p>Letters it got wrong, left out or added. The other columns are the same recordings, cut in other ways.</p>
+<div class="scroll" role="region" tabindex="0" aria-label="Share of all letters."><table class=""><caption>Share of all letters.</caption>
+<thead><tr><th scope="col">Spoken</th><th scope="col" class="n">Wrong</th><th scope="col" class="n">Missing</th><th scope="col" class="n">Extra</th><th scope="col" class="n">Whole sentence at once</th><th scope="col" class="n">Live pieces, raw model</th><th scope="col" class="n">Sentence heard again</th><th scope="col" class="n">Recordings</th></tr></thead>
+<tbody>
+<tr><th scope="row">Arabic</th><td class="n">2.3%</td><td class="n">2.8%</td><td class="n">3.6%</td><td class="n">8.7%</td><td class="n">16.9%</td><td class="n">8.7%</td><td class="n">18, 233 s</td></tr>
+<tr><th scope="row">English</th><td class="n">1.5%</td><td class="n">0.6%</td><td class="n">0.9%</td><td class="n">3.1%</td><td class="n">14.1%</td><td class="n">3.1%</td><td class="n">16, 189 s</td></tr>
+<tr><th scope="row">Korean</th><td class="n">2.9%</td><td class="n">0.9%</td><td class="n">0.7%</td><td class="n">3.9%</td><td class="n">11.2%</td><td class="n">4.5%</td><td class="n">15, 244 s</td></tr>
+<tr><th scope="row">Spanish</th><td class="n">0.2%</td><td class="n">0.4%</td><td class="n">0.2%</td><td class="n">0.8%</td><td class="n">4.5%</td><td class="n">0.8%</td><td class="n">16, 228 s</td></tr>
+<tr><th scope="row">Ukrainian</th><td class="n">1.6%</td><td class="n">2.6%</td><td class="n">0.2%</td><td class="n">4.5%</td><td class="n">7.4%</td><td class="n">4.5%</td><td class="n">16, 198 s</td></tr>
+<tr><th scope="row">Vietnamese</th><td class="n">4.2%</td><td class="n">2.1%</td><td class="n">0.4%</td><td class="n">3.2%</td><td class="n">6.6%</td><td class="n">6.7%</td><td class="n">16, 239 s</td></tr>
+</tbody></table></div>
+<h2 id="examples">What it wrote</h2>
+<p>For each language the middle sentence, sorted by mistakes, and the worst one.</p>
+<details><summary>Show the sentences</summary>
+<div class="scroll" role="region" tabindex="0" aria-label="Wrong words are underlined, a gap is a missing word."><table class=""><caption>Wrong words are underlined, a gap is a missing word.</caption>
+<thead><tr><th scope="col">Sentence</th><th scope="col">Said</th><th scope="col">Heard</th></tr></thead>
+<tbody>
+<tr><th scope="row">Arabic, middle</th><td><span lang="ar" dir="auto">يتصاعد من المصنع دخاناً أبيض، وهذا ما أظهرته تقارير تلفزيونية.</span></td><td><span lang="ar" dir="auto"><mark>يتساعد</mark> من المصنع <mark>دخانًا</mark> أبيض وهذا ما أظهرته تقارير تلفزيونية</span></td></tr>
+<tr><th scope="row">Arabic, worst</th><td><span lang="ar" dir="auto">إن عرض الصوت والضوء الهرمي واحد من أمتع الأشياء الموجودة بالمنطقة للأطفال.</span></td><td><span lang="ar" dir="auto"><mark>إِنَّ عَرْضَ الصَّوْتِ وَالضُّوءِ الْهَرَمِيِّ وَاحِد مِنْ أَنْتَعِ الْأَشْيَاءَ الْمَوْجُودَةَ بِالْمَنْطِقَةِ لِلأَطْفَالِ .</mark></span></td></tr>
+<tr><th scope="row">English, middle</th><td><span lang="en" dir="auto">The cabbage juice changes color depending on how acidic or basic (alkaline) the chemical is.</span></td><td><span lang="en" dir="auto">The cabbage juice changes color depending on how acidic <span class="gap"><span class="sr">missing: </span><span>or</span></span> basic alkaline the chemical is.</span></td></tr>
+<tr><th scope="row">English, worst</th><td><span lang="en" dir="auto">But there are a lot of things about birds that still look like a dinosaur.</span></td><td><span lang="en" dir="auto">But there are a lot of things about <mark>those that&#x27;s not looked</mark> like a dinosaur.</span></td></tr>
+<tr><th scope="row">Korean, middle</th><td><span lang="ko" dir="auto">합금은 기본적으로 금속 두 개 이상의 혼합물이다. 주기율표 상에 원소가 많이 있다는 것을 잊지 마라.</span></td><td><span lang="ko" dir="auto">합금은 기본적으로 금속 두 개 이상의 혼합물이다 <mark>주기율 표상의</mark> 원소가 많이 있다는 것을 잊지 마라.</span></td></tr>
+<tr><th scope="row">Korean, worst</th><td><span lang="ko" dir="auto">사건 발생 이후, 깁슨(Gibson)은 병원으로 이송되었으나 얼마 후 숨을 거뒀다.</span></td><td><span lang="ko" dir="auto">사건 발생 이후 <mark>깁스는</mark> 병원으로 이송되었으나 얼마 후 숨을 거뒀다</span></td></tr>
+<tr><th scope="row">Spanish, middle</th><td><span lang="es" dir="auto">Se recomienda enfáticamente a los viajeros que se informen sobre cualquier riesgo de clima extremo en el área que visitan, dado que ello puede afectar sus planes de viaje.</span></td><td><span lang="es" dir="auto">Se recomienda enfáticamente a los viajeros que se informen sobre cualquier riesgo <mark>del</mark> clima extremo en el área que visitan, dado que ello puede afectar sus planes de viaje.</span></td></tr>
+<tr><th scope="row">Spanish, worst</th><td><span lang="es" dir="auto">Entre los fenómenos climáticos regionales y estacionales extremos encontramos los ventarrones, las tormentas de nieve, hielo o polvo.</span></td><td><span lang="es" dir="auto">Entre los fenómenos climáticos regionales y estacionales extremos encontramos los ventarrones, las tormentas de nieve <mark>y el</mark> o polvo.</span></td></tr>
+<tr><th scope="row">Ukrainian, middle</th><td><span lang="uk" dir="auto">Рослини продукують кисень, яким дихає людина, і поглинають вуглекислий газ, який людина виводить з організму (тобто видихає).</span></td><td><span lang="uk" dir="auto"><mark>А</mark> рослини продукують кисень, яким дихає людина і поглинають <mark>вуглекисний</mark> газ, який людина виводить з організму. Тобто видихає.</span></td></tr>
+<tr><th scope="row">Ukrainian, worst</th><td><span lang="uk" dir="auto">Адміністрація губернатора заявила, що дев&#x27;ятнадцять із поранених були співробітниками поліції.</span></td><td><span lang="uk" dir="auto"><mark>В 14</mark> губернатора заявила, що <mark>19</mark> із поранених були співробітниками поліції.</span></td></tr>
+<tr><th scope="row">Vietnamese, middle</th><td><span lang="vi" dir="auto">Nó cũng tấn công mọi thứ trong nước; ngay cả khủng long khổng lồ như T. rex cũng không phải là đối thủ với nó.</span></td><td><span lang="vi" dir="auto">Nó cũng tấn công mọi thứ trong nước, ngay cả khủng long khổng lồ như <mark>Tibet,</mark> cũng không phải là đối thủ với nó.</span></td></tr>
+<tr><th scope="row">Vietnamese, worst</th><td><span lang="vi" dir="auto">Thông báo thông thường trong khu Metro chỉ được phát bằng tiếng Catalunya tuy nhiên với những sự cố bất ngờ thì thông báo sẽ được thực hiên qua hệ thống tự động bằng nhiều thứ tiếng gồm tiếng Tây Ban Nha, tiếng Anh, tiếng Pháp, tiếng Ả rập và tiếng Nhật.</span></td><td><span lang="vi" dir="auto">Thông báo thông thường trong khu Metro chỉ được phát bằng tiếng <mark>Catalonia,</mark> tuy nhiên với những sự cố bất ngờ thì thông báo sẽ được <mark>thiên</mark> qua hệ thống tự động. <mark>Hãy subscribe cho kênh Ghiền Mì Gõ Để không bỏ lỡ những video hấp dẫn</mark></span></td></tr>
+</tbody></table></div>
+</details>
+<p><a href="models.html">Compare all models</a></p>
+
+</main>
+</div>
+<footer><div class="in">
+<p>By Dilipkumar R, developer of <a href="https://github.com/R-Dilipkumar/LiveSub-Offline-Translator">LiveSub</a>, a free Android app for live subtitles. <a href="https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/tree/main/docs/research">Data and source of this site</a>.</p>
+<p>Code and text: MIT. Recordings keep their own licences, see <a href="recordings.html#sources">the sources</a>.</p>
+</div></footer>
+</body>
+</html>

@@ -27,3 +27,7 @@ AUDIT.md
 AUDIT_PLAN.md
 Refactoring_plan.md
 .claude/
+
+# Recordings, models and raw results of the model tests
+test-files/
+__pycache__/

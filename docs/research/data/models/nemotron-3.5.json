@@ -1,0 +1,1017 @@
+{
+ "id": "nemotron-3.5",
+ "kind": "speech",
+ "languages": {
+  "ar": {
+   "sentences": 18,
+   "seconds": 233,
+   "live": {
+    "letters": 3.5,
+    "replaced": 1.0,
+    "missing": 2.4,
+    "extra": 0.1,
+    "words": 13.9,
+    "perfect": 6,
+    "wrong_by_sentence": [
+     3,
+     9,
+     0,
+     0,
+     0,
+     4,
+     1,
+     12,
+     3,
+     1,
+     1,
+     0,
+     3,
+     5,
+     5,
+     0,
+     12,
+     0
+    ]
+   },
+   "examples": [
+    {
+     "which": "typical",
+     "said": "في حال كنت تعبر منطقة بحر البلطيق الشمالية في الشتاء، فيجب أن تفحص موقع الكابينة، إذ أن المرور عبر الجليد يسبب ضوضاء صاخبة للغاية للأشخاص الأكثر تضرراً.",
+     "heard": "فى حل كنت تعبر منطقة بحر البلطيق الشمالية في الشتاء فيجب أن تفحص موقع الكبينة إذ أن المرور عبر الجليد يسبب ضوضاء صاخبة للغاية للأشخاص الأكثر تضرراً"
+    },
+    {
+     "which": "worst",
+     "said": "جرت التقاليد على أن وظيفة القوّات البحريّة هي ضمان قدرة بلدك على نقل شعبك وبضائعه، بينما في الوقت نفسه، اعتراض قدرة عدوّك على نقل شعبه وبضائعه.",
+     "heard": "جبت التقاليد على أن وظيفة القوات البحرية هي ضمان قدرة بلد ع نقل شعب كبرائحه، بينما في الوقت نفسه اعتراض قدرة عدوك على نقل شعب وبضائحه"
+    }
+   ],
+   "recordings": 20,
+   "letters_by_sentence": [
+    85,
+    126,
+    96,
+    62,
+    119,
+    91,
+    59,
+    116,
+    123,
+    111,
+    103,
+    51,
+    71,
+    157,
+    86,
+    54,
+    115,
+    58
+   ]
+  },
+  "zh": {
+   "sentences": 15,
+   "seconds": 215,
+   "live": {
+    "letters": 16.2,
+    "replaced": 11.3,
+    "missing": 1.8,
+    "extra": 3.0,
+    "words": null,
+    "perfect": 1,
+    "wrong_by_sentence": [
+     2,
+     3,
+     3,
+     6,
+     3,
+     2,
+     2,
+     7,
+     6,
+     2,
+     8,
+     8,
+     3,
+     15,
+     0
+    ]
+   },
+   "examples": [
+    {
+     "which": "typical",
+     "said": "他随后被转送到剑桥的阿登布鲁克医院。",
+     "heard": "他随后被转转送到剑桥的阿灯布鲁克医院"
+    },
+    {
+     "which": "worst",
+     "said": "摩尔多瓦的首都是基希讷乌。当地语言是罗马尼亚语，但俄语也被广泛使用。",
+     "heard": "摩尔多瓦的首都是新基纳屋, 当地的语言是罗马尼亚语, 但ออออออออออ也被广泛使用"
+    }
+   ],
+   "recordings": 20,
+   "letters_by_sentence": [
+    23,
+    21,
+    31,
+    29,
+    29,
+    38,
+    17,
+    30,
+    18,
+    25,
+    48,
+    33,
+    40,
+    31,
+    20
+   ]
+  },
+  "en": {
+   "sentences": 16,
+   "seconds": 189,
+   "live": {
+    "letters": 3.3,
+    "replaced": 1.9,
+    "missing": 0.7,
+    "extra": 0.8,
+    "words": 7.3,
+    "perfect": 4,
+    "wrong_by_sentence": [
+     3,
+     3,
+     8,
+     0,
+     7,
+     0,
+     0,
+     1,
+     6,
+     1,
+     5,
+     0,
+     9,
+     6,
+     5,
+     3
+    ]
+   },
+   "examples": [
+    {
+     "which": "typical",
+     "said": "For example, each year students from Bennet School in North Carolina design a website about their trip to the State Capital, each year the website gets remodeled, but old versions are kept online to serve as a scrapbook.",
+     "heard": "For example, each year students from Bend School in North Carolina design a website about their trip to the state capital each year the website gets remodeled, but old versions are kept online to service a scrapbook"
+    },
+    {
+     "which": "worst",
+     "said": "The cabbage juice changes color depending on how acidic or basic (alkaline) the chemical is.",
+     "heard": "The cabbage juice changes color depending on how aesthetic, basic alkaline the chemical is"
+    }
+   ],
+   "recordings": 20,
+   "letters_by_sentence": [
+    88,
+    154,
+    75,
+    71,
+    122,
+    89,
+    88,
+    141,
+    179,
+    129,
+    104,
+    66,
+    145,
+    100,
+    59,
+    94
+   ]
+  },
+  "fr": {
+   "sentences": 15,
+   "seconds": 239,
+   "live": {
+    "letters": 4.0,
+    "replaced": 1.0,
+    "missing": 2.6,
+    "extra": 0.5,
+    "words": 10.6,
+    "perfect": 3,
+    "wrong_by_sentence": [
+     0,
+     9,
+     8,
+     18,
+     13,
+     5,
+     6,
+     0,
+     3,
+     0,
+     9,
+     5,
+     2,
+     6,
+     2
+    ]
+   },
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Les scientifiques espèrent comprendre comment les planètes se forment, et plus particulièrement comment la Terre s'est formée, puisque des comètes sont entrées en collision avec elle il y a longtemps.",
+     "heard": "Les scientifiques expert comprendre comment les planètes se forment et plus particulièrement comment la Terre s'est formée, puisque les comètes sont entrées en collision avec elles il y a longtemps"
+    },
+    {
+     "which": "worst",
+     "said": "Le rugissement du tigre ne ressemble pas au rugissement ample du lion, mais plutôt à une phrase dont les mots seraient des cris et des grondements.",
+     "heard": "gissement du tig ne ressemble pas au gisement ampliant, mais plutôt à une phrase dans les mots seraient des cris et des gondements"
+    }
+   ],
+   "recordings": 20,
+   "letters_by_sentence": [
+    91,
+    294,
+    138,
+    120,
+    98,
+    83,
+    130,
+    128,
+    211,
+    159,
+    176,
+    135,
+    118,
+    167,
+    107
+   ]
+  },
+  "de": {
+   "sentences": 16,
+   "seconds": 276,
+   "live": {
+    "letters": 2.1,
+    "replaced": 1.1,
+    "missing": 0.9,
+    "extra": 0.1,
+    "words": 8.2,
+    "perfect": 2,
+    "wrong_by_sentence": [
+     1,
+     1,
+     3,
+     2,
+     1,
+     0,
+     2,
+     2,
+     1,
+     2,
+     4,
+     6,
+     0,
+     2,
+     1,
+     14
+    ]
+   },
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Er griff auch alles an, was ins Wasser kam; selbst ein großer Dinosaurier wie der T. Rex war ihm nicht gewachsen.",
+     "heard": "Er griff auch alles an, was ins Wasser kam.  Selbst ein großer Dinosaurier wie der Twex war ihm nicht gewachsen"
+    },
+    {
+     "which": "worst",
+     "said": "Lakkha Singh präsentierte den Chhappan Bhog Bhajan ebenfalls. Der Sänger Raju Khandelwal begleitete ihn.",
+     "heard": "Laka Singh präsentierte den Japan Burg Bayan ebenfalls der Sänger Rayu Candewal begleitete ihn"
+    }
+   ],
+   "recordings": 20,
+   "letters_by_sentence": [
+    104,
+    89,
+    150,
+    164,
+    95,
+    87,
+    210,
+    119,
+    101,
+    181,
+    154,
+    177,
+    62,
+    69,
+    118,
+    89
+   ]
+  },
+  "hi": {
+   "sentences": 26,
+   "seconds": 366,
+   "live": {
+    "letters": 4.4,
+    "replaced": 2.0,
+    "missing": 2.0,
+    "extra": 0.4,
+    "words": 12.3,
+    "perfect": 5,
+    "wrong_by_sentence": [
+     2,
+     2,
+     1,
+     0,
+     4,
+     7,
+     5,
+     10,
+     3,
+     8,
+     4,
+     0,
+     2,
+     2,
+     0,
+     7,
+     17,
+     3,
+     12,
+     0,
+     2,
+     0,
+     14,
+     1,
+     7,
+     13
+    ]
+   },
+   "examples": [
+    {
+     "which": "typical",
+     "said": "तकनीकी निर्धारण की ज़्यादातर व्याख्याएँ दो सामान्य विचारों के बारे में बताती हैं: तकनीकी विकास पर सांस्कृतिक या राजनीतिक असर का कोई भी प्रभाव नहीं पड़ता है और परिणामस्वरूप सामाजिक रूप से अनुकूलित होने के बजाय वह तकनीक निहित समाजों को “प्रभावित” करती है.",
+     "heard": "तकनीकी निर्धारण की ज्यादातर व्याख्याएं दो सामान्य विचारों के बारे में बताती हैं।  तकनीकी विकास पर सांस्कृतिक या राजनीतिक असर का कोई भी प्रभाव नहीं पड़ता है और परिणामस्वरूप सामाजिक रूप से अनुकूलित होने के बज वह तक तकनीक निहित समाजों को प्रभावित करती हैं"
+    },
+    {
+     "which": "worst",
+     "said": "उन्होंने अफवाहों को “राजनीतिक बकवास और मूर्खतापूर्ण” कहा.",
+     "heard": "उन्होंने नकवाओ को राजनीतिक बकवास और मुख तपों का"
+    }
+   ],
+   "recordings": 30,
+   "letters_by_sentence": [
+    93,
+    159,
+    57,
+    87,
+    101,
+    176,
+    68,
+    149,
+    136,
+    95,
+    83,
+    103,
+    143,
+    98,
+    105,
+    172,
+    74,
+    64,
+    124,
+    130,
+    131,
+    72,
+    47,
+    52,
+    206,
+    129
+   ]
+  },
+  "it": {
+   "sentences": 15,
+   "seconds": 273,
+   "live": {
+    "letters": 1.0,
+    "replaced": 0.4,
+    "missing": 0.2,
+    "extra": 0.3,
+    "words": 3.9,
+    "perfect": 9,
+    "wrong_by_sentence": [
+     4,
+     0,
+     3,
+     0,
+     0,
+     1,
+     0,
+     5,
+     0,
+     0,
+     4,
+     0,
+     1,
+     0,
+     0
+    ]
+   },
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Grazie al clima mite che caratterizza il Medio Oriente, la casa non era di fondamentale importanza.",
+     "heard": "Grazie al clima mite che caratterizza il Medio Oriente, la casa non era di fondamentale importanza"
+    },
+    {
+     "which": "worst",
+     "said": "Secondo il sovrintendente della polizia Chandra Shekhar Solanki, gli imputati sono apparsi in tribunale con il volto coperto.",
+     "heard": "Secondo il sovrintendente della polizia Chandra Seccarsolanchi, gli imputati sono apparsi in tribunale con il volto coperto"
+    }
+   ],
+   "recordings": 20,
+   "letters_by_sentence": [
+    135,
+    124,
+    133,
+    71,
+    81,
+    122,
+    98,
+    106,
+    67,
+    115,
+    139,
+    212,
+    209,
+    82,
+    122
+   ]
+  },
+  "ja": {
+   "sentences": 14,
+   "seconds": 252,
+   "live": {
+    "letters": 9.7,
+    "replaced": 6.9,
+    "missing": 2.7,
+    "extra": 0.1,
+    "words": null,
+    "perfect": 0,
+    "wrong_by_sentence": [
+     2,
+     4,
+     15,
+     4,
+     5,
+     6,
+     2,
+     3,
+     2,
+     6,
+     2,
+     3,
+     7,
+     5
+    ]
+   },
+   "examples": [
+    {
+     "which": "typical",
+     "said": "都市はモロッコのスルタンによってダルル・バディアとして再建され、貿易拠点を設立したスペイン人貿易商によってカサブランカと名付けられました。",
+     "heard": "年はモロッコのスルタンによってダルルバリアとして再建され、貿易拠点を設立したスペイン人貿易省によってガサブランカと名付けられました。"
+    },
+    {
+     "which": "worst",
+     "said": "群島や湖では、必ずしもヨットは必要ありません。",
+     "heard": "軍頭や湖では必ずしもよっとは必要ありません"
+    }
+   ],
+   "recordings": 20,
+   "letters_by_sentence": [
+    45,
+    46,
+    71,
+    32,
+    21,
+    30,
+    65,
+    39,
+    38,
+    66,
+    60,
+    55,
+    62,
+    49
+   ]
+  },
+  "ko": {
+   "sentences": 15,
+   "seconds": 244,
+   "live": {
+    "letters": 5.4,
+    "replaced": 4.4,
+    "missing": 1.0,
+    "extra": 0.0,
+    "words": 27.7,
+    "perfect": 3,
+    "wrong_by_sentence": [
+     0,
+     4,
+     2,
+     1,
+     0,
+     5,
+     4,
+     8,
+     4,
+     1,
+     1,
+     4,
+     2,
+     0,
+     1
+    ]
+   },
+   "examples": [
+    {
+     "which": "typical",
+     "said": "홍콩의 스카이라인을 이루는 빌딩 행렬은 빅토리아 항구의 수면에 선명히 비치는 모습 때문에 반짝이는 막대그래프에 비유된다.",
+     "heard": "홍콩의 스카이라인을 이루는 빌딩 행렬은 빅토리아 항구의 수면의 선명이 비치는 모습 때문에 반짝이는 막대 그래프에 비유된다."
+    },
+    {
+     "which": "worst",
+     "said": "사건 발생 이후, 깁슨(Gibson)은 병원으로 이송되었으나 얼마 후 숨을 거뒀다.",
+     "heard": "사건발생 이후 깁스는 병원으로 이송되었으나 얼마후 숨을 거뒀다."
+    }
+   ],
+   "recordings": 20,
+   "letters_by_sentence": [
+    33,
+    50,
+    52,
+    40,
+    39,
+    76,
+    25,
+    33,
+    84,
+    36,
+    44,
+    44,
+    41,
+    45,
+    47
+   ]
+  },
+  "pl": {
+   "sentences": 17,
+   "seconds": 188,
+   "live": {
+    "letters": 3.1,
+    "replaced": 1.4,
+    "missing": 1.3,
+    "extra": 0.4,
+    "words": 13.2,
+    "perfect": 6,
+    "wrong_by_sentence": [
+     0,
+     8,
+     1,
+     0,
+     4,
+     12,
+     5,
+     0,
+     0,
+     9,
+     8,
+     1,
+     4,
+     0,
+     0,
+     3,
+     1
+    ]
+   },
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Springboks przełamali złą passę pięciu przegranych.",
+     "heard": "Springboks przełamali złą pasę pięciu przegranych"
+    },
+    {
+     "which": "worst",
+     "said": "Przed pojawieniem się oddziałów wojskowych Haiti nie doświadczyło problemów związanych z tą chorobą od czasów XIX stulecia.",
+     "heard": "Przed pojawieniem się oddziałów wojskowych Haiti nie doświadczoło problemów związanych z tą chorobą od czasów XIX XIX XIX stolecia."
+    }
+   ],
+   "recordings": 20,
+   "letters_by_sentence": [
+    141,
+    120,
+    77,
+    99,
+    75,
+    246,
+    97,
+    95,
+    126,
+    123,
+    106,
+    45,
+    62,
+    76,
+    62,
+    126,
+    137
+   ]
+  },
+  "pt": {
+   "sentences": 13,
+   "seconds": 276,
+   "live": {
+    "letters": 3.1,
+    "replaced": 1.1,
+    "missing": 1.6,
+    "extra": 0.4,
+    "words": 6.3,
+    "perfect": 5,
+    "wrong_by_sentence": [
+     7,
+     12,
+     4,
+     1,
+     0,
+     5,
+     0,
+     0,
+     12,
+     0,
+     0,
+     8,
+     1
+    ]
+   },
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Nos arquipélagos e lagos, você não precisa necessariamente de um iate.",
+     "heard": "Nos arquipélagos e lagos, você não precisa necessariamente de um hiate"
+    },
+    {
+     "which": "worst",
+     "said": "O romantismo tinha um grande elemento de determinismo cultural, extraído de escritores como Goethe, Fichte e Schlegel.",
+     "heard": "O romantismo tinha um grande elemento de determinismo cultural, extraído de escritores como Got, Fisch, Skele"
+    }
+   ],
+   "recordings": 20,
+   "letters_by_sentence": [
+    72,
+    99,
+    157,
+    160,
+    95,
+    105,
+    116,
+    146,
+    165,
+    190,
+    104,
+    142,
+    58
+   ]
+  },
+  "ru": {
+   "sentences": 16,
+   "seconds": 238,
+   "live": {
+    "letters": 2.7,
+    "replaced": 1.9,
+    "missing": 0.7,
+    "extra": 0.1,
+    "words": 12.6,
+    "perfect": 5,
+    "wrong_by_sentence": [
+     1,
+     0,
+     0,
+     0,
+     2,
+     9,
+     4,
+     0,
+     1,
+     2,
+     14,
+     6,
+     1,
+     1,
+     6,
+     0
+    ]
+   },
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Причиной дебатов стали разногласия относительно затрат на оказание материальной поддержки и восстановление зданий после урагана Катрина, который некоторые фискальные консерваторы в шутку назвали \"новоорлеанской сделкой Буша\".",
+     "heard": "Причиной дебатов стали разногласия относительно затрат на оказание материальной поддержки и восстановления зданий после урагана Катрина, который некоторые фискальные консерваторы в шутку назвали Новорлеанской сделкой Буша."
+    },
+    {
+     "which": "worst",
+     "said": "Также может быть выгодно купить Wild Card, которая позволяет посещать национальные парки ЮАР либо выборочно, либо все.",
+     "heard": "Также может быть выгодно купить вилл-кард, которая позволяет посещать национальные парки UR либо выброшну, либо все."
+    }
+   ],
+   "recordings": 20,
+   "letters_by_sentence": [
+    134,
+    86,
+    66,
+    106,
+    196,
+    76,
+    123,
+    64,
+    138,
+    78,
+    99,
+    114,
+    115,
+    96,
+    102,
+    118
+   ]
+  },
+  "es": {
+   "sentences": 16,
+   "seconds": 228,
+   "live": {
+    "letters": 0.8,
+    "replaced": 0.3,
+    "missing": 0.4,
+    "extra": 0.1,
+    "words": 3.2,
+    "perfect": 8,
+    "wrong_by_sentence": [
+     1,
+     0,
+     0,
+     1,
+     2,
+     0,
+     2,
+     0,
+     2,
+     1,
+     0,
+     2,
+     0,
+     2,
+     0,
+     0
+    ]
+   },
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Se recomienda enfáticamente a los viajeros que se informen sobre cualquier riesgo de clima extremo en el área que visitan, dado que ello puede afectar sus planes de viaje.",
+     "heard": "Se recomienda enfáticamente a los viajeros que se informen sobre cualquier riesgo del clima extremo en el área que visitan, dado que ello puede afectar sus planes de viaje."
+    },
+    {
+     "which": "worst",
+     "said": "El color del jugo de repollo se verá alterado en función de cuán ácida o básica (alcalina) sea la sustancia química.",
+     "heard": "El color del jugo de repollo se verá alterado en función de cuan ácida o básica alkalina sea la sustancia química"
+    }
+   ],
+   "recordings": 20,
+   "letters_by_sentence": [
+    141,
+    92,
+    66,
+    89,
+    119,
+    55,
+    101,
+    113,
+    140,
+    114,
+    82,
+    124,
+    74,
+    93,
+    116,
+    175
+   ]
+  },
+  "sv": {
+   "sentences": 17,
+   "seconds": 206,
+   "live": {
+    "letters": 7.8,
+    "replaced": 3.0,
+    "missing": 3.9,
+    "extra": 0.9,
+    "words": 26.2,
+    "perfect": 2,
+    "wrong_by_sentence": [
+     7,
+     2,
+     4,
+     14,
+     2,
+     22,
+     5,
+     6,
+     4,
+     13,
+     0,
+     5,
+     5,
+     29,
+     9,
+     2,
+     0
+    ]
+   },
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Detta sediment var nödvändigt för att skapa sandrev och stränder, som fungerade som naturliga miljöer för djurliv.",
+     "heard": "Detta sedement var nödvändigt för att skapa sandre och ständer som fungerade som naturäga miljöer för djurliv"
+    },
+    {
+     "which": "worst",
+     "said": "Fissionsbomben grundar sig på principen att det krävs energi för att åstadkomma en kärna med många protoner och neutroner.",
+     "heard": "Fechón Spombos sig på principen atträffs energi för att åsta komma en kjärno med många protoner under troner"
+    }
+   ],
+   "recordings": 20,
+   "letters_by_sentence": [
+    60,
+    112,
+    48,
+    139,
+    65,
+    154,
+    102,
+    70,
+    83,
+    117,
+    87,
+    128,
+    96,
+    103,
+    151,
+    83,
+    48
+   ]
+  },
+  "tr": {
+   "sentences": 18,
+   "seconds": 250,
+   "live": {
+    "letters": 3.0,
+    "replaced": 1.3,
+    "missing": 0.9,
+    "extra": 0.9,
+    "words": 13.6,
+    "perfect": 5,
+    "wrong_by_sentence": [
+     3,
+     7,
+     2,
+     0,
+     4,
+     0,
+     0,
+     0,
+     7,
+     6,
+     7,
+     0,
+     6,
+     3,
+     3,
+     1,
+     2,
+     16
+    ]
+   },
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Kabuk daha ince olduğundan yan tarafta daha çok maria olabilir. Lav için yer yüzüne çıkmak daha kolaydı.",
+     "heard": "Kabuk daha ince olduğundan yan tarafda daha çok Maria olabilir Lov için yeryüzüne çıkmak daha kolaydı."
+    },
+    {
+     "which": "worst",
+     "said": "Saint Petersburg gemi seyahatleri, şehirde zaman geçirmeyi de içerir. Turistik gemi yolcuları vize gereksinimlerinden muaftır (şartları kontrol edin).",
+     "heard": "Seyint Petersburg gemi seyahatleri şehirde zaman geçirmeyi de içerir turistik gemi yolcuları vize gereksinimlerinden muaftır parantez içinde şartları kontrol edin"
+    }
+   ],
+   "recordings": 20,
+   "letters_by_sentence": [
+    94,
+    95,
+    72,
+    163,
+    181,
+    45,
+    122,
+    60,
+    225,
+    281,
+    103,
+    110,
+    70,
+    152,
+    118,
+    127,
+    86,
+    128
+   ]
+  },
+  "vi": {
+   "sentences": 16,
+   "seconds": 239,
+   "live": {
+    "letters": 6.6,
+    "replaced": 3.8,
+    "missing": 2.4,
+    "extra": 0.4,
+    "words": 11.0,
+    "perfect": 3,
+    "wrong_by_sentence": [
+     0,
+     3,
+     1,
+     1,
+     5,
+     29,
+     0,
+     15,
+     4,
+     8,
+     6,
+     1,
+     0,
+     3,
+     22,
+     11
+    ]
+   },
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Ông gọi những tin đồn này là \"cuộc tán gẫu về chính trị và sự điên rồ\".",
+     "heard": "Em gọi những tin đồn này là cuộc tán gẫu về chính trị và sự điên rồ"
+    },
+    {
+     "which": "worst",
+     "said": "Giáo sư Pamela Ferguson của trường Đại học Dundee ghi nhận rằng \"có lẽ các nhà báo thực sự đang đi trên một con đường nguy hiểm khi công khai những hình ảnh, v.v. của các nghi phạm.\"",
+     "heard": "Zê pê lại phần của Trường Đại học Dunty ghi nhận rằng có lẽ các nhà báo thực sự đang đi trên một con đường nguy hiểm khi công khai những hình ảnh của các nghi phạm"
+    }
+   ],
+   "recordings": 20,
+   "letters_by_sentence": [
+    64,
+    83,
+    89,
+    132,
+    73,
+    199,
+    76,
+    151,
+    97,
+    97,
+    66,
+    91,
+    124,
+    52,
+    139,
+    111
+   ]
+  }
+ },
+ "name": "Nemotron 3.5 ASR streaming 0.6B",
+ "maker": "NVIDIA",
+ "link": "https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b",
+ "licence": "OpenMDW-1.1",
+ "size_mb": 453,
+ "status": "tested, not in the app",
+ "about": "A live model, tested with 560 ms steps and with the language set.",
+ "modes": [
+  "live"
+ ],
+ "live": true,
+ "tested": "2027-01-02",
+ "missing": "A newer version of the app's speech library.",
+ "as_in_app": "live",
+ "punctuation": true,
+ "speed": {
+  "raw": 0.227,
+  "with_our_code": 0.227,
+  "language": "en",
+  "where": "PC, Core i5-12450H, 2 threads"
+ }
+}

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Indonesian | LiveSub research</title>
+<meta name="description" content="Omnilingual 300M v2 hears Indonesian best in the app, with 4.7% of letters wrong.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body class="language-id">
+<a class="skip" href="#main">Skip to the text</a>
+<header><div class="in"><a class="home" href="index.html">LiveSub research</a>
+<nav aria-label="Pages"><ul><li><a href="index.html" aria-current="page">Overview</a></li><li><a href="models.html">Which model</a></li><li><a href="speech.html">Speech models</a></li><li><a href="translation.html">Translation</a></li><li><a href="recordings.html">Recordings</a></li><li><a href="reading.html">Reading</a></li><li><a href="new-models.html">New models</a></li><li><a href="method.html">Method</a></li></ul></nav></div></header>
+<div class="in">
+<main id="main">
+<div class="hero">
+<div>
+<h1>Indonesian</h1>
+<p class="lead"><a href="model-omnilingual.html">Omnilingual 300M v2</a> hears Indonesian best in the app, with 4.7% of letters wrong.</p>
+</div>
+<figure class="caption-box"><dl><div><dt>Said</dt><dd lang="id" dir="auto">Di sisi lain, kondisi yang dingin dan bersalju tergolong normal di banyak negara dan lalu lintas terus berlanjut tanpa gangguan sepanjang tahun.</dd></div><div><dt>Raw model</dt><dd lang="id" dir="auto">di sisi lain kondisi yang dingin dan <mark>bersal jutr goleng</mark> normal <mark>dibanyak</mark> negara dan lalu lintas terus berlanjut tanpa gangguan sepanjang <mark>taun</mark></dd></div><div><dt>With my code</dt><dd lang="id" dir="auto">di sisi lain kondisi yang dingin dan <mark>bersal jutr golong</mark> normal <mark>dibanyak</mark> negara dan lalu lintas terus berlanjut tanpa gangguan sepanjang <mark>taun</mark></dd></div></dl><figcaption>Omnilingual 300M v2: a sentence where my code helped about as much as on average. Wrong words are underlined, a gap is a missing word.</figcaption></figure>
+</div>
+<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#speech">Hearing it</a></li><li><a href="#translation">Translating it</a></li><li><a href="#code">What my code does only for this language</a></li><li><a href="#recordings">What was tested, and what was not</a></li></ul></nav>
+<h2 id="speech">Hearing it</h2>
+<div class="scroll" role="region" tabindex="0" aria-label="Every model on the same recordings"><table class="scores"><caption>Every model on the same recordings. Letters wrong, lower is better.</caption>
+<thead><tr><th scope="col">Model</th><th scope="col" class="n">Raw model</th><th scope="col" class="n">The way the app uses it</th><th scope="col" class="n">Words wrong</th><th scope="col" class="n">Perfect sentences</th><th scope="col">How</th><th scope="col">Status</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="model-tinyasr.html">TinyASR</a></th><td class="n">4.6%</td><td class="n"><b>2.0%</b><span class="bar best" aria-hidden="true"><i style="width:8.0%"></i></span></td><td class="n">5.9%</td><td class="n">10 of 18</td><td>After a short pause</td><td>tested, not in the app</td></tr>
+<tr><th scope="row"><a href="model-omnilingual.html">Omnilingual 300M v2</a></th><td class="n">5.2%</td><td class="n">4.7%<span class="bar" aria-hidden="true"><i style="width:18.8%"></i></span></td><td class="n">23.7%</td><td class="n">4 of 18</td><td>After a short pause</td><td>in the app</td></tr>
+<tr><th scope="row"><a href="model-multilingual-zipformer.html">Multilingual Zipformer</a></th><td class="n"><span class="none">used as it is</span></td><td class="n">5.0%<span class="bar" aria-hidden="true"><i style="width:20.0%"></i></span></td><td class="n">12.1%</td><td class="n">4 of 18</td><td>Words appear while somebody speaks</td><td>in the app</td></tr>
+<tr><th scope="row"><a href="model-whisper-small.html">Whisper Small</a></th><td class="n"><span class="none">used as it is</span></td><td class="n">12.7%<span class="bar" aria-hidden="true"><i style="width:50.8%"></i></span></td><td class="n">32.8%</td><td class="n">2 of 18</td><td>After a short pause</td><td>in the app</td></tr>
+<tr><th scope="row"><a href="model-whisper-base.html">Whisper Base</a></th><td class="n">23.2%</td><td class="n">16.6%<span class="bar" aria-hidden="true"><i style="width:66.4%"></i></span></td><td class="n">48.9%</td><td class="n">1 of 18</td><td>After a short pause</td><td>in the app</td></tr>
+</tbody></table></div><p>Measured on a PC, with one sentence per recording. In the app, where people go on talking, expect more mistakes.</p>
+<div class="scroll" role="region" tabindex="0" aria-label="An earlier test (2026-12-24), with 10 other recordings and without hearing whole sentences again."><table class="scores"><caption>An earlier test (2026-12-24), with 10 other recordings and without hearing whole sentences again.</caption>
+<thead><tr><th scope="col">Model</th><th scope="col" class="n">Letters wrong</th></tr></thead>
+<tbody>
+<tr><th scope="row">Omnilingual</th><td class="n">8.6%<span class="bar" aria-hidden="true"><i style="width:34.4%"></i></span></td></tr>
+<tr><th scope="row">Multilingual Zipformer</th><td class="n">10.2%<span class="bar" aria-hidden="true"><i style="width:40.8%"></i></span></td></tr>
+<tr><th scope="row">Whisper Small</th><td class="n">12.2%<span class="bar" aria-hidden="true"><i style="width:48.8%"></i></span></td></tr>
+</tbody></table></div>
+<h2 id="translation">Translating it</h2>
+<div class="scroll" role="region" tabindex="0" aria-label="Translators in the app that know it"><table class="scores"><caption>Translators in the app that know it. Score from 0 to 100 against a person's translation, higher is better.</caption>
+<thead><tr><th scope="col">Translator</th><th scope="col">Directions</th><th scope="col" class="n">Into English</th><th scope="col" class="n">From English</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="model-voxnexus.html">VoxNexus-MT 0.6B</a></th><td>To and from English</td><td class="n"><span class="none">not scored</span></td><td class="n"><span class="none">not scored</span></td></tr>
+<tr><th scope="row"><a href="model-firefox.html">Firefox&#x27;s models</a></th><td>To and from English</td><td class="n"><span class="none">not scored</span></td><td class="n"><span class="none">not scored</span></td></tr>
+<tr><th scope="row"><a href="model-google-mlkit.html">Google ML Kit</a></th><td>To and from English</td><td class="n"><span class="none">not scored</span></td><td class="n"><span class="none">not scored</span></td></tr>
+</tbody></table></div>
+<div class="scroll" role="region" tabindex="0" aria-label="Written texts, up to 40 sentences each way"><table class="scores"><caption>Written texts, up to 40 sentences each way. Longer and harder than everyday talk, so don't compare it with the table above.</caption>
+<thead><tr><th scope="col">Translator</th><th scope="col" class="n">Into English</th><th scope="col" class="n">From English</th></tr></thead>
+<tbody>
+<tr><th scope="row">Firefox&#x27;s models</th><td class="n">64.8<span class="bar" aria-hidden="true"><i style="width:64.8%"></i></span></td><td class="n">72.4<span class="bar" aria-hidden="true"><i style="width:72.4%"></i></span></td></tr>
+<tr><th scope="row">VoxNexus-MT 0.6B</th><td class="n">67.2<span class="bar" aria-hidden="true"><i style="width:67.2%"></i></span></td><td class="n">66.0<span class="bar" aria-hidden="true"><i style="width:66.0%"></i></span></td></tr>
+</tbody></table></div>
+<details><summary>Speech in Indonesian, translated into 16 languages</summary>
+<div class="scroll" role="region" tabindex="0" aria-label="Lines the app really heard, with the speech model&#x27;s mistakes in them."><table class=""><caption>Lines the app really heard, with the speech model's mistakes in them.</caption>
+<thead><tr><th scope="col">Into</th><th scope="col" class="n">Firefox's models</th><th scope="col" class="n">Google ML Kit</th><th scope="col" class="n">VoxNexus-MT 0.6B</th></tr></thead>
+<tbody>
+<tr><th scope="row">Arabic</th><td class="n">43.3</td><td class="n"><span class="none">none</span></td><td class="n">46.6</td></tr>
+<tr><th scope="row">Chinese</th><td class="n">22.4</td><td class="n"><span class="none">none</span></td><td class="n">22.6</td></tr>
+<tr><th scope="row">English</th><td class="n">55.1</td><td class="n"><span class="none">none</span></td><td class="n">58.3</td></tr>
+<tr><th scope="row">French</th><td class="n">53.3</td><td class="n"><span class="none">none</span></td><td class="n">57.3</td></tr>
+<tr><th scope="row">German</th><td class="n">50.4</td><td class="n"><span class="none">none</span></td><td class="n">54.0</td></tr>
+<tr><th scope="row">Hebrew</th><td class="n">42.1</td><td class="n"><span class="none">none</span></td><td class="n">45.0</td></tr>
+<tr><th scope="row">Hindi</th><td class="n">45.9</td><td class="n"><span class="none">none</span></td><td class="n">47.8</td></tr>
+<tr><th scope="row">Japanese</th><td class="n">27.2</td><td class="n"><span class="none">none</span></td><td class="n">28.6</td></tr>
+<tr><th scope="row">Korean</th><td class="n">20.3</td><td class="n"><span class="none">none</span></td><td class="n">22.8</td></tr>
+<tr><th scope="row">Persian</th><td class="n">45.3</td><td class="n"><span class="none">none</span></td><td class="n">50.1</td></tr>
+<tr><th scope="row">Portuguese</th><td class="n">49.9</td><td class="n"><span class="none">none</span></td><td class="n">53.6</td></tr>
+<tr><th scope="row">Russian</th><td class="n">46.9</td><td class="n"><span class="none">none</span></td><td class="n">48.7</td></tr>
+<tr><th scope="row">Spanish</th><td class="n">47.2</td><td class="n"><span class="none">none</span></td><td class="n">52.4</td></tr>
+<tr><th scope="row">Tamil</th><td class="n">57.3</td><td class="n"><span class="none">none</span></td><td class="n">56.7</td></tr>
+<tr><th scope="row">Turkish</th><td class="n">43.9</td><td class="n"><span class="none">none</span></td><td class="n">52.0</td></tr>
+<tr><th scope="row">Urdu</th><td class="n">46.7</td><td class="n"><span class="none">none</span></td><td class="n">45.5</td></tr>
+</tbody></table></div>
+</details>
+<h2 id="code">What my code does only for this language</h2>
+<p>Nothing of its own. The general code around each model does the work, see the page of the model.</p>
+<h2 id="recordings">What was tested, and what was not</h2>
+<ul><li><strong>Recordings:</strong> 18 read-aloud sentences, 242 seconds in all, from FLEURS by Google (CC BY 4.0). Every model heard the same ones.</li><li><strong>Not tested yet:</strong> a live voice into the microphone, films with music, and people talking over each other. Expect more mistakes there.</li><li>Nobody who speaks the language has judged the translations. The score only compares them with one human translation.</li></ul><p>How the scores work is on the <a href="method.html">method page</a>.</p>
+<p><a href="index.html#languages">All languages</a></p>
+
+</main>
+</div>
+<footer><div class="in">
+<p>By Dilipkumar R, developer of <a href="https://github.com/R-Dilipkumar/LiveSub-Offline-Translator">LiveSub</a>, a free Android app for live subtitles. <a href="https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/tree/main/docs/research">Data and source of this site</a>.</p>
+<p>Code and text: MIT. Recordings keep their own licences, see <a href="recordings.html#sources">the sources</a>.</p>
+</div></footer>
+</body>
+</html>

@@ -1,0 +1,296 @@
+{
+ "id": "kroko",
+ "kind": "speech",
+ "languages": {
+  "en": {
+   "sentences": 16,
+   "seconds": 189,
+   "live": {
+    "letters": 2.6,
+    "replaced": 1.1,
+    "missing": 0.8,
+    "extra": 0.8,
+    "words": 7.0,
+    "perfect": 7,
+    "wrong_by_sentence": [
+     3,
+     5,
+     8,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     3,
+     5,
+     0,
+     0,
+     6,
+     10,
+     3
+    ]
+   },
+   "letters_by_sentence": [
+    88,
+    154,
+    75,
+    71,
+    122,
+    89,
+    88,
+    141,
+    179,
+    129,
+    104,
+    66,
+    145,
+    100,
+    59,
+    94
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Lion prides act much like packs of wolves or dogs, animals surprisingly similar to lions (but not other big cats) in behavior, and also very deadly to their prey.",
+     "heard": "Lion Prize acts much like packs of wolves or dogs, animals surprisingly similar to lions, but not other big cats in behavior, and also very deadly to their prey."
+    },
+    {
+     "which": "worst",
+     "said": "But there are a lot of things about birds that still look like a dinosaur.",
+     "heard": "But there are a lot of things about earthest. They look like a dinosaur"
+    }
+   ],
+   "recordings": 20
+  },
+  "fr": {
+   "sentences": 15,
+   "seconds": 239,
+   "live": {
+    "letters": 3.0,
+    "replaced": 1.1,
+    "missing": 1.3,
+    "extra": 0.6,
+    "words": 9.3,
+    "perfect": 3,
+    "wrong_by_sentence": [
+     0,
+     3,
+     5,
+     12,
+     3,
+     6,
+     5,
+     0,
+     3,
+     1,
+     15,
+     9,
+     2,
+     1,
+     0
+    ]
+   },
+   "letters_by_sentence": [
+    91,
+    294,
+    138,
+    120,
+    98,
+    83,
+    130,
+    128,
+    211,
+    159,
+    176,
+    135,
+    118,
+    167,
+    107
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "La plupart des petites îles sont des nations indépendantes, ou associées à la France, et sont connues pour être des stations balnéaires de luxe.",
+     "heard": "La plupart des petites îles sont des nations indépendantes ou associées à la France et sont connues pour être des stations banaires de luxe."
+    },
+    {
+     "which": "worst",
+     "said": "Le rugissement du tigre ne ressemble pas au rugissement ample du lion, mais plutôt à une phrase dont les mots seraient des cris et des grondements.",
+     "heard": "Rugissement du ting ne ressemble pas au rugissement en plus du lion, mais plutôt à une phrase dont les mots seraient décrits et des grondements."
+    }
+   ],
+   "recordings": 20
+  },
+  "de": {
+   "sentences": 16,
+   "seconds": 276,
+   "live": {
+    "letters": 1.9,
+    "replaced": 1.0,
+    "missing": 0.9,
+    "extra": 0.1,
+    "words": 6.2,
+    "perfect": 6,
+    "wrong_by_sentence": [
+     2,
+     0,
+     2,
+     0,
+     2,
+     0,
+     3,
+     2,
+     1,
+     3,
+     1,
+     4,
+     0,
+     0,
+     0,
+     18
+    ]
+   },
+   "letters_by_sentence": [
+    104,
+    89,
+    150,
+    164,
+    95,
+    87,
+    210,
+    119,
+    101,
+    181,
+    154,
+    177,
+    62,
+    69,
+    118,
+    89
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Wenn Sie den Film „Das Vermächtnis der Tempelritter“ gesehen haben, denken Sie vielleicht, dass auf die Rückseite der Unabhängigkeitserklärung eine Schatzkarte gezeichnet wurde.",
+     "heard": "Wenn Sie den Film das Vermächtnis der Tempelritter gesehen haben, denken Sie vielleicht, dass auf der Rückseite der Unabhängigkeitserklärung eine Schatzkarte gezeichnet wurde"
+    },
+    {
+     "which": "worst",
+     "said": "Lakkha Singh präsentierte den Chhappan Bhog Bhajan ebenfalls. Der Sänger Raju Khandelwal begleitete ihn.",
+     "heard": "Lakasink präsentierte den Japanburg Bayern ebenfalls der Sänger Raiu Candel Val, begleitete ihn."
+    }
+   ],
+   "recordings": 20
+  },
+  "es": {
+   "sentences": 16,
+   "seconds": 228,
+   "live": {
+    "letters": 1.2,
+    "replaced": 0.4,
+    "missing": 0.6,
+    "extra": 0.2,
+    "words": 3.7,
+    "perfect": 7,
+    "wrong_by_sentence": [
+     1,
+     0,
+     0,
+     1,
+     2,
+     0,
+     4,
+     0,
+     2,
+     5,
+     0,
+     2,
+     0,
+     2,
+     2,
+     0
+    ]
+   },
+   "letters_by_sentence": [
+    141,
+    92,
+    66,
+    89,
+    119,
+    55,
+    101,
+    113,
+    140,
+    114,
+    82,
+    124,
+    74,
+    93,
+    116,
+    175
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Carpanedo participó en dos carreras individuales del campeonato aparte de la competencia del miércoles.",
+     "heard": "Carpaneo participó en dos carreras individuales del campeonato aparte de la competencia del miércoles."
+    },
+    {
+     "which": "worst",
+     "said": "Las playas son casi todas de arena con lugares seguros para nadar y en su mayoría tienen árboles pohutukawa que ofrecen lugares de sombra.",
+     "heard": "Las playas son casi todas de arena con lugares seguros para nadar y en su mayoría tienen árboles potucahua, que ofrecen lugares de sombra."
+    }
+   ],
+   "recordings": 20
+  }
+ },
+ "name": "Kroko",
+ "maker": "Banafo",
+ "link": "https://huggingface.co/Banafo/Kroko-ASR",
+ "licence": "CC-BY-SA",
+ "size_mb": 55,
+ "status": "in the app",
+ "about": "Small live models, one per language. Spanish is 119 MB, the others about 55 MB.",
+ "modes": [
+  "live"
+ ],
+ "as_in_app": "live",
+ "punctuation": true,
+ "tested": "2027-01-02",
+ "on_phone": {
+  "device": "POCO X7 Pro",
+  "date": "2027-01-02",
+  "language": "en",
+  "raw": {
+   "letters": 5.7,
+   "load_s": 3.4,
+   "memory_mb": 165,
+   "processor_s_per_minute": 8.4,
+   "lines": 8,
+   "heat": [
+    34,
+    34
+   ],
+   "thermal_status": 0
+  },
+  "app": {
+   "letters": 2.0,
+   "load_s": 3.3,
+   "memory_mb": 165,
+   "processor_s_per_minute": 8.7,
+   "lines": 7,
+   "heat": [
+    34,
+    34
+   ],
+   "thermal_status": 0
+  }
+ },
+ "speed": {
+  "raw": 0.025,
+  "with_our_code": 0.025,
+  "language": "en",
+  "where": "PC, Core i5-12450H, 2 threads"
+ }
+}

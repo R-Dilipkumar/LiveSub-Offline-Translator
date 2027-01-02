@@ -1,0 +1,443 @@
+{
+ "note": "What LiveSub's own code adds around the models. Written by hand: change it together with the code. 'id' equal to a test mode (sentence, context) gets its before and after numbers from the test results.",
+ "rows": [
+  {
+   "id": "cut",
+   "name": "Cutting at the right moment",
+   "models": [
+    "sensevoice",
+    "parakeet-v3",
+    "gigaam",
+    "whisper-small",
+    "whisper-base",
+    "moonshine",
+    "omnilingual"
+   ],
+   "what": "Finds speech with the Silero detector and cuts it where the speaker pauses, or at the longest gap between words when they don't. It learns the speaker's rhythm and the model's speed while it runs, and keeps 0.25 seconds of sound before each phrase.",
+   "why": "A word cut in half is heard wrong, and waiting for long pauses makes subtitles late.",
+   "where": "SpeechCutter.kt, PieceTiming.kt",
+   "settings": "Sentence break: 2 times the usual word gap, 0.16 to 0.45 s. Longest piece: 5 s ÷ (1 + model speed), 2.5 to 8 s. Shortest piece: 1 s.",
+   "effect": null,
+   "in_test": "Partly: the test cuts at the quietest moment 3 to 5 seconds in, without learning the rhythm.",
+   "history": [
+    [
+     "2026-10-14",
+     "1.1.0",
+     "Speech detector, and 0.25 s of sound before each phrase"
+    ],
+    [
+     "2026-10-16",
+     "1.2.0",
+     "Cutting at sentence breaks, learned from the speaker"
+    ],
+    [
+     "2026-12-27",
+     "1.7.0",
+     "Uses the real length of the pauses, keeps the last words at Stop"
+    ]
+   ]
+  },
+  {
+   "id": "sentence",
+   "name": "Hearing the whole sentence again",
+   "models": [
+    "sensevoice",
+    "parakeet-v3",
+    "gigaam",
+    "whisper-small",
+    "whisper-base",
+    "moonshine",
+    "omnilingual",
+    "parakeet-ultra"
+   ],
+   "what": "Each new piece is heard together with the unfinished sentence before it. The model then says itself where the sentence ends.",
+   "why": "These models put a full stop after every piece they get, also in the middle of a sentence. And with more to go on, they mishear less.",
+   "where": "SentenceAudio.kt",
+   "settings": "Up to 15 s of sound, or until hearing it takes the phone 2 s. Whisper Small is so slow that it often stays with single pieces. Omnilingual: up to 6 s, from the next version on. While the phone hardly keeps up, sentences are heard only once (next version).",
+   "effect": "Wrong breaks fell by more than half in all 20 groups tested on 2026-12-27. The price: finished lines come about 1 second later, and SenseVoice joins the lines of two quick speakers more often. For Omnilingual, on the phone, two minutes of speech per language, letters wrong before and after: Hindi 9.0 and 7.5%, Tamil 14.2 and 12.3%, Bengali 14.7 and 11.5%, Telugu 13.9 and 9.5%, Turkish 8.2 and 5.8%, Arabic 9.1 and 7.9%. It costs about a third more processor time.",
+   "in_test": "Yes",
+   "history": [
+    [
+     "2026-12-27",
+     "1.7.0",
+     "Added"
+    ],
+    [
+     "2027-01-02",
+     "next version",
+     "Also for Omnilingual, which writes no full stops"
+    ],
+    [
+     "2027-01-02",
+     "next version",
+     "Stops while the phone hardly keeps up, so that no speech gets lost"
+    ]
+   ]
+  },
+  {
+   "id": "stops",
+   "name": "Full-stop rules per language",
+   "models": [
+    "sensevoice",
+    "parakeet-v3",
+    "gigaam",
+    "whisper-small",
+    "whisper-base",
+    "moonshine"
+   ],
+   "what": "When a model joins two sentences without a mark, a full stop is added at the pause between them. The tables: finished Japanese and Korean verb endings, words that carry a Japanese sentence on, and 27 short words that never end a sentence (such as 'the' or 'que'). In other languages a capital letter after a pause starts a new sentence, except in German, where every noun has one.",
+   "why": "Two sentences in one line are hard to read and translate badly.",
+   "where": "SentenceEndings.kt",
+   "settings": "Only at a pause, and only within 6 letters of it.",
+   "effect": null,
+   "in_test": "No: it changes where lines end, not which letters are heard.",
+   "history": [
+    [
+     "2026-12-27",
+     "1.7.0",
+     "Added"
+    ]
+   ]
+  },
+  {
+   "id": "verb",
+   "name": "Waiting for the verb",
+   "models": [
+    "omnilingual",
+    "sensevoice",
+    "whisper-small",
+    "whisper-base",
+    "moonshine",
+    "vosk-bengali"
+   ],
+   "what": "In languages that put the verb last, the word before a pause often shows that the verb is still to come. Then the app waits longer before it ends the sentence. The endings are for Korean, Turkish, Azerbaijani, Tamil, Telugu, Kannada, Malayalam, Hindi, Marathi, Gujarati, Persian and Urdu. Japanese and English had such a list before.",
+   "why": "Half a sentence without its verb translates badly. Cut in three, verb-last languages lost 7.2 points of the translation score with Firefox's models and 5.6 with VoxNexus; languages with the verb in the middle lost 2.4 and 3.1.",
+   "where": "SentenceWords.kt, SentenceAssembler.kt",
+   "settings": "1.2 s of quiet instead of 0.6 s.",
+   "effect": "The endings were learned from 1,270 to 1,500 written sentences per language and checked on 430 to 590 others: they find 11 to 51% of the pauses inside a sentence, and mistake at most 2.3% of real sentence ends. How many lines stay whole because of it in real speech is not measured yet.",
+   "in_test": "No: each test recording is one sentence.",
+   "history": [
+    [
+     "2027-01-02",
+     "next version",
+     "Added"
+    ]
+   ]
+  },
+  {
+   "id": "context",
+   "name": "3 seconds of earlier speech",
+   "models": [
+    "omnilingual",
+    "parakeet-v3"
+   ],
+   "what": "Each piece gets the last 3 seconds of speech in front of it. The text of that part is thrown away again.",
+   "why": "These models can't be told the language, and a short piece is often too little for them to tell. Omnilingual then writes Tamil speech in Hindi letters.",
+   "where": "SpeechContext.kt, contextCodes in ModelCatalog.kt",
+   "settings": "Omnilingual: always. Parakeet: only Danish, Greek, Latvian, Lithuanian, Maltese, Romanian, Slovak, Swedish, Ukrainian, Czech and Estonian, because it hurts others (French went from 5.0% to 19.3%).",
+   "effect": "On 2026-12-23, with other recordings, it helped Omnilingual in all 47 languages tested. In the test of 2027-01-02 it helped in most, not in all. On the phone, hearing the sentence again without these seconds was worse in Hindi, Tamil, Bengali and Telugu, and better in Arabic. Parakeet on the phone, with them in front of the whole sentence: better in Czech, Swedish and Greek, worse in Danish, Ukrainian and Latvian, so the app gives them to Parakeet only for the first piece.",
+   "in_test": "Yes for Omnilingual. For Parakeet no: each test recording is one sentence, and there it only matters for the first piece.",
+   "history": [
+    [
+     "2026-12-23",
+     "1.4.0",
+     "Added"
+    ]
+   ]
+  },
+  {
+   "id": "language",
+   "name": "Telling it the language",
+   "models": [
+    "sensevoice",
+    "whisper-small",
+    "whisper-base"
+   ],
+   "what": "The chosen spoken language is given to the model. With Auto-Detect the model decides by itself.",
+   "why": "On short pieces these models can guess the wrong language.",
+   "where": "languageHints in ModelCatalog.kt",
+   "settings": "SenseVoice: Japanese, Chinese, English, Korean. Whisper: any language it knows.",
+   "effect": null,
+   "in_test": "Yes, always on. The difference was not measured here.",
+   "history": [
+    [
+     "2026-10-14",
+     "1.1.0",
+     "Added"
+    ]
+   ]
+  },
+  {
+   "id": "replay",
+   "name": "The last 0.4 seconds again",
+   "models": [
+    "kroko"
+   ],
+   "what": "After a pause the model starts fresh. The last 0.4 seconds of sound are given to it again.",
+   "why": "The model had not used that sound yet, so the first word of the next sentence went missing.",
+   "where": "replayTailSec in ModelCatalog.kt, StreamingSession.kt",
+   "settings": "0.4 s. Off for the multilingual model, which gets worse with it.",
+   "effect": "German went from 9.8% to 3.8% letters wrong and English from 8.4% to 4.3%, in an earlier test with other recordings (2026-12-23).",
+   "in_test": "No: each test recording is one sentence.",
+   "history": [
+    [
+     "2026-12-23",
+     "1.4.0",
+     "Added"
+    ]
+   ]
+  },
+  {
+   "id": "invented",
+   "name": "Removing invented text",
+   "models": [
+    "whisper-small",
+    "whisper-base"
+   ],
+   "what": "Drops lines like 'Thanks for watching' that Whisper writes for music or silence, and labels such as [Music].",
+   "why": "Nobody said them.",
+   "where": "SpeechText.kt",
+   "settings": "A list of 9 known lines, only when the whole line is under 40 letters.",
+   "effect": null,
+   "in_test": "No: the test recordings have no music or silence.",
+   "history": [
+    [
+     "2026-10-14",
+     "1.1.0",
+     "Added"
+    ]
+   ]
+  },
+  {
+   "id": "tidy",
+   "name": "Tidying the text",
+   "models": [
+    "sensevoice",
+    "moonshine",
+    "x-asr",
+    "omnilingual"
+   ],
+   "what": "Removes stray spaces and full stops inside Japanese words, spaces between Chinese characters, and marks the model leaves behind.",
+   "why": "They read badly and confuse the translator.",
+   "where": "SpeechText.kt, OfflinePhraseRecognizer.kt",
+   "settings": "",
+   "effect": null,
+   "in_test": "Doesn't matter: the score ignores spaces and marks.",
+   "history": [
+    [
+     "2026-10-14",
+     "1.1.0",
+     "Added"
+    ],
+    [
+     "2026-12-23",
+     "1.4.0",
+     "Full stops inside Japanese words"
+    ],
+    [
+     "2026-12-27",
+     "1.7.0",
+     "More Japanese cases"
+    ]
+   ]
+  },
+  {
+   "id": "safe-tokens",
+   "name": "Workaround for a crash",
+   "models": [
+    "moonshine",
+    "whisper-small",
+    "whisper-base"
+   ],
+   "what": "Gives the speech library a copy of the model's word list in which half characters are written as plain marks, and turns them back afterwards.",
+   "why": "The library (1.12.38) otherwise closes the app on many Japanese and Chinese characters.",
+   "where": "JniSafeTokens.kt",
+   "settings": "",
+   "effect": null,
+   "in_test": "Doesn't matter: it changes no text.",
+   "history": [
+    [
+     "2026-10-14",
+     "1.1.0",
+     "Added"
+    ]
+   ]
+  },
+  {
+   "id": "small-letters",
+   "name": "Small letters instead of capitals",
+   "models": [
+    "multilingual-zipformer"
+   ],
+   "what": "Turns its all-capitals text into normal writing.",
+   "why": "Capitals read badly and translate badly.",
+   "where": "SpeechText.kt, writesUpperCase in ModelCatalog.kt",
+   "settings": "",
+   "effect": null,
+   "in_test": "Doesn't matter: the score ignores capitals.",
+   "history": [
+    [
+     "2026-12-23",
+     "1.4.0",
+     "Added"
+    ]
+   ]
+  },
+  {
+   "id": "noise",
+   "name": "Noise removal",
+   "models": [
+    "sensevoice",
+    "parakeet-v3",
+    "gigaam",
+    "whisper-small",
+    "whisper-base",
+    "moonshine",
+    "omnilingual",
+    "kroko",
+    "x-asr",
+    "multilingual-zipformer",
+    "vosk-russian",
+    "vosk-bengali"
+   ],
+   "what": "The GTCRN model takes noise away before the speech model hears anything. Normal mixes 25% of the original sound back in.",
+   "why": "Cleaned sound has small flaws that can hurt the speech model more than some leftover noise.",
+   "where": "AudioReader.kt, NoiseReducer.kt",
+   "settings": "A setting: Off, Normal or Strong.",
+   "effect": "Measured on a PC on 2027-01-02, see \"Does removing noise help?\" on the page Speech models.",
+   "in_test": "No: the recordings are clean and the test gives them to the model as they are.",
+   "history": [
+    [
+     "2026-10-19",
+     "1.3.0",
+     "Added"
+    ]
+   ]
+  },
+  {
+   "id": "vox-loop",
+   "name": "Time limit and a second translator",
+   "models": [
+    "voxnexus"
+   ],
+   "what": "Finished sentences only. Quick drafts, and lines it can't answer in 4 seconds, go to another translator.",
+   "why": "It takes about half a second per line, too slow for drafts on most phones.",
+   "where": "SentenceTranslator.kt, TranslatorChoice.kt",
+   "settings": "4 s per line. Leaves memory after 2 unused minutes.",
+   "effect": null,
+   "in_test": "No: the test waits for every answer, and nobody else helps.",
+   "history": [
+    [
+     "2026-12-27",
+     "1.7.0",
+     "Added"
+    ]
+   ]
+  },
+  {
+   "id": "vox-prefix",
+   "name": "Words on screen stay",
+   "models": [
+    "voxnexus"
+   ],
+   "what": "With Smooth translation, the final line has to begin with the words already shown.",
+   "why": "Words that change while somebody reads them are hard to follow.",
+   "where": "SteadyWords.kt, scripts/translator-library/target-prefix.patch",
+   "settings": "The setting Smooth or Fast.",
+   "effect": null,
+   "in_test": "No",
+   "history": [
+    [
+     "2026-12-27",
+     "1.7.1",
+     "Added"
+    ]
+   ]
+  },
+  {
+   "id": "fox-loop",
+   "name": "Guard against endless repeating",
+   "models": [
+    "firefox"
+   ],
+   "what": "A line that says the same word or two over and over is thrown away, and another translator does it.",
+   "why": "Small models can get stuck.",
+   "where": "FirefoxTranslator.kt",
+   "settings": "6 repeats in a row. 3 s per line, 10 s for the first one.",
+   "effect": null,
+   "in_test": "No: the test keeps every answer and counts the stuck ones.",
+   "history": [
+    [
+     "2027-01-02",
+     "1.8.0",
+     "Added"
+    ]
+   ]
+  },
+  {
+   "id": "fox-english",
+   "name": "Through English",
+   "models": [
+    "firefox"
+   ],
+   "what": "For two languages other than English it uses two models, one after the other.",
+   "why": "Mozilla only makes models from and to English.",
+   "where": "FirefoxPacks.kt",
+   "settings": "Croatian, Bosnian and Serbian share one model into English.",
+   "effect": null,
+   "in_test": "Yes",
+   "history": [
+    [
+     "2027-01-02",
+     "1.8.0",
+     "Added"
+    ]
+   ]
+  },
+  {
+   "id": "shown-words",
+   "name": "Shown words are checked against the speech",
+   "models": [
+    "voxnexus"
+   ],
+   "what": "The words on screen are only kept if the speech still says what they translate. When the sentence is heard again and comes out differently, the translation may start anew.",
+   "why": "A misheard beginning stayed on screen, and the rest of the line had to fit it.",
+   "where": "SteadyWords.kt, SpokenWords.kt",
+   "settings": "At least 60% of the words heard before must still be there.",
+   "effect": null,
+   "in_test": "No",
+   "history": [
+    [
+     "2027-01-02",
+     "next version",
+     "Added"
+    ]
+   ]
+  },
+  {
+   "id": "mlkit",
+   "name": "Quick drafts, and help for the others",
+   "models": [
+    "google-mlkit"
+   ],
+   "what": "It translates the drafts while somebody is still speaking, and the lines that the chosen translator can't do in time or doesn't know. It can also be chosen as the main translator.",
+   "why": "It answers in about 0.05 seconds and knows 59 languages.",
+   "where": "TranslatorCache.kt, TranslatorChoice.kt, LocalTranslatorEngine.kt",
+   "settings": "A pack per language, downloaded when you need it.",
+   "effect": null,
+   "in_test": "No: the test lets it do every line alone.",
+   "history": [
+    [
+     "2026-10-13",
+     "1.0.0",
+     "Part of the app from the start"
+    ],
+    [
+     "2027-01-02",
+     "1.8.0",
+     "Can be chosen in the Models page"
+    ]
+   ]
+  }
+ ]
+}

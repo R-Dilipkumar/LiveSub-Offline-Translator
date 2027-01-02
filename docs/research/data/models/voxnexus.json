@@ -1,0 +1,1014 @@
+{
+ "id": "voxnexus",
+ "kind": "translation",
+ "name": "VoxNexus-MT 0.6B",
+ "maker": "VoxNexus AI",
+ "link": "https://huggingface.co/voxnexusai/VoxNexus-MT-0.6B",
+ "size": "384 MB for all its languages",
+ "size_mb": 384,
+ "licence": "VoxNexus MT Community License 1.0 and Gemma Terms (free for non-commercial use)",
+ "status": "in the app",
+ "about": "One model for 32 languages, straight from any of them to any other.",
+ "phone": "0.5 to 0.75 s per line, 600 to 680 MB of memory",
+ "tested": "2027-01-02",
+ "lines": {
+  "translated": 5528,
+  "failed": 3,
+  "stuck_repeating": 1
+ },
+ "languages": {
+  "ar": {
+   "into_english": 62.4,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "يجب أن أذهب إلى البيت",
+     "human": "I have to go home.",
+     "translated": "I need to go home.",
+     "score": 57.9
+    },
+    {
+     "which": "worst",
+     "said": "يعلم سامي بأن ليلى غاضبة منه.",
+     "human": "Tom knows Mary is mad at him.",
+     "translated": "Sami knows that Laila is angry with him.",
+     "score": 26.3
+    }
+   ],
+   "from_english": 52.0,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "Ziri didn't like that person.",
+     "human": "لم يكن زيري يحب ذلك الشخص.",
+     "translated": "لم تحب زيري ذلك الشخص.",
+     "score": 49.3
+    },
+    {
+     "which": "worst",
+     "said": "You're agitated.",
+     "human": "أنتِ منفعلة.",
+     "translated": "أنت مضطرب.",
+     "score": 13.3
+    }
+   ]
+  },
+  "de": {
+   "into_english": 76.7,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "Erwarte nicht zu viel von mir.",
+     "human": "Don't expect too much of me.",
+     "translated": "Don't expect too much from me.",
+     "score": 79.8
+    },
+    {
+     "which": "worst",
+     "said": "Es ist saukalt.",
+     "human": "It's freezing.",
+     "translated": "It's extremely cold.",
+     "score": 18.9
+    }
+   ],
+   "from_english": 70.8,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "Why is he barking so much?",
+     "human": "Warum bellt er so viel?",
+     "translated": "Warum bellt er so oft?",
+     "score": 71.1
+    },
+    {
+     "which": "worst",
+     "said": "It's freezing.",
+     "human": "Es ist saukalt.",
+     "translated": "Es ist eiskalt.",
+     "score": 44.7
+    }
+   ]
+  },
+  "es": {
+   "from_english": 83.3,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "Come here, Tom.",
+     "human": "Ven aquí, Tom.",
+     "translated": "Ven aquí, Tom.",
+     "score": 100.0
+    },
+    {
+     "which": "worst",
+     "said": "A bad beginning makes a bad ending.",
+     "human": "Lo que mal empieza mal acaba.",
+     "translated": "Un mal comienzo conduce a un mal final.",
+     "score": 15.9
+    }
+   ],
+   "into_english": 74.2,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "Viene esta noche.",
+     "human": "He is coming tonight.",
+     "translated": "It's coming tonight.",
+     "score": 80.4
+    },
+    {
+     "which": "worst",
+     "said": "Lo que mal empieza mal acaba.",
+     "human": "A bad beginning makes a bad ending.",
+     "translated": "What starts badly will end badly.",
+     "score": 14.2
+    }
+   ]
+  },
+  "fr": {
+   "from_english": 75.0,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "I'm strong enough to do that now.",
+     "human": "Je suis assez fort pour faire ça, maintenant.",
+     "translated": "Je suis assez fort pour le faire maintenant.",
+     "score": 77.4
+    },
+    {
+     "which": "worst",
+     "said": "The hotel was in sight.",
+     "human": "On pouvait voir l'hôtel.",
+     "translated": "L'hôtel était en vue.",
+     "score": 27.2
+    }
+   ],
+   "into_english": 75.8,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "Son chien est apparu soudainement de derrière la porte.",
+     "human": "His dog appeared suddenly from behind the door.",
+     "translated": "His dog suddenly appeared from behind the door.",
+     "score": 79.3
+    },
+    {
+     "which": "worst",
+     "said": "Il a trouvé l’âme sœur.",
+     "human": "He has found a kindred spirit.",
+     "translated": "He found his soulmate.",
+     "score": 18.9
+    }
+   ]
+  },
+  "gu": {
+   "from_english": 56.2,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "I don't have change.",
+     "human": "મારી પાસે છુટ્ટા નથી.",
+     "translated": "મારી પાસે કોઈ સિક્કા નથી.",
+     "score": 48.9
+    },
+    {
+     "which": "worst",
+     "said": "That's all she wrote.",
+     "human": "વાર્તા પુરી",
+     "translated": "એણે આટલું જ લખ્યું.",
+     "score": 3.0
+    }
+   ],
+   "into_english": 65.3,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "તે ખુશ છે.",
+     "human": "He is happy.",
+     "translated": "She's happy.",
+     "score": 57.8
+    },
+    {
+     "which": "worst",
+     "said": "અદ્રષ્ય થઇ ગ્યો.",
+     "human": "He disappeared without a trace.",
+     "translated": "It became invisible.",
+     "score": 8.0
+    }
+   ]
+  },
+  "he": {
+   "from_english": 51.9,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "I'm getting older and I don't want to work at night anymore.",
+     "human": "אני מזדקן ואני לא רוצה לעבוד יותר בלילה.",
+     "translated": "אני מתבגר, ואני כבר לא רוצה לעבוד בלילה.",
+     "score": 50.3
+    },
+    {
+     "which": "worst",
+     "said": "Quiet down, please.",
+     "human": "נא לשמור על השקט.",
+     "translated": "שתוק, בבקשה.",
+     "score": 7.5
+    }
+   ],
+   "into_english": 61.1,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "אני לא מבינה מה המשפט הזה אומר בדיוק.",
+     "human": "I do not understand the exact meaning of this sentence.",
+     "translated": "I don't understand what this sentence exactly means.",
+     "score": 57.4
+    },
+    {
+     "which": "worst",
+     "said": "נא לשמור על השקט.",
+     "human": "Quiet down, please.",
+     "translated": "Please maintain silence.",
+     "score": 20.7
+    }
+   ]
+  },
+  "hi": {
+   "from_english": 54.5,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "I'm going to help you.",
+     "human": "मैं आपकी मदद करने वाला हूँ।",
+     "translated": "मैं आपकी मदद करूँगा।",
+     "score": 54.9
+    },
+    {
+     "which": "worst",
+     "said": "Stop beating around the bush.",
+     "human": "घूमफिरकर बात मत करो, सीधे-सीधे बोलो।",
+     "translated": "कृपया और समय बर्बाद न करें।",
+     "score": 8.0
+    }
+   ],
+   "into_english": 71.9,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "माफ़ कीजिएगा, पर मैं आपको ठीक से सुन नहीं पा रहा हूँ।",
+     "human": "I'm sorry, but I can't hear you well.",
+     "translated": "I'm sorry, but I can't hear you clearly.",
+     "score": 82.2
+    },
+    {
+     "which": "worst",
+     "said": "वह रहा बिज्जू!",
+     "human": "That's the badger!",
+     "translated": "There he is, Baju!",
+     "score": 12.9
+    }
+   ]
+  },
+  "ja": {
+   "from_english": 26.2,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "Do you know why he put off his departure?",
+     "human": "彼がなぜ出発を延期したか知っていますか。",
+     "translated": "彼がなぜ出国を先延ばしたのか、ご存知ですか?",
+     "score": 21.4
+    },
+    {
+     "which": "worst",
+     "said": "Somehow the pitcher always proves a tough customer to me.",
+     "human": "あの投手とはどうも相性がよくない。",
+     "translated": "どういうわけか、投手はいつも私にとって難しい相手であることが証明されます。",
+     "score": 11.2
+    }
+   ],
+   "into_english": 52.5,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "ジョンソン氏は弁護士だ。彼は午後３人の依頼人に会うことになっている。",
+     "human": "Mr Johnson is a lawyer. He will be having three clients this afternoon.",
+     "translated": "Mr. Johnson is a lawyer. He is scheduled to meet with a client in the afternoon.",
+     "score": 55.0
+    },
+    {
+     "which": "worst",
+     "said": "司法書士を訪ねてみてください。",
+     "human": "Try paying the scrivener a visit.",
+     "translated": "Please visit a lawyer.",
+     "score": 16.5
+    }
+   ]
+  },
+  "ko": {
+   "from_english": 36.4,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "Have you reported it to the police?",
+     "human": "경찰에 신고는 하셨습니까?",
+     "translated": "경찰에 신고하셨나요?",
+     "score": 30.6
+    },
+    {
+     "which": "worst",
+     "said": "I'm embarrassed.",
+     "human": "창피해.",
+     "translated": "부끄럽네요.",
+     "score": 5.7
+    }
+   ],
+   "into_english": 63.9,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "모르모트는 사회적 동물이다.",
+     "human": "Guinea pigs are social animals.",
+     "translated": "Mormots are social animals.",
+     "score": 64.7
+    },
+    {
+     "which": "worst",
+     "said": "뭔가 할 말이 있니?",
+     "human": "Is there something you want to tell me?",
+     "translated": "Do you have anything to say?",
+     "score": 18.2
+    }
+   ]
+  },
+  "ru": {
+   "from_english": 56.7,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "It sometimes helps.",
+     "human": "Это иногда помогает.",
+     "translated": "Иногда это помогает.",
+     "score": 59.1
+    },
+    {
+     "which": "worst",
+     "said": "Be quiet now.",
+     "human": "А ну-ка, не шуми!",
+     "translated": "Будьте тишины.",
+     "score": 6.0
+    }
+   ],
+   "into_english": 71.6,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "Мне завтра утром рано вставать.",
+     "human": "I must get up early tomorrow morning.",
+     "translated": "I need to get up early tomorrow morning.",
+     "score": 82.3
+    },
+    {
+     "which": "worst",
+     "said": "А ну-ка, не шуми!",
+     "human": "Be quiet now.",
+     "translated": "Come on, don't make any noise!",
+     "score": 8.5
+    }
+   ]
+  },
+  "ta": {
+   "from_english": 59.1,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "Is friendship more important than love?",
+     "human": "அன்பை விட நட்புதான் முக்கியமானதா?",
+     "translated": "நட்பு, காதலை விட முக்கியமானதா?",
+     "score": 54.7
+    },
+    {
+     "which": "worst",
+     "said": "He is afraid of death.",
+     "human": "அவனுக்கு இறந்து போவதென்றால் பயம்",
+     "translated": "அவன் மரணத்தைப் பற்றி பயப்படுகிறான்.",
+     "score": 17.1
+    }
+   ],
+   "into_english": 77.8,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "ஆகவே நான் என்ன செய்ய வேண்டும்?",
+     "human": "So what should I do?",
+     "translated": "So, what should I do?",
+     "score": 86.8
+    },
+    {
+     "which": "worst",
+     "said": "நான் ஒரு வழி காட்டி இல்லை",
+     "human": "I am not a guide.",
+     "translated": "I haven't shown you any way yet.",
+     "score": 9.6
+    }
+   ]
+  },
+  "te": {
+   "from_english": 48.2,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "We went back to the hotel.",
+     "human": "మేము హోటల్‌కు తిరిగివెళ్ళాము.",
+     "translated": "మేము మళ్ళీ హోటల్కు వెళ్ళాము.",
+     "score": 44.9
+    },
+    {
+     "which": "worst",
+     "said": "You must stay where you are.",
+     "human": "నువ్వు ఎక్కడ ఉన్నవో అక్కడే ఉండు",
+     "translated": "మీరు ఉన్నచోటే ఉండాలి.",
+     "score": 15.0
+    }
+   ],
+   "into_english": 72.7,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "వాళ్ళను మరచిపోయాము.",
+     "human": "We forgot them.",
+     "translated": "We've forgotten about them.",
+     "score": 67.4
+    },
+    {
+     "which": "worst",
+     "said": "కోపమొచ్చిందా ?",
+     "human": "Are you mad?",
+     "translated": "Did you get angry?",
+     "score": 17.3
+    }
+   ]
+  },
+  "th": {
+   "from_english": 65.6,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "He must be stuck on the road, surely.",
+     "human": "เขาต้องติดอยู่บนถนนแน่ ๆเลย",
+     "translated": "เขาคงติดอยู่บนถนนแน่ๆ",
+     "score": 68.4
+    },
+    {
+     "which": "worst",
+     "said": "I think I've made the right choice.",
+     "human": "ผมคิดว่าผมเลือกถูกแล้ว",
+     "translated": "ฉันคิดว่าฉันตัดสินใจได้อย่างถูกต้องแล้ว",
+     "score": 26.4
+    }
+   ],
+   "into_english": 71.3,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "นั่นเป็นเพราะว่าคุณเป็นผู้หญิง",
+     "human": "That's because you're a girl.",
+     "translated": "That's because you're a woman.",
+     "score": 77.6
+    },
+    {
+     "which": "worst",
+     "said": "ไม่มีอะไรเหลืออยู่ในตู้เย็น",
+     "human": "Nothing remained in the refrigerator.",
+     "translated": "There's nothing left in the fridge.",
+     "score": 32.7
+    }
+   ]
+  },
+  "zh": {
+   "from_english": 24.6,
+   "from_english_sentences": 25,
+   "from_english_examples": [
+    {
+     "which": "typical",
+     "said": "Do you work at the hospital?",
+     "human": "你在醫院工作嗎？",
+     "translated": "你在医院工作吗?",
+     "score": 20.3
+    },
+    {
+     "which": "worst",
+     "said": "Who gave them to you?",
+     "human": "谁给了你这些东西？",
+     "translated": "是谁把它们给你的?",
+     "score": 5.6
+    }
+   ],
+   "into_english": 60.2,
+   "into_english_sentences": 25,
+   "into_english_examples": [
+    {
+     "which": "typical",
+     "said": "你在醫院工作嗎？",
+     "human": "Do you work at the hospital?",
+     "translated": "Do you work in a hospital?",
+     "score": 64.4
+    },
+    {
+     "which": "worst",
+     "said": "我和你保证。",
+     "human": "I gave you my word.",
+     "translated": "I promise you.",
+     "score": 18.3
+    }
+   ]
+  }
+ },
+ "heard_speech": {
+  "de": {
+   "ar": 57.6,
+   "en": 70.2,
+   "es": 57.0,
+   "fa": 51.7,
+   "fr": 67.8,
+   "he": 53.2,
+   "hi": 50.1,
+   "id": 61.4,
+   "ja": 35.6,
+   "ko": 33.8,
+   "pt": 64.1,
+   "ru": 58.7,
+   "ta": 57.7,
+   "tr": 59.6,
+   "ur": 48.9,
+   "zh": 28.8
+  },
+  "en": {
+   "ar": 53.7,
+   "de": 66.5,
+   "es": 55.1,
+   "fa": 54.8,
+   "fr": 73.9,
+   "he": 59.8,
+   "hi": 51.5,
+   "id": 64.8,
+   "ja": 38.5,
+   "ko": 32.2,
+   "pt": 70.6,
+   "ru": 63.5,
+   "ta": 66.7,
+   "tr": 58.4,
+   "ur": 51.6,
+   "zh": 23.6
+  },
+  "es": {
+   "ar": 51.4,
+   "de": 61.4,
+   "en": 64.1,
+   "fa": 53.4,
+   "fr": 64.2,
+   "he": 50.5,
+   "hi": 52.6,
+   "id": 63.3,
+   "ja": 38.2,
+   "ko": 32.7,
+   "pt": 65.2,
+   "ru": 59.4,
+   "ta": 59.6,
+   "tr": 61.6,
+   "ur": 44.7,
+   "zh": 27.1
+  },
+  "fr": {
+   "ar": 56.5,
+   "de": 62.3,
+   "en": 69.8,
+   "es": 62.4,
+   "fa": 55.7,
+   "he": 56.8,
+   "hi": 51.2,
+   "id": 66.8,
+   "ja": 38.2,
+   "ko": 28.9,
+   "pt": 66.9,
+   "ru": 61.3,
+   "ta": 59.9,
+   "tr": 57.4,
+   "ur": 48.6,
+   "zh": 27.1
+  },
+  "hi": {
+   "ar": 44.7,
+   "de": 50.4,
+   "en": 54.5,
+   "es": 49.3,
+   "fa": 42.8,
+   "fr": 55.6,
+   "he": 41.1,
+   "id": 54.6,
+   "ja": 28.5,
+   "ko": 23.6,
+   "pt": 53.3,
+   "ru": 43.9,
+   "ta": 54.3,
+   "tr": 48.5,
+   "ur": 48.4,
+   "zh": 20.2
+  },
+  "ja": {
+   "ar": 50.4,
+   "de": 55.5,
+   "en": 57.7,
+   "es": 53.1,
+   "fa": 45.3,
+   "fr": 59.9,
+   "he": 43.9,
+   "hi": 45.5,
+   "id": 59.3,
+   "ko": 29.2,
+   "pt": 55.8,
+   "ru": 53.1,
+   "ta": 56.1,
+   "tr": 54.2,
+   "ur": 46.2,
+   "zh": 24.2
+  },
+  "ko": {
+   "ar": 48.9,
+   "de": 56.0,
+   "en": 57.2,
+   "es": 55.0,
+   "fa": 50.0,
+   "fr": 59.1,
+   "he": 50.2,
+   "hi": 47.5,
+   "id": 58.3,
+   "ja": 33.3,
+   "pt": 54.3,
+   "ru": 51.3,
+   "ta": 56.6,
+   "tr": 55.0,
+   "ur": 44.3,
+   "zh": 24.4
+  },
+  "ru": {
+   "ar": 56.3,
+   "de": 61.2,
+   "en": 62.9,
+   "es": 54.8,
+   "fa": 48.9,
+   "fr": 61.4,
+   "he": 53.4,
+   "hi": 48.4,
+   "id": 62.8,
+   "ja": 38.7,
+   "ko": 27.8,
+   "pt": 59.5,
+   "ta": 57.0,
+   "tr": 56.2,
+   "ur": 48.4,
+   "zh": 25.5
+  },
+  "ta": {
+   "ar": 35.4,
+   "de": 42.7,
+   "en": 50.7,
+   "es": 44.5,
+   "fa": 42.0,
+   "fr": 49.2,
+   "he": 35.6,
+   "hi": 39.4,
+   "id": 51.2,
+   "ja": 24.8,
+   "ko": 24.3,
+   "pt": 47.5,
+   "ru": 44.9,
+   "tr": 48.4,
+   "ur": 39.2,
+   "zh": 14.1
+  },
+  "uk": {
+   "ar": 51.2,
+   "de": 59.8,
+   "en": 62.7,
+   "es": 53.3,
+   "fa": 53.3,
+   "fr": 64.3,
+   "he": 47.0,
+   "hi": 47.4,
+   "id": 62.6,
+   "ja": 36.5,
+   "ko": 32.1,
+   "pt": 62.6,
+   "ru": 55.9,
+   "ta": 58.5,
+   "tr": 55.2,
+   "ur": 48.2,
+   "zh": 23.2
+  },
+  "zh": {
+   "ar": 46.5,
+   "de": 51.4,
+   "en": 53.1,
+   "es": 51.8,
+   "fa": 49.5,
+   "fr": 57.0,
+   "he": 43.5,
+   "hi": 43.9,
+   "id": 60.1,
+   "ja": 38.2,
+   "ko": 25.5,
+   "pt": 52.5,
+   "ru": 49.6,
+   "ta": 54.0,
+   "tr": 49.7,
+   "ur": 43.2
+  },
+  "ar": {
+   "de": 52.8,
+   "en": 58.3,
+   "es": 54.3,
+   "fa": 49.6,
+   "fr": 57.2,
+   "he": 46.2,
+   "hi": 42.0,
+   "id": 56.3,
+   "ja": 26.0,
+   "ko": 22.9,
+   "pt": 53.3,
+   "ru": 50.1,
+   "ta": 52.8,
+   "tr": 50.4,
+   "ur": 42.1,
+   "zh": 18.5
+  },
+  "fa": {
+   "ar": 44.5,
+   "de": 50.4,
+   "en": 53.6,
+   "es": 53.9,
+   "fr": 55.4,
+   "he": 40.8,
+   "hi": 43.7,
+   "id": 53.4,
+   "ja": 26.4,
+   "ko": 24.1,
+   "pt": 51.0,
+   "ru": 47.8,
+   "ta": 52.9,
+   "tr": 49.7,
+   "ur": 42.6,
+   "zh": 16.1
+  },
+  "he": {
+   "ar": 39.3,
+   "de": 42.6,
+   "en": 49.9,
+   "es": 45.3,
+   "fa": 40.6,
+   "fr": 47.2,
+   "hi": 35.6,
+   "id": 50.8,
+   "ja": 22.6,
+   "ko": 19.4,
+   "pt": 48.5,
+   "ru": 42.4,
+   "ta": 45.6,
+   "tr": 44.3,
+   "ur": 41.2,
+   "zh": 12.9
+  },
+  "id": {
+   "ar": 46.6,
+   "de": 54.0,
+   "en": 58.3,
+   "es": 52.4,
+   "fa": 50.1,
+   "fr": 57.3,
+   "he": 45.0,
+   "hi": 47.8,
+   "ja": 28.6,
+   "ko": 22.8,
+   "pt": 53.6,
+   "ru": 48.7,
+   "ta": 56.7,
+   "tr": 52.0,
+   "ur": 45.5,
+   "zh": 22.6
+  },
+  "pt": {
+   "ar": 51.5,
+   "de": 62.1,
+   "en": 66.7,
+   "es": 56.0,
+   "fa": 51.0,
+   "fr": 66.7,
+   "he": 54.5,
+   "hi": 46.4,
+   "id": 63.7,
+   "ja": 38.8,
+   "ko": 30.0,
+   "ru": 53.4,
+   "ta": 55.2,
+   "tr": 58.9,
+   "ur": 46.4,
+   "zh": 27.2
+  },
+  "tr": {
+   "ar": 44.0,
+   "de": 51.2,
+   "en": 53.5,
+   "es": 48.4,
+   "fa": 44.1,
+   "fr": 50.5,
+   "he": 40.6,
+   "hi": 38.0,
+   "id": 52.0,
+   "ja": 24.8,
+   "ko": 22.0,
+   "pt": 50.3,
+   "ru": 44.0,
+   "ta": 52.4,
+   "ur": 42.5,
+   "zh": 16.5
+  }
+ },
+ "written_texts": {
+  "ar": {
+   "into_english": 63.8,
+   "sentences": 40,
+   "from_english": 54.2
+  },
+  "bn": {
+   "into_english": 58.4,
+   "sentences": 40,
+   "from_english": 48.7
+  },
+  "cs": {
+   "into_english": 66.7,
+   "sentences": 40,
+   "from_english": 61.3
+  },
+  "de": {
+   "into_english": 68.0,
+   "sentences": 40,
+   "from_english": 63.5
+  },
+  "es": {
+   "into_english": 57.9,
+   "sentences": 40,
+   "from_english": 55.1
+  },
+  "fa": {
+   "into_english": 60.5,
+   "sentences": 40,
+   "from_english": 55.5
+  },
+  "fr": {
+   "into_english": 66.9,
+   "sentences": 40,
+   "from_english": 72.4
+  },
+  "gu": {
+   "into_english": 63.0,
+   "sentences": 40,
+   "from_english": 51.0
+  },
+  "he": {
+   "into_english": 67.2,
+   "sentences": 40,
+   "from_english": 59.0
+  },
+  "hi": {
+   "into_english": 60.3,
+   "sentences": 40,
+   "from_english": 49.7
+  },
+  "id": {
+   "into_english": 67.2,
+   "sentences": 40,
+   "from_english": 66.0
+  },
+  "it": {
+   "into_english": 63.3,
+   "sentences": 40,
+   "from_english": 60.8
+  },
+  "ja": {
+   "into_english": 54.7,
+   "sentences": 40,
+   "from_english": 38.1
+  },
+  "ko": {
+   "into_english": 61.3,
+   "sentences": 40,
+   "from_english": 35.2
+  },
+  "mr": {
+   "into_english": 60.9,
+   "sentences": 40,
+   "from_english": 51.1
+  },
+  "ms": {
+   "into_english": 63.8,
+   "sentences": 40,
+   "from_english": 68.0
+  },
+  "my": {
+   "into_english": 53.7,
+   "sentences": 40,
+   "from_english": 51.9
+  },
+  "nl": {
+   "into_english": 60.7,
+   "sentences": 40,
+   "from_english": 57.1
+  },
+  "pl": {
+   "into_english": 60.0,
+   "sentences": 40,
+   "from_english": 50.7
+  },
+  "pt": {
+   "into_english": 70.9,
+   "sentences": 40,
+   "from_english": 67.8
+  },
+  "ru": {
+   "into_english": 64.8,
+   "sentences": 40,
+   "from_english": 54.5
+  },
+  "ta": {
+   "into_english": 54.8,
+   "sentences": 40,
+   "from_english": 52.9
+  },
+  "te": {
+   "into_english": 62.4,
+   "sentences": 40,
+   "from_english": 59.0
+  },
+  "th": {
+   "into_english": 60.3,
+   "sentences": 40,
+   "from_english": 57.6
+  },
+  "tl": {
+   "into_english": 65.1,
+   "sentences": 40,
+   "from_english": 63.6
+  },
+  "tr": {
+   "into_english": 62.0,
+   "sentences": 40,
+   "from_english": 55.9
+  },
+  "uk": {
+   "into_english": 66.6,
+   "sentences": 40,
+   "from_english": 60.8
+  },
+  "ur": {
+   "into_english": 59.4,
+   "sentences": 40,
+   "from_english": 46.3
+  },
+  "vi": {
+   "into_english": 59.0,
+   "sentences": 40,
+   "from_english": 56.1
+  },
+  "zh": {
+   "into_english": 57.6,
+   "sentences": 40,
+   "from_english": 32.5
+  }
+ }
+}

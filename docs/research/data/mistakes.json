@@ -47,6 +47,30 @@
   [
    "The app always uses the translator I picked for the test.",
    "While VoxNexus was still loading, the app let Google answer the first 75 lines, and I nearly counted them for VoxNexus. I ran that test again with VoxNexus alone."
+  ],
+  [
+   "My recordings are right, only the models make mistakes.",
+   "Two of them say the sentence twice, one in Tamil and one in Telugu. Every model heard it twice, which was right, and my score called it wrong. Without that recording and without sentences with digits, Omnilingual's mistakes in Tamil went from 13.5% to 9.4% on whole sentences."
+  ],
+  [
+   "Cleaning the sound always helps.",
+   "In most of my noisy tests it did not. The strong setting made things worse, most of all with other people talking in the background."
+  ],
+  [
+   "TinyASR has to wait for a newer speech library.",
+   "For English it does not: a converted file runs in the library the app has now. The Japanese, Korean and Thai files load too, but repeat words."
+  ],
+  [
+   "The graphics card of my PC will speed up the tests.",
+   "I tried it with Omnilingual, in the small version that phones use. It was much slower than the processor: 1.8 seconds of work for one second of speech."
+  ],
+  [
+   "The newest version of a model is clearly better.",
+   "On the first look GigaAM v4 and the slower X-ASR seemed better than what the app has. Counted fairly, without sentences that have digits, both differences were small enough to be luck, so I took them out of the next version again."
+  ],
+  [
+   "A wrong letter is a wrong letter.",
+   "Serbian has two alphabets, and Omnilingual sometimes writes the other one. My score called that wrong: 25.8%. Counted in one alphabet it was 5.8%."
   ]
  ]
 }

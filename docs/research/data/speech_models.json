@@ -19,7 +19,7 @@
    "punctuation": "yes",
    "licence": "CC-BY-SA",
    "verdict": "used",
-   "why": "Live words with punctuation. Best French score in my test: 5.9% of letters wrong."
+   "why": "Live words with punctuation. In French it was as good as Parakeet v3 in the newer test."
   },
   {
    "name": "Kroko Spanish",
@@ -29,7 +29,7 @@
    "punctuation": "yes",
    "licence": "CC-BY-SA",
    "verdict": "used",
-   "why": "The lowest number in the whole test: 1.4% of letters wrong."
+   "why": "Live words with punctuation. 1.4% of letters wrong in the test of December 2026."
   },
   {
    "name": "X-ASR",
@@ -39,7 +39,7 @@
    "punctuation": "yes",
    "licence": "Apache-2.0",
    "verdict": "used",
-   "why": "Best English score: 3.5% of letters wrong."
+   "why": "Live Chinese and English with punctuation."
   },
   {
    "name": "Vosk Russian",
@@ -69,7 +69,7 @@
    "punctuation": "yes",
    "licence": "FunASR model licence",
    "verdict": "used",
-   "why": "Best for Chinese and Korean, and fast: about 0.05 of real time on the phone."
+   "why": "The quickest model for whole phrases, with punctuation. Best for Japanese in both tests."
   },
   {
    "name": "Moonshine v2",
@@ -79,7 +79,7 @@
    "punctuation": "yes",
    "licence": "Moonshine Community (all but English: non-commercial only)",
    "verdict": "used",
-   "why": "Small and quick. Best Vietnamese score: 11.4% of letters wrong."
+   "why": "Small and quick. Small, and good once it hears whole sentences."
   },
   {
    "name": "Parakeet v3",

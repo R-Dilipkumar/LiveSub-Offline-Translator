@@ -1,12 +1,24 @@
 {
  "rows": [
   [
+   "How a model gets the sound also matters. On my phone, Omnilingual made fewer mistakes in all six languages I tried once it heard each sentence again: in Bengali 11.5% of the letters were wrong instead of 14.7%. This comes with the next version.",
+   "speech.html#feeding"
+  ],
+  [
+   "TinyASR from Telegram, small packs of about 35 MB, made fewer mistakes than the best model in the app in {tiny_lower} of {tiny_all} languages on my PC. It is not in the app, and I have not tried it on a phone.",
+   "new-models.html#tiny"
+  ],
+  [
    "Hearing a sentence again as a whole cut the wrong sentence breaks by more than half in all 20 test groups. In new Japanese recordings they went from 171 to 0 per 100 sentences.",
    "speech.html#again"
   ],
   [
-   "No speech model is best everywhere. In German, Parakeet got 2.1% of the letters wrong. In Hindi, the best model I had got 22.5% wrong.",
-   "speech.html#languages"
+   "No speech model is best everywhere. In German, Parakeet v3 got 1.6% of the letters wrong. In Hindi, the best model in the app got 12.7% wrong, on the same kind of recordings.",
+   "models.html"
+  ],
+  [
+   "Cut in three before it is translated, a sentence in Japanese, Korean, Hindi, Tamil or Turkish loses about three times as much of the translation score as one in a language with the verb in the middle. That was with Firefox's models; with VoxNexus the gap was smaller.",
+   "translation.html#verb"
   ],
   [
    "Small models lose the language on short pieces of sound. Three seconds of earlier speech before each piece brought Omnilingual from 17.2% to 10.6% of letters wrong, on average over 47 languages.",

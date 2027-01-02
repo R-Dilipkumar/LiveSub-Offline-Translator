@@ -1,0 +1,115 @@
+{
+ "id": "vosk-russian",
+ "kind": "speech",
+ "languages": {
+  "ru": {
+   "sentences": 16,
+   "seconds": 238,
+   "live": {
+    "letters": 2.1,
+    "replaced": 1.6,
+    "missing": 0.5,
+    "extra": 0.1,
+    "words": 10.0,
+    "perfect": 4,
+    "wrong_by_sentence": [
+     0,
+     0,
+     1,
+     0,
+     3,
+     7,
+     1,
+     2,
+     1,
+     0,
+     11,
+     1,
+     1,
+     2,
+     2,
+     4
+    ]
+   },
+   "letters_by_sentence": [
+    134,
+    86,
+    66,
+    106,
+    196,
+    76,
+    123,
+    64,
+    138,
+    78,
+    99,
+    114,
+    115,
+    96,
+    102,
+    118
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Во всех научных вопросах, включая психологию, были приняты взгляды Аристотеля.",
+     "heard": "во всех научных вопросах включай психологию были приняты взгляды аристотеля"
+    },
+    {
+     "which": "worst",
+     "said": "Также может быть выгодно купить Wild Card, которая позволяет посещать национальные парки ЮАР либо выборочно, либо все.",
+     "heard": "также может быть выгодно купить уилл карт которая позволяет посещать национальные парки юар либо выброшну либо все"
+    }
+   ],
+   "recordings": 20
+  }
+ },
+ "name": "Vosk Russian, small",
+ "maker": "Alpha Cephei",
+ "link": "https://alphacephei.com/vosk/models",
+ "licence": "Apache-2.0",
+ "size_mb": 86,
+ "status": "in the app",
+ "about": "A small live model for Russian.",
+ "modes": [
+  "live"
+ ],
+ "as_in_app": "live",
+ "punctuation": false,
+ "tested": "2027-01-02",
+ "on_phone": {
+  "device": "POCO X7 Pro",
+  "date": "2027-01-02",
+  "language": "ru",
+  "raw": {
+   "letters": 2.0,
+   "load_s": 1.9,
+   "memory_mb": 157,
+   "processor_s_per_minute": 9.3,
+   "lines": 6,
+   "heat": [
+    34,
+    34
+   ],
+   "thermal_status": 0
+  },
+  "app": {
+   "letters": 0.5,
+   "load_s": 1.9,
+   "memory_mb": 158,
+   "processor_s_per_minute": 10.0,
+   "lines": 5,
+   "heat": [
+    34,
+    34
+   ],
+   "thermal_status": 0
+  }
+ },
+ "speed": {
+  "raw": 0.029,
+  "with_our_code": 0.029,
+  "language": "ru",
+  "where": "PC, Core i5-12450H, 2 threads"
+ }
+}

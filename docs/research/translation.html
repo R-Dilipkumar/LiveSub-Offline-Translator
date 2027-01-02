@@ -13,11 +13,11 @@
 <body class="translation">
 <a class="skip" href="#main">Skip to the text</a>
 <header><div class="in"><a class="home" href="index.html">LiveSub research</a>
-<nav aria-label="Pages"><ul><li><a href="index.html">Overview</a></li><li><a href="speech.html">Speech models</a></li><li><a href="translation.html" aria-current="page">Translation</a></li><li><a href="recordings.html">Recordings</a></li><li><a href="reading.html">Reading</a></li><li><a href="new-models.html">New models</a></li><li><a href="method.html">Method</a></li></ul></nav></div></header>
+<nav aria-label="Pages"><ul><li><a href="index.html">Overview</a></li><li><a href="models.html">Which model</a></li><li><a href="speech.html">Speech models</a></li><li><a href="translation.html" aria-current="page">Translation</a></li><li><a href="recordings.html">Recordings</a></li><li><a href="reading.html">Reading</a></li><li><a href="new-models.html">New models</a></li><li><a href="method.html">Method</a></li></ul></nav></div></header>
 <div class="in">
 <main id="main">
 <h1>Translation</h1>
-<p class="lead">From version 1.8.0 on, LiveSub has three translators to choose from: VoxNexus, Firefox's models and Google ML Kit. All three work without internet. I compared them on clean text, and on the text the app really heard.</p><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#three">The three translators</a></li><li><a href="#heard">Heard wrong, or translated wrong?</a></li><li><a href="#sixteen">Firefox's models and Google ML Kit in 16 languages</a></li><li><a href="#heard-lines">Lines the app really heard</a></li><li><a href="#examples">Lines where they differ</a></li><li><a href="#speed">Speed</a></li><li><a href="#random">Random everyday sentences</a></li><li><a href="#cross">Any spoken language to any caption language</a></li><li><a href="#others">Others I tried on the PC</a></li></ul></nav>
+<p class="lead">From version 1.8.0 on, LiveSub has three translators to choose from: VoxNexus, Firefox's models and Google ML Kit. All three work without internet. I compared them on clean text, and on the text the app really heard.</p><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#three">The three translators</a></li><li><a href="#heard">Heard wrong, or translated wrong?</a></li><li><a href="#sixteen">Firefox's models and Google ML Kit in 16 languages</a></li><li><a href="#heard-lines">Lines the app really heard</a></li><li><a href="#examples">Lines where they differ</a></li><li><a href="#speed">Speed</a></li><li><a href="#random">Random everyday sentences</a></li><li><a href="#verb">Why a sentence must not be cut before its verb</a></li><li><a href="#cross">Any spoken language to any caption language</a></li><li><a href="#others">Others I tried on the PC</a></li></ul></nav>
 
 <h2 id="three">The three translators</h2>
 <div class="scroll" role="region" tabindex="0" aria-label="The three translators in LiveSub."><table class="wide"><caption>The three translators in LiveSub.</caption>
@@ -136,7 +136,7 @@
 <tr><th scope="row">Firefox&#x27;s models</th><td>one line alone: Kannada, Swedish, Finnish</td><td>20, 24, 36 ms</td><td>40 to 140 MB</td></tr>
 <tr><th scope="row">Firefox&#x27;s models</th><td>while Parakeet was listening: two models</td><td>28 and 41 ms</td><td>40 to 140 MB</td></tr>
 <tr><th scope="row">Firefox&#x27;s models</th><td>while Whisper Small was listening: two models</td><td>37 and 54 ms</td><td>40 to 140 MB</td></tr>
-<tr><th scope="row">Google ML Kit</th><td>not timed</td><td>no number</td><td>no number</td></tr>
+<tr><th scope="row">Google ML Kit</th><td>one long written sentence, five languages both ways</td><td>54 ms (9 of 10 under 72 ms)</td><td>no number</td></tr>
 </tbody></table></div>
 <p>On the emulator, in the test with 740 lines, the middle time per line was 342 ms for VoxNexus, 101 ms for Firefox and 47 ms for Google. Firefox's library is made for phone processors, so the emulator has to translate its code, which makes it slower there.</p>
 
@@ -211,6 +211,36 @@
 <tr><th scope="row">Firefox</th><td class="n">1359</td><td class="n">1</td><td class="n">0</td><td class="n">0</td><td class="n">101 ms</td></tr>
 <tr><th scope="row">Google</th><td class="n">929</td><td class="n">0</td><td class="n">431</td><td class="n">0</td><td class="n">60 ms</td></tr>
 </tbody></table></div>
+
+<h2 id="verb">Why a sentence must not be cut before its verb</h2>
+<p>In Japanese, Korean, Hindi, Tamil or Turkish the verb comes last. Cut such a sentence after a few seconds, and the translator does not know yet what happens, or whether it happens at all. I translated sentences whole, and the same sentences in pieces.</p>
+<div class="scroll" role="region" tabindex="0" aria-label="Points lost when a sentence is cut before it is translated"><table class="scores"><caption>Points lost when a sentence is cut before it is translated. Firefox's models, 24 sentences per language. <span class="ev tested">Tested by me</span></caption>
+<thead><tr><th scope="col">Where the verb stands</th><th scope="col" class="n">Cut in three</th><th scope="col" class="n">Cut in half</th></tr></thead>
+<tbody>
+<tr><th scope="row">Verb last: Japanese, Korean, Hindi, Tamil, Turkish</th><td class="n">7.2<span class="bar" aria-hidden="true"><i style="width:72.0%"></i></span></td><td class="n">4.9<span class="bar" aria-hidden="true"><i style="width:49.0%"></i></span></td></tr>
+<tr><th scope="row">Verb in the middle: Spanish, French, Russian, Portuguese, Chinese, Indonesian</th><td class="n">2.4<span class="bar" aria-hidden="true"><i style="width:24.0%"></i></span></td><td class="n">1.8<span class="bar" aria-hidden="true"><i style="width:18.0%"></i></span></td></tr>
+<tr><th scope="row">German</th><td class="n">3.4<span class="bar" aria-hidden="true"><i style="width:34.0%"></i></span></td><td class="n">1.8<span class="bar" aria-hidden="true"><i style="width:18.0%"></i></span></td></tr>
+<tr><th scope="row">Arabic</th><td class="n">7.0<span class="bar" aria-hidden="true"><i style="width:70.0%"></i></span></td><td class="n">2.4<span class="bar" aria-hidden="true"><i style="width:24.0%"></i></span></td></tr>
+</tbody></table></div><details><summary>Every language</summary>
+<div class="scroll" role="region" tabindex="0" aria-label="Score into English, from 0 to 100."><table class="scores"><caption>Score into English, from 0 to 100.</caption>
+<thead><tr><th scope="col">Language</th><th scope="col" class="n">Whole</th><th scope="col" class="n">Cut in three</th><th scope="col" class="n">Cut in half</th></tr></thead>
+<tbody>
+<tr><th scope="row">Japanese</th><td class="n"><b>55.4</b><span class="bar best" aria-hidden="true"><i style="width:55.4%"></i></span></td><td class="n">49.1<span class="bar" aria-hidden="true"><i style="width:49.1%"></i></span></td><td class="n">52.8<span class="bar" aria-hidden="true"><i style="width:52.8%"></i></span></td></tr>
+<tr><th scope="row">Korean</th><td class="n"><b>57.7</b><span class="bar best" aria-hidden="true"><i style="width:57.7%"></i></span></td><td class="n">48.2<span class="bar" aria-hidden="true"><i style="width:48.2%"></i></span></td><td class="n">50.5<span class="bar" aria-hidden="true"><i style="width:50.5%"></i></span></td></tr>
+<tr><th scope="row">Hindi</th><td class="n"><b>62.1</b><span class="bar best" aria-hidden="true"><i style="width:62.1%"></i></span></td><td class="n">57.2<span class="bar" aria-hidden="true"><i style="width:57.2%"></i></span></td><td class="n">58.3<span class="bar" aria-hidden="true"><i style="width:58.3%"></i></span></td></tr>
+<tr><th scope="row">Tamil</th><td class="n"><b>56.6</b><span class="bar best" aria-hidden="true"><i style="width:56.6%"></i></span></td><td class="n">48.0<span class="bar" aria-hidden="true"><i style="width:48.0%"></i></span></td><td class="n">51.0<span class="bar" aria-hidden="true"><i style="width:51.0%"></i></span></td></tr>
+<tr><th scope="row">Turkish</th><td class="n"><b>60.3</b><span class="bar best" aria-hidden="true"><i style="width:60.3%"></i></span></td><td class="n">53.5<span class="bar" aria-hidden="true"><i style="width:53.5%"></i></span></td><td class="n">54.9<span class="bar" aria-hidden="true"><i style="width:54.9%"></i></span></td></tr>
+<tr><th scope="row">German</th><td class="n"><b>64.9</b><span class="bar best" aria-hidden="true"><i style="width:64.9%"></i></span></td><td class="n">61.5<span class="bar" aria-hidden="true"><i style="width:61.5%"></i></span></td><td class="n">63.1<span class="bar" aria-hidden="true"><i style="width:63.1%"></i></span></td></tr>
+<tr><th scope="row">Spanish</th><td class="n"><b>56.3</b><span class="bar best" aria-hidden="true"><i style="width:56.3%"></i></span></td><td class="n">54.1<span class="bar" aria-hidden="true"><i style="width:54.1%"></i></span></td><td class="n">54.1<span class="bar" aria-hidden="true"><i style="width:54.1%"></i></span></td></tr>
+<tr><th scope="row">French</th><td class="n"><b>64.7</b><span class="bar best" aria-hidden="true"><i style="width:64.7%"></i></span></td><td class="n">62.2<span class="bar" aria-hidden="true"><i style="width:62.2%"></i></span></td><td class="n">62.6<span class="bar" aria-hidden="true"><i style="width:62.6%"></i></span></td></tr>
+<tr><th scope="row">Russian</th><td class="n"><b>60.6</b><span class="bar best" aria-hidden="true"><i style="width:60.6%"></i></span></td><td class="n">56.2<span class="bar" aria-hidden="true"><i style="width:56.2%"></i></span></td><td class="n">58.7<span class="bar" aria-hidden="true"><i style="width:58.7%"></i></span></td></tr>
+<tr><th scope="row">Portuguese</th><td class="n"><b>68.9</b><span class="bar best" aria-hidden="true"><i style="width:68.9%"></i></span></td><td class="n">67.5<span class="bar" aria-hidden="true"><i style="width:67.5%"></i></span></td><td class="n">67.3<span class="bar" aria-hidden="true"><i style="width:67.3%"></i></span></td></tr>
+<tr><th scope="row">Chinese</th><td class="n"><b>54.2</b><span class="bar best" aria-hidden="true"><i style="width:54.2%"></i></span></td><td class="n">51.3<span class="bar" aria-hidden="true"><i style="width:51.3%"></i></span></td><td class="n">52.4<span class="bar" aria-hidden="true"><i style="width:52.4%"></i></span></td></tr>
+<tr><th scope="row">Indonesian</th><td class="n"><b>60.2</b><span class="bar best" aria-hidden="true"><i style="width:60.2%"></i></span></td><td class="n">59.3<span class="bar" aria-hidden="true"><i style="width:59.3%"></i></span></td><td class="n">58.9<span class="bar" aria-hidden="true"><i style="width:58.9%"></i></span></td></tr>
+<tr><th scope="row">Arabic</th><td class="n"><b>65.8</b><span class="bar best" aria-hidden="true"><i style="width:65.8%"></i></span></td><td class="n">58.8<span class="bar" aria-hidden="true"><i style="width:58.8%"></i></span></td><td class="n">63.4<span class="bar" aria-hidden="true"><i style="width:63.4%"></i></span></td></tr>
+</tbody></table></div>
+</details>
+<p>The verb-last group lost more in every one of 1,000 random redraws. So the app waits longer at a pause when the last word shows that the verb is still to come. That is new in the next version.</p>
 
 <h2 id="cross">Any spoken language to any caption language</h2>
 <p>Most tests above go into English. Here a recording in one language becomes captions in many others. Firefox and Google go through English when neither side is English, VoxNexus goes directly.</p>

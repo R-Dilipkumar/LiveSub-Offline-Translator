@@ -1,0 +1,1453 @@
+{
+ "id": "whisper-base",
+ "kind": "speech",
+ "languages": {
+  "nl": {
+   "recordings": 20,
+   "sentences": 14,
+   "seconds": 196,
+   "whole": {
+    "letters": 16.9,
+    "replaced": 6.9,
+    "missing": 6.3,
+    "extra": 3.7,
+    "words": 48.9,
+    "perfect": 0,
+    "wrong_by_sentence": [
+     9,
+     15,
+     17,
+     18,
+     46,
+     27,
+     4,
+     25,
+     17,
+     33,
+     11,
+     32,
+     14,
+     22
+    ]
+   },
+   "pieces": {
+    "letters": 22.9,
+    "replaced": 12.3,
+    "missing": 6.6,
+    "extra": 4.0,
+    "words": 55.7,
+    "perfect": 0,
+    "wrong_by_sentence": [
+     9,
+     32,
+     22,
+     34,
+     31,
+     41,
+     36,
+     27,
+     23,
+     22,
+     17,
+     62,
+     11,
+     27
+    ]
+   },
+   "sentence": {
+    "letters": 17.8,
+    "replaced": 9.2,
+    "missing": 5.1,
+    "extra": 3.6,
+    "words": 49.8,
+    "perfect": 0,
+    "wrong_by_sentence": [
+     9,
+     19,
+     17,
+     25,
+     28,
+     33,
+     4,
+     25,
+     17,
+     33,
+     19,
+     41,
+     14,
+     22
+    ]
+   },
+   "letters_by_sentence": [
+    60,
+    149,
+    107,
+    88,
+    100,
+    169,
+    131,
+    89,
+    95,
+    118,
+    152,
+    217,
+    134,
+    108
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Van het Latijnse civilis, wat burgerlijk betekent, komt de term beschaving, gerelateerd aan het Latijnse civis, wat dan weer voor burger staat, en civitas, hetgeen stad of stadstaat inhoudt; en dat definieert ook op een bepaalde wijze het formaat van de samenleving.",
+     "heard": "Van het Latentse civilis, wat doorgelijk betekent, komt de term beschaving. Gelaterd aan het Latvinservis wordt dan weer voor burger staat en civitas, het geen staat, staat of staat staat in het en dat definiert ook op het wapale wijze dat vermaart van de samenleving."
+    },
+    {
+     "which": "worst",
+     "said": "Er wordt met name gesteld dat niemand een leugen kan herkennen door op enkel op micro-expressies te letten.",
+     "heard": "Rocht met namel gesteld, dat niemand een leuke kamer kan gekennen door enkel op migroog. het is de netten."
+    }
+   ],
+   "showcase": {
+    "said": "Des te minder stress, des te positiever de aanwezige levenskracht. Ieder mens is in staat tevredenheid en totale rust te bereiken.",
+    "raw": "Dat is de minustrees, dat is de positie voor de aanwezig levenschracht. Iedereen is een staat de vredenheid en totale rust te bereiken.",
+    "heard": "Dat is de minestress, dat is de positieve de aanwezigeleverskracht. Iedereen is in staat de vredenheid en totaal de rust te bereiken."
+   }
+  },
+  "en": {
+   "sentences": 16,
+   "seconds": 189,
+   "whole": {
+    "letters": 4.7,
+    "replaced": 1.6,
+    "missing": 1.6,
+    "extra": 1.5,
+    "words": 11.3,
+    "perfect": 5,
+    "wrong_by_sentence": [
+     8,
+     12,
+     2,
+     0,
+     0,
+     0,
+     7,
+     0,
+     11,
+     2,
+     11,
+     0,
+     5,
+     8,
+     9,
+     5
+    ]
+   },
+   "pieces": {
+    "letters": 6.6,
+    "replaced": 2.2,
+    "missing": 1.5,
+    "extra": 2.9,
+    "words": 13.2,
+    "perfect": 3,
+    "wrong_by_sentence": [
+     8,
+     9,
+     2,
+     0,
+     0,
+     5,
+     9,
+     5,
+     12,
+     3,
+     18,
+     0,
+     7,
+     12,
+     18,
+     5
+    ]
+   },
+   "sentence": {
+    "letters": 6.2,
+    "replaced": 1.5,
+    "missing": 1.5,
+    "extra": 3.2,
+    "words": 12.4,
+    "perfect": 3,
+    "wrong_by_sentence": [
+     8,
+     18,
+     2,
+     0,
+     0,
+     5,
+     7,
+     5,
+     12,
+     2,
+     14,
+     0,
+     5,
+     13,
+     9,
+     5
+    ]
+   },
+   "letters_by_sentence": [
+    88,
+    154,
+    75,
+    71,
+    122,
+    89,
+    88,
+    141,
+    179,
+    129,
+    104,
+    66,
+    145,
+    100,
+    59,
+    94
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "The Northern Marianas emergency management office said that there were no damages reported in the nation.",
+     "heard": "The Northern Mariana's Emergency Management Office said that there were no damages reported in the nation. [Music]"
+    },
+    {
+     "which": "worst",
+     "said": "But there are a lot of things about birds that still look like a dinosaur.",
+     "heard": "But there are a lot of things about this that look like a dinosaur."
+    }
+   ],
+   "recordings": 20,
+   "showcase": {
+    "said": "All nouns, alongside the word Sie for you, always begin with a capital letter, even in the middle of a sentence.",
+    "raw": "All nouns alongside the world say for you. always begin with a capital letter even in the middle of a sentence. [Music]",
+    "heard": "All nouns alongside the world say for you always begin with a capital letter even in the middle of a sentence. [Music]"
+   }
+  },
+  "tl": {
+   "recordings": 20,
+   "sentences": 16,
+   "seconds": 299,
+   "whole": {
+    "letters": 15.2,
+    "replaced": 8.2,
+    "missing": 4.7,
+    "extra": 2.3,
+    "words": 56.6,
+    "perfect": 0,
+    "wrong_by_sentence": [
+     7,
+     16,
+     25,
+     4,
+     10,
+     17,
+     34,
+     6,
+     22,
+     21,
+     15,
+     11,
+     13,
+     8,
+     42,
+     17
+    ]
+   },
+   "pieces": {
+    "letters": 22.0,
+    "replaced": 9.5,
+    "missing": 5.7,
+    "extra": 6.7,
+    "words": 63.6,
+    "perfect": 0,
+    "wrong_by_sentence": [
+     7,
+     16,
+     48,
+     6,
+     24,
+     21,
+     36,
+     27,
+     35,
+     26,
+     27,
+     22,
+     18,
+     16,
+     20,
+     38
+    ]
+   },
+   "sentence": {
+    "letters": 20.3,
+    "replaced": 9.5,
+    "missing": 5.7,
+    "extra": 5.1,
+    "words": 63.9,
+    "perfect": 0,
+    "wrong_by_sentence": [
+     7,
+     15,
+     41,
+     4,
+     8,
+     20,
+     41,
+     23,
+     36,
+     27,
+     22,
+     22,
+     16,
+     16,
+     42,
+     17
+    ]
+   },
+   "letters_by_sentence": [
+    94,
+    109,
+    126,
+    81,
+    151,
+    92,
+    153,
+    130,
+    159,
+    91,
+    141,
+    84,
+    68,
+    123,
+    88,
+    72
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Gayundin naman, sa pagkakaroon ng Schengen visa, hindi mo kailangang mag-apply ng visa nang hiwalay sa bawat bansang miyembro ng Schengen, kaya nakakatipid ng oras, pera at asikasuhing papeles.",
+     "heard": "Gayon din naman, sa pagkakaron ng shanggan visa, Hindi mo ka ilang mag-applying ng visa ng hiwala sa baward. Ban sang miembron ang shengen kaya nakakatipit ng oras pera at asikasuhin papeles. (Birds chirping)"
+    },
+    {
+     "which": "worst",
+     "said": "Tinatanggap ang mga pananaw ni Aristotle tungkol sa lahat ng usapin sa siyensya, kabilang ang sikolohiya.",
+     "heard": "We are now at the top of the Aris Hotel, Tungkual Salad, in Pinseshensha, Kabilang Ang Psicologia."
+    }
+   ],
+   "showcase": {
+    "said": "Sahel ang nasa hangganan ng rehiyon sa hilaga, at sa timog at kanluran ay ang Karagatang Atlantiko.",
+    "raw": "Sahel ang nasahangganan ng region sa hilaga, at sa tibog at kanuluran ay ang karagatang at Plantico",
+    "heard": "Sahel ang nasahangganan ng rihiyon sa hilaga at sa tibog at kanluran ay ang karagatang at Plantico"
+   }
+  },
+  "fi": {
+   "recordings": 20,
+   "sentences": 14,
+   "seconds": 301,
+   "whole": {
+    "letters": 9.6,
+    "replaced": 3.9,
+    "missing": 2.9,
+    "extra": 2.8,
+    "words": 49.0,
+    "perfect": 0,
+    "wrong_by_sentence": [
+     23,
+     9,
+     7,
+     18,
+     10,
+     10,
+     5,
+     13,
+     31,
+     7,
+     13,
+     20,
+     12,
+     9
+    ]
+   },
+   "pieces": {
+    "letters": 19.3,
+    "replaced": 8.0,
+    "missing": 5.4,
+    "extra": 5.9,
+    "words": 70.7,
+    "perfect": 0,
+    "wrong_by_sentence": [
+     37,
+     28,
+     11,
+     32,
+     27,
+     11,
+     20,
+     41,
+     33,
+     7,
+     32,
+     50,
+     28,
+     18
+    ]
+   },
+   "sentence": {
+    "letters": 12.4,
+    "replaced": 5.3,
+    "missing": 3.7,
+    "extra": 3.4,
+    "words": 57.0,
+    "perfect": 0,
+    "wrong_by_sentence": [
+     31,
+     21,
+     12,
+     15,
+     18,
+     7,
+     4,
+     11,
+     31,
+     7,
+     16,
+     24,
+     30,
+     15
+    ]
+   },
+   "letters_by_sentence": [
+    194,
+    125,
+    82,
+    169,
+    185,
+    171,
+    129,
+    144,
+    147,
+    76,
+    167,
+    99,
+    145,
+    112
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Tehty työ oli ensimmäkseen teoreettista, mutta ohjelma kirjoitettiin simuloimaan Sagittariuksen galaksista tehtyjä havaintoja.",
+     "heard": "Tehtytyä oli ensimmäkseen teoriittista, mutta olenma kirjoitettiin simuloimaan sakittariuksen kalaksista tehtyjä havantoja. [Ajelta]"
+    },
+    {
+     "which": "worst",
+     "said": "Niillä on jalat, joissa on suomuja ja kynnet, ne munivat, ja ne kävelevät kahdella takajalallaan kuin tyrannosaurukset.",
+     "heard": "Niillä on jatka, joissa on soomalla ja kynnettä ne monivat. ja kävelevät kahdilla takaisillaan ollaan kuunturanusaurukset."
+    }
+   ],
+   "showcase": {
+    "said": "Sundarban on julistettu Unescon maailmanperintökohteeksi. Metsän Intian puolella sijaitsevaa osaa kutsutaan Sundarbanin kansallispuistoksi.",
+    "raw": "Sundarpan on julistet. Tämä on uuskana maailman perinte kohteeksi. puolella sijaitsevaa osaa kutsutaan Sundarbaneen kaunnallis. pois toksi.",
+    "heard": "Sundarpan on julistettu unaskon maailman perinte kohteeksi. Metzän intiam... puolella sieltä vaan osaa kutsutaan Sundarbaneen kaunnassa lispustoksia."
+   }
+  },
+  "fr": {
+   "sentences": 15,
+   "seconds": 239,
+   "whole": {
+    "letters": 14.7,
+    "replaced": 7.2,
+    "missing": 4.8,
+    "extra": 2.7,
+    "words": 34.2,
+    "perfect": 0,
+    "wrong_by_sentence": [
+     15,
+     23,
+     26,
+     42,
+     27,
+     7,
+     36,
+     11,
+     41,
+     12,
+     29,
+     15,
+     27,
+     1,
+     5
+    ]
+   },
+   "pieces": {
+    "letters": 22.9,
+    "replaced": 10.8,
+    "missing": 7.3,
+    "extra": 4.8,
+    "words": 45.5,
+    "perfect": 0,
+    "wrong_by_sentence": [
+     26,
+     38,
+     24,
+     76,
+     22,
+     12,
+     38,
+     59,
+     67,
+     6,
+     32,
+     29,
+     26,
+     18,
+     21
+    ]
+   },
+   "sentence": {
+    "letters": 17.6,
+    "replaced": 8.0,
+    "missing": 4.6,
+    "extra": 5.0,
+    "words": 38.0,
+    "perfect": 0,
+    "wrong_by_sentence": [
+     23,
+     23,
+     26,
+     79,
+     27,
+     7,
+     27,
+     11,
+     56,
+     8,
+     34,
+     23,
+     27,
+     1,
+     7
+    ]
+   },
+   "letters_by_sentence": [
+    91,
+    294,
+    138,
+    120,
+    98,
+    83,
+    130,
+    128,
+    211,
+    159,
+    176,
+    135,
+    118,
+    167,
+    107
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Il a ajouté qu’« on ne devrait cependant pas leur demander d’assumer des obligations qui dépassent leur stade de développement, leur responsabilité et leurs capacités. »",
+     "heard": "Et la joutée qu'on ne devrait se pardonne pas leur demander d'assumer des obligations qui n'est pas sur le style de développement, de responsabilité et leur capacité."
+    },
+    {
+     "which": "worst",
+     "said": "Le rugissement du tigre ne ressemble pas au rugissement ample du lion, mais plutôt à une phrase dont les mots seraient des cris et des grondements.",
+     "heard": "justement du tingue dans le semblue pas justement en plus du rien mais plutôt à une phrase dans l'humour serait décriée des bonnes moments Je vous invite à vous faire une autre vidéo."
+    }
+   ],
+   "recordings": 20,
+   "showcase": {
+    "said": "Giancarlo Fisichella a perdu le contrôle de sa voiture et a terminé la course peu après le démarrage.",
+    "raw": "Jean-Carlos Fittéla a perdu le contrôle de sa voiture il y a terminé la course peu après le démarrage.",
+    "heard": "Jean-Carlos Fittella a perdu le contrôle de sa voiture et a terminé la course peu après le démarrage."
+   }
+  },
+  "de": {
+   "sentences": 16,
+   "seconds": 276,
+   "whole": {
+    "letters": 5.5,
+    "replaced": 2.6,
+    "missing": 1.8,
+    "extra": 1.1,
+    "words": 19.9,
+    "perfect": 1,
+    "wrong_by_sentence": [
+     5,
+     3,
+     5,
+     4,
+     3,
+     11,
+     9,
+     7,
+     4,
+     18,
+     8,
+     6,
+     0,
+     8,
+     3,
+     14
+    ]
+   },
+   "pieces": {
+    "letters": 11.8,
+    "replaced": 3.4,
+    "missing": 3.8,
+    "extra": 4.6,
+    "words": 29.0,
+    "perfect": 0,
+    "wrong_by_sentence": [
+     31,
+     19,
+     19,
+     7,
+     9,
+     6,
+     12,
+     15,
+     4,
+     14,
+     38,
+     18,
+     1,
+     13,
+     14,
+     13
+    ]
+   },
+   "sentence": {
+    "letters": 9.3,
+    "replaced": 3.3,
+    "missing": 3.2,
+    "extra": 2.9,
+    "words": 24.9,
+    "perfect": 1,
+    "wrong_by_sentence": [
+     17,
+     19,
+     14,
+     7,
+     11,
+     11,
+     18,
+     9,
+     4,
+     13,
+     15,
+     16,
+     0,
+     8,
+     8,
+     14
+    ]
+   },
+   "letters_by_sentence": [
+    104,
+    89,
+    150,
+    164,
+    95,
+    87,
+    210,
+    119,
+    101,
+    181,
+    154,
+    177,
+    62,
+    69,
+    118,
+    89
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Wenn Sie den Film „Das Vermächtnis der Tempelritter“ gesehen haben, denken Sie vielleicht, dass auf die Rückseite der Unabhängigkeitserklärung eine Schatzkarte gezeichnet wurde.",
+     "heard": "Wenn Sie den Film das Vermechten der Tempelritter gesehen haben, Denken Sie vielleicht das auf der Rückseite der Unabhängigkeit der Klärung eine Schatzkarte gezeigt wird."
+    },
+    {
+     "which": "worst",
+     "said": "Er griff auch alles an, was ins Wasser kam; selbst ein großer Dinosaurier wie der T. Rex war ihm nicht gewachsen.",
+     "heard": "Er griff auch alles an, was ins Wasser kam, selbst ein großer Dinosaurier wieder T-Rex bei ihm nicht gewachsen. [Bedrohliche Musik]"
+    }
+   ],
+   "recordings": 20,
+   "showcase": {
+    "said": "Diese Paare können sich für einen Adoptionsplan für ihr Baby entscheiden.",
+    "raw": "Diese Paare können sich für einen Adoptionsplan für ihr Baby entscheidend.",
+    "heard": "Diese Paare können sich für einen Adoptionsplan für ihr Baby entscheiden."
+   }
+  },
+  "id": {
+   "recordings": 20,
+   "sentences": 18,
+   "seconds": 242,
+   "whole": {
+    "letters": 10.9,
+    "replaced": 6.0,
+    "missing": 1.6,
+    "extra": 3.3,
+    "words": 37.9,
+    "perfect": 1,
+    "wrong_by_sentence": [
+     8,
+     7,
+     7,
+     0,
+     13,
+     2,
+     21,
+     12,
+     16,
+     26,
+     21,
+     9,
+     17,
+     43,
+     7,
+     1,
+     5,
+     12
+    ]
+   },
+   "pieces": {
+    "letters": 23.2,
+    "replaced": 12.0,
+    "missing": 4.9,
+    "extra": 6.3,
+    "words": 56.5,
+    "perfect": 0,
+    "wrong_by_sentence": [
+     26,
+     6,
+     9,
+     6,
+     56,
+     3,
+     43,
+     13,
+     26,
+     39,
+     30,
+     27,
+     29,
+     84,
+     28,
+     9,
+     12,
+     37
+    ]
+   },
+   "sentence": {
+    "letters": 16.6,
+    "replaced": 8.6,
+    "missing": 3.5,
+    "extra": 4.6,
+    "words": 48.9,
+    "perfect": 1,
+    "wrong_by_sentence": [
+     8,
+     7,
+     12,
+     0,
+     26,
+     2,
+     28,
+     15,
+     16,
+     26,
+     22,
+     18,
+     14,
+     105,
+     21,
+     1,
+     5,
+     20
+    ]
+   },
+   "letters_by_sentence": [
+    92,
+    60,
+    88,
+    69,
+    121,
+    44,
+    173,
+    102,
+    88,
+    180,
+    162,
+    153,
+    135,
+    230,
+    79,
+    78,
+    64,
+    162
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Dibangun oleh orang-orang Mesir pada abad ketiga SM, Piramida Agung merupakan salah satu dari banyak struktur piramida besar yang dibangun untuk menghormati Firaun yang telah meninggal dunia.",
+     "heard": "di bangun oleh orang mesir pada abad ketiga sebelum masyhe, piram midagung merupakan salah satu dari banyak stru seturuh piramida besar yang dibangun untuk menghormati firaun yang telah meninggal dunia"
+    },
+    {
+     "which": "worst",
+     "said": "\"Walaupun sering kali ini hanya stereotip yang tidak akurat, cara terbaik untuk tetap bergaul di Paris adalah dengan berperilaku terbaik, bertindak seperti seseorang yang \"bien Ã©levÃ©\" (dibesarkan dengan baik). Hal tersebut membuat perjalanan berkeliling Anda jauh lebih mudah. \"",
+     "heard": "balik dan sering kali ini hanya stereo tip yang lebih takuk rat carat terpait untuk lepas yang akan dipadis adalah dengan perberlaku terbaik, pertindak seperti seorang yang yang yang yang akan boleh fahat 2-2, 5, 6-10, 8-10, 8-10, 8-10, 8-10, 8-10, 8-10, 8-10, 8-10, 8"
+    }
+   ],
+   "showcase": {
+    "said": "Ini sepertinya masuk akal, karena Bumi tidak terasa seperti bergerak, bukan begitu?",
+    "raw": "ini seperti nya masuk akal karena fumit tidak terasa seperti perkara bukan begitu",
+    "heard": "ini seperti nya masuk akal karena bumi tidak terasa seperti bergerak bukan begitu"
+   }
+  },
+  "it": {
+   "sentences": 15,
+   "seconds": 273,
+   "whole": {
+    "letters": 6.1,
+    "replaced": 3.2,
+    "missing": 1.6,
+    "extra": 1.2,
+    "words": 24.7,
+    "perfect": 1,
+    "wrong_by_sentence": [
+     12,
+     3,
+     13,
+     3,
+     4,
+     6,
+     6,
+     9,
+     9,
+     0,
+     13,
+     8,
+     10,
+     8,
+     6
+    ]
+   },
+   "pieces": {
+    "letters": 11.8,
+    "replaced": 6.2,
+    "missing": 2.1,
+    "extra": 3.5,
+    "words": 39.0,
+    "perfect": 0,
+    "wrong_by_sentence": [
+     39,
+     4,
+     12,
+     4,
+     13,
+     8,
+     10,
+     14,
+     16,
+     7,
+     17,
+     4,
+     47,
+     11,
+     8
+    ]
+   },
+   "sentence": {
+    "letters": 8.1,
+    "replaced": 4.1,
+    "missing": 1.4,
+    "extra": 2.6,
+    "words": 29.5,
+    "perfect": 0,
+    "wrong_by_sentence": [
+     19,
+     6,
+     16,
+     3,
+     10,
+     5,
+     9,
+     15,
+     9,
+     6,
+     14,
+     7,
+     14,
+     8,
+     7
+    ]
+   },
+   "letters_by_sentence": [
+    135,
+    124,
+    133,
+    71,
+    81,
+    122,
+    98,
+    106,
+    67,
+    115,
+    139,
+    212,
+    209,
+    82,
+    122
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "La grotta poggia sulla sommità di una delle montagne a nord della Mecca, completamente distaccata dal resto del mondo.",
+     "heard": "La grotta pugga sulla sommita di una delle montagne, a nord della mecca, completamente distaccata. dalle restate in mondo."
+    },
+    {
+     "which": "worst",
+     "said": "Secondo il sovrintendente della polizia Chandra Shekhar Solanki, gli imputati sono apparsi in tribunale con il volto coperto.",
+     "heard": "Secondo il sovrin tendente della polizia, Sandra Sec Carcolaanchi, gli imputati sono apparsi intribunale con il volto coperto. [Musica]"
+    }
+   ],
+   "recordings": 20,
+   "showcase": {
+    "said": "Grazie al clima mite che caratterizza il Medio Oriente, la casa non era di fondamentale importanza.",
+    "raw": "grazie al climamente che caratterizza il migliore ente La casa non era diffondamentale e importante.",
+    "heard": "Grazie al climamente che caratterizza il miglioreiente, la casa non era diffondamentale importanza."
+   }
+  },
+  "pt": {
+   "sentences": 13,
+   "seconds": 276,
+   "whole": {
+    "letters": 6.9,
+    "replaced": 3.6,
+    "missing": 1.8,
+    "extra": 1.5,
+    "words": 18.5,
+    "perfect": 1,
+    "wrong_by_sentence": [
+     21,
+     14,
+     9,
+     9,
+     3,
+     6,
+     0,
+     8,
+     22,
+     3,
+     4,
+     11,
+     1
+    ]
+   },
+   "pieces": {
+    "letters": 8.9,
+    "replaced": 4.3,
+    "missing": 2.9,
+    "extra": 1.8,
+    "words": 23.8,
+    "perfect": 0,
+    "wrong_by_sentence": [
+     18,
+     17,
+     11,
+     17,
+     3,
+     8,
+     4,
+     3,
+     29,
+     4,
+     5,
+     12,
+     13
+    ]
+   },
+   "sentence": {
+    "letters": 7.5,
+    "replaced": 3.9,
+    "missing": 2.0,
+    "extra": 1.7,
+    "words": 19.4,
+    "perfect": 0,
+    "wrong_by_sentence": [
+     21,
+     14,
+     11,
+     15,
+     3,
+     7,
+     3,
+     8,
+     22,
+     2,
+     4,
+     10,
+     1
+    ]
+   },
+   "letters_by_sentence": [
+    72,
+    99,
+    157,
+    160,
+    95,
+    105,
+    116,
+    146,
+    165,
+    190,
+    104,
+    142,
+    58
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Consequentemente, duas espécies de peixe entraram em extinção, e duas outras passaram a correr risco, como a espécie Gila cypha.",
+     "heard": "Consequentemente, duas espécies de peixe entraram na extinção. e duas outras passaram a corre risco como espécie gila-cifa."
+    },
+    {
+     "which": "worst",
+     "said": "Giancarlo Fisichella perdeu o controle do carro e acabou a corrida logo após a largada.",
+     "heard": "O checo de carros de fisiquela perdeu o controle do carro e acabou ocorrido a nova pós-alagada."
+    }
+   ],
+   "recordings": 20,
+   "showcase": {
+    "said": "O romantismo tinha um grande elemento de determinismo cultural, extraído de escritores como Goethe, Fichte e Schlegel.",
+    "raw": "O Romatismo tinha um grande elemento de determinismo cultural. Estraindo discritores como Goat, Fist Escaladão",
+    "heard": "O Romantismo tinha um grande elemento de determinismo cultural, estraído discritores como Goat, Fist, Escaladão"
+   }
+  },
+  "ru": {
+   "sentences": 16,
+   "seconds": 238,
+   "whole": {
+    "letters": 7.7,
+    "replaced": 4.2,
+    "missing": 2.8,
+    "extra": 0.7,
+    "words": 22.2,
+    "perfect": 0,
+    "wrong_by_sentence": [
+     4,
+     1,
+     2,
+     2,
+     12,
+     7,
+     3,
+     10,
+     11,
+     20,
+     12,
+     10,
+     19,
+     4,
+     12,
+     3
+    ]
+   },
+   "pieces": {
+    "letters": 8.1,
+    "replaced": 3.7,
+    "missing": 1.8,
+    "extra": 2.5,
+    "words": 30.7,
+    "perfect": 1,
+    "wrong_by_sentence": [
+     14,
+     7,
+     2,
+     5,
+     10,
+     6,
+     7,
+     16,
+     20,
+     7,
+     4,
+     13,
+     12,
+     6,
+     9,
+     0
+    ]
+   },
+   "sentence": {
+    "letters": 9.3,
+    "replaced": 4.7,
+    "missing": 2.5,
+    "extra": 2.1,
+    "words": 28.1,
+    "perfect": 1,
+    "wrong_by_sentence": [
+     10,
+     8,
+     2,
+     2,
+     12,
+     7,
+     7,
+     10,
+     14,
+     20,
+     12,
+     16,
+     23,
+     4,
+     12,
+     0
+    ]
+   },
+   "letters_by_sentence": [
+    134,
+    86,
+    66,
+    106,
+    196,
+    76,
+    123,
+    64,
+    138,
+    78,
+    99,
+    114,
+    115,
+    96,
+    102,
+    118
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Мадагаскар намного больше других и  является самобытным континентом в том, что касается дикой природы.",
+     "heard": "Мадагоскар намного больше других является самобытным континентом в том, что касается дикой природы. [музыка]"
+    },
+    {
+     "which": "worst",
+     "said": "Переносчиками являются свиньи, от которых через комаров болезнь затем передаётся человеку.",
+     "heard": "Переносчиками является свиньи, от которых с черескому ров болезнят с человеком."
+    }
+   ],
+   "recordings": 20,
+   "showcase": {
+    "said": "Согласно ядерному управлению Японии, на заводе были обнаружены радиоактивный цезий и йод.",
+    "raw": "В согласной ядерному управлению Японии на заводе были обнаружены радиоактивные Сези йод.",
+    "heard": "В согласной ядерному управлению Японии на заводе были обнаружены радиоактивный цизи иют."
+   }
+  },
+  "es": {
+   "sentences": 16,
+   "seconds": 228,
+   "whole": {
+    "letters": 3.3,
+    "replaced": 1.4,
+    "missing": 0.8,
+    "extra": 1.1,
+    "words": 10.7,
+    "perfect": 2,
+    "wrong_by_sentence": [
+     2,
+     0,
+     0,
+     1,
+     12,
+     1,
+     5,
+     1,
+     4,
+     6,
+     7,
+     3,
+     1,
+     3,
+     8,
+     2
+    ]
+   },
+   "pieces": {
+    "letters": 9.3,
+    "replaced": 2.8,
+    "missing": 2.2,
+    "extra": 4.2,
+    "words": 19.3,
+    "perfect": 1,
+    "wrong_by_sentence": [
+     14,
+     0,
+     7,
+     11,
+     16,
+     7,
+     11,
+     19,
+     9,
+     8,
+     6,
+     15,
+     1,
+     3,
+     11,
+     19
+    ]
+   },
+   "sentence": {
+    "letters": 5.8,
+    "replaced": 1.5,
+    "missing": 1.1,
+    "extra": 3.2,
+    "words": 13.3,
+    "perfect": 1,
+    "wrong_by_sentence": [
+     5,
+     0,
+     6,
+     8,
+     13,
+     1,
+     9,
+     7,
+     4,
+     4,
+     7,
+     17,
+     1,
+     3,
+     10,
+     3
+    ]
+   },
+   "letters_by_sentence": [
+    141,
+    92,
+    66,
+    89,
+    119,
+    55,
+    101,
+    113,
+    140,
+    114,
+    82,
+    124,
+    74,
+    93,
+    116,
+    175
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Entre los fenómenos climáticos regionales y estacionales extremos encontramos los ventarrones, las tormentas de nieve, hielo o polvo.",
+     "heard": "Entre los fenómenos climáticos regionales y estacionales extremos encontramos los ventarrones, las tormentas de nieve y hielo o polvo. [Música]"
+    },
+    {
+     "which": "worst",
+     "said": "Agregó: «Aun así, no es correcto exigirles que asuman obligaciones que sobrepasan su fase de desarrollo, su nivel de responsabilidad y sus capacidades».",
+     "heard": "Agradeó, aún así no es correcto que exigirles que asuman obligaciones que sobrepasan su fase de desarrollo, su novel de hermoso. de responsabilidad y sus capacidades."
+    }
+   ],
+   "recordings": 20,
+   "showcase": {
+    "said": "Carpanedo participó en dos carreras individuales del campeonato aparte de la competencia del miércoles.",
+    "raw": "Carpaneo Partiz en dos carreras individuales del campeonato, aparte de la competencia del miércoles. [Música]",
+    "heard": "Carpaneo participó en dos carregas individuales del campeonato a parte de la competencia del miércoles. [Música]"
+   }
+  },
+  "tr": {
+   "recordings": 20,
+   "sentences": 18,
+   "seconds": 250,
+   "whole": {
+    "letters": 10.0,
+    "replaced": 5.0,
+    "missing": 2.1,
+    "extra": 2.9,
+    "words": 36.6,
+    "perfect": 0,
+    "wrong_by_sentence": [
+     17,
+     17,
+     8,
+     12,
+     15,
+     3,
+     6,
+     2,
+     30,
+     22,
+     14,
+     7,
+     8,
+     5,
+     15,
+     15,
+     4,
+     23
+    ]
+   },
+   "pieces": {
+    "letters": 17.7,
+    "replaced": 7.1,
+    "missing": 4.2,
+    "extra": 6.5,
+    "words": 48.9,
+    "perfect": 0,
+    "wrong_by_sentence": [
+     25,
+     30,
+     21,
+     24,
+     20,
+     3,
+     5,
+     16,
+     69,
+     39,
+     16,
+     14,
+     18,
+     20,
+     13,
+     24,
+     14,
+     25
+    ]
+   },
+   "sentence": {
+    "letters": 11.0,
+    "replaced": 5.9,
+    "missing": 1.8,
+    "extra": 3.3,
+    "words": 40.3,
+    "perfect": 0,
+    "wrong_by_sentence": [
+     19,
+     15,
+     15,
+     12,
+     16,
+     3,
+     6,
+     2,
+     36,
+     31,
+     14,
+     10,
+     8,
+     5,
+     11,
+     12,
+     9,
+     22
+    ]
+   },
+   "letters_by_sentence": [
+    94,
+    95,
+    72,
+    163,
+    181,
+    45,
+    122,
+    60,
+    225,
+    281,
+    103,
+    110,
+    70,
+    152,
+    118,
+    127,
+    86,
+    128
+   ],
+   "examples": [
+    {
+     "which": "typical",
+     "said": "Kabuk daha ince olduğundan yan tarafta daha çok maria olabilir. Lav için yer yüzüne çıkmak daha kolaydı.",
+     "heard": "Kabuk daha önce olduğundan yan tarafta daha çok mariye olabilir. Laf için yarı üzerine çıkmak daha kolaydı."
+    },
+    {
+     "which": "worst",
+     "said": "Japonya'nın nükleer ajansına göre, tesiste radyoaktif sezyum ve iyodin tespit edildi.",
+     "heard": "Japonya'nın nükle ev ajansına göre tesiste, radioaktif sezrüm ve yiyodun tespit eviller. [Kâğıt]"
+    }
+   ],
+   "showcase": {
+    "said": "Aynı ay, başka bir yolcu uçağı Meşhed'deki bir pisti aşarak bir duvara çarptı ve on yedi kişinin ölümüne neden oldu.",
+    "raw": "Aynay? başka bir yolcu uçağı mesetteki bir pisti aşarak Bir duvara çartı ve 17 kişinin ölümüne neden oldu. [MÜZİK ÇALIYOR]",
+    "heard": "Aynı ay başka bir yolcu uçurur, mesetteki bir piste aşarak. 1 duvara çartı ve 17 kişinin ölümüne neden oldu."
+   }
+  }
+ },
+ "name": "Whisper Base",
+ "maker": "OpenAI",
+ "link": "https://github.com/openai/whisper",
+ "licence": "MIT",
+ "size_mb": 198,
+ "status": "in the app",
+ "about": "The smaller Whisper: quicker, with more mistakes.",
+ "modes": [
+  "whole",
+  "pieces",
+  "sentence"
+ ],
+ "as_in_app": "sentence",
+ "longest_sentence": 6,
+ "punctuation": true,
+ "tested": "2027-01-02",
+ "on_phone": {
+  "device": "POCO X7 Pro",
+  "date": "2027-01-02",
+  "language": "en",
+  "raw": {
+   "letters": 6.3,
+   "load_s": 1.2,
+   "memory_mb": 410,
+   "processor_s_per_minute": 23.0,
+   "lines": 20,
+   "heat": [
+    34,
+    34
+   ],
+   "thermal_status": 0
+  },
+  "app": {
+   "letters": 5.8,
+   "load_s": 1.3,
+   "memory_mb": 460,
+   "processor_s_per_minute": 35.4,
+   "lines": 8,
+   "heat": [
+    34,
+    34
+   ],
+   "thermal_status": 0
+  }
+ },
+ "speed": {
+  "raw": 0.093,
+  "with_our_code": 0.127,
+  "language": "en",
+  "where": "PC, Core i5-12450H, 2 threads"
+ }
+}

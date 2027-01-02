@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Google ML Kit | LiveSub research</title>
+<meta name="description" content="A pack per language. Between two languages other than English it goes through English.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body class="model-google-mlkit">
+<a class="skip" href="#main">Skip to the text</a>
+<header><div class="in"><a class="home" href="index.html">LiveSub research</a>
+<nav aria-label="Pages"><ul><li><a href="index.html">Overview</a></li><li><a href="models.html" aria-current="page">Which model</a></li><li><a href="speech.html">Speech models</a></li><li><a href="translation.html">Translation</a></li><li><a href="recordings.html">Recordings</a></li><li><a href="reading.html">Reading</a></li><li><a href="new-models.html">New models</a></li><li><a href="method.html">Method</a></li></ul></nav></div></header>
+<div class="in">
+<main id="main">
+<div class="hero">
+<div>
+<h1>Google ML Kit</h1>
+<p class="lead">A pack per language. Between two languages other than English it goes through English.</p>
+</div>
+<figure class="caption-box"><dl><div><dt>Said</dt><dd lang="es">Ir a pie es un buen ejercicio.</dd></div><div><dt>A person</dt><dd>Going by foot is good exercise.</dd></div><div><dt>The model</dt><dd>Going on foot is a good exercise.</dd></div></dl><figcaption>The middle one of the Spanish test sentences, sorted by score. Text and human translation: Tatoeba, CC BY 2.0 FR.</figcaption></figure>
+<div><ul class="verdicts"><li><strong>Best, or as good as the best, into English from</strong> French, Georgian, Macedonian, Maltese, Swahili, Welsh</li><li><strong>And from English into</strong> Chinese, Georgian, German, Greek, Macedonian, Maltese, Norwegian, Romanian, Swahili, Welsh</li></ul></div>
+</div>
+<nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#numbers">How well it translates</a></li><li><a href="#speed">How fast it is</a></li><li><a href="#heard">With speech the app really heard</a></li><li><a href="#about">About the model</a></li><li><a href="#code">What my code does around it</a></li><li><a href="#examples">What it wrote</a></li></ul></nav>
+<h2 id="numbers">How well it translates</h2>
+<p>Everyday sentences, compared with a translation by a person. 100 would be the same words, and blue means the highest score of all models.</p>
+<div class="scroll" role="region" tabindex="0" aria-label="Score from 0 to 100"><table class="scores"><caption>Score from 0 to 100. Higher is better.</caption>
+<thead><tr><th scope="col">Language</th><th scope="col" class="n">Into English</th><th scope="col" class="n">From English</th><th scope="col" class="n">Sentences</th></tr></thead>
+<tbody>
+<tr><th scope="row">Arabic</th><td class="n">51.8<span class="bar" aria-hidden="true"><i style="width:51.8%"></i></span></td><td class="n">45.6<span class="bar" aria-hidden="true"><i style="width:45.6%"></i></span></td><td class="n">50</td></tr>
+<tr><th scope="row">Danish</th><td class="n">78.5<span class="bar" aria-hidden="true"><i style="width:78.5%"></i></span></td><td class="n">75.3<span class="bar" aria-hidden="true"><i style="width:75.3%"></i></span></td><td class="n">50</td></tr>
+<tr><th scope="row">German</th><td class="n">67.5<span class="bar" aria-hidden="true"><i style="width:67.5%"></i></span></td><td class="n">70.7<span class="bar" aria-hidden="true"><i style="width:70.7%"></i></span></td><td class="n">50</td></tr>
+<tr><th scope="row">Greek</th><td class="n">70.9<span class="bar" aria-hidden="true"><i style="width:70.9%"></i></span></td><td class="n">66.9<span class="bar" aria-hidden="true"><i style="width:66.9%"></i></span></td><td class="n">50</td></tr>
+<tr><th scope="row">Spanish</th><td class="n">69.6<span class="bar" aria-hidden="true"><i style="width:69.6%"></i></span></td><td class="n">71.8<span class="bar" aria-hidden="true"><i style="width:71.8%"></i></span></td><td class="n">50</td></tr>
+<tr><th scope="row">Finnish</th><td class="n">58.9<span class="bar" aria-hidden="true"><i style="width:58.9%"></i></span></td><td class="n">61.6<span class="bar" aria-hidden="true"><i style="width:61.6%"></i></span></td><td class="n">50</td></tr>
+<tr><th scope="row">French</th><td class="n"><b>76.5</b><span class="bar best" aria-hidden="true"><i style="width:76.5%"></i></span></td><td class="n">69.2<span class="bar" aria-hidden="true"><i style="width:69.2%"></i></span></td><td class="n">50</td></tr>
+<tr><th scope="row">Hindi</th><td class="n">59.0<span class="bar" aria-hidden="true"><i style="width:59.0%"></i></span></td><td class="n">50.2<span class="bar" aria-hidden="true"><i style="width:50.2%"></i></span></td><td class="n">50</td></tr>
+<tr><th scope="row">Hungarian</th><td class="n">52.7<span class="bar" aria-hidden="true"><i style="width:52.7%"></i></span></td><td class="n">49.3<span class="bar" aria-hidden="true"><i style="width:49.3%"></i></span></td><td class="n">50</td></tr>
+<tr><th scope="row">Japanese</th><td class="n">41.1<span class="bar" aria-hidden="true"><i style="width:41.1%"></i></span></td><td class="n">23.7<span class="bar" aria-hidden="true"><i style="width:23.7%"></i></span></td><td class="n">50</td></tr>
+<tr><th scope="row">Kannada</th><td class="n">45.2<span class="bar" aria-hidden="true"><i style="width:45.2%"></i></span></td><td class="n">38.0<span class="bar" aria-hidden="true"><i style="width:38.0%"></i></span></td><td class="n">50</td></tr>
+<tr><th scope="row">Korean</th><td class="n">52.1<span class="bar" aria-hidden="true"><i style="width:52.1%"></i></span></td><td class="n">31.3<span class="bar" aria-hidden="true"><i style="width:31.3%"></i></span></td><td class="n">50</td></tr>
+<tr><th scope="row">Norwegian</th><td class="n">77.4<span class="bar" aria-hidden="true"><i style="width:77.4%"></i></span></td><td class="n">71.3<span class="bar" aria-hidden="true"><i style="width:71.3%"></i></span></td><td class="n">50</td></tr>
+<tr><th scope="row">Romanian</th><td class="n">68.4<span class="bar" aria-hidden="true"><i style="width:68.4%"></i></span></td><td class="n">69.4<span class="bar" aria-hidden="true"><i style="width:69.4%"></i></span></td><td class="n">50</td></tr>
+<tr><th scope="row">Russian</th><td class="n">59.8<span class="bar" aria-hidden="true"><i style="width:59.8%"></i></span></td><td class="n">50.7<span class="bar" aria-hidden="true"><i style="width:50.7%"></i></span></td><td class="n">50</td></tr>
+<tr><th scope="row">Swedish</th><td class="n">75.6<span class="bar" aria-hidden="true"><i style="width:75.6%"></i></span></td><td class="n">79.8<span class="bar" aria-hidden="true"><i style="width:79.8%"></i></span></td><td class="n">50</td></tr>
+<tr><th scope="row">Tamil</th><td class="n">60.4<span class="bar" aria-hidden="true"><i style="width:60.4%"></i></span></td><td class="n">54.3<span class="bar" aria-hidden="true"><i style="width:54.3%"></i></span></td><td class="n">50</td></tr>
+<tr><th scope="row">Chinese</th><td class="n">47.7<span class="bar" aria-hidden="true"><i style="width:47.7%"></i></span></td><td class="n">25.4<span class="bar" aria-hidden="true"><i style="width:25.4%"></i></span></td><td class="n">50</td></tr>
+</tbody></table></div>
+<p>Written texts are longer and harder than everyday talk, so these scores are not comparable with the ones above. They cover more languages.</p><div class="scroll" role="region" tabindex="0" aria-label="Written texts (FLEURS), score from 0 to 100."><table class="scores"><caption>Written texts (FLEURS), score from 0 to 100.</caption>
+<thead><tr><th scope="col">Language</th><th scope="col" class="n">Into English</th><th scope="col" class="n">From English</th><th scope="col" class="n">Sentences each way</th></tr></thead>
+<tbody>
+<tr><th scope="row">Georgian</th><td class="n">49.9<span class="bar" aria-hidden="true"><i style="width:49.9%"></i></span></td><td class="n">45.7<span class="bar" aria-hidden="true"><i style="width:45.7%"></i></span></td><td class="n">40</td></tr>
+<tr><th scope="row">Macedonian</th><td class="n">61.7<span class="bar" aria-hidden="true"><i style="width:61.7%"></i></span></td><td class="n">60.5<span class="bar" aria-hidden="true"><i style="width:60.5%"></i></span></td><td class="n">40</td></tr>
+<tr><th scope="row">Maltese</th><td class="n">68.7<span class="bar" aria-hidden="true"><i style="width:68.7%"></i></span></td><td class="n">66.9<span class="bar" aria-hidden="true"><i style="width:66.9%"></i></span></td><td class="n">40</td></tr>
+<tr><th scope="row">Swahili</th><td class="n">53.0<span class="bar" aria-hidden="true"><i style="width:53.0%"></i></span></td><td class="n">56.2<span class="bar" aria-hidden="true"><i style="width:56.2%"></i></span></td><td class="n">40</td></tr>
+<tr><th scope="row">Welsh</th><td class="n">72.5<span class="bar" aria-hidden="true"><i style="width:72.5%"></i></span></td><td class="n">72.9<span class="bar" aria-hidden="true"><i style="width:72.9%"></i></span></td><td class="n">40</td></tr>
+</tbody></table></div>
+<h2 id="speed">How fast it is</h2>
+<p>On the phone (POCO X7 Pro): about 0.05 s for a long written sentence.</p>
+<h2 id="heard">With speech the app really heard</h2>
+<p>These lines still have the speech model's mistakes in them, as in real use. Each spoken language went into up to 17 caption languages.</p>
+<div class="scroll" role="region" tabindex="0" aria-label="Mean score over all caption languages."><table class="scores"><caption>Mean score over all caption languages.</caption>
+<thead><tr><th scope="col">Spoken</th><th scope="col" class="n">Mean</th><th scope="col">Best</th><th scope="col">Worst</th></tr></thead>
+<tbody>
+<tr><th scope="row">German</th><td class="n">48.9<span class="bar" aria-hidden="true"><i style="width:48.9%"></i></span></td><td>English 66.1</td><td>Chinese 22.7</td></tr>
+<tr><th scope="row">English</th><td class="n">50.4<span class="bar" aria-hidden="true"><i style="width:50.4%"></i></span></td><td>French 69.8</td><td>Chinese 22.0</td></tr>
+<tr><th scope="row">Spanish</th><td class="n">48.0<span class="bar" aria-hidden="true"><i style="width:48.0%"></i></span></td><td>English 61.5</td><td>Chinese 22.3</td></tr>
+<tr><th scope="row">French</th><td class="n">47.8<span class="bar" aria-hidden="true"><i style="width:47.8%"></i></span></td><td>English 66.9</td><td>Chinese 24.0</td></tr>
+<tr><th scope="row">Hindi</th><td class="n">35.8<span class="bar" aria-hidden="true"><i style="width:35.8%"></i></span></td><td>English 47.3</td><td>Chinese 13.6</td></tr>
+<tr><th scope="row">Japanese</th><td class="n">43.7<span class="bar" aria-hidden="true"><i style="width:43.7%"></i></span></td><td>English 51.6</td><td>Chinese 18.3</td></tr>
+<tr><th scope="row">Korean</th><td class="n">45.6<span class="bar" aria-hidden="true"><i style="width:45.6%"></i></span></td><td>English 54.9</td><td>Chinese 20.8</td></tr>
+<tr><th scope="row">Russian</th><td class="n">46.0<span class="bar" aria-hidden="true"><i style="width:46.0%"></i></span></td><td>English 60.2</td><td>Chinese 20.0</td></tr>
+<tr><th scope="row">Swedish</th><td class="n">45.6<span class="bar" aria-hidden="true"><i style="width:45.6%"></i></span></td><td>English 60.9</td><td>Chinese 20.1</td></tr>
+<tr><th scope="row">Tamil</th><td class="n">30.0<span class="bar" aria-hidden="true"><i style="width:30.0%"></i></span></td><td>English 40.2</td><td>Chinese 9.8</td></tr>
+<tr><th scope="row">Chinese</th><td class="n">42.7<span class="bar" aria-hidden="true"><i style="width:42.7%"></i></span></td><td>Tamil 52.0</td><td>Korean 22.5</td></tr>
+<tr><th scope="row">Arabic</th><td class="n">40.5<span class="bar" aria-hidden="true"><i style="width:40.5%"></i></span></td><td>English 52.4</td><td>Chinese 16.0</td></tr>
+<tr><th scope="row">Portuguese</th><td class="n">47.2<span class="bar" aria-hidden="true"><i style="width:47.2%"></i></span></td><td>English 66.4</td><td>Chinese 21.7</td></tr>
+<tr><th scope="row">Turkish</th><td class="n">35.8<span class="bar" aria-hidden="true"><i style="width:35.8%"></i></span></td><td>French 47.4</td><td>Chinese 11.6</td></tr>
+</tbody></table></div>
+<h2 id="about">About the model</h2>
+<dl class="facts"><div><dt>Made by</dt><dd><a href="https://developers.google.com/ml-kit/language/translation">Google</a></dd></div><div><dt>Licence</dt><dd>Google&#x27;s ML Kit terms</dd></div><div><dt>Status</dt><dd>in the app</dd></div><div><dt>Download</dt><dd>about 30 MB per language</dd></div><div><dt>Tested</dt><dd>2027-01-02</dd></div></dl>
+<p>In the tests 3,960 lines were translated, 0 failed and 1 got stuck repeating words.</p>
+<h2 id="code">What my code does around it</h2>
+<section class="part"><h3>Quick drafts, and help for the others</h3>
+<p>It translates the drafts while somebody is still speaking, and the lines that the chosen translator can&#x27;t do in time or doesn&#x27;t know. It can also be chosen as the main translator.</p>
+<dl class="facts"><div><dt>Why</dt><dd>It answers in about 0.05 seconds and knows 59 languages.</dd></div><div><dt>Measured</dt><dd>Not measured on its own.</dd></div><div><dt>Settings</dt><dd>A pack per language, downloaded when you need it.</dd></div><div><dt>On in this test</dt><dd>No: the test lets it do every line alone.</dd></div><div><dt>Code</dt><dd>TranslatorCache.kt, TranslatorChoice.kt, LocalTranslatorEngine.kt</dd></div><div><dt>History</dt><dd>1.0.0 (2026-10-13): Part of the app from the start; 1.8.0 (2027-01-02): Can be chosen in the Models page</dd></div></dl></section>
+<h2 id="examples">What it wrote</h2>
+<p>For each language the middle sentence, sorted by score, and the worst one. Texts and human translations: Tatoeba, CC BY 2.0 FR.</p>
+<details><summary>Show the sentences</summary>
+<div class="scroll" role="region" tabindex="0" aria-label="Into English."><table class=""><caption>Into English.</caption>
+<thead><tr><th scope="col">Sentence</th><th scope="col">Said</th><th scope="col">A person</th><th scope="col">The model</th><th scope="col" class="n">Score</th></tr></thead>
+<tbody>
+<tr><th scope="row">Arabic, middle</th><td><span lang="ar" dir="auto">أظن أن هذا فيلم رعب.</span></td><td>I think it&#x27;s a horror movie.</td><td>I think this film is a horror.</td><td class="n">46.0</td></tr>
+<tr><th scope="row">Arabic, worst</th><td><span lang="ar" dir="auto">زيري تلميذ في المتوسطة.</span></td><td>Ziri is a middle school kid.</td><td>Zeri pupil in the medium.</td><td class="n">9.6</td></tr>
+<tr><th scope="row">Danish, middle</th><td><span lang="da" dir="auto">Med så mange arbejdsløse, kan mange ikke betale deres realkreditlån.</span></td><td>With so many unemployed, many can&#x27;t pay their mortgages.</td><td>With so many unemployed, many cannot pay their mortgage loans.</td><td class="n">86.9</td></tr>
+<tr><th scope="row">Danish, worst</th><td><span lang="da" dir="auto">Alt er godt.</span></td><td>Everything is OK.</td><td>All is well.</td><td class="n">6.0</td></tr>
+<tr><th scope="row">German, middle</th><td><span lang="de" dir="auto">Ist Angeln von dieser Brücke aus erlaubt?</span></td><td>Is fishing from this bridge permitted?</td><td>Is fishing from this bridge allowed?</td><td class="n">71.1</td></tr>
+<tr><th scope="row">German, worst</th><td><span lang="de" dir="auto">Es ist saukalt.</span></td><td>It&#x27;s freezing.</td><td>It is okalt.</td><td class="n">8.2</td></tr>
+<tr><th scope="row">Greek, middle</th><td><span lang="el" dir="auto">Προτιμούμε τα χάρτινα ποτήρια επειδή είναι ελαφρύτερα.</span></td><td>We prefer paper cups because they are lighter.</td><td>We prefer cartridges because they are lighter.</td><td class="n">73.1</td></tr>
+<tr><th scope="row">Greek, worst</th><td><span lang="el" dir="auto">Σήμερα μένω στο σπίτι.</span></td><td>I will stay home today.</td><td>Today I live at home.</td><td class="n">24.4</td></tr>
+<tr><th scope="row">Spanish, middle</th><td><span lang="es" dir="auto">Ir a pie es un buen ejercicio.</span></td><td>Going by foot is good exercise.</td><td>Going on foot is a good exercise.</td><td class="n">68.4</td></tr>
+<tr><th scope="row">Spanish, worst</th><td><span lang="es" dir="auto">Lo que mal empieza mal acaba.</span></td><td>A bad beginning makes a bad ending.</td><td>What bad starts badly.</td><td class="n">10.1</td></tr>
+<tr><th scope="row">Finnish, middle</th><td><span lang="fi" dir="auto">Hän myisi periaatteensa rahasta.</span></td><td>He sold his principles for money.</td><td>He would sell his principle of money.</td><td class="n">55.0</td></tr>
+<tr><th scope="row">Finnish, worst</th><td><span lang="fi" dir="auto">Perseeni vuotaa verta.</span></td><td>My ass is bleeding.</td><td>Persene leaks blood.</td><td class="n">14.6</td></tr>
+<tr><th scope="row">French, middle</th><td><span lang="fr" dir="auto">Je sais que Tom joue de la basse.</span></td><td>I know that Tom plays the bass.</td><td>I know that Tom plays bass.</td><td class="n">76.9</td></tr>
+<tr><th scope="row">French, worst</th><td><span lang="fr" dir="auto">Il a trouvé l’âme sœur.</span></td><td>He has found a kindred spirit.</td><td>He found the soul mate.</td><td class="n">17.5</td></tr>
+<tr><th scope="row">Hindi, middle</th><td><span lang="hi" dir="auto">मैं बोल नहीं पा रहा हूँ.</span></td><td>I can&#x27;t speak.</td><td>I can not speak.</td><td class="n">59.6</td></tr>
+<tr><th scope="row">Hindi, worst</th><td><span lang="hi" dir="auto">घूमफिरकर बात मत करो, सीधे-सीधे बोलो।</span></td><td>Stop beating around the bush.</td><td>Do not talk, speak directly.</td><td class="n">11.5</td></tr>
+<tr><th scope="row">Hungarian, middle</th><td><span lang="hu" dir="auto">A kastélyt vizesárok veszi körül.</span></td><td>The palace is surrounded by a moat.</td><td>The castle is surrounded by watercourse.</td><td class="n">52.7</td></tr>
+<tr><th scope="row">Hungarian, worst</th><td><span lang="hu" dir="auto">- Korod? - Tizenhat.</span></td><td>&quot;Age?&quot; &quot;16.&quot;</td><td>- Are you age? - Sixteen.</td><td class="n">10.9</td></tr>
+<tr><th scope="row">Japanese, middle</th><td><span lang="ja" dir="auto">学校の中の話を外でするな。</span></td><td>Don&#x27;t tell tales out of school.</td><td>Don&#x27;t leave the story in the school.</td><td class="n">35.5</td></tr>
+<tr><th scope="row">Japanese, worst</th><td><span lang="ja" dir="auto">口述試験があったんです。</span></td><td>We had an oral exam.</td><td>There was a statement test.</td><td class="n">9.6</td></tr>
+<tr><th scope="row">Kannada, middle</th><td><span lang="kn" dir="auto">ಅಲ್ಲೊಂದು ಹಸು ಇದೆ.</span></td><td>There is a cow there.</td><td>There&#x27;s a cow.</td><td class="n">35.4</td></tr>
+<tr><th scope="row">Kannada, worst</th><td><span lang="kn" dir="auto">ಇದು ಸರಿ.</span></td><td>This is correct.</td><td>It&#x27;s okay.</td><td class="n">5.1</td></tr>
+<tr><th scope="row">Korean, middle</th><td><span lang="ko" dir="auto">네가 아무것도 안 먹고 싶어 한다고 생각했어.</span></td><td>I thought that you didn&#x27;t want anything to eat.</td><td>I thought you wanted to do not eat anything.</td><td class="n">47.2</td></tr>
+<tr><th scope="row">Korean, worst</th><td><span lang="ko" dir="auto">창피해.</span></td><td>I&#x27;m embarrassed.</td><td>Earth.</td><td class="n">5.2</td></tr>
+<tr><th scope="row">Norwegian, middle</th><td><span lang="no" dir="auto">Det der er en dukke.</span></td><td>That&#x27;s a doll.</td><td>That&#x27;s a doll.</td><td class="n">100.0</td></tr>
+<tr><th scope="row">Norwegian, worst</th><td><span lang="no" dir="auto">Du tuller.</span></td><td>You&#x27;re pulling my leg.</td><td>You&#x27;re kidding.</td><td class="n">29.3</td></tr>
+<tr><th scope="row">Romanian, middle</th><td><span lang="ro" dir="auto">Te rog urează-mi noroc.</span></td><td>Please wish me luck.</td><td>Please wish my luck.</td><td class="n">74.1</td></tr>
+<tr><th scope="row">Romanian, worst</th><td><span lang="ro" dir="auto">Fă altora ceea ce vrei să îți facă ție.</span></td><td>Do to others as you would have them do to you.</td><td>Make others what you want to do.</td><td class="n">22.8</td></tr>
+<tr><th scope="row">Russian, middle</th><td><span lang="ru" dir="auto">Честность - одна из добродетелей.</span></td><td>Honesty is a virtue.</td><td>Honesty is one of virtues.</td><td class="n">63.8</td></tr>
+<tr><th scope="row">Russian, worst</th><td><span lang="ru" dir="auto">А ну-ка, не шуми!</span></td><td>Be quiet now.</td><td>Well, not, not with noise!</td><td class="n">10.2</td></tr>
+<tr><th scope="row">Swedish, middle</th><td><span lang="sv" dir="auto">Det Tom såg överraskade honom.</span></td><td>What Tom saw surprised him.</td><td>The empty saw surprised him.</td><td class="n">67.9</td></tr>
+<tr><th scope="row">Swedish, worst</th><td><span lang="sv" dir="auto">Tom är road.</span></td><td>Tom&#x27;s amused.</td><td>Tom is Road.</td><td class="n">16.5</td></tr>
+<tr><th scope="row">Tamil, middle</th><td><span lang="ta" dir="auto">இந்த பள்ளி கூடம் ஒரு சிறைச்சாலையைப் போல இருக்கிறது</span></td><td>The school looks like a prison.</td><td>This school hall is like a prison</td><td class="n">57.3</td></tr>
+<tr><th scope="row">Tamil, worst</th><td><span lang="ta" dir="auto">அவன் அபாயத்தை அறிந்திருக்க வில்லை</span></td><td>He was not aware of the danger.</td><td>Did not know his risk</td><td class="n">9.4</td></tr>
+<tr><th scope="row">Chinese, middle</th><td><span lang="zh" dir="auto">你是那個建議我們一起唱歌的人。</span></td><td>You&#x27;re the one who suggested that we sing together.</td><td>You are the person who suits us to sing together.</td><td class="n">44.3</td></tr>
+<tr><th scope="row">Chinese, worst</th><td><span lang="zh" dir="auto">我和你保证。</span></td><td>I gave you my word.</td><td>I am guaranteed with you.</td><td class="n">15.7</td></tr>
+</tbody></table></div>
+</details>
+<p><a href="models.html">Compare all models</a></p>
+
+</main>
+</div>
+<footer><div class="in">
+<p>By Dilipkumar R, developer of <a href="https://github.com/R-Dilipkumar/LiveSub-Offline-Translator">LiveSub</a>, a free Android app for live subtitles. <a href="https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/tree/main/docs/research">Data and source of this site</a>.</p>
+<p>Code and text: MIT. Recordings keep their own licences, see <a href="recordings.html#sources">the sources</a>.</p>
+</div></footer>
+</body>
+</html>
